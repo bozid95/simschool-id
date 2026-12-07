@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  API_PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.url(),
+  SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  PLATFORM_ADMIN_EMAILS: z.string().optional().default(''),
+  GEOCODER_URL: z.url().default('https://nominatim.openstreetmap.org/search'),
+  PUBLIC_APP_DOMAIN: z.string().trim().toLowerCase().default('simschool.web.id'),
+  SELF_HOSTED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  GEOIP_DB_PATH: z.string().trim().min(1).optional(),
+  GEOIP_AUTO_UPDATE: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
+});
+
+export type Env = Readonly<z.infer<typeof envSchema>>;
+
+export function parsePlatformAdminEmails(raw: string): Set<string> {
+  return new Set(
+    raw
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export function parseEnv(raw: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid environment variables: ${details}`);
+  }
+  return Object.freeze(result.data);
+}

@@ -1,0 +1,32 @@
+{
+  "name": "simschool-id",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "db:seed": "pnpm --filter api prisma:seed",
+    "db:seed:demo": "pnpm --filter api prisma:seed:demo",
+    "db:generate": "pnpm --filter api prisma:generate",
+    "db:migrate": "pnpm --filter api prisma:migrate",
+    "db:status": "pnpm --filter api exec prisma migrate status",
+    "db:studio": "pnpm --filter api exec prisma studio",
+    "db:reset": "pnpm --filter api exec prisma migrate reset",
+    "db:deploy": "pnpm --filter api exec prisma migrate deploy",
+    "db:sync-catalog": "pnpm --filter api exec tsx src/cli/sync-catalog.ts",
+    "geoip:update": "pnpm --filter api exec tsx src/cli/geoip-update.ts",
+    "school:create": "pnpm --filter api exec tsx src/cli/create-school.ts",
+    "school:subscription": "pnpm --filter api exec tsx src/cli/subscription.ts",
+    "test:e2e:web": "pnpm --filter web test:e2e"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

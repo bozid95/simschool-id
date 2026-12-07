@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
+BACKUP_DIR="$APP_DIR/backups"
+ROUTE_FILE="/etc/dokploy/traefik/dynamic/simschool.yml"
+
+cd "$APP_DIR"
+
+if [ -f .env ]; then
+  set -a
+  . ./.env
+  set +a
+fi
+
+KEEP_DAYS="${SIMSCHOOL_BACKUP_DAYS:-7}"
+
+DB_USER="${POSTGRES_USER:-simschool}"
+DB_NAME="${POSTGRES_DB:-simschool}"
+
+info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+ok() { printf '\033[1;32m✔\033[0m %s\n' "$*"; }
+fail() { printf '\033[1;31m✘ %s\033[0m\n' "$*" >&2; exit 1; }
+
+dc() { docker compose "$@"; }
+
+wait_healthy() {
+  local tries="${1:-60}"
+  for _ in $(seq 1 "$tries"); do
+    if dc exec -T web wget -qO- http://api:4000/api/health >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 5
+  done
+  return 1
+}
+
+cmd_status() {
+  dc ps
+  if wait_healthy 1; then ok "Aplikasi sehat: https://${APP_DOMAIN:-localhost}"; else echo "Aplikasi belum sehat. Lihat: simschool logs api"; fi
+  echo "Versi: $(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
+}
+
+cmd_logs() {
+  dc logs --tail=200 -f "$@"
+}
+
+cmd_backup() {
+  mkdir -p "$BACKUP_DIR"
+  local avail_mb
+  avail_mb=$(df -Pm "$BACKUP_DIR" | awk 'NR==2 {print $4}')
+  if [ -n "$avail_mb" ] && [ "$avail_mb" -lt 500 ]; then
+    fail "Ruang disk tersisa ${avail_mb} MB (< 500 MB). Backup dibatalkan agar disk tidak penuh."
+  fi
+  local file="$BACKUP_DIR/simschool-$(date +%Y%m%d-%H%M%S).dump"
+  info "Membuat backup database ke $file"
+  dc exec -T db pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc >"$file.part"
+  mv "$file.part" "$file"
+  chmod 600 "$file"
+  find "$BACKUP_DIR" -name 'simschool-*.dump' -mtime +"$KEEP_DAYS" -delete
+  ok "Backup selesai ($(du -h "$file" | cut -f1))"
+  LAST_BACKUP="$file"
+}
+
+restore_file() {
+  local file="$1"
+  [ -f "$file" ] || fail "File backup tidak ditemukan: $file"
+  info "Menghentikan aplikasi"
+  dc stop api web >/dev/null
+  dc stop caddy >/dev/null 2>&1 || true
+  info "Memulihkan database dari $file"
+  dc exec -T db psql -U "$DB_USER" -d postgres -v ON_ERROR_STOP=1 \
+    -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE);" \
+    -c "CREATE DATABASE \"$DB_NAME\" OWNER \"$DB_USER\";" >/dev/null
+  dc exec -T db pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner <"$file"
+  info "Menjalankan aplikasi"
+  dc up -d >/dev/null
+}
+
+cmd_restore() {
+  local file="${1:-}"
+  [ -n "$file" ] || fail "Pemakaian: simschool restore <file.dump>  (daftar: ls $BACKUP_DIR)"
+  printf 'Semua data saat ini akan DIGANTI isi backup. Ketik "pulihkan" untuk lanjut: '
+  read -r answer </dev/tty
+  [ "$answer" = "pulihkan" ] || fail "Dibatalkan"
+  restore_file "$file"
+  if wait_healthy; then ok "Pemulihan selesai"; else fail "Aplikasi belum sehat setelah pemulihan. Lihat: simschool logs api"; fi
+}
+
+cmd_update() {
+  local ref="${1:-${SIMSCHOOL_REF:-main}}"
+  local previous
+  previous="$(git rev-parse HEAD)"
+  cmd_backup
+  info "Mengambil versi terbaru ($ref)"
+  git fetch --tags --quiet origin
+  git checkout --quiet "$ref"
+  if git symbolic-ref -q HEAD >/dev/null; then git pull --quiet --ff-only origin "$ref"; fi
+  if [ "$(git rev-parse HEAD)" = "$previous" ]; then
+    ok "Sudah versi terbaru"
+    return 0
+  fi
+  info "Mengunduh versi terbaru"
+  local old_images
+  old_images="$(dc images -q 2>/dev/null | sort -u)"
+  local updated=0
+  if [ "${SIMSCHOOL_BUILD_LOCAL:-}" != "true" ] && dc pull; then
+    updated=1
+  elif dc build; then
+    updated=1
+  fi
+  if [ "$updated" -eq 1 ] && dc up -d && wait_healthy; then
+    for image in $old_images; do docker image rm "$image" >/dev/null 2>&1 || true; done
+    ok "Update selesai: $(git describe --tags --always)"
+    return 0
+  fi
+  echo "Update gagal, mengembalikan versi sebelumnya..." >&2
+  git checkout --quiet "$previous"
+  dc pull || dc build
+  restore_file "$LAST_BACKUP"
+  if wait_healthy; then
+    fail "Update dibatalkan; aplikasi kembali ke versi sebelumnya dan data dipulihkan dari $LAST_BACKUP"
+  fi
+  fail "Rollback belum sehat. Lihat: simschool logs api"
+}
+
+cmd_domain() {
+  local new="${1:-}"
+  new=$(printf '%s' "$new" | tr '[:upper:]' '[:lower:]' | sed -E 's#^https?://##; s#/.*$##; s#\.$##')
+  [ -n "$new" ] || fail "Pemakaian: simschool domain <domain-baru>  (contoh: simschool domain sim.namasekolah.sch.id)"
+  [[ "$new" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "Format domain tidak valid: $new"
+  local old="${APP_DOMAIN:-}"
+  [ "$new" != "$old" ] || { ok "Domain sudah $new"; return 0; }
+
+  local public_ip resolved
+  public_ip=$(curl -fsS4 --max-time 10 https://api.ipify.org 2>/dev/null || true)
+  resolved=$(dig +short A "$new" 2>/dev/null | tail -n1)
+  if [ -z "$public_ip" ] || [ "$resolved" != "$public_ip" ]; then
+    echo "Domain $new mengarah ke '${resolved:-tidak ada}', sedangkan IP server ini '${public_ip:-tidak diketahui}'."
+    echo "Buat record A $new → ${public_ip:-IP server ini} di pengelola domain, tunggu beberapa menit, lalu ulangi."
+    printf 'Tetap lanjut? (y/N): '
+    read -r answer </dev/tty
+    case "$answer" in y | Y) ;; *) fail "Dibatalkan" ;; esac
+  fi
+
+  cmd_backup
+  info "Mengganti domain $old → $new"
+  printf "UPDATE schools SET custom_domain = :'new', custom_domain_verified_at = now() WHERE custom_domain = :'old';\n" |
+    dc exec -T db psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -v new="$new" -v old="$old" >/dev/null
+  sed -i "s#^APP_DOMAIN=.*#APP_DOMAIN=$new#" .env
+  APP_DOMAIN="$new"
+  if [ "${SIMSCHOOL_MODE:-}" = dokploy ] && [ -f "$ROUTE_FILE" ]; then
+    sed -i "s#Host(\`$old\`)#Host(\`$new\`)#g" "$ROUTE_FILE"
+  fi
+  info "Menerapkan domain baru ke layanan web"
+  dc up -d --force-recreate web
+  dc up -d
+  if wait_healthy; then
+    if [ -n "${WEB_PORT:-}" ]; then
+      ok "Domain diganti di aplikasi"
+      echo "Ubah juga reverse proxy server ini: $new -> http://${WEB_BIND:-127.0.0.1}:${WEB_PORT} (HTTPS wajib aktif)"
+    else
+      ok "Domain diganti. Buka https://$new (sertifikat HTTPS dibuat otomatis, tunggu sekitar 1 menit)"
+    fi
+  else
+    fail "Aplikasi belum sehat. Lihat: simschool logs api"
+  fi
+}
+
+cmd_uninstall() {
+  printf 'SIMSchool beserta seluruh datanya akan DIHAPUS dari server ini. Ketik "hapus" untuk lanjut: '
+  read -r answer </dev/tty
+  [ "$answer" = "hapus" ] || fail "Dibatalkan"
+  local final="/root/simschool-terakhir-$(date +%Y%m%d-%H%M%S).dump"
+  cmd_backup
+  cp "$LAST_BACKUP" "$final"
+  info "Menghapus SIMSchool"
+  rm -f "$ROUTE_FILE"
+  dc down -v --rmi local >/dev/null 2>&1 || true
+  rm -f /etc/cron.d/simschool-backup /usr/local/bin/simschool
+  cd /
+  rm -rf "$APP_DIR"
+  ok "SIMSchool sudah dihapus. Cadangan data terakhir: $final"
+}
+
+cmd_help() {
+  cat <<USAGE
+Pemakaian: simschool <perintah>
+
+  status              Status layanan, kesehatan, dan versi
+  logs [layanan]      Log berjalan (api, web, db, caddy)
+  backup              Backup database sekarang (otomatis tiap hari, disimpan ${KEEP_DAYS} hari)
+  restore <file>      Pulihkan database dari file backup
+  update [versi]      Backup, ambil versi terbaru, bangun ulang; kembali otomatis bila gagal
+  domain <domain>     Ganti alamat aplikasi ke domain baru (data tetap)
+  restart             Jalankan ulang semua layanan
+  uninstall           Hapus SIMSchool dari server (cadangan data terakhir disimpan di /root)
+USAGE
+}
+
+case "${1:-help}" in
+  status) cmd_status ;;
+  logs) shift; cmd_logs "$@" ;;
+  backup) cmd_backup ;;
+  restore) shift; cmd_restore "${1:-}" ;;
+  update) shift; cmd_update "${1:-}" ;;
+  domain) shift; cmd_domain "${1:-}" ;;
+  restart) dc restart ;;
+  uninstall) cmd_uninstall ;;
+  *) cmd_help ;;
+esac

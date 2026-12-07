@@ -1,0 +1,173 @@
+import { GraduationCap, Mail, ShieldCheck, Sun } from 'lucide-react';
+import type { DocArticle } from './guide-types';
+
+export const EXTRA_ARTICLES: DocArticle[] = [
+  {
+    key: 'letters',
+    group: 'services',
+    title: 'Surat Menyurat',
+    summary:
+      'Agenda surat masuk dengan lampiran & disposisi berantai, surat keluar bernomor otomatis, template isian data siswa/pegawai, serta cetak tata naskah dinas.',
+    icon: Mail,
+    badgeColor: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
+    openPath: '/letters/incoming',
+    openLabel: 'Buka Surat Menyurat',
+    concepts: [
+      'Surat keluar memakai penomoran atomik otomatis (format dapat diatur di Pengaturan surat: kode klasifikasi, nomor urut, kode sekolah, bulan romawi, tahun) sehingga tidak pernah bentrok meski dipakai banyak staf bersamaan.',
+      'Format cetak surat keluar mengikuti tata naskah dinas Permendikdasmen 2/2026 (A4, Arial 12pt, margin standar, kop surat sekolah, "Hal", tanggal tanpa nama tempat, "Yth.", dan penandatangan resmi).',
+      'Disposisi surat masuk bersifat berantai: pimpinan dapat meneruskan instruksi ke staf/wakasek tertentu beserta status tindak lanjut dan tenggatnya.',
+    ],
+    steps: [
+      {
+        title: '1. Atur Format Nomor & Kop Surat',
+        detail:
+          'Buka Surat Menyurat → Pengaturan untuk mengatur format nomor surat keluar dan kode sekolah. Pastikan Kop Surat & Penandatangan sudah diisi di Pengaturan Sistem → Kop Surat.',
+      },
+      {
+        title: '2. Catat Surat Masuk & Buat Disposisi',
+        detail:
+          'Di menu Surat Masuk, catat nomor asal, pengirim, perihal, sifat & klasifikasi keamanan, serta unggah pindaian PDF/gambar. Dari detail surat, kirim disposisi berantai ke staf terkait dan pantau status selesainya.',
+      },
+      {
+        title: '3. Buat Surat Keluar dari Template atau Bebas',
+        detail:
+          'Gunakan menu Template Surat (keterangan aktif siswa, undangan, surat tugas, dispensasi, dll.) agar data siswa/pegawai terisi otomatis. Terbitkan surat untuk mendapatkan nomor resmi dan cetak langsung dengan kop sekolah.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Nomor surat keluar tidak terisi saat masih berstatus Draf?',
+        cause:
+          'Nomor surat resmi baru diambil dari urutan atomik saat surat diterbitkan agar nomor tidak bolong jika draf dibatalkan.',
+        solution: 'Periksa isi surat, lalu klik Terbitkan untuk menetapkan nomor surat resmi.',
+      },
+      {
+        question: 'Kop surat kosong saat mencetak surat keluar?',
+        cause: 'Profil kop surat & penandatangan belum dikonfigurasi.',
+        solution:
+          'Isi data kop surat, logo, dan nama kepala sekolah di Pengaturan Sistem → Kop Surat.',
+      },
+    ],
+  },
+  {
+    key: 'safety',
+    group: 'academic',
+    title: 'Sekolah Aman',
+    summary:
+      'Kanal aduan rahasia kekerasan/perundungan dari portal siswa & guru, penanganan kolaboratif oleh tim terbatas, dan rujukan ke Pokja (Permendikdasmen 6/2026).',
+    icon: ShieldCheck,
+    badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    openPath: '/safety/reports',
+    openLabel: 'Buka Sekolah Aman',
+    concepts: [
+      'Akses modul Sekolah Aman sangat ketat: hanya pengguna dengan izin khusus (Tim Penanganan / Kepala Sekolah) yang dapat melihat isi aduan; staf biasa dan wali kelas lain tidak dapat mengakses.',
+      'Alur penanganan mengikuti Permendikdasmen 6/2026 tentang Budaya Sekolah Aman dan Nyaman: penerimaan aduan → verifikasi awal → penanganan kolaboratif di sekolah atau rujukan ke Pokja/instansi terkait → pemantauan & penutupan.',
+      'Siswa atau orang tua dapat mengirim aduan rahasia langsung dari Portal Siswa dan memantau status penanganannya secara privat.',
+    ],
+    steps: [
+      {
+        title: '1. Tetapkan Tim Penanganan Sekolah Aman',
+        detail:
+          'Di Pengaturan Sistem → Pengguna/Role, berikan izin modul Sekolah Aman hanya kepada anggota tim resmi (misal BK, Wakasek Kesiswaan, Kepala Sekolah).',
+      },
+      {
+        title: '2. Terima & Verifikasi Aduan',
+        detail:
+          'Aduan baru dari Portal Siswa atau input petugas masuk ke daftar aduan dengan status Baru. Tim memeriksa kronologi, kategori, dan tingkat urgensi.',
+      },
+      {
+        title: '3. Catat Tindak Lanjut atau Rujukan',
+        detail:
+          'Tambahkan catatan penanganan, langkah pendampingan korban/pelaku, atau tandai Rujukan ke Pokja/pihak berwenang bila kasus memerlukan penanganan eksternal. Semua aksi tercatat di log audit.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Apakah guru atau staf lain bisa melihat aduan yang masuk?',
+        cause: 'Aduan bersifat rahasia untuk melindungi pelapor dan korban.',
+        solution:
+          'Hanya akun yang secara eksplisit memiliki izin safety.report.read / safety.report.manage yang dapat membuka daftar aduan.',
+      },
+    ],
+  },
+  {
+    key: 'habits',
+    group: 'academic',
+    title: 'Jurnal 7 KAIH',
+    summary:
+      'Pengisian harian 7 Kebiasaan Anak Indonesia Hebat oleh siswa/orang tua lewat Portal Siswa, dilengkapi rekap kelas dan tanggapan wali kelas.',
+    icon: Sun,
+    badgeColor: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
+    openPath: '/habits/recap',
+    openLabel: 'Buka Jurnal 7 KAIH',
+    concepts: [
+      'Mencakup 7 Kebiasaan Anak Indonesia Hebat: bangun pagi, beribadah, berolahraga, makan sehat & bergizi, gemar belajar, bermasyarakat, dan tidur cepat.',
+      'Siswa/orang tua mengisi ceklis dan catatan harian langsung dari HP lewat Portal Siswa; wali kelas memantau rekap per kelas binaannya dan memberi komentar motivasi.',
+    ],
+    steps: [
+      {
+        title: '1. Aktifkan Modul Jurnal 7 KAIH',
+        detail:
+          'Pastikan modul Jurnal 7 KAIH aktif di Pengaturan Sistem → Modul agar menu Jurnal 7 KAIH muncul di Portal Siswa dan menu wali kelas.',
+      },
+      {
+        title: '2. Siswa/Orang Tua Mengisi Jurnal Harian',
+        detail:
+          'Dari Portal Siswa → Lainnya → Jurnal 7 KAIH, siswa mencentang kebiasaan yang dilakukan hari itu beserta catatan singkat lalu menyimpan.',
+      },
+      {
+        title: '3. Wali Kelas Memantau Rekap & Memberi Komentar',
+        detail:
+          'Buka Jurnal 7 KAIH → Rekap, pilih kelas dan rentang tanggal/bulan untuk melihat tingkat konsistensi tiap siswa serta menulis komentar pembinaan.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Menu Jurnal 7 KAIH tidak muncul di Portal Siswa?',
+        cause: 'Modul habits belum diaktifkan untuk sekolah.',
+        solution: 'Aktifkan modul Jurnal 7 KAIH di Pengaturan Sistem → Modul.',
+      },
+    ],
+  },
+  {
+    key: 'alumni',
+    group: 'public',
+    title: 'Alumni, Tracer Study & Legalisir',
+    summary:
+      'Data lulusan per tahun & jurusan, tracer study keterserapan (BMW) lewat portal alumni, serta permohonan legalisir ijazah & SKL.',
+    icon: GraduationCap,
+    badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+    openPath: '/alumni/graduates',
+    openLabel: 'Buka Modul Alumni',
+    concepts: [
+      'Data lulusan terisi otomatis dari siswa berstatus Lulus (hasil proses Kelulusan di Data Sekolah → Kenaikan Kelas); tahun lulus diambil dari tahun ajaran penempatan terakhirnya.',
+      'Akun Portal Siswa milik alumni tetap bisa login bila modul Alumni aktif, namun menunya otomatis dibatasi khusus untuk Tracer Study, Permohonan Legalisir/SKL, dan Profil.',
+      'Rekap Tracer Study menghitung keterserapan lulusan (Bekerja, Melanjutkan Studi, Wirausaha / BMW) per tahun lulus dan jurusan.',
+    ],
+    steps: [
+      {
+        title: '1. Kelola Data Lulusan & Ekspor Excel',
+        detail:
+          'Buka Alumni → Data Lulusan, filter berdasarkan tahun lulus, jurusan, atau pencarian nama/NISN, lalu unduh Excel bila diperlukan untuk pelaporan sekolah.',
+      },
+      {
+        title: '2. Pantau Tracer Study (BMW)',
+        detail:
+          'Alumni login ke Portal → Tracer Study untuk mengisi kegiatan saat ini (bekerja/kuliah/wirausaha/mencari kerja), tempat/instansi, kesesuaian jurusan, dan kontak. Sekolah memantau rekap persentasenya di menu Tracer Study.',
+      },
+      {
+        title: '3. Proses Permohonan Legalisir & SKL',
+        detail:
+          'Alumni mengajukan permohonan legalisir atau surat keterangan lulus (jumlah lembar & keperluan) lewat portal dan mendapat nomor permohonan otomatis (ALM-tahun-urut). Staf TU memproses status (Diproses/Siap Diambil/Selesai/Ditolak) beserta catatan.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Alumni tidak bisa login ke portal setelah diluluskan?',
+        cause: 'Modul Alumni belum diaktifkan atau akun portal siswa belum pernah diaktifkan.',
+        solution:
+          'Pastikan modul Alumni aktif di Pengaturan Sistem → Modul dan akun portal siswa dalam status aktif.',
+      },
+    ],
+  },
+];

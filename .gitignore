@@ -1,0 +1,21 @@
+node_modules
+dist
+build
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+playwright-report
+test-results
+.vite
+
+# API generated Prisma client
+apps/api/src/generated/
+*.tsbuildinfo
+apps/web/e2e/.auth
+storage/
+
+/backups/
+/.installed

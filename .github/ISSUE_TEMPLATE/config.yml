@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Laporkan Celah Keamanan (Privat)
+    url: https://github.com/bozid95/simschool-id/security/advisories/new
+    about: Jangan laporkan kerentanan keamanan di Issue publik. Gunakan jalur privat ini.
