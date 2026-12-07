@@ -12,7 +12,7 @@ import {
   Server,
   Smartphone,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 
 import { moduleInfo } from '@/config/module-info';
@@ -75,10 +75,34 @@ const PLANS = [
   },
 ];
 
+function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 64;
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight);
+  window.scrollTo({ top, behavior });
+}
+
 export function Component() {
   useEffect(() => {
     applySchoolFavicon(null);
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash) {
+      window.requestAnimationFrame(() => scrollToSection(hash, 'smooth'));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }, []);
+
+  const handleAnchorClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    scrollToSection(id, 'smooth');
+    window.history.replaceState(null, '', `#${id}`);
+  };
+
+  const handleBrandClick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   usePageSeo({
     title: SEO_TITLE,
@@ -117,6 +141,7 @@ export function Component() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-4">
           <Link
             to="/"
+            onClick={handleBrandClick}
             className="flex shrink-0 items-center gap-2 sm:gap-2.5"
             aria-label="SIMSchool — beranda"
           >
@@ -143,6 +168,7 @@ export function Component() {
             </a>
             <a
               href="#mulai"
+              onClick={(e) => handleAnchorClick(e, 'mulai')}
               className="inline-flex h-9 items-center rounded-full bg-[#172554] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:h-10 sm:px-5"
             >
               Mulai
@@ -189,6 +215,7 @@ export function Component() {
               <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start">
                 <a
                   href="#modul"
+                  onClick={(e) => handleAnchorClick(e, 'modul')}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#172554] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:h-12 sm:w-auto"
                 >
                   Lihat semua modul
@@ -196,6 +223,7 @@ export function Component() {
                 </a>
                 <a
                   href="#mulai"
+                  onClick={(e) => handleAnchorClick(e, 'mulai')}
                   className="inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors hover:bg-slate-50 sm:h-12 sm:w-auto"
                 >
                   Cara memakai

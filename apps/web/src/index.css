@@ -135,7 +135,8 @@
   }
   html {
     @apply font-sans;
-    scroll-padding-top: 5rem;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
   }
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {

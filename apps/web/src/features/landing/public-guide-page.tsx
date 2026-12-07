@@ -22,6 +22,10 @@ export function Component() {
     applySchoolFavicon(null);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeKey]);
+
   usePageSeo({
     title: activeArticle
       ? `${activeArticle.title} — Panduan SIMSchool`
