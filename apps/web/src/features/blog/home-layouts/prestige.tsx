@@ -61,10 +61,10 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           <>
             <CoverImage
               src={website.heroImageUrl}
-              alt=""
+              alt={school.name}
               eager
               className="absolute inset-0 bg-transparent"
-              imgClassName="opacity-40"
+              imgClassName="opacity-45"
             />
             <div
               aria-hidden="true"
@@ -135,16 +135,18 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         {hasPrincipal(data) && (
           <section id="sambutan" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20">
             <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
-              <div className="relative mx-auto md:col-span-5">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 border border-sidebar-primary/60"
-                />
-                <PrincipalPhoto
-                  url={website.principalPhotoUrl}
-                  name={website.principalName || leader}
-                  className="relative aspect-3/4 w-64 sm:w-72"
-                />
+              <div className="mx-auto p-3 md:col-span-5">
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-2.5 border border-sidebar-primary/60"
+                  />
+                  <PrincipalPhoto
+                    url={website.principalPhotoUrl}
+                    name={website.principalName || leader}
+                    className="relative aspect-3/4 w-60 sm:w-72"
+                  />
+                </div>
               </div>
               <div className="flex flex-col gap-5 md:col-span-7">
                 <div className="text-xs tracking-[0.3em] text-sidebar-primary uppercase">
@@ -156,7 +158,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 {website.principalMessage && (
                   <Paragraphs
                     text={website.principalMessage}
-                    className="font-serif text-lg leading-relaxed text-slate-600 first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-6xl first-letter:leading-none first-letter:text-sidebar-primary"
+                    className="font-serif text-lg leading-relaxed text-slate-600"
                   />
                 )}
               </div>
@@ -204,7 +206,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                     src={major.imageUrl}
                     alt={major.name}
                     className="aspect-4/3"
-                    imgClassName="grayscale-[40%] transition duration-500 group-hover:grayscale-0"
+                    imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                     fallback={
                       <div className="flex size-full items-center justify-center bg-slate-900">
                         <span className="font-serif text-3xl text-sidebar-primary">
@@ -251,7 +253,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           </section>
         )}
 
-        <section className="mx-auto w-full max-w-6xl px-4 py-20">
+        <section id="berita" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20">
           <Heading kicker="Warta" title="Berita & Kegiatan" />
           {latestPosts.length === 0 ? (
             <p className="mt-10 text-center text-sm text-slate-500">

@@ -9,6 +9,17 @@ import type { ShellContext } from './shell-types';
 export function MadrasahHeader({ ctx }: { ctx: ShellContext }) {
   return (
     <>
+      <div className="hidden border-b border-white/10 bg-sidebar/95 text-xs text-white/80 lg:block">
+        <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4">
+          <span className="font-medium tracking-wide">
+            Madrasah di Bawah Naungan Kementerian Agama Republik Indonesia
+          </span>
+          <div className="flex items-center gap-4">
+            {ctx.website?.phone && <span>{ctx.website.phone}</span>}
+            {ctx.website?.email && <span>{ctx.website.email}</span>}
+          </div>
+        </div>
+      </div>
       <div className="sticky top-0 z-30 overflow-hidden bg-sidebar text-white lg:static">
         <IslamicPattern className="text-white/[0.06]" />
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:justify-center lg:gap-2 lg:py-6">

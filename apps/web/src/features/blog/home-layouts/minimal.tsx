@@ -11,6 +11,7 @@ import {
   hasVisionMission,
   postHref,
   ppdbHref,
+  STAT_COLS,
   type HomeLayoutProps,
 } from './utils';
 
@@ -64,7 +65,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         {website.heroImageUrl && (
           <CoverImage
             src={website.heroImageUrl}
-            alt=""
+            alt={school.name}
             eager
             className="mt-12 aspect-21/9 rounded-sm"
           />
@@ -73,7 +74,9 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
       {statItems.length > 0 && (
         <section aria-label={`Data ${terms.unit.toLowerCase()}`} className="mx-auto max-w-5xl px-4">
-          <dl className="grid grid-cols-2 border-y border-foreground/10 md:grid-cols-4">
+          <dl
+            className={`grid grid-cols-2 border-y border-foreground/10 ${STAT_COLS[statItems.length]}`}
+          >
             {statItems.map((item) => (
               <div key={item.key} className="flex flex-col-reverse gap-1 py-6 pr-4">
                 <dt className="text-xs text-muted-foreground">{item.label}</dt>
@@ -97,7 +100,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               <PrincipalPhoto
                 url={website.principalPhotoUrl}
                 name={website.principalName || leader}
-                className="mt-6 aspect-square w-40 rounded-full grayscale"
+                className="mt-6 aspect-square w-40 rounded-full"
               />
               <div className="mt-4 text-sm font-medium">{website.principalName || leader}</div>
               <div className="text-xs text-muted-foreground">{leader}</div>
@@ -186,7 +189,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </section>
         )}
 
-        <section className="py-16 md:py-24">
+        <section id="berita" className="scroll-mt-24 py-16 md:py-24">
           <div className="flex items-end justify-between gap-4">
             <Label index={next()}>Berita</Label>
             <Link

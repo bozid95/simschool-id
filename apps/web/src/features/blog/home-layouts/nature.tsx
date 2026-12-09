@@ -16,12 +16,6 @@ import {
   type HomeLayoutProps,
 } from './utils';
 
-const BLOBS = [
-  'rounded-[60%_40%_55%_45%/50%_60%_40%_50%]',
-  'rounded-[45%_55%_40%_60%/55%_45%_60%_40%]',
-  'rounded-[50%_50%_60%_40%/40%_55%_45%_60%]',
-];
-
 const NATURE_ICONS = [Leaf, Sprout, TreePine];
 
 function Heading({ kicker, title }: { kicker: string; title: string }) {
@@ -46,27 +40,46 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <div className="bg-[#f6f4ec] text-emerald-950">
-      <section id="beranda" className="mx-auto max-w-6xl px-4 pt-10 pb-14 md:pt-16">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-6">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-800/10 px-4 py-1.5 text-sm font-medium text-emerald-800">
-              <Sprout className="size-4" aria-hidden="true" />
+      <section
+        id="beranda"
+        className="relative flex min-h-[500px] items-end overflow-hidden bg-emerald-950 md:min-h-[580px]"
+      >
+        {website.heroImageUrl && (
+          <img
+            src={website.heroImageUrl}
+            alt={school.name}
+            loading="eager"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          className={
+            website.heroImageUrl
+              ? 'absolute inset-0 bg-linear-to-t from-emerald-950/60 via-transparent to-emerald-950/20'
+              : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
+          }
+        />
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 pb-8 md:pb-12">
+          <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-6 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-9">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-800/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase">
+              <Sprout className="size-3.5" aria-hidden="true" />
               {website.tagline || school.name}
             </span>
-            <h1 className="text-[clamp(2rem,7vw,3.75rem)] leading-[1.05] font-bold tracking-tight text-balance">
+            <h1 className="mt-4 text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
-              <p className="max-w-lg text-lg leading-relaxed text-emerald-950/70">
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-emerald-950/75 sm:text-lg">
                 {website.heroSubtitle}
               </p>
             )}
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {data.ppdbOpen && (
                 <Button
                   asChild
                   size="lg"
-                  className="h-12 rounded-full bg-emerald-800 px-6 text-white hover:bg-emerald-900"
+                  className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
                 >
                   <Link to={ppdbHref(school.slug)}>
                     <GraduationCap className="size-4" aria-hidden="true" />
@@ -78,7 +91,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-full border-emerald-800/30 bg-transparent px-6 text-emerald-900 hover:bg-emerald-800/10"
+                className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
               >
                 <Link to={blogHref(school.slug)}>
                   Berita {terms.unit}
@@ -87,39 +100,25 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               </Button>
             </div>
           </div>
-          <div className="relative lg:col-span-6">
-            <div
-              aria-hidden="true"
-              className={`absolute inset-6 -rotate-6 bg-emerald-300/50 ${BLOBS[1]}`}
-            />
-            <CoverImage
-              src={website.heroImageUrl}
-              alt=""
-              eager
-              className={`relative aspect-square w-full ${BLOBS[0]}`}
-              fallback={
-                <div className="flex size-full items-center justify-center bg-emerald-800">
-                  <TreePine className="size-20 text-emerald-200" aria-hidden="true" />
-                </div>
-              }
-            />
-          </div>
         </div>
       </section>
 
       {statItems.length > 0 && (
-        <section aria-label={`Data ${terms.unit.toLowerCase()}`} className="mx-auto max-w-6xl px-4">
-          <dl className="flex flex-wrap justify-center gap-3 rounded-[2rem] bg-emerald-900 p-3 text-white sm:justify-between">
+        <section
+          aria-label={`Data ${terms.unit.toLowerCase()}`}
+          className="border-y border-emerald-900/10 bg-emerald-900 text-white"
+        >
+          <dl className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4 sm:justify-between">
             {statItems.map((item, idx) => {
               const Icon = NATURE_ICONS[idx % NATURE_ICONS.length];
               return (
                 <div
                   key={item.key}
-                  className="flex min-w-36 flex-1 items-center gap-3 rounded-3xl bg-white/5 px-5 py-4"
+                  className="flex min-w-36 flex-1 items-center gap-3 rounded-xl bg-white/5 px-5 py-3"
                 >
-                  <Icon className="size-6 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <Icon className="size-5 shrink-0 text-emerald-300" aria-hidden="true" />
                   <div className="flex flex-col-reverse">
-                    <dt className="text-xs text-emerald-100/70">{item.label}</dt>
+                    <dt className="text-xs text-emerald-100/75">{item.label}</dt>
                     <dd className="text-2xl font-bold tabular-nums">{formatNumber(item.value)}</dd>
                   </div>
                 </div>
@@ -130,42 +129,15 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       )}
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-16 md:gap-24">
-        {hasPrincipal(data) && (
-          <section id="sambutan" className="scroll-mt-24">
-            <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
-              <div className="mx-auto md:col-span-5">
-                <PrincipalPhoto
-                  url={website.principalPhotoUrl}
-                  name={website.principalName || leader}
-                  className={`aspect-square w-64 border-8 border-white shadow-lg sm:w-72 ${BLOBS[2]}`}
-                />
-              </div>
-              <div className="flex flex-col gap-5 md:col-span-7">
-                <Heading kicker={`Sambutan ${leader}`} title={`Selamat datang di ${school.name}`} />
-                {website.principalMessage && (
-                  <Paragraphs
-                    text={website.principalMessage}
-                    className="leading-relaxed text-emerald-950/75"
-                  />
-                )}
-                <div className="border-l-4 border-emerald-600 pl-4">
-                  <div className="font-semibold">{website.principalName || leader}</div>
-                  <div className="text-sm text-emerald-950/60">{leader}</div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
         {hasVisionMission(data) && (
           <section
             id="visi-misi"
-            className="scroll-mt-24 rounded-[2.5rem] bg-white p-6 shadow-sm sm:p-12"
+            className="scroll-mt-24 rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-sm sm:p-10"
           >
             <Heading kicker="Akar & Tujuan" title={`Visi & Misi ${terms.unit}`} />
             <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
               {website.vision && (
-                <div className="flex flex-col gap-3 rounded-[2rem] bg-emerald-50 p-6 sm:p-8">
+                <div className="flex flex-col gap-3 rounded-xl bg-emerald-50 p-6 sm:p-8">
                   <Sprout className="size-8 text-emerald-600" aria-hidden="true" />
                   <div className="text-sm font-semibold text-emerald-700">Visi</div>
                   <p className="text-xl leading-relaxed font-medium text-pretty">
@@ -189,37 +161,6 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </section>
         )}
 
-        {majors.length > 0 && (
-          <section id="program" className="flex scroll-mt-24 flex-col gap-8">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <Heading kicker={`${majors.length} pilihan`} title={terms.program} />
-              <p className="max-w-md text-emerald-950/65">{terms.programDescription}</p>
-            </div>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {majors.map((major, idx) => (
-                <article key={major.code} className="flex flex-col items-center gap-4 text-center">
-                  <CoverImage
-                    src={major.imageUrl}
-                    alt={major.name}
-                    className={`aspect-square w-52 ${BLOBS[idx % BLOBS.length]}`}
-                    fallback={
-                      <div className="flex size-full items-center justify-center bg-emerald-200">
-                        <span className="text-2xl font-bold text-emerald-800">{major.code}</span>
-                      </div>
-                    }
-                  />
-                  <h3 className="text-lg font-bold">{major.name}</h3>
-                  {major.summary && (
-                    <p className="line-clamp-3 text-sm leading-relaxed text-emerald-950/65">
-                      {major.summary}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
         {highlights.length > 0 && (
           <section className="flex flex-col gap-8">
             <Heading kicker="Keunggulan" title="Tumbuh bersama alam & karakter" />
@@ -229,7 +170,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 return (
                   <div
                     key={`${h.title}-${idx}`}
-                    className="flex flex-col gap-3 rounded-[2rem] border border-emerald-900/10 bg-white p-6"
+                    className="flex flex-col gap-3 rounded-2xl border border-emerald-900/10 bg-white p-6"
                   >
                     <Icon className="size-7 text-emerald-600" aria-hidden="true" />
                     <h3 className="font-bold">{h.title}</h3>
@@ -243,7 +184,46 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </section>
         )}
 
-        <section className="flex flex-col gap-8">
+        {majors.length > 0 && (
+          <section id="program" className="flex scroll-mt-24 flex-col gap-8">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <Heading kicker={`${majors.length} pilihan`} title={terms.program} />
+              <p className="max-w-md text-emerald-950/65">{terms.programDescription}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {majors.map((major) => (
+                <article
+                  key={major.code}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-sm"
+                >
+                  <CoverImage
+                    src={major.imageUrl}
+                    alt={major.name}
+                    className="aspect-16/10 w-full"
+                    fallback={
+                      <div className="flex size-full items-center justify-center bg-emerald-100">
+                        <span className="text-2xl font-bold text-emerald-800">{major.code}</span>
+                      </div>
+                    }
+                  />
+                  <div className="flex flex-col gap-1.5 p-5">
+                    <span className="w-fit rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                      {major.code}
+                    </span>
+                    <h3 className="text-lg font-bold">{major.name}</h3>
+                    {major.summary && (
+                      <p className="line-clamp-3 text-sm leading-relaxed text-emerald-950/65">
+                        {major.summary}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="berita" className="scroll-mt-24 flex flex-col gap-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <Heading kicker="Kabar Terbaru" title="Berita & Kegiatan" />
             <Link
@@ -255,7 +235,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </Link>
           </div>
           {latestPosts.length === 0 ? (
-            <p className="rounded-[2rem] border border-dashed border-emerald-900/20 py-12 text-center text-sm text-emerald-950/60">
+            <p className="rounded-2xl border border-dashed border-emerald-900/20 py-12 text-center text-sm text-emerald-950/60">
               Belum ada berita yang dipublikasikan.
             </p>
           ) : (
@@ -263,12 +243,12 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               {latestPosts.slice(0, 4).map((post) => (
                 <article
                   key={post.id}
-                  className="group flex gap-4 rounded-[2rem] bg-white p-3 shadow-sm"
+                  className="group flex gap-4 rounded-2xl border border-emerald-900/10 bg-white p-3 shadow-sm"
                 >
                   <CoverImage
                     src={post.coverImageUrl}
                     alt=""
-                    className="aspect-square w-28 shrink-0 rounded-3xl sm:w-36"
+                    className="aspect-square w-28 shrink-0 rounded-xl sm:w-36"
                     imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                   />
                   <div className="flex min-w-0 flex-col justify-center gap-1.5 py-2 pr-2">
@@ -288,13 +268,36 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           )}
         </section>
 
+        {hasPrincipal(data) && (
+          <section id="sambutan" className="scroll-mt-24">
+            <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
+              <div className="mx-auto md:col-span-5">
+                <PrincipalPhoto
+                  url={website.principalPhotoUrl}
+                  name={website.principalName || leader}
+                  className="aspect-3/4 w-60 rounded-2xl border-4 border-white shadow-lg sm:w-64"
+                />
+              </div>
+              <div className="flex flex-col gap-5 md:col-span-7">
+                <Heading kicker={`Sambutan ${leader}`} title={`Selamat datang di ${school.name}`} />
+                {website.principalMessage && (
+                  <Paragraphs
+                    text={website.principalMessage}
+                    className="leading-relaxed text-emerald-950/75"
+                  />
+                )}
+                <div className="border-l-4 border-emerald-600 pl-4">
+                  <div className="font-semibold">{website.principalName || leader}</div>
+                  <div className="text-sm text-emerald-950/60">{leader}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {data.ppdbOpen && (
-          <section className="relative overflow-hidden rounded-[2.5rem] bg-emerald-700 px-6 py-12 text-white sm:px-12">
-            <Leaf
-              className="absolute -right-6 -bottom-6 size-48 rotate-12 text-white/10"
-              aria-hidden="true"
-            />
-            <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+          <section className="rounded-2xl bg-emerald-800 px-6 py-12 text-white sm:px-12">
+            <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
                 <h2 className="text-2xl font-bold sm:text-3xl">
                   SPMB {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah

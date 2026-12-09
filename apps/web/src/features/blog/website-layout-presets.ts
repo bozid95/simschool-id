@@ -31,9 +31,9 @@ export const LAYOUT_PRESET_OPTIONS: {
   },
   {
     id: 'madrasah',
-    name: 'Madrasah Islami',
+    name: 'Madrasah & Kemenag',
     description:
-      'Teduh & elegan: ornamen geometri Islami, bingkai kubah, huruf serif. Cocok untuk madrasah (RA sampai MA/MAK) dan sekolah Islam di semua jenjang.',
+      'Resmi & teduh ala portal madrasah Kemenag (MAN IC / MTsN / MIN): top bar instansi, bingkai aksen emas, tipografi serif berwibawa.',
   },
   {
     id: 'minimal',
@@ -61,8 +61,8 @@ export const LAYOUT_PRESET_OPTIONS: {
   },
   {
     id: 'gradient',
-    name: 'Gradien Dinamis',
+    name: 'Kampus Modern',
     description:
-      'Gradien warna sekolah, kartu kaca, angka besar. Modern & enerjik, cocok untuk sekolah yang aktif di media sosial.',
+      'Tegas & akademis ala portal kampus unggulan (ITB/UI/UGM): hero fotografi formal, bilah statistik menempel, berita utama & daftar pengumuman.',
   },
 ];

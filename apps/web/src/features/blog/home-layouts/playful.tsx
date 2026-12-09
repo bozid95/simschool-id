@@ -1,9 +1,8 @@
-import { ArrowRight, GraduationCap, Heart, Newspaper, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, GraduationCap, Newspaper, Star } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
-import { WaveTop } from '../site-shell-themes';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -49,37 +48,42 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const leader = leaderTitle(website, terms);
 
   return (
-    <div className="bg-[#fffaf0]">
-      <section id="beranda" className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -top-16 -left-16 size-56 rounded-full bg-sky-200/70"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute top-24 -right-10 size-40 rounded-full bg-rose-200/70"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute bottom-10 left-1/3 size-24 rounded-full bg-amber-200/80"
-        />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
-          <div className="flex flex-col gap-5">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-primary shadow-sm">
-              <Sparkles className="size-4 text-amber-500" aria-hidden="true" />
+    <div className="bg-[#fffcf7]">
+      <section id="beranda" className="relative">
+        <div className="relative h-64 w-full overflow-hidden bg-primary sm:h-80 md:h-[400px]">
+          {website.heroImageUrl ? (
+            <img
+              src={website.heroImageUrl}
+              alt={school.name}
+              loading="eager"
+              className="size-full object-cover"
+            />
+          ) : (
+            <div className="size-full bg-linear-to-r from-sky-600 via-primary to-amber-500" />
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-slate-950/50 via-transparent to-transparent"
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto -mt-20 max-w-4xl px-4 sm:-mt-24">
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-white px-6 py-8 text-center shadow-xl sm:px-10 sm:py-10">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold tracking-wide text-amber-800 uppercase">
+              <Star className="size-3.5 fill-current" aria-hidden="true" />
               {website.tagline || school.name}
             </span>
-            <h1 className="text-[clamp(2rem,7vw,3.5rem)] leading-[1.08] font-extrabold tracking-tight text-balance text-slate-800">
+            <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-slate-900">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
-              <p className="max-w-lg text-lg leading-relaxed text-slate-600">
+              <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 {website.heroSubtitle}
               </p>
             )}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row sm:flex-wrap">
               {data.ppdbOpen && (
-                <Button asChild size="lg" className="h-12 rounded-2xl px-6 text-base font-bold">
+                <Button asChild size="lg" className="h-12 rounded-xl px-7 text-base font-bold">
                   <Link to={ppdbHref(school.slug)}>
                     <GraduationCap className="size-5" aria-hidden="true" />
                     Daftar Sekarang
@@ -90,7 +94,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-2xl border-2 bg-white px-6 text-base font-bold"
+                className="h-12 rounded-xl border-slate-300 bg-white px-7 text-base font-bold text-slate-800 hover:bg-slate-50"
               >
                 <Link to={blogHref(school.slug)}>
                   <Newspaper className="size-5" aria-hidden="true" />
@@ -99,33 +103,19 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               </Button>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-md">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2.5rem] bg-amber-300"
-            />
-            <CoverImage
-              src={website.heroImageUrl}
-              alt=""
-              eager
-              className="relative aspect-square rounded-[2.5rem] border-4 border-white shadow-xl"
-              fallback={
-                <div className="flex size-full items-center justify-center bg-sky-200">
-                  <Heart className="size-16 fill-rose-300 text-rose-400" aria-hidden="true" />
-                </div>
-              }
-            />
-          </div>
         </div>
       </section>
 
       {statItems.length > 0 && (
-        <section aria-label={`Data ${terms.unit.toLowerCase()}`} className="mx-auto max-w-6xl px-4">
+        <section
+          aria-label={`Data ${terms.unit.toLowerCase()}`}
+          className="mx-auto mt-8 max-w-6xl px-4"
+        >
           <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
             {statItems.map((item, idx) => (
               <div
                 key={item.key}
-                className={`flex flex-col-reverse items-center gap-1 rounded-3xl px-4 py-5 text-center ${tint(idx).card}`}
+                className={`flex flex-col-reverse items-center gap-1 rounded-2xl px-4 py-5 text-center ${tint(idx).card}`}
               >
                 <dt className={`text-sm font-bold ${tint(idx).ink}`}>{item.label}</dt>
                 <dd className="text-3xl font-extrabold text-slate-800 tabular-nums">
@@ -138,68 +128,30 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       )}
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 py-14 md:gap-20">
-        {hasPrincipal(data) && (
-          <section
-            id="sambutan"
-            className="scroll-mt-24 rounded-[2.5rem] bg-white p-6 shadow-sm sm:p-10"
-          >
-            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-3">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <PrincipalPhoto
-                  url={website.principalPhotoUrl}
-                  name={website.principalName || leader}
-                  className="size-44 rounded-full border-8 border-sky-100"
-                />
-                <div>
-                  <div className="font-extrabold text-slate-800">
-                    {website.principalName || leader}
-                  </div>
-                  <div className="text-sm text-slate-500">{leader}</div>
-                </div>
-              </div>
-              <div className="flex flex-col gap-4 md:col-span-2">
-                <Heading kicker={`Sambutan ${leader}`} title={`Halo, selamat datang!`} />
-                {website.principalMessage && (
-                  <Paragraphs
-                    text={website.principalMessage}
-                    className="text-base leading-relaxed text-slate-600"
-                  />
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {hasVisionMission(data) && (
-          <section id="visi-misi" className="flex scroll-mt-24 flex-col gap-8">
-            <Heading kicker="Cita-cita Kami" title={`Visi & Misi ${terms.unit}`} center />
-            {website.vision && (
-              <div className="mx-auto max-w-3xl rounded-[2rem] bg-primary px-6 py-8 text-center text-white sm:px-10">
-                <div className="text-sm font-extrabold text-amber-300">Visi</div>
-                <p className="mt-2 text-xl leading-relaxed font-bold text-pretty sm:text-2xl">
-                  {website.vision}
-                </p>
-              </div>
-            )}
-            {website.missions.length > 0 && (
-              <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {website.missions.map((m, idx) => (
-                  <li
-                    key={idx}
-                    className={`flex items-start gap-4 rounded-3xl p-5 ${tint(idx).card}`}
+        {highlights.length > 0 && (
+          <section className="flex flex-col gap-8">
+            <Heading kicker="Keunggulan" title={`Kenapa ${school.name}?`} center />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {highlights.map((h, idx) => {
+                const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+                return (
+                  <div
+                    key={`${h.title}-${idx}`}
+                    className={`flex flex-col gap-3 rounded-2xl p-6 ${tint(idx).card}`}
                   >
-                    <span
-                      className={`flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white ${tint(idx).solid}`}
+                    <div
+                      className={`flex size-12 items-center justify-center rounded-2xl text-white ${tint(idx).solid}`}
                     >
-                      {idx + 1}
-                    </span>
-                    <span className="min-w-0 pt-1.5 leading-relaxed wrap-break-word text-slate-700">
-                      {m}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
+                      <Icon className="size-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-base font-extrabold text-slate-800">{h.title}</h3>
+                    {h.description && (
+                      <p className="text-sm leading-relaxed text-slate-600">{h.description}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </section>
         )}
 
@@ -213,7 +165,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               {majors.map((major, idx) => (
                 <article
                   key={major.code}
-                  className="overflow-hidden rounded-[2rem] bg-white shadow-sm transition-transform motion-safe:hover:-translate-y-1"
+                  className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-transform motion-safe:hover:-translate-y-1"
                 >
                   <CoverImage
                     src={major.imageUrl}
@@ -243,41 +195,42 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </section>
         )}
 
-        {highlights.length > 0 && (
-          <section className="flex flex-col gap-8">
-            <Heading kicker="Keunggulan" title={`Kenapa ${school.name}?`} center />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {highlights.map((h, idx) => {
-                const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-                return (
-                  <div
-                    key={`${h.title}-${idx}`}
-                    className={`flex flex-col gap-3 rounded-[2rem] p-6 ${tint(idx).card}`}
-                  >
-                    <div
-                      className={`flex size-12 items-center justify-center rounded-2xl text-white ${tint(idx).solid}`}
-                    >
-                      <Icon className="size-6" aria-hidden="true" />
-                    </div>
-                    <h3 className="text-base font-extrabold text-slate-800">{h.title}</h3>
-                    {h.description && (
-                      <p className="text-sm leading-relaxed text-slate-600">{h.description}</p>
-                    )}
+        {hasPrincipal(data) && (
+          <section
+            id="sambutan"
+            className="scroll-mt-24 rounded-2xl border border-amber-200/60 bg-white p-6 shadow-sm sm:p-10"
+          >
+            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-3">
+              <div className="flex flex-col items-center gap-3 text-center">
+                <PrincipalPhoto
+                  url={website.principalPhotoUrl}
+                  name={website.principalName || leader}
+                  className="size-44 rounded-full border-4 border-sky-100"
+                />
+                <div>
+                  <div className="font-extrabold text-slate-800">
+                    {website.principalName || leader}
                   </div>
-                );
-              })}
+                  <div className="text-sm text-slate-500">{leader}</div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4 md:col-span-2">
+                <Heading kicker={`Sambutan ${leader}`} title={`Selamat datang di ${school.name}`} />
+                {website.principalMessage && (
+                  <Paragraphs
+                    text={website.principalMessage}
+                    className="text-base leading-relaxed text-slate-600"
+                  />
+                )}
+              </div>
             </div>
           </section>
         )}
 
-        <section className="flex flex-col gap-8">
+        <section id="berita" className="scroll-mt-24 flex flex-col gap-8">
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
             <Heading kicker="Kabar Terbaru" title="Cerita & Kegiatan" />
-            <Button
-              asChild
-              variant="outline"
-              className="h-11 rounded-2xl border-2 bg-white font-bold"
-            >
+            <Button asChild variant="outline" className="h-11 rounded-xl border bg-white font-bold">
               <Link to={blogHref(school.slug)}>
                 Lihat semua
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -285,7 +238,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </Button>
           </div>
           {latestPosts.length === 0 ? (
-            <p className="rounded-[2rem] border-2 border-dashed border-amber-300 py-12 text-center text-sm text-slate-500">
+            <p className="rounded-2xl border border-dashed border-amber-300 py-12 text-center text-sm text-slate-500">
               Belum ada berita yang dipublikasikan.
             </p>
           ) : (
@@ -293,7 +246,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               {latestPosts.slice(0, 6).map((post, idx) => (
                 <article
                   key={post.id}
-                  className="group overflow-hidden rounded-[2rem] bg-white shadow-sm"
+                  className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
                 >
                   <CoverImage
                     src={post.coverImageUrl}
@@ -317,20 +270,58 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </div>
           )}
         </section>
+
+        {hasVisionMission(data) && (
+          <section id="visi-misi" className="flex scroll-mt-24 flex-col gap-8">
+            <Heading kicker="Cita-cita Kami" title={`Visi & Misi ${terms.unit}`} center />
+            {website.vision && (
+              <div className="mx-auto max-w-3xl rounded-2xl bg-primary px-6 py-8 text-center text-white sm:px-10">
+                <div className="text-sm font-extrabold text-amber-300">Visi</div>
+                <p className="mt-2 text-xl leading-relaxed font-bold text-pretty sm:text-2xl">
+                  {website.vision}
+                </p>
+              </div>
+            )}
+            {website.missions.length > 0 && (
+              <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {website.missions.map((m, idx) => (
+                  <li
+                    key={idx}
+                    className={`flex items-start gap-4 rounded-2xl p-5 ${tint(idx).card}`}
+                  >
+                    <span
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white ${tint(idx).solid}`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="min-w-0 pt-1.5 leading-relaxed wrap-break-word text-slate-700">
+                      {m}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
       </main>
 
       {data.ppdbOpen && (
-        <section>
-          <WaveTop className="text-amber-300" />
-          <div className="bg-amber-300 px-4 pb-14 text-center">
-            <h2 className="mx-auto max-w-2xl text-2xl font-extrabold text-slate-800 sm:text-3xl">
-              Yuk, bergabung! SPMB{' '}
-              {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} sudah dibuka
-            </h2>
-            <p className="mt-2 text-slate-700">
-              Daftar online dengan mudah, unggah berkas, dan pantau hasil seleksi.
-            </p>
-            <Button asChild size="lg" className="mt-6 h-12 rounded-2xl px-8 text-base font-bold">
+        <section className="mx-auto mb-16 w-full max-w-6xl px-4">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10 md:flex-row md:items-center">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-extrabold sm:text-3xl">
+                Penerimaan Murid Baru{' '}
+                {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} Telah Dibuka
+              </h2>
+              <p className="mt-2 text-primary-foreground/85">
+                Daftar online dengan mudah, unggah berkas, dan pantau hasil seleksi dari rumah.
+              </p>
+            </div>
+            <Button
+              asChild
+              size="lg"
+              className="h-12 shrink-0 rounded-xl bg-white px-7 text-base font-bold text-primary hover:bg-white/90"
+            >
               <Link to={ppdbHref(school.slug)}>
                 Daftar Sekarang
                 <ArrowRight className="size-5" aria-hidden="true" />

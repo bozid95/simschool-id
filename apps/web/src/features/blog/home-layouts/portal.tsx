@@ -32,7 +32,8 @@ function Rubric({ title, action }: { title: string; action?: ReactNode }) {
 export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const { school, website, majors, latestPosts, categories } = data;
   const [lead, ...rest] = latestPosts;
-  const secondary = rest.slice(0, 3);
+  const recentList = rest.slice(0, 4);
+  const secondary = rest.slice(4, 7);
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
@@ -90,8 +91,122 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         )}
       </section>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="flex flex-col gap-12 lg:col-span-8">
+      <section
+        id="berita"
+        aria-labelledby="judul-berita"
+        className="scroll-mt-24 flex flex-col gap-6"
+      >
+        <div className="flex items-end justify-between gap-3 border-b-2 border-foreground pb-1.5">
+          <h2 id="judul-berita" className="font-serif text-xl font-black tracking-tight uppercase">
+            Berita Utama
+          </h2>
+          <Link
+            to={blogHref(school.slug)}
+            className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-primary uppercase hover:underline"
+          >
+            Arsip berita
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {lead ? (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <article className="group lg:col-span-8">
+              <Link to={postHref(school.slug, lead.slug)} className="flex flex-col gap-3">
+                <CoverImage
+                  src={lead.coverImageUrl}
+                  alt={lead.title}
+                  className="aspect-video"
+                  imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
+                />
+                <PostMeta post={lead} className="tracking-wide text-primary uppercase" />
+                <h3 className="font-serif text-2xl leading-tight font-black text-balance group-hover:underline sm:text-3xl">
+                  {lead.title}
+                </h3>
+                {lead.excerpt && (
+                  <p className="font-serif text-lg leading-relaxed text-muted-foreground">
+                    {lead.excerpt}
+                  </p>
+                )}
+              </Link>
+            </article>
+
+            <aside className="flex flex-col lg:col-span-4 lg:border-l lg:pl-8">
+              <Rubric title="Terkini" />
+              <ol className="flex flex-col divide-y">
+                {recentList.map((post, idx) => (
+                  <li key={post.id} className="flex gap-3 py-3">
+                    <span className="font-serif text-3xl leading-none font-black text-primary/30 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-base leading-snug font-bold">
+                        <Link
+                          to={postHref(school.slug, post.slug)}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {post.title}
+                        </Link>
+                      </h3>
+                      <PostMeta post={post} className="mt-1 text-muted-foreground" />
+                    </div>
+                  </li>
+                ))}
+                {rest.length === 0 && (
+                  <li className="py-6 text-sm text-muted-foreground">
+                    Berita lain akan tampil di sini.
+                  </li>
+                )}
+              </ol>
+            </aside>
+          </div>
+        ) : (
+          <p className="border-y py-12 text-center font-serif text-lg text-muted-foreground italic">
+            Belum ada berita yang dipublikasikan.
+          </p>
+        )}
+
+        {secondary.length > 0 && (
+          <div className="grid grid-cols-1 border-t-2 border-foreground pt-6 md:grid-cols-3 md:divide-x">
+            {secondary.map((post) => (
+              <article
+                key={post.id}
+                className="group flex flex-col gap-2 py-3 md:px-5 md:py-0 md:first:pl-0 md:last:pr-0"
+              >
+                <CoverImage src={post.coverImageUrl} alt="" className="aspect-16/10" />
+                <PostMeta post={post} className="text-primary uppercase" />
+                <h3 className="font-serif text-lg leading-snug font-bold">
+                  <Link to={postHref(school.slug, post.slug)} className="group-hover:underline">
+                    {post.title}
+                  </Link>
+                </h3>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {categories.length > 0 && (
+          <ul className="flex flex-wrap gap-2 border-t pt-4">
+            {categories.map((cat) => (
+              <li key={cat.slug}>
+                <Link
+                  to={blogHref(school.slug, cat.slug)}
+                  className="inline-flex min-h-9 items-center border px-3 text-sm font-medium hover:border-foreground hover:bg-foreground hover:text-background"
+                >
+                  {cat.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div
+        className={`grid grid-cols-1 gap-12 ${
+          highlights.length > 0 ? 'lg:grid-cols-12 lg:gap-10' : ''
+        }`}
+      >
+        <div className={`flex flex-col gap-12 ${highlights.length > 0 ? 'lg:col-span-8' : ''}`}>
           {hasPrincipal(data) && (
             <section id="sambutan" className="scroll-mt-24 flex flex-col gap-5">
               <Rubric title={`Sambutan ${leader}`} />
@@ -99,7 +214,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <PrincipalPhoto
                   url={website.principalPhotoUrl}
                   name={website.principalName || leader}
-                  className="size-16 rounded-full grayscale"
+                  className="size-16 rounded-full"
                   iconClassName="size-7"
                 />
                 <div>
@@ -112,7 +227,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 </div>
               </div>
               {paragraphs.length > 0 && (
-                <div className="gap-8 font-serif text-[17px] leading-relaxed text-foreground/85 md:columns-2 [&>p+p]:mt-4 [&>p:first-child]:first-letter:float-left [&>p:first-child]:first-letter:mr-2 [&>p:first-child]:first-letter:text-6xl [&>p:first-child]:first-letter:leading-[0.85] [&>p:first-child]:first-letter:font-black [&>p:first-child]:first-letter:text-primary">
+                <div className="max-w-3xl space-y-4 font-serif text-[17px] leading-relaxed text-foreground/85">
                   {paragraphs.map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
@@ -173,8 +288,8 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           )}
         </div>
 
-        <aside className="flex flex-col gap-10 lg:col-span-4">
-          {highlights.length > 0 && (
+        {highlights.length > 0 && (
+          <aside className="flex flex-col gap-10 lg:col-span-4">
             <section className="flex flex-col gap-3">
               <Rubric title="Keunggulan" />
               <ul className="flex flex-col gap-4">
@@ -196,121 +311,9 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 })}
               </ul>
             </section>
-          )}
-        </aside>
+          </aside>
+        )}
       </div>
-
-      <section
-        id="berita"
-        aria-labelledby="judul-berita"
-        className="scroll-mt-24 flex flex-col gap-6"
-      >
-        <div className="flex items-end justify-between gap-3 border-b-2 border-foreground pb-1.5">
-          <h2 id="judul-berita" className="font-serif text-xl font-black tracking-tight uppercase">
-            Berita Utama
-          </h2>
-        </div>
-
-        {lead ? (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <article className="group lg:col-span-8">
-              <Link to={postHref(school.slug, lead.slug)} className="flex flex-col gap-3">
-                <CoverImage
-                  src={lead.coverImageUrl}
-                  alt={lead.title}
-                  className="aspect-video"
-                  imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
-                />
-                <PostMeta post={lead} className="tracking-wide text-primary uppercase" />
-                <h3 className="font-serif text-2xl leading-tight font-black text-balance group-hover:underline sm:text-3xl">
-                  {lead.title}
-                </h3>
-                {lead.excerpt && (
-                  <p className="font-serif text-lg leading-relaxed text-muted-foreground">
-                    {lead.excerpt}
-                  </p>
-                )}
-              </Link>
-            </article>
-
-            <aside className="flex flex-col lg:col-span-4 lg:border-l lg:pl-8">
-              <Rubric title="Terkini" />
-              <ol className="flex flex-col divide-y">
-                {rest.slice(0, 5).map((post, idx) => (
-                  <li key={post.id} className="flex gap-3 py-3">
-                    <span className="font-serif text-3xl leading-none font-black text-primary/30 tabular-nums">
-                      {idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-base leading-snug font-bold">
-                        <Link
-                          to={postHref(school.slug, post.slug)}
-                          className="hover:text-primary hover:underline"
-                        >
-                          {post.title}
-                        </Link>
-                      </h3>
-                      <PostMeta post={post} className="mt-1 text-muted-foreground" />
-                    </div>
-                  </li>
-                ))}
-                {rest.length === 0 && (
-                  <li className="py-6 text-sm text-muted-foreground">
-                    Berita lain akan tampil di sini.
-                  </li>
-                )}
-              </ol>
-            </aside>
-          </div>
-        ) : (
-          <p className="border-y py-12 text-center font-serif text-lg text-muted-foreground italic">
-            Belum ada berita yang dipublikasikan.
-          </p>
-        )}
-
-        {secondary.length > 0 && (
-          <div className="grid grid-cols-1 border-t-2 border-foreground pt-6 md:grid-cols-3 md:divide-x">
-            {secondary.map((post) => (
-              <article
-                key={post.id}
-                className="group flex flex-col gap-2 py-3 md:px-5 md:py-0 md:first:pl-0 md:last:pr-0"
-              >
-                <CoverImage src={post.coverImageUrl} alt="" className="aspect-16/10" />
-                <PostMeta post={post} className="text-primary uppercase" />
-                <h3 className="font-serif text-lg leading-snug font-bold">
-                  <Link to={postHref(school.slug, post.slug)} className="group-hover:underline">
-                    {post.title}
-                  </Link>
-                </h3>
-              </article>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          {categories.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {categories.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    to={blogHref(school.slug, cat.slug)}
-                    className="inline-flex min-h-10 items-center border px-3 text-sm font-medium hover:border-foreground hover:bg-foreground hover:text-background"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link
-            to={blogHref(school.slug)}
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Arsip semua berita
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
     </main>
   );
 }

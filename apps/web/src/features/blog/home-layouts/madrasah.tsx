@@ -26,7 +26,7 @@ import {
   type HomeLayoutProps,
 } from './utils';
 
-const ARCH = 'rounded-t-[999px] rounded-b-2xl';
+const ARCH = 'rounded-2xl border-2 border-sidebar-primary/60 shadow-xl';
 
 function SectionHeading({
   eyebrow,
@@ -63,10 +63,33 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
   return (
     <>
-      <section id="beranda" className="relative overflow-hidden bg-sidebar text-white">
-        <IslamicPattern className="text-white/[0.07]" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-12 pb-24 md:grid-cols-12 md:pt-16 md:pb-28">
-          <div className="flex flex-col items-center gap-5 text-center md:col-span-7 md:items-start md:text-left">
+      <section
+        id="beranda"
+        className="relative flex min-h-[500px] items-center overflow-hidden bg-sidebar text-white md:min-h-[580px]"
+      >
+        {website.heroImageUrl && (
+          <img
+            src={website.heroImageUrl}
+            alt={school.name}
+            loading="eager"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          className={
+            website.heroImageUrl
+              ? 'absolute inset-0 bg-linear-to-b from-sidebar/80 via-sidebar/75 to-sidebar/95'
+              : 'absolute inset-0 bg-sidebar'
+          }
+        />
+        <IslamicPattern className="text-white/[0.06]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-4 rounded-2xl border border-sidebar-primary/35 md:inset-8"
+        />
+        <div className="relative mx-auto w-full max-w-4xl px-6 pt-16 pb-28 text-center md:pt-24 md:pb-32">
+          <div className="mx-auto flex flex-col items-center gap-5">
             <p
               lang="ar"
               dir="rtl"
@@ -74,18 +97,19 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
             >
               بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
             </p>
-            <div className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sidebar-primary/40 bg-sidebar/60 px-4 py-1 text-xs font-semibold tracking-[0.18em] text-white/90 uppercase">
               {website.tagline || school.name}
             </div>
             <h1 className="font-serif text-[clamp(2rem,7vw,2.75rem)] leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
               {heroTitle}
             </h1>
+            <OrnamentDivider className="text-sidebar-primary" />
             {website.heroSubtitle && (
-              <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+              <p className="max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
                 {website.heroSubtitle}
               </p>
             )}
-            <div className="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
+            <div className="flex w-full flex-col justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
               {data.ppdbOpen && (
                 <Button
                   asChild
@@ -102,34 +126,13 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-full border-white/40 bg-white/5 px-7 text-white hover:bg-white/15 hover:text-white"
+                className="h-12 rounded-full border-white/40 bg-slate-950/25 px-7 text-white backdrop-blur-[2px] hover:bg-white/15 hover:text-white"
               >
                 <Link to={blogHref(school.slug)}>
                   <Newspaper className="size-4" aria-hidden="true" />
                   Berita &amp; Pengumuman
                 </Link>
               </Button>
-            </div>
-          </div>
-
-          <div className="mx-auto w-full max-w-sm md:col-span-5">
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className={`absolute -inset-3 border-2 border-sidebar-primary/70 ${ARCH}`}
-              />
-              <CoverImage
-                src={website.heroImageUrl}
-                alt={school.name}
-                eager
-                className={`relative aspect-3/4 bg-white/10 ${ARCH}`}
-                fallback={
-                  <div className="relative flex size-full items-center justify-center">
-                    <IslamicPattern className="text-sidebar-primary/30" />
-                    <StarOrnament className="relative size-16 text-sidebar-primary" />
-                  </div>
-                }
-              />
             </div>
           </div>
         </div>
@@ -309,7 +312,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
             </section>
           )}
 
-          <section className="flex flex-col gap-10">
+          <section id="berita" className="scroll-mt-24 flex flex-col gap-10">
             <SectionHeading eyebrow={`Kabar ${terms.unit}`} title="Berita & Kegiatan" />
             {latestPosts.length === 0 ? (
               <p className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">

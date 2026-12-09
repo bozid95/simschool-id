@@ -14,7 +14,6 @@ import {
   PILLAR_ICONS,
   postHref,
   ppdbHref,
-  STAT_COLS,
   type HomeLayoutProps,
 } from './utils';
 import { getLearningPath } from './learning-path';
@@ -56,33 +55,45 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
   const leader = leaderTitle(website, terms);
   const learningPath = getLearningPath(terms);
   const sectionOrder = [
-    hasPrincipal(data) && 'principal',
-    hasVisionMission(data) && 'vision',
     majors.length > 0 && 'program',
     'path',
     highlights.length > 0 && 'highlights',
     'news',
+    hasPrincipal(data) && 'principal',
+    hasVisionMission(data) && 'vision',
   ].filter(Boolean);
   const no = (key: string) => String(sectionOrder.indexOf(key) + 1).padStart(2, '0');
 
   return (
     <>
       <section id="beranda" className="relative overflow-hidden bg-zinc-950 text-white">
-        <GridPattern className="text-white/[0.06]" />
+        {website.heroImageUrl && (
+          <img
+            src={website.heroImageUrl}
+            alt={school.name}
+            loading="eager"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
         <div
           aria-hidden="true"
-          className="absolute top-0 right-0 hidden h-full w-1/3 bg-sidebar-primary/10 [clip-path:polygon(25%_0,100%_0,100%_100%,0_100%)] md:block"
+          className={
+            website.heroImageUrl
+              ? 'absolute inset-0 bg-linear-to-r from-zinc-950/95 via-zinc-950/80 to-zinc-950/55'
+              : 'absolute inset-0 bg-zinc-950'
+          }
         />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 md:grid-cols-12 md:py-20">
-          <div className="flex flex-col gap-5 md:col-span-7">
-            <div className="w-fit border border-sidebar-primary/60 px-2.5 py-1 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
+        <GridPattern className="text-white/[0.05]" />
+        <div className="relative mx-auto grid min-h-[500px] max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 lg:grid-cols-12 lg:py-20">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <div className="w-fit border border-sidebar-primary/60 bg-zinc-950/60 px-2.5 py-1 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
               {website.tagline || school.name}
             </div>
             <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-[1.05] font-extrabold tracking-tight text-balance uppercase sm:text-5xl lg:text-6xl">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
-              <p className="max-w-xl border-l-4 border-sidebar-primary pl-4 text-base leading-relaxed text-white/85 sm:text-lg">
+              <p className="max-w-xl border-l-4 border-sidebar-primary pl-4 text-base leading-relaxed text-white/90 sm:text-lg">
                 {website.heroSubtitle}
               </p>
             )}
@@ -104,7 +115,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-12 rounded-none border-white/40 bg-transparent px-6 font-bold text-white uppercase hover:bg-white hover:text-slate-950"
+                  className="h-12 rounded-none border-white/40 bg-zinc-950/40 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
                 >
                   <a href="#program">
                     {terms.program}
@@ -116,7 +127,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-12 rounded-none border-white/40 bg-transparent px-6 font-bold text-white uppercase hover:bg-white hover:text-slate-950"
+                  className="h-12 rounded-none border-white/40 bg-zinc-950/40 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
                 >
                   <Link to={blogHref(school.slug)}>
                     <Newspaper className="size-4" aria-hidden="true" />
@@ -127,217 +138,104 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
             </div>
           </div>
 
-          <div className="relative md:col-span-5">
-            <div
-              aria-hidden="true"
-              className="absolute -top-3 -left-3 size-24 bg-sidebar-primary"
-            />
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
-              className="relative aspect-4/5 bg-white/10 [clip-path:polygon(0_0,100%_0,100%_88%,85%_100%,0_100%)] sm:aspect-4/3 md:aspect-4/5"
-              fallback={
-                <div className="flex size-full items-center justify-center bg-white/5">
-                  <GraduationCap className="size-20 text-white/30" aria-hidden="true" />
-                </div>
-              }
-            />
-            {majors.length > 0 && (
-              <div className="absolute -bottom-4 left-4 bg-white px-4 py-3 text-slate-950 shadow-lg">
-                <div className="font-mono text-3xl font-extrabold text-primary tabular-nums">
-                  {majors.length}
-                </div>
-                <div className="text-xs font-semibold tracking-wide uppercase">{terms.program}</div>
+          {(statItems.length > 0 || majors.length > 0) && (
+            <aside className="flex flex-col border border-white/15 bg-zinc-950/80 backdrop-blur-sm lg:col-span-5">
+              <div className="border-b border-white/15 px-5 py-3 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
+                Data &amp; Kompetensi
               </div>
-            )}
-          </div>
+              {statItems.length > 0 && (
+                <dl className="grid grid-cols-2 divide-x divide-y divide-white/10">
+                  {statItems.map((item) => (
+                    <div key={item.key} className="flex flex-col-reverse gap-0.5 px-5 py-4">
+                      <dt className="text-[11px] font-semibold tracking-wider text-white/65 uppercase">
+                        {item.label}
+                      </dt>
+                      <dd className="font-mono text-2xl font-bold text-white tabular-nums sm:text-3xl">
+                        {formatNumber(item.value)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {majors.length > 0 && (
+                <div className="border-t border-white/15 px-5 py-4">
+                  <div className="font-mono text-[11px] tracking-wider text-white/60 uppercase">
+                    {terms.program}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {majors.map((m) => (
+                      <a
+                        key={m.code}
+                        href="#program"
+                        title={m.name}
+                        className="border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-xs font-bold text-sidebar-primary transition-colors hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+                      >
+                        {m.code}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </aside>
+          )}
         </div>
-
-        {statItems.length > 0 && (
-          <dl
-            className={`relative mx-auto grid max-w-6xl grid-cols-2 border-t border-white/15 ${STAT_COLS[statItems.length]}`}
-          >
-            {statItems.map((item) => (
-              <div
-                key={item.key}
-                className="flex flex-col-reverse gap-1 border-white/15 px-4 py-5 not-last:border-r"
-              >
-                <dt className="text-xs font-semibold tracking-wider text-white/70 uppercase">
-                  {item.label}
-                </dt>
-                <dd className="font-mono text-3xl font-bold text-sidebar-primary tabular-nums">
-                  {formatNumber(item.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </section>
 
       <main className="flex flex-1 flex-col">
-        {(hasPrincipal(data) || hasVisionMission(data)) && (
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-14 md:gap-20 md:py-20">
-            {hasPrincipal(data) && (
-              <section
-                id="sambutan"
-                className="scroll-mt-24 grid grid-cols-1 gap-8 md:grid-cols-12"
-              >
-                <div className="md:col-span-4">
-                  <div className="relative mx-auto w-56 sm:w-64 md:w-full">
-                    <div
-                      aria-hidden="true"
-                      className="absolute -right-3 -bottom-3 size-full border-2 border-primary"
-                    />
-                    <PrincipalPhoto
-                      url={website.principalPhotoUrl}
-                      name={website.principalName || leader}
-                      className="relative aspect-4/5 w-full"
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-col gap-5 md:col-span-8">
-                  <SectionHeading
-                    index={no('principal')}
-                    eyebrow={`Sambutan ${leader}`}
-                    title={school.name}
-                  />
-                  <Quote className="size-8 text-sidebar-primary" aria-hidden="true" />
-                  {website.principalMessage && (
-                    <Paragraphs
-                      text={website.principalMessage}
-                      className="max-w-prose text-base leading-relaxed text-muted-foreground"
-                    />
-                  )}
-                  <div className="border-l-4 border-primary pl-3">
-                    <div className="font-bold">{website.principalName || leader}</div>
-                    <div className="text-sm text-muted-foreground">{leader}</div>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {hasVisionMission(data) && (
-              <section id="visi-misi" className="scroll-mt-24 flex flex-col gap-8">
-                <SectionHeading index={no('vision')} eyebrow="Arah" title="Visi & Misi" />
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  {website.vision && (
-                    <div
-                      className={`bg-primary p-6 text-primary-foreground sm:p-8 ${
-                        website.missions.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'
-                      }`}
-                    >
-                      <div className="font-mono text-xs font-semibold tracking-widest uppercase opacity-80">
-                        Visi
-                      </div>
-                      <p className="mt-3 text-lg leading-relaxed font-bold text-pretty sm:text-xl">
-                        {website.vision}
-                      </p>
-                    </div>
-                  )}
-                  {website.missions.length > 0 && (
-                    <ol
-                      className={`flex flex-col divide-y border ${
-                        website.vision ? 'lg:col-span-7' : 'lg:col-span-12'
-                      }`}
-                    >
-                      {website.missions.map((m, idx) => (
-                        <li key={idx} className="flex items-start gap-4 p-4">
-                          <span className="font-mono text-sm font-bold text-primary">
-                            M{String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            {m}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-
         {majors.length > 0 && (
-          <>
-            <nav
-              aria-label={`Daftar ${terms.program}`}
-              className="bg-sidebar-primary text-sidebar-primary-foreground"
-            >
-              <ul className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1 px-4 py-2">
-                {majors.map((m, idx) => (
-                  <li key={m.code} className="flex items-center">
-                    {idx > 0 && (
-                      <span aria-hidden="true" className="px-1 opacity-50">
-                        /
-                      </span>
-                    )}
-                    <a
-                      href="#program"
-                      title={m.name}
-                      className="inline-flex min-h-9 items-center px-1.5 font-mono text-sm font-bold tracking-wide hover:underline"
-                    >
-                      {m.code}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <section
-              id="program"
-              className="scroll-mt-24 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14 md:py-20"
-            >
-              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <SectionHeading
-                  index={no('program')}
-                  eyebrow={terms.isVocational ? 'Kompetensi' : 'Program'}
-                  title={terms.program}
-                />
-                <p className="max-w-md text-sm text-muted-foreground">{terms.programDescription}</p>
-              </div>
-              <div className="grid grid-cols-1 gap-px border bg-border sm:grid-cols-2 lg:grid-cols-3">
-                {majors.map((major, idx) => (
-                  <article key={major.code} className="group relative flex flex-col bg-card">
-                    <CoverImage
-                      src={major.imageUrl}
-                      alt={major.name}
-                      className="aspect-16/10"
-                      imgClassName="grayscale-[30%] transition duration-500 group-hover:grayscale-0 motion-safe:group-hover:scale-105"
-                      fallback={
-                        <div className="relative flex size-full items-center justify-center bg-zinc-950 text-white">
-                          <GridPattern className="text-white/[0.07]" />
-                          <span className="relative font-mono text-3xl font-extrabold">
-                            {major.code}
-                          </span>
-                        </div>
-                      }
-                    />
-                    <div className="flex flex-1 flex-col gap-2 p-5">
-                      <div className="flex items-center justify-between">
-                        <span className="bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
+          <section
+            id="program"
+            className="scroll-mt-24 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14 md:py-20"
+          >
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <SectionHeading
+                index={no('program')}
+                eyebrow={terms.isVocational ? 'Kompetensi' : 'Program'}
+                title={terms.program}
+              />
+              <p className="max-w-md text-sm text-muted-foreground">{terms.programDescription}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-px border bg-border sm:grid-cols-2 lg:grid-cols-3">
+              {majors.map((major, idx) => (
+                <article key={major.code} className="group relative flex flex-col bg-card">
+                  <CoverImage
+                    src={major.imageUrl}
+                    alt={major.name}
+                    className="aspect-16/10"
+                    imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
+                    fallback={
+                      <div className="relative flex size-full items-center justify-center bg-zinc-950 text-white">
+                        <GridPattern className="text-white/[0.07]" />
+                        <span className="relative font-mono text-3xl font-extrabold">
                           {major.code}
                         </span>
-                        <span className="font-mono text-2xl font-extrabold text-muted-foreground/30">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
                       </div>
-                      <h3 className="text-lg leading-snug font-bold">{major.name}</h3>
-                      {major.summary && (
-                        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                          {major.summary}
-                        </p>
-                      )}
+                    }
+                  />
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
+                        {major.code}
+                      </span>
+                      <span className="font-mono text-2xl font-extrabold text-muted-foreground/30">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
                     </div>
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-sidebar-primary transition-transform duration-300 group-hover:scale-x-100"
-                    />
-                  </article>
-                ))}
-              </div>
-            </section>
-          </>
+                    <h3 className="text-lg leading-snug font-bold">{major.name}</h3>
+                    {major.summary && (
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        {major.summary}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-sidebar-primary transition-transform duration-300 group-hover:scale-x-100"
+                  />
+                </article>
+              ))}
+            </div>
+          </section>
         )}
 
         <section className="border-y bg-muted/40">
@@ -398,8 +296,8 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
           </section>
         )}
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col px-4 py-14 md:py-20">
-          <section className="flex flex-col gap-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-14 md:gap-20 md:py-20">
+          <section id="berita" className="scroll-mt-24 flex flex-col gap-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 index={no('news')}
@@ -482,6 +380,82 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
               </div>
             )}
           </section>
+
+          {hasPrincipal(data) && (
+            <section id="sambutan" className="scroll-mt-24 grid grid-cols-1 gap-8 md:grid-cols-12">
+              <div className="md:col-span-4">
+                <div className="relative mx-auto w-56 sm:w-64 md:w-full">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -right-3 -bottom-3 size-full border-2 border-primary"
+                  />
+                  <PrincipalPhoto
+                    url={website.principalPhotoUrl}
+                    name={website.principalName || leader}
+                    className="relative aspect-4/5 w-full"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-5 md:col-span-8">
+                <SectionHeading
+                  index={no('principal')}
+                  eyebrow={`Sambutan ${leader}`}
+                  title={school.name}
+                />
+                <Quote className="size-8 text-sidebar-primary" aria-hidden="true" />
+                {website.principalMessage && (
+                  <Paragraphs
+                    text={website.principalMessage}
+                    className="max-w-prose text-base leading-relaxed text-muted-foreground"
+                  />
+                )}
+                <div className="border-l-4 border-primary pl-3">
+                  <div className="font-bold">{website.principalName || leader}</div>
+                  <div className="text-sm text-muted-foreground">{leader}</div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {hasVisionMission(data) && (
+            <section id="visi-misi" className="scroll-mt-24 flex flex-col gap-8">
+              <SectionHeading index={no('vision')} eyebrow="Arah" title="Visi & Misi" />
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                {website.vision && (
+                  <div
+                    className={`bg-primary p-6 text-primary-foreground sm:p-8 ${
+                      website.missions.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'
+                    }`}
+                  >
+                    <div className="font-mono text-xs font-semibold tracking-widest uppercase opacity-80">
+                      Visi
+                    </div>
+                    <p className="mt-3 text-lg leading-relaxed font-bold text-pretty sm:text-xl">
+                      {website.vision}
+                    </p>
+                  </div>
+                )}
+                {website.missions.length > 0 && (
+                  <ol
+                    className={`flex flex-col divide-y border ${
+                      website.vision ? 'lg:col-span-7' : 'lg:col-span-12'
+                    }`}
+                  >
+                    {website.missions.map((m, idx) => (
+                      <li key={idx} className="flex items-start gap-4 p-4">
+                        <span className="font-mono text-sm font-bold text-primary">
+                          M{String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                          {m}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         {data.ppdbOpen && (
