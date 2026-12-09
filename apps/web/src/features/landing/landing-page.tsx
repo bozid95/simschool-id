@@ -394,6 +394,14 @@ export function Component() {
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             <GraduationCap className="size-4 shrink-0 text-[#1e3a8a]" aria-hidden="true" />
             <span>© {new Date().getFullYear()} SIMSchool · simschool.web.id</span>
+            <a
+              href={`${REPO_URL}/releases`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
+            >
+              v{__APP_VERSION__}
+            </a>
           </div>
           <nav
             aria-label="Tautan footer"

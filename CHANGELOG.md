@@ -1,16 +1,21 @@
-# Catatan Perubahan
+# Changelog SIMSchool
 
-Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
-## [Belum dirilis]
+- `0.x.y` (**Public Beta**): fitur inti lengkap & dapat dipakai publik, namun pembaruan minor dapat membawa perubahan skema/migrasi database.
+- `PATCH` (`0.1.x`): perbaikan bug, penyesuaian UI kecil, dan _security patch_.
+- `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
+- `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
-### Ditambahkan
+## [0.1.0-beta.1] - 2026-12-10
 
-- 18 modul: Data Sekolah, Keuangan, Tabungan Siswa, Absensi, Akademik & Rapor, Ujian Online, SPMB, Website Sekolah, Kepegawaian, Surat Menyurat, Pelanggaran Siswa, Sekolah Aman, Jurnal 7 KAIH, Perpustakaan, Inventaris, Buku Tamu, E-Voting, Alumni.
-- Portal siswa dan orang tua.
-- Aktivasi modul per sekolah; satu instalasi dapat melayani lebih dari satu sekolah.
-- Installer VPS satu baris (`install.sh`) dengan HTTPS otomatis, backup harian, dan perintah `simschool`; instalasi mandiri menampilkan website sekolah di halaman depan.
+### Rilis Public Beta Pertama
 
-### Keamanan
-
-- Pembatasan percobaan login per IP dan per akun, batas mutlak masa sesi, penolakan permintaan lintas situs, pembatasan scope kelas pada ekspor dan rekap, kata sandi minimal 8 karakter.
+- **Sistem Manajemen Sekolah Modular (18 Modul Gratis)**: Kesiswaan, Keuangan/SPP, Tabungan, Akademik & Rapor, Absensi, CBT/Ujian Online, Perpustakaan, SPMB/PPDB, E-Voting, Surat-Menyurat, Alumni, Website Sekolah, dan lainnya — setiap sekolah dapat mengaktifkan dan menonaktifkan modul sesuai kebutuhan.
+- **Role & Permission (RBAC)**: Pengaturan hak akses per peran untuk Admin Sekolah, Kepala Sekolah, Bendahara, Guru, Tata Usaha, hingga Portal Siswa & Orang Tua (`/portal`).
+- **Website Sekolah & Galeri Tema Komunitas**:
+  - 10 tema bawaan siap pakai (termasuk tema Madrasah Kemenag).
+  - Galeri tema komunitas publik (`/tema`), impor/ekspor tema `.simschool-theme.json`, pratinjau carousel hingga 5 gambar, dan panduan kontribusi (`/panduan/tema-komunitas`).
+- **Self-Host & CI/CD**:
+  - Skrip installer VPS 1 perintah (`install.sh`) dengan PostgreSQL, HTTPS otomatis, dan backup harian.
+  - Build Docker otomatis ke GitHub Container Registry (`ghcr.io/bozid95/simschool-api` & `simschool-web`) mendukung tag SemVer `v*`.
