@@ -95,11 +95,22 @@ export function Component() {
             </CardDescription>
             {DEMO_MODE && (
               <div className="mt-2 rounded-lg border border-amber-300/80 bg-amber-50 p-2.5 text-xs text-amber-950">
-                <strong>Mode Demo:</strong> Masuk sebagai{' '}
-                <Link to="/login" className="font-semibold underline">
-                  Admin Demo
-                </Link>{' '}
-                untuk melihat NISN siswa atau mengaktifkan akun portal siswa dummy.
+                <div className="font-semibold">Akun Portal Siswa Demo</div>
+                <div className="mt-0.5 font-mono text-[11px] text-amber-900">
+                  NIS: 260001 · Sandi: Demo12345!
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIdentifier('260001');
+                    setPassword('Demo12345!');
+                  }}
+                  className="mt-2 h-8 w-full border-amber-400/80 bg-white text-amber-950 hover:bg-amber-100"
+                >
+                  Isi Otomatis Akun Siswa Demo
+                </Button>
               </div>
             )}
           </CardHeader>

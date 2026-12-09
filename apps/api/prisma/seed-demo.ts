@@ -3,6 +3,9 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { assertSeedTarget } from '../src/bootstrap/seed-guard.js';
 import { env } from '../src/config/env.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import { seedAcademicExtra } from './demo-seed/seed-academic-extra.js';
+import { seedCommunityExtra } from './demo-seed/seed-community-extra.js';
+import { seedServicesExtra } from './demo-seed/seed-services-extra.js';
 
 async function bumpSequences(
   tx: Prisma.TransactionClient,
@@ -1255,6 +1258,67 @@ async function main(): Promise<void> {
       },
       { timeout: 60_000 },
     );
+
+    const [
+      adminMembership,
+      activeYear,
+      firstTerm,
+      seededClassrooms,
+      seededTeachers,
+      seededStudents,
+      seededMajors,
+    ] = await Promise.all([
+      prisma.schoolUser.findFirst({ where: { schoolId }, select: { id: true, userId: true } }),
+      prisma.academicYear.findFirst({
+        where: { schoolId },
+        orderBy: { startDate: 'desc' },
+        select: { id: true },
+      }),
+      prisma.term.findFirst({
+        where: { schoolId },
+        orderBy: { startDate: 'asc' },
+        select: { id: true },
+      }),
+      prisma.classroom.findMany({
+        where: { schoolId },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true },
+      }),
+      prisma.teacher.findMany({
+        where: { schoolId },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true },
+      }),
+      prisma.student.findMany({
+        where: { schoolId, status: 'ACTIVE' },
+        orderBy: { nis: 'asc' },
+        select: { id: true, nis: true, name: true },
+        take: 20,
+      }),
+      prisma.major.findMany({
+        where: { schoolId },
+        orderBy: { code: 'asc' },
+        select: { id: true, code: true },
+      }),
+    ]);
+
+    if (adminMembership && activeYear && firstTerm) {
+      const extraCtx = {
+        prisma,
+        schoolId,
+        adminUserId: adminMembership.userId,
+        adminSchoolUserId: adminMembership.id,
+        academicYearId: activeYear.id,
+        termId: firstTerm.id,
+        classrooms: seededClassrooms,
+        teachers: seededTeachers,
+        students: seededStudents,
+        majors: seededMajors,
+      };
+      await seedAcademicExtra(extraCtx);
+      await seedServicesExtra(extraCtx);
+      await seedCommunityExtra(extraCtx);
+    }
 
     const [
       years,
