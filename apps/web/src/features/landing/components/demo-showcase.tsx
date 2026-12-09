@@ -61,7 +61,7 @@ const DEMO_CARDS: readonly DemoCard[] = [
     href: `${DEMO_URL}/login`,
     ctaLabel: 'Buka Login Admin',
     credentials: [
-      { label: 'Email', value: 'admin@smkcontoh.sch.id' },
+      { label: 'Email', value: 'admin@sekolahdemo.sch.id' },
       { label: 'Sandi', value: 'Demo12345!' },
     ],
   },
