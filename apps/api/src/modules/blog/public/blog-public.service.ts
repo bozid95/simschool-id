@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { env } from '../../../config/env.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { paginated, toPrismaPage } from '../../../common/pagination/pagination.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
@@ -81,7 +82,7 @@ export class BlogPublicService {
   async resolveSiteByHost(rawHost: string): Promise<{ slug: string }> {
     const host = rawHost.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
     const now = new Date();
-    const school = host
+    let school = host
       ? await this.prisma.school.findFirst({
           where: {
             customDomain: host,
@@ -101,6 +102,25 @@ export class BlogPublicService {
           select: { slug: true },
         })
       : null;
+    if (!school?.slug && env.SELF_HOSTED) {
+      school = await this.prisma.school.findFirst({
+        where: {
+          slug: { not: null },
+          status: 'ACTIVE',
+          modules: { some: { moduleKey: 'blog', enabled: true } },
+          subscriptions: {
+            some: {
+              moduleKey: 'blog',
+              status: 'ACTIVE',
+              startsAt: { lte: now },
+              OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+            },
+          },
+        },
+        select: { slug: true },
+        orderBy: { createdAt: 'asc' },
+      });
+    }
     if (!school?.slug) throw new NotFoundException('Website sekolah tidak ditemukan');
     return { slug: school.slug };
   }
