@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 
 import { BrandFooter } from '@/components/layout/brand-footer';
+import { DemoBanner } from '@/components/layout/demo-banner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLetterhead } from '@/lib/print/use-letterhead';
 import { applySchoolTheme } from '@/lib/theme';
@@ -69,6 +70,7 @@ export function PortalLayout() {
 
   return (
     <div className="min-h-dvh bg-linear-to-b from-primary/3 via-muted/20 to-muted/40 text-foreground antialiased">
+      <DemoBanner />
       <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-lg items-center justify-between gap-3 px-4 md:max-w-4xl">
           <div className="flex min-w-0 items-center gap-2.5">

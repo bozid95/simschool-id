@@ -12,6 +12,10 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  DEMO_MODE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   GEOIP_DB_PATH: z.string().trim().min(1).optional(),
   GEOIP_AUTO_UPDATE: z
     .enum(['true', 'false'])

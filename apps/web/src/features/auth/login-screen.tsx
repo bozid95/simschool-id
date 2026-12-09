@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getPublicWebsiteHome } from '@/features/blog/api';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
+import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD, DEMO_MODE } from '@/lib/site-host';
 
 import { useLogin } from './use-login';
 import { useMe } from './use-me';
@@ -60,11 +61,17 @@ export function LoginScreen({ variant }: { variant: 'school' | 'platform' }) {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
   });
+
+  const handleFillDemo = () => {
+    setValue('email', DEMO_ADMIN_EMAIL, { shouldValidate: true });
+    setValue('password', DEMO_ADMIN_PASSWORD, { shouldValidate: true });
+  };
 
   if (me) return <Navigate to="/app" replace />;
 
@@ -162,6 +169,24 @@ export function LoginScreen({ variant }: { variant: 'school' | 'platform' }) {
               {login.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
               {login.isPending ? 'Memproses...' : 'Masuk'}
             </Button>
+            {DEMO_MODE && !isPlatform && (
+              <div className="rounded-lg border border-amber-300/80 bg-amber-50 p-3 text-xs text-amber-950">
+                <div className="font-semibold">Mode Demo Publik</div>
+                <div className="mt-1 space-y-0.5 font-mono text-[11px] text-amber-900">
+                  <div>Email : {DEMO_ADMIN_EMAIL}</div>
+                  <div>Sandi : {DEMO_ADMIN_PASSWORD}</div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleFillDemo}
+                  className="mt-2.5 h-8 w-full border-amber-400/80 bg-white text-amber-950 hover:bg-amber-100"
+                >
+                  Isi Otomatis Akun Admin Demo
+                </Button>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>

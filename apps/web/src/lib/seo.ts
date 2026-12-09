@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { DEMO_MODE } from './site-host';
+
 const DEFAULT_FAVICON = '/favicon.svg';
 const JSON_LD_ID = 'school-erp-jsonld';
 
@@ -88,7 +90,7 @@ export function usePageSeo(options: PageSeoOptions): void {
       upsertMeta('name', 'twitter:description', cleanDesc);
     }
 
-    upsertMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+    upsertMeta('name', 'robots', DEMO_MODE || noIndex ? 'noindex, nofollow' : 'index, follow');
 
     const canonicalUrl = canonicalPath
       ? toAbsoluteUrl(canonicalPath)

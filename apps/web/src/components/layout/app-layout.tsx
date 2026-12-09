@@ -4,6 +4,7 @@ import { Outlet } from 'react-router';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { BrandFooter } from '@/components/layout/brand-footer';
+import { DemoBanner } from '@/components/layout/demo-banner';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useMe } from '@/features/auth/use-me';
 import { useLetterhead } from '@/lib/print/use-letterhead';
@@ -34,6 +35,7 @@ export function AppLayout() {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0">
+        <DemoBanner />
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
         <main className="flex-1 p-4 md:p-6">
           {me?.school.status === 'SUSPENDED' && (

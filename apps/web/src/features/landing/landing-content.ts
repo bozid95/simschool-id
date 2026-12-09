@@ -9,6 +9,8 @@ export const SEO_DESCRIPTION =
 
 export const REPO_URL = 'https://github.com/bozid95/simschool-id';
 
+export const DEMO_URL = 'https://demo.simschool.web.id';
+
 export const INSTALL_COMMAND =
   'curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash';
 

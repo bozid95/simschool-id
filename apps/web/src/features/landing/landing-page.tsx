@@ -25,6 +25,7 @@ import { SectionHeading } from './components/section-heading';
 import {
   CONTACT_EMAIL,
   CONTACT_HREF,
+  DEMO_URL,
   INSTALL_COMMAND,
   REPO_URL,
   SEO_DESCRIPTION,
@@ -158,6 +159,14 @@ export function Component() {
               Panduan
             </Link>
             <a
+              href={DEMO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-flex"
+            >
+              Demo
+            </a>
+            <a
               href={REPO_URL}
               target="_blank"
               rel="noreferrer"
@@ -214,19 +223,20 @@ export function Component() {
               </p>
               <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start">
                 <a
-                  href="#modul"
-                  onClick={(e) => handleAnchorClick(e, 'modul')}
+                  href={DEMO_URL}
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#172554] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:h-12 sm:w-auto"
                 >
-                  Lihat semua modul
+                  Coba Demo
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </a>
                 <a
-                  href="#mulai"
-                  onClick={(e) => handleAnchorClick(e, 'mulai')}
+                  href="#modul"
+                  onClick={(e) => handleAnchorClick(e, 'modul')}
                   className="inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors hover:bg-slate-50 sm:h-12 sm:w-auto"
                 >
-                  Cara memakai
+                  Lihat semua modul
                 </a>
               </div>
             </div>

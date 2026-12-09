@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { getPublicWebsiteHome } from '@/features/blog/api';
 import { ApiError } from '@/lib/api';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
+import { DEMO_MODE } from '@/lib/site-host';
 
 import { portalKeys, portalLogin } from './api';
 
@@ -92,6 +93,15 @@ export function Component() {
             <CardDescription>
               Masuk dengan NISN atau NIS untuk memantau tagihan SPP dan kehadiran sekolah.
             </CardDescription>
+            {DEMO_MODE && (
+              <div className="mt-2 rounded-lg border border-amber-300/80 bg-amber-50 p-2.5 text-xs text-amber-950">
+                <strong>Mode Demo:</strong> Masuk sebagai{' '}
+                <Link to="/login" className="font-semibold underline">
+                  Admin Demo
+                </Link>{' '}
+                untuk melihat NISN siswa atau mengaktifkan akun portal siswa dummy.
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             <form

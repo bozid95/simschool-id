@@ -1,6 +1,9 @@
 interface RuntimeConfig {
   appDomain?: string;
   selfHosted?: boolean;
+  demoMode?: boolean;
+  demoAdminEmail?: string;
+  demoAdminPassword?: string;
 }
 
 declare global {
@@ -26,6 +29,21 @@ export const SELF_HOSTED =
   typeof runtimeCfg.selfHosted === 'boolean'
     ? runtimeCfg.selfHosted
     : import.meta.env.VITE_SELF_HOSTED === 'true';
+
+export const DEMO_MODE =
+  typeof runtimeCfg.demoMode === 'boolean'
+    ? runtimeCfg.demoMode
+    : import.meta.env.VITE_DEMO_MODE === 'true';
+
+export const DEMO_ADMIN_EMAIL =
+  runtimeCfg.demoAdminEmail ||
+  (import.meta.env.VITE_DEMO_ADMIN_EMAIL as string | undefined) ||
+  'admin@smkcontoh.sch.id';
+
+export const DEMO_ADMIN_PASSWORD =
+  runtimeCfg.demoAdminPassword ||
+  (import.meta.env.VITE_DEMO_ADMIN_PASSWORD as string | undefined) ||
+  'Demo12345!';
 
 let customDomainSlug: string | null = null;
 
