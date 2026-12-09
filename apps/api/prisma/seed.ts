@@ -6,6 +6,7 @@ import { assertSeedTarget } from '../src/bootstrap/seed-guard.js';
 import { env } from '../src/config/env.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { MODULES } from '../src/modules/access/permissions.js';
+import { hashPassword } from '../src/modules/auth/password.js';
 
 const seedEnvSchema = z.object({
   SEED_ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
@@ -45,6 +46,19 @@ async function main(): Promise<void> {
     });
     if (existing) {
       console.log(`  Sekolah     : ${SCHOOL.name} (${existing.id}) sudah ada`);
+      if (process.env.DEMO_MODE === 'true') {
+        const passwordHash = await hashPassword(seedEnv.SEED_ADMIN_PASSWORD);
+        const existingAdmin = await prisma.user.findUnique({
+          where: { email: seedEnv.SEED_ADMIN_EMAIL },
+        });
+        if (existingAdmin) {
+          await prisma.user.update({
+            where: { id: existingAdmin.id },
+            data: { passwordHash, status: 'ACTIVE', mustChangePassword: false },
+          });
+          console.log(`  Admin demo  : ${seedEnv.SEED_ADMIN_EMAIL} (sandi disinkronkan)`);
+        }
+      }
       return;
     }
 

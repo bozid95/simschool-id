@@ -30,7 +30,7 @@ export class DemoResetService implements OnModuleInit, OnModuleDestroy {
 
     let dbName: string;
     try {
-      dbName = assertSeedTarget('demo-reset', env);
+      dbName = assertSeedTarget('demo-reset', { ...env, NODE_ENV: 'development' });
     } catch (err) {
       this.logger.error(
         `Auto-reset demo dinonaktifkan karena target DB tidak aman: ${err instanceof Error ? err.message : String(err)}`,
@@ -80,7 +80,7 @@ export class DemoResetService implements OnModuleInit, OnModuleDestroy {
     this.running = true;
     const started = Date.now();
     try {
-      const dbName = assertSeedTarget('demo-reset', env);
+      const dbName = assertSeedTarget('demo-reset', { ...env, NODE_ENV: 'development' });
       this.logger.log(`Memulai auto-reset database demo "${dbName}"...`);
       await this.clearStorage();
       await this.prisma.$executeRawUnsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
