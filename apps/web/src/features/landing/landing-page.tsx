@@ -20,12 +20,12 @@ import { MODULES } from '@/config/modules';
 import { CodeBlock } from '@/features/system/guide/code-block';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
+import { DemoShowcase } from './components/demo-showcase';
 import { HeroInstallBar } from './components/hero-install-bar';
 import { SectionHeading } from './components/section-heading';
 import {
   CONTACT_EMAIL,
   CONTACT_HREF,
-  DEMO_URL,
   INSTALL_COMMAND,
   REPO_URL,
   SEO_DESCRIPTION,
@@ -159,9 +159,8 @@ export function Component() {
               Panduan
             </Link>
             <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noreferrer"
+              href="#demo"
+              onClick={(e) => handleAnchorClick(e, 'demo')}
               className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-flex"
             >
               Demo
@@ -223,9 +222,8 @@ export function Component() {
               </p>
               <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start">
                 <a
-                  href={DEMO_URL}
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#demo"
+                  onClick={(e) => handleAnchorClick(e, 'demo')}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#172554] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:h-12 sm:w-auto"
                 >
                   Coba Demo
@@ -262,6 +260,8 @@ export function Component() {
             ))}
           </div>
         </section>
+
+        <DemoShowcase />
 
         <section id="modul" className="scroll-mt-16 py-12 sm:scroll-mt-20 sm:py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-4">
