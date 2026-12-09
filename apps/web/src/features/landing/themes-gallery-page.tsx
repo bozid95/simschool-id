@@ -1,15 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  BookOpen,
-  Download,
-  Eye,
-  FileCheck2,
-  Palette,
-  Search,
-  Sparkles,
-  Upload,
-} from 'lucide-react';
+import { BookOpen, Download, Eye, FileCheck2, Palette, Search, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -199,10 +189,10 @@ export function Component() {
               Bagikan Tema
             </Button>
             <Button asChild size="sm" variant="outline" className="h-10 rounded-full px-4">
-              <a href="#cara-membuat-tema">
+              <Link to="/panduan/tema-komunitas">
                 <BookOpen className="size-4" aria-hidden="true" />
                 Panduan
-              </a>
+              </Link>
             </Button>
           </div>
         </div>
@@ -333,79 +323,6 @@ export function Component() {
               ))}
             </div>
           )}
-        </section>
-
-        <section
-          id="cara-membuat-tema"
-          className="scroll-mt-24 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-10"
-        >
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-primary uppercase">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Panduan Singkat
-            </div>
-            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Cara Membuat &amp; Membagikan Tema Sekolah
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Siapa pun dapat membagikan desain tampilan sekolah mereka agar bermanfaat bagi sekolah
-              lain di seluruh Indonesia—gratis dan langsung bisa dipakai tanpa proses rumit.
-            </p>
-          </div>
-
-          <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                step: '01',
-                title: 'Atur di Sekolah Anda',
-                desc: 'Pilih tata letak dan warna sekolah yang serasi di panel admin menu Website Sekolah → Pengaturan.',
-              },
-              {
-                step: '02',
-                title: 'Simpan & Ekspor',
-                desc: 'Klik tombol Ekspor Tema Ini untuk menyimpan desain tema Anda menjadi satu berkas siap bagikan.',
-              },
-              {
-                step: '03',
-                title: 'Unggah & Beri Foto',
-                desc: 'Klik tombol Bagikan Tema di halaman ini, muat berkas tema Anda, dan tambahkan hingga 5 gambar pratinjau.',
-              },
-              {
-                step: '04',
-                title: 'Langsung Dipakai',
-                desc: 'Sekolah lain cukup klik Pasang Tema di dashboard mereka. Tema tersimpan permanen dan aman saat pembaruan aplikasi.',
-              },
-            ].map((item) => (
-              <li
-                key={item.step}
-                className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-5"
-              >
-                <span className="font-mono text-xs font-bold text-primary">
-                  LANGKAH {item.step}
-                </span>
-                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-slate-600">{item.desc}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Ingin mengatur tata letak sendiri secara bebas?
-              </h3>
-              <p className="mt-0.5 text-sm text-slate-600">
-                Lihat contoh kode, aturan desain, dan daftar data sekolah yang bisa ditampilkan di
-                halaman panduan.
-              </p>
-            </div>
-            <Button asChild variant="outline" className="shrink-0">
-              <Link to="/panduan/tema-komunitas">
-                Lihat Panduan &amp; Contoh Kode
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
         </section>
       </main>
 

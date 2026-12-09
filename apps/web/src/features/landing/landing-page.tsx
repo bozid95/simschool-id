@@ -24,6 +24,7 @@ import { DemoShowcase } from './components/demo-showcase';
 import { HeroInstallBar } from './components/hero-install-bar';
 import { LandingHeader } from './components/landing-header';
 import { SectionHeading } from './components/section-heading';
+import { ThemesShowcase } from './components/themes-showcase';
 import {
   CONTACT_EMAIL,
   CONTACT_HREF,
@@ -260,6 +261,8 @@ export function Component() {
           </div>
         </section>
 
+        <ThemesShowcase />
+
         <section
           id="mulai"
           className="scroll-mt-16 border-t border-slate-200/70 bg-slate-50/60 py-12 sm:scroll-mt-20 sm:py-16 md:py-24"
@@ -412,6 +415,9 @@ export function Component() {
             aria-label="Tautan footer"
             className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
           >
+            <Link to="/tema" className="hover:text-slate-900">
+              Tema
+            </Link>
             <Link to="/panduan" className="hover:text-slate-900">
               Panduan
             </Link>
