@@ -6,7 +6,12 @@ import { ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from './api';
-import { AnnouncementTicker, HOME_LAYOUTS } from './home-layouts';
+import {
+  AnnouncementTicker,
+  COMMUNITY_REACT_LAYOUTS,
+  CustomTemplateHomeLayout,
+  HOME_LAYOUTS,
+} from './home-layouts';
 import { PublicSiteShell } from './public-site-shell';
 import { useSiteSlug } from './use-site-slug';
 import { SchoolLocationSection } from './school-location-section';
@@ -90,7 +95,11 @@ export function Component() {
 
   const { school, website, stats, majors } = data;
   const heroTitle = website.heroTitle || school.name;
-  const Layout = HOME_LAYOUTS[website.layoutPreset ?? 'classic'] ?? HOME_LAYOUTS.classic;
+  const presetKey = website.layoutPreset ?? 'classic';
+  const hasCustomTemplate = !!website.customHtml?.trim();
+  const Layout = hasCustomTemplate
+    ? CustomTemplateHomeLayout
+    : (COMMUNITY_REACT_LAYOUTS[presetKey] ?? HOME_LAYOUTS[presetKey] ?? HOME_LAYOUTS.classic);
   const programs = resolvePrograms(website, majors, getInstitutionTerms(website.institutionType));
   const terms = programs.terms;
 

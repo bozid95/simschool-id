@@ -8,6 +8,10 @@ import { applySchoolTheme } from '@/lib/theme';
 
 import { getPublicWebsiteHome } from './api';
 import {
+  renderSanitizedCustomBlock,
+  sanitizeAndScopeSiteCss,
+} from './home-layouts/custom-template-utils';
+import {
   GradientFooter,
   GradientHeader,
   MinimalFooter,
@@ -168,12 +172,59 @@ export function PublicSiteShell({
   };
 
   const { Header, Footer } = variant;
+  const scopedSiteCss = website?.customCss?.trim()
+    ? sanitizeAndScopeSiteCss(website.customCss, { primaryColor, accentColor })
+    : '';
+  const shellCtxData = {
+    school: {
+      name: schoolName,
+      slug: schoolSlug,
+      logoUrl: logoUrl ?? '',
+      primaryColor: primaryColor ?? '#172554',
+      accentColor: accentColor ?? '#d97706',
+    },
+    website: {
+      tagline: ctx.tagline,
+      address: website?.address ?? '',
+      phone: website?.phone ?? '',
+      email: website?.email ?? '',
+    },
+    terms: {
+      unit: terms.unit,
+      program: terms.program,
+    },
+    homeUrl: home,
+    blogUrl: `${base}/blog`,
+    ppdbUrl: `${base}/ppdb`,
+    ppdbOpen,
+  };
+  const customHeaderHtml = website?.customHeaderHtml?.trim()
+    ? renderSanitizedCustomBlock(website.customHeaderHtml, shellCtxData)
+    : '';
+  const customFooterHtml = website?.customFooterHtml?.trim()
+    ? renderSanitizedCustomBlock(website.customFooterHtml, shellCtxData)
+    : '';
 
   return (
-    <div className={`flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}>
-      <Header ctx={ctx} />
-      <div className="flex flex-1 flex-col">{children}</div>
-      <Footer ctx={ctx} />
+    <div
+      className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
+    >
+      {scopedSiteCss && <style>{scopedSiteCss}</style>}
+      <div className="simschool-site-header">
+        {customHeaderHtml ? (
+          <header dangerouslySetInnerHTML={{ __html: customHeaderHtml }} />
+        ) : (
+          <Header ctx={ctx} />
+        )}
+      </div>
+      <div className="simschool-site-main flex flex-1 flex-col">{children}</div>
+      <div className="simschool-site-footer">
+        {customFooterHtml ? (
+          <footer dangerouslySetInnerHTML={{ __html: customFooterHtml }} />
+        ) : (
+          <Footer ctx={ctx} />
+        )}
+      </div>
     </div>
   );
 }

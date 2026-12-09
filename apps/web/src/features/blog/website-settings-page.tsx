@@ -51,7 +51,9 @@ function WebsiteSettingsForm({
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-6">
       <TabsList className="w-full justify-start overflow-x-auto">
-        <TabsTrigger value="theme">Tema ({LAYOUT_PRESET_OPTIONS.length})</TabsTrigger>
+        <TabsTrigger value="theme">
+          Tema ({LAYOUT_PRESET_OPTIONS.length + (initialConfig.installedThemes?.length ?? 0)})
+        </TabsTrigger>
         <TabsTrigger value="hero">Beranda &amp; Hero</TabsTrigger>
         <TabsTrigger value="profile">Sambutan &amp; Visi Misi</TabsTrigger>
         <TabsTrigger value="majors">

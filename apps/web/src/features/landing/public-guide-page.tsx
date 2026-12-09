@@ -16,6 +16,7 @@ import { GuideContent } from '@/features/system/guide/guide-content';
 import { NAV_ITEMS } from '@/features/system/guide/guide-nav';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
+import { LandingHeader } from './components/landing-header';
 import { buildGuideJsonLd } from './guide-seo';
 import { CONTACT_EMAIL, DEMO_URL, REPO_URL } from './landing-content';
 
@@ -62,39 +63,7 @@ export function Component() {
 
   return (
     <div className="min-h-svh bg-white text-slate-900 antialiased">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="SIMSchool — beranda">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#172554] text-[#fbbf24]">
-              <GraduationCap className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-bold tracking-tight">SIMSchool</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              to="/"
-              className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Beranda
-            </Link>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:inline-flex"
-            >
-              <Code2 className="size-4" aria-hidden="true" />
-              GitHub
-            </a>
-            <Link
-              to="/#mulai"
-              className="inline-flex h-10 items-center rounded-full bg-[#172554] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a]"
-            >
-              Mulai
-            </Link>
-          </div>
-        </div>
-      </header>
+      <LandingHeader active="guide" />
 
       <section className="relative overflow-hidden border-b border-slate-200/80">
         <div

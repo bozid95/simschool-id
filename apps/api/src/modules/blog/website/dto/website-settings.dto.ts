@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -59,6 +60,16 @@ export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @IsIn(WEBSITE_LAYOUT_PRESETS)
   layoutPreset?: WebsiteLayoutPreset;
+
+  @IsOptional()
+  @Trim()
+  @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'Warna primer harus format hex 6 digit (#rrggbb)' })
+  primaryColor?: string;
+
+  @IsOptional()
+  @Trim()
+  @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'Warna aksen harus format hex 6 digit (#rrggbb)' })
+  accentColor?: string;
 
   @IsOptional()
   @Trim()
@@ -182,4 +193,35 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteProgramItemDto)
   programs?: WebsiteProgramItemDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40_000)
+  customHtml?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20_000)
+  customCss?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(15_000)
+  customHeaderHtml?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(15_000)
+  customFooterHtml?: string;
+
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @IsString()
+  @MaxLength(80)
+  activeCommunityThemeId?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  installedThemes?: Record<string, unknown>[];
 }

@@ -92,6 +92,21 @@ export type WebsiteProgramItem = {
   imageUrl: string | null;
 };
 
+export type InstalledCommunityTheme = {
+  id: string;
+  name: string;
+  description: string;
+  authorName: string;
+  category: string;
+  baseLayout: WebsiteLayoutPreset;
+  primaryColor: string;
+  accentColor: string;
+  customHtml?: string;
+  customCss?: string;
+  customHeaderHtml?: string;
+  customFooterHtml?: string;
+};
+
 export type WebsiteConfig = {
   layoutPreset?: WebsiteLayoutPreset;
   institutionType?: InstitutionType;
@@ -114,6 +129,12 @@ export type WebsiteConfig = {
   majorMedia: Record<string, MajorMediaItem>;
   programsTitle?: string;
   programs?: WebsiteProgramItem[];
+  customHtml?: string;
+  customCss?: string;
+  customHeaderHtml?: string;
+  customFooterHtml?: string;
+  activeCommunityThemeId?: string | null;
+  installedThemes?: InstalledCommunityTheme[];
 };
 
 export type WebsiteSettingsResponse = {

@@ -13,6 +13,7 @@ import { ACADEMIC_ARTICLES } from './guide-articles-academic';
 import { EXTRA_ARTICLES } from './guide-articles-extra';
 import { SERVICE_ARTICLES } from './guide-articles-services';
 import { SELF_HOST_ARTICLE } from './guide-article-selfhost';
+import { COMMUNITY_THEMES_ARTICLE } from './guide-article-themes';
 import type { DocArticle } from './guide-types';
 
 const BASE_ARTICLES: DocArticle[] = [
@@ -454,6 +455,7 @@ const BASE_ARTICLES: DocArticle[] = [
 
 export const DOC_ARTICLES: DocArticle[] = [
   SELF_HOST_ARTICLE,
+  COMMUNITY_THEMES_ARTICLE,
   ...BASE_ARTICLES.filter((a) => a.group !== 'public' && a.group !== 'system'),
   ...ACADEMIC_ARTICLES,
   ...EXTRA_ARTICLES.filter((a) => a.group === 'academic'),

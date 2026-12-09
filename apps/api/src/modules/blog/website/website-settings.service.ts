@@ -114,6 +114,14 @@ export class WebsiteSettingsService {
       ...(dto.majorMedia !== undefined ? { majorMedia: dto.majorMedia } : {}),
       ...(dto.programsTitle !== undefined ? { programsTitle: dto.programsTitle } : {}),
       ...(cleanedPrograms !== undefined ? { programs: cleanedPrograms } : {}),
+      ...(dto.customHtml !== undefined ? { customHtml: dto.customHtml } : {}),
+      ...(dto.customCss !== undefined ? { customCss: dto.customCss } : {}),
+      ...(dto.customHeaderHtml !== undefined ? { customHeaderHtml: dto.customHeaderHtml } : {}),
+      ...(dto.customFooterHtml !== undefined ? { customFooterHtml: dto.customFooterHtml } : {}),
+      ...(dto.activeCommunityThemeId !== undefined
+        ? { activeCommunityThemeId: dto.activeCommunityThemeId }
+        : {}),
+      ...(dto.installedThemes !== undefined ? { installedThemes: dto.installedThemes } : {}),
     });
 
     await this.prisma.$transaction(async (tx) => {
@@ -121,6 +129,19 @@ export class WebsiteSettingsService {
         where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
         data: { config: merged },
       });
+      if (dto.primaryColor !== undefined || dto.accentColor !== undefined) {
+        await tx.school.update({
+          where: { id: access.schoolId },
+          data: {
+            ...(dto.primaryColor !== undefined
+              ? { primaryColor: dto.primaryColor.toLowerCase() }
+              : {}),
+            ...(dto.accentColor !== undefined
+              ? { accentColor: dto.accentColor.toLowerCase() }
+              : {}),
+          },
+        });
+      }
       await this.audit.logAccess(tx, access, {
         action: 'blog.settings.update',
         entity: 'school_module',

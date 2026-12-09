@@ -6,6 +6,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Palette,
   ReceiptText,
   ShieldCheck,
   Tags,
@@ -54,6 +55,7 @@ const PLATFORM_NAV: PlatformNavItem[] = [
   { label: 'Sekolah', path: '/platform/schools', icon: Building2 },
   { label: 'Tagihan Langganan', path: '/platform/invoices', icon: ReceiptText },
   { label: 'Harga Modul', path: '/platform/pricing', icon: Tags },
+  { label: 'Tema Komunitas', path: '/platform/themes', icon: Palette },
   { label: 'Log Aktivitas', path: '/platform/activity', icon: History },
 ];
 

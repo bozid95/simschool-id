@@ -22,6 +22,7 @@ import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
 import { DemoShowcase } from './components/demo-showcase';
 import { HeroInstallBar } from './components/hero-install-bar';
+import { LandingHeader } from './components/landing-header';
 import { SectionHeading } from './components/section-heading';
 import {
   CONTACT_EMAIL,
@@ -138,52 +139,11 @@ export function Component() {
 
   return (
     <div className="min-h-svh overflow-x-clip bg-white text-slate-900 antialiased">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-4">
-          <Link
-            to="/"
-            onClick={handleBrandClick}
-            className="flex shrink-0 items-center gap-2 sm:gap-2.5"
-            aria-label="SIMSchool — beranda"
-          >
-            <span className="flex size-8 items-center justify-center rounded-xl bg-[#172554] text-[#fbbf24] sm:size-9">
-              <GraduationCap className="size-4 sm:size-5" aria-hidden="true" />
-            </span>
-            <span className="text-base font-bold tracking-tight sm:text-lg">SIMSchool</span>
-          </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link
-              to="/panduan"
-              className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:h-10 sm:px-4"
-            >
-              Panduan
-            </Link>
-            <a
-              href="#demo"
-              onClick={(e) => handleAnchorClick(e, 'demo')}
-              className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-flex"
-            >
-              Demo
-            </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:inline-flex"
-            >
-              <Code2 className="size-4" aria-hidden="true" />
-              GitHub
-            </a>
-            <a
-              href="#mulai"
-              onClick={(e) => handleAnchorClick(e, 'mulai')}
-              className="inline-flex h-9 items-center rounded-full bg-[#172554] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:h-10 sm:px-5"
-            >
-              Mulai
-            </a>
-          </div>
-        </div>
-      </header>
+      <LandingHeader
+        active="home"
+        onAnchorClick={handleAnchorClick}
+        onBrandClick={handleBrandClick}
+      />
 
       <main>
         <section className="relative overflow-hidden">

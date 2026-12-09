@@ -67,6 +67,31 @@ export const DEFAULT_WEBSITE_HIGHLIGHTS = [
   },
 ];
 
+export const installedThemeItemSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(320).default(''),
+  authorName: z.string().trim().max(80).default('Komunitas'),
+  category: z.string().trim().max(30).default('umum'),
+  baseLayout: z.enum(WEBSITE_LAYOUT_PRESETS).default('classic'),
+  primaryColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#172554'),
+  accentColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#d97706'),
+  customHtml: z.string().max(40_000).default(''),
+  customCss: z.string().max(20_000).default(''),
+  customHeaderHtml: z.string().max(15_000).default(''),
+  customFooterHtml: z.string().max(15_000).default(''),
+});
+
+export type InstalledThemeItem = z.infer<typeof installedThemeItemSchema>;
+
 export const websiteConfigSchema = z.object({
   layoutPreset: z.enum(WEBSITE_LAYOUT_PRESETS).default('classic'),
   institutionType: z.enum(INSTITUTION_TYPES).default('smk'),
@@ -93,6 +118,12 @@ export const websiteConfigSchema = z.object({
   majorMedia: z.record(z.string().trim().max(30), majorMediaItemSchema).default({}),
   programsTitle: z.string().trim().max(60).default(''),
   programs: z.array(websiteProgramItemSchema).max(8).default([]),
+  customHtml: z.string().max(40_000).default(''),
+  customCss: z.string().max(20_000).default(''),
+  customHeaderHtml: z.string().max(15_000).default(''),
+  customFooterHtml: z.string().max(15_000).default(''),
+  activeCommunityThemeId: z.string().trim().max(80).nullable().default(null),
+  installedThemes: z.array(installedThemeItemSchema).max(12).default([]),
 });
 
 export type WebsiteConfig = z.infer<typeof websiteConfigSchema>;

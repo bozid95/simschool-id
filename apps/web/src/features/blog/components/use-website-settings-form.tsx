@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useUpdateWebsiteSettings } from '../hooks';
 import { getInstitutionTerms, RECOMMENDED_LAYOUT } from '../site-terms';
 import {
+  type InstalledCommunityTheme,
   type InstitutionType,
   type MajorMediaItem,
   type WebsiteConfig,
@@ -26,6 +27,34 @@ export function useWebsiteSettingsForm({
   const [layoutPreset, setLayoutPreset] = useState<WebsiteLayoutPreset>(
     initialConfig.layoutPreset ?? 'classic',
   );
+  const [activeCommunityThemeId, setActiveCommunityThemeId] = useState<string | null>(
+    initialConfig.activeCommunityThemeId ?? null,
+  );
+  const [installedThemes, setInstalledThemes] = useState<InstalledCommunityTheme[]>(
+    () => initialConfig.installedThemes ?? [],
+  );
+  const [customHtml, setCustomHtml] = useState(initialConfig.customHtml ?? '');
+  const [customCss, setCustomCss] = useState(initialConfig.customCss ?? '');
+  const [customHeaderHtml, setCustomHeaderHtml] = useState(initialConfig.customHeaderHtml ?? '');
+  const [customFooterHtml, setCustomFooterHtml] = useState(initialConfig.customFooterHtml ?? '');
+
+  const selectBuiltinLayout = (preset: WebsiteLayoutPreset) => {
+    setLayoutPreset(preset);
+    setActiveCommunityThemeId(null);
+    setCustomHtml('');
+    setCustomCss('');
+    setCustomHeaderHtml('');
+    setCustomFooterHtml('');
+  };
+
+  const selectInstalledTheme = (theme: InstalledCommunityTheme) => {
+    setLayoutPreset(theme.baseLayout);
+    setActiveCommunityThemeId(theme.id);
+    setCustomHtml(theme.customHtml ?? '');
+    setCustomCss(theme.customCss ?? '');
+    setCustomHeaderHtml(theme.customHeaderHtml ?? '');
+    setCustomFooterHtml(theme.customFooterHtml ?? '');
+  };
   const institutionType: InstitutionType = initialConfig.institutionType ?? 'smk';
   const terms = getInstitutionTerms(institutionType);
   const recommendedLayout = RECOMMENDED_LAYOUT[institutionType];
@@ -163,6 +192,12 @@ export function useWebsiteSettingsForm({
         majorMedia,
         programsTitle: programsTitle.trim(),
         programs: cleanPrograms,
+        customHtml,
+        customCss,
+        customHeaderHtml,
+        customFooterHtml,
+        activeCommunityThemeId,
+        installedThemes,
       },
       {
         onSuccess: () => toast.success('Pengaturan website sekolah berhasil disimpan'),
@@ -176,6 +211,20 @@ export function useWebsiteSettingsForm({
     setTab,
     layoutPreset,
     setLayoutPreset,
+    activeCommunityThemeId,
+    setActiveCommunityThemeId,
+    installedThemes,
+    setInstalledThemes,
+    customHtml,
+    setCustomHtml,
+    customCss,
+    setCustomCss,
+    customHeaderHtml,
+    setCustomHeaderHtml,
+    customFooterHtml,
+    setCustomFooterHtml,
+    selectBuiltinLayout,
+    selectInstalledTheme,
     institutionType,
     terms,
     recommendedLayout,

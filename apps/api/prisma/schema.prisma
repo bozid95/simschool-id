@@ -2413,3 +2413,33 @@ model AlumniRequest {
   @@index([studentId])
   @@map("alumni_requests")
 }
+
+enum CommunityThemeStatus {
+  PUBLISHED
+  PENDING
+  HIDDEN
+}
+
+model CommunityTheme {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  slug          String               @unique
+  name          String
+  description   String
+  authorName    String               @map("author_name")
+  authorUrl     String?              @map("author_url")
+  category      String               @default("umum")
+  baseLayout    String               @map("base_layout")
+  primaryColor  String               @map("primary_color")
+  accentColor   String               @map("accent_color")
+  configJson    Json                 @map("config_json")
+  fileSizeBytes Int                  @default(0) @map("file_size_bytes")
+  status        CommunityThemeStatus @default(PUBLISHED)
+  downloadCount Int                  @default(0) @map("download_count")
+  installCount  Int                  @default(0) @map("install_count")
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([category, status])
+  @@map("community_themes")
+}

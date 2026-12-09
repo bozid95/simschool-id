@@ -122,6 +122,7 @@ const PLATFORM_ROUTES: RouteObject[] = [
   { path: '/platform/schools/:id', lazy: () => import('@/features/platform/school-detail-page') },
   { path: '/platform/invoices', lazy: () => import('@/features/platform/invoices-page') },
   { path: '/platform/pricing', lazy: () => import('@/features/platform/pricing-page') },
+  { path: '/platform/themes', lazy: () => import('@/features/platform/themes-page') },
   { path: '/platform/activity', lazy: () => import('@/features/platform/activity-page') },
 ];
 
@@ -152,6 +153,7 @@ const appRoutes: RouteObject[] = [
       { path: '/', lazy: () => import('@/features/landing/landing-page') },
       { path: '/panduan', lazy: () => import('@/features/landing/public-guide-page') },
       { path: '/panduan/:topic', lazy: () => import('@/features/landing/public-guide-page') },
+      { path: '/tema', lazy: () => import('@/features/landing/themes-gallery-page') },
       { path: '/login', lazy: () => import('@/features/auth/login-page') },
       { path: '/platform/login', lazy: () => import('@/features/auth/platform-login-page') },
       { path: '/portal/login', lazy: () => import('@/features/portal/login-page') },
@@ -224,7 +226,7 @@ const siteRoutes: RouteObject[] = [
   { path: '/guestbook', lazy: () => import('@/features/guestbook/public-guestbook-page') },
 ];
 
-const PRIMARY_ONLY = new Set(['/', '/panduan', '/panduan/:topic', '/platform/login']);
+const PRIMARY_ONLY = new Set(['/', '/panduan', '/panduan/:topic', '/tema', '/platform/login']);
 
 function customDomainRoutes(): RouteObject[] {
   const kept = (appRoutes[0].children ?? []).filter(

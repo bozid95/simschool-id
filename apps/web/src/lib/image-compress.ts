@@ -81,3 +81,41 @@ export async function preparePpdbDocumentFile(file: File): Promise<File> {
 export function formatBytesKb(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
+
+export async function compressThemePreviewImage(file: File): Promise<string> {
+  if (!ALLOWED_IMAGE_MIMES.has(file.type)) {
+    throw new Error('Gambar pratinjau harus berformat JPG, PNG, atau WebP.');
+  }
+  const img = await loadImage(file);
+  const maxDim = 960;
+  let width = img.naturalWidth;
+  let height = img.naturalHeight;
+  if (width > maxDim || height > maxDim) {
+    const scale = maxDim / Math.max(width, height);
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser tidak mendukung kompresi gambar.');
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const maxBytes = 180 * 1024;
+  let bestBlob: Blob | null = null;
+  for (const q of [0.8, 0.65, 0.5, 0.35]) {
+    const blob = await canvasToBlob(canvas, 'image/jpeg', q);
+    bestBlob = blob;
+    if (blob.size <= maxBytes) break;
+  }
+  if (!bestBlob) throw new Error('Gagal mengompresi gambar pratinjau.');
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Gagal membaca hasil kompresi gambar.'));
+    reader.readAsDataURL(bestBlob);
+  });
+}

@@ -45,7 +45,7 @@ pnpm dev                # API http://localhost:3000/api, web http://localhost:51
 
 ## Aturan Teknis Wajib
 
-Sebelum mengubah atau menambah kode, baca [docs/MODULE_GUIDE.md](docs/MODULE_GUIDE.md) secara lengkap. Ringkasan aturan yang selalu diperiksa saat review PR:
+Sebelum mengubah atau menambah kode, baca [docs/MODULE_GUIDE.md](docs/MODULE_GUIDE.md) secara lengkap. Jika Anda ingin berkontribusi membuat atau memodifikasi tema website sekolah, baca juga [docs/THEME_GUIDE.md](docs/THEME_GUIDE.md) untuk aturan desain dan referensi _data mapping_ lengkap. Ringkasan aturan yang selalu diperiksa saat review PR:
 
 ### Keamanan & Multi-Tenant
 

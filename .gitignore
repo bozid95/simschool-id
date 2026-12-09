@@ -19,3 +19,6 @@ storage/
 
 /backups/
 /.installed
+
+# Local custom community React themes on self-hosted VPS (safe on git pull)
+apps/web/src/features/blog/home-layouts/community/*.tsx
