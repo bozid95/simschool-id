@@ -43,7 +43,20 @@ export function Component() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">SIMSchool</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-base">SIMSchool</CardTitle>
+              <div className="flex items-center gap-1.5">
+                <Badge
+                  variant="outline"
+                  className="border-primary/25 bg-primary/10 font-mono text-xs text-primary"
+                >
+                  v{__APP_VERSION__}
+                </Badge>
+                <Badge variant="secondary" className="text-xs">
+                  AGPL-3.0
+                </Badge>
+              </div>
+            </div>
             <CardDescription>All-in-one modul manajemen sekolah berbasis web</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 text-sm">
@@ -58,12 +71,24 @@ export function Component() {
                 </Badge>
               ))}
             </div>
-            <Button asChild variant="outline" className="w-fit">
-              <a href="https://simschool.web.id/" target="_blank" rel="noopener">
-                <Globe className="size-4" aria-hidden="true" />
-                simschool.web.id
-              </a>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" className="w-fit">
+                <a href="https://simschool.web.id/" target="_blank" rel="noopener">
+                  <Globe className="size-4" aria-hidden="true" />
+                  simschool.web.id
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="w-fit">
+                <a
+                  href="https://github.com/bozid95/simschool-id/releases"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Catatan Rilis
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
           </CardContent>
         </Card>
 

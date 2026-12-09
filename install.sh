@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+INSTALLER_VERSION="0.1.0-beta.1"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
 REF="${SIMSCHOOL_REF:-main}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
@@ -30,8 +31,11 @@ else
 fi
 
 banner() {
+  local pad
+  pad=$((34 - ${#INSTALLER_VERSION}))
+  if [ "$pad" -lt 1 ]; then pad=1; fi
   printf '\n%s╭────────────────────────────────────────────────────────╮%s\n' "$C_CYAN" "$C_RESET"
-  printf '%s│%s  %sSIMSchool Installer%s                                   %s│%s\n' "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_CYAN" "$C_RESET"
+  printf '%s│%s  %sSIMSchool Installer%s %sv%s%s%*s%s│%s\n' "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_CYAN" "$INSTALLER_VERSION" "$C_RESET" "$pad" "" "$C_CYAN" "$C_RESET"
   printf '%s│%s  %sSistem Manajemen Sekolah All-in-One · Self-Hosted%s     %s│%s\n' "$C_CYAN" "$C_RESET" "$C_DIM" "$C_RESET" "$C_CYAN" "$C_RESET"
   printf '%s╰────────────────────────────────────────────────────────╯%s\n' "$C_CYAN" "$C_RESET"
 }
@@ -541,11 +545,13 @@ CRON
 }
 
 summary() {
-  local password
+  local password app_version
   password=$(printf '%s\n' "${CREATE_OUTPUT:-}" | sed -n 's/.*Kata sandi sementara: //p' | tr -d '\r')
+  app_version=$(git -C "$APP_DIR" describe --tags --always 2>/dev/null || printf 'v%s' "$INSTALLER_VERSION")
   printf '\n%s╭────────────────────────────────────────────────────────╮%s\n' "$C_GREEN" "$C_RESET"
   printf '%s│%s  %s✔ SIMSchool siap dipakai!%s                             %s│%s\n' "$C_GREEN" "$C_RESET" "$C_GREEN" "$C_RESET" "$C_GREEN" "$C_RESET"
   printf '%s╰────────────────────────────────────────────────────────╯%s\n\n' "$C_GREEN" "$C_RESET"
+  printf '  Versi terpasang : %s%s%s\n' "$C_GREEN" "$app_version" "$C_RESET"
   printf '  Website sekolah : %shttps://%s%s\n' "$C_CYAN" "$APP_DOMAIN" "$C_RESET"
   printf '  Login staf      : %shttps://%s/login%s\n' "$C_CYAN" "$APP_DOMAIN" "$C_RESET"
   printf '  Portal siswa    : %shttps://%s/portal/login%s\n' "$C_CYAN" "$APP_DOMAIN" "$C_RESET"

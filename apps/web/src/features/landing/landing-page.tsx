@@ -398,7 +398,7 @@ export function Component() {
               href={`${REPO_URL}/releases`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
+              className="rounded-full bg-[#172554]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1e3a8a] ring-1 ring-[#172554]/20 transition-colors hover:bg-[#172554]/15"
             >
               v{__APP_VERSION__}
             </a>
