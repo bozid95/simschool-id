@@ -1,4 +1,13 @@
-import { ArrowRight, BookOpen, Code2, GitBranch, GraduationCap, Server } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Code2,
+  ExternalLink,
+  GitBranch,
+  GraduationCap,
+  Server,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -7,7 +16,8 @@ import { GuideContent } from '@/features/system/guide/guide-content';
 import { NAV_ITEMS } from '@/features/system/guide/guide-nav';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
-import { CONTACT_EMAIL, REPO_URL } from './landing-content';
+import { buildGuideJsonLd } from './guide-seo';
+import { CONTACT_EMAIL, DEMO_URL, REPO_URL } from './landing-content';
 
 const VALID_KEYS = new Set(NAV_ITEMS.map((item) => item.key));
 
@@ -17,6 +27,10 @@ export function Component() {
 
   const activeKey = topic && VALID_KEYS.has(topic) ? topic : 'overview';
   const activeArticle = DOC_ARTICLES.find((a) => a.key === activeKey);
+  const currentIdx = NAV_ITEMS.findIndex((item) => item.key === activeKey);
+  const prevItem = currentIdx > 0 ? NAV_ITEMS[currentIdx - 1] : null;
+  const nextItem =
+    currentIdx >= 0 && currentIdx < NAV_ITEMS.length - 1 ? NAV_ITEMS[currentIdx + 1] : null;
 
   useEffect(() => {
     applySchoolFavicon(null);
@@ -34,9 +48,11 @@ export function Component() {
       activeArticle?.summary ??
       'Panduan lengkap penggunaan SIMSchool: pemasangan VPS, alur setup sekolah, 18 modul operasional, flowchart kerja, dan tanya jawab (Q&A).',
     canonicalPath: activeKey === 'overview' ? '/panduan' : `/panduan/${activeKey}`,
+    type: activeArticle ? 'article' : 'website',
     imageUrl: '/og-image.png',
     siteName: 'SIMSchool',
     themeColor: '#172554',
+    jsonLd: buildGuideJsonLd(activeArticle, activeKey),
   });
 
   const handleSelectTopic = (key: string) => {
@@ -92,17 +108,17 @@ export function Component() {
               Dokumentasi SIMSchool
             </span>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-              Dokumentasi &amp; Panduan Pengguna
+              {activeArticle ? activeArticle.title : 'Dokumentasi & Panduan Pengguna'}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-              Referensi pemasangan di VPS sendiri, alur setup sekolah, panduan lengkap 18 modul,
-              flowchart operasional, dan tanya jawab (Q&amp;A).
+              {activeArticle
+                ? activeArticle.summary
+                : 'Referensi pemasangan di VPS sendiri, alur setup sekolah, panduan lengkap 18 modul, flowchart operasional, dan tanya jawab (Q&A).'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTopic('overview')}
+            <Link
+              to="/panduan"
               className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 activeKey === 'overview'
                   ? 'border-[#172554] bg-[#172554] text-white'
@@ -111,10 +127,9 @@ export function Component() {
             >
               <GitBranch className="size-3.5" aria-hidden="true" />
               Alur Setup
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectTopic('self-host')}
+            </Link>
+            <Link
+              to="/panduan/self-host"
               className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 activeKey === 'self-host'
                   ? 'border-[#172554] bg-[#172554] text-white'
@@ -123,7 +138,7 @@ export function Component() {
             >
               <Server className="size-3.5" aria-hidden="true" />
               Pasang di VPS
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -131,21 +146,69 @@ export function Component() {
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         <GuideContent activeKey={activeKey} onSelectTopic={handleSelectTopic} publicMode />
 
+        {(prevItem || nextItem) && (
+          <nav
+            aria-label="Navigasi panduan sebelumnya dan selanjutnya"
+            className="mt-8 grid gap-3 sm:grid-cols-2"
+          >
+            {prevItem ? (
+              <Link
+                to={prevItem.key === 'overview' ? '/panduan' : `/panduan/${prevItem.key}`}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-[#1e3a8a]/40 hover:bg-slate-50"
+              >
+                <ArrowLeft className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium text-slate-500">Sebelumnya</div>
+                  <div className="truncate text-sm font-semibold text-slate-900">
+                    {prevItem.title}
+                  </div>
+                </div>
+              </Link>
+            ) : (
+              <div />
+            )}
+            {nextItem && (
+              <Link
+                to={nextItem.key === 'overview' ? '/panduan' : `/panduan/${nextItem.key}`}
+                className="flex items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white p-4 text-right transition-colors hover:border-[#1e3a8a]/40 hover:bg-slate-50"
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium text-slate-500">Selanjutnya</div>
+                  <div className="truncate text-sm font-semibold text-slate-900">
+                    {nextItem.title}
+                  </div>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+              </Link>
+            )}
+          </nav>
+        )}
+
         <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Siap mencoba SIMSchool di sekolah Anda?
+              Ingin mencoba langsung di demo interaktif?
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Pakai layanan SIMSchool Cloud tanpa repot, atau pasang gratis di VPS milik sekolah.
+              Coba seluruh modul secara gratis di demo.simschool.web.id, atau pasang di VPS sekolah
+              sendiri.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              to="/#mulai"
+            <a
+              href={DEMO_URL}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#172554] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a]"
             >
-              Mulai sekarang
+              Coba Demo
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+            <Link
+              to="/#mulai"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Cara pasang
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <a
@@ -155,7 +218,7 @@ export function Component() {
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               <Code2 className="size-4" aria-hidden="true" />
-              Lihat GitHub
+              GitHub
             </a>
           </div>
         </div>
