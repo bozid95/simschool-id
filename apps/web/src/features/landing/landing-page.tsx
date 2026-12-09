@@ -6,11 +6,9 @@ import {
   Database,
   GitPullRequest,
   GraduationCap,
-  Layers,
-  Link2,
   Scale,
   Server,
-  Smartphone,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router';
@@ -21,6 +19,7 @@ import { CodeBlock } from '@/features/system/guide/code-block';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
 import { DemoShowcase } from './components/demo-showcase';
+import { HeroHighlightsTicker } from './components/hero-highlights-ticker';
 import { HeroInstallBar } from './components/hero-install-bar';
 import { LandingHeader } from './components/landing-header';
 import { SectionHeading } from './components/section-heading';
@@ -34,24 +33,6 @@ import {
   SEO_TITLE,
   SITE_URL,
 } from './landing-content';
-
-const POINTS = [
-  {
-    icon: Layers,
-    title: 'Semua modul dalam satu aplikasi',
-    text: 'Data siswa, keuangan, akademik, absensi, surat, hingga alumni. Tidak perlu banyak aplikasi terpisah.',
-  },
-  {
-    icon: Link2,
-    title: 'Data saling tersambung',
-    text: 'Siswa didata sekali, lalu dipakai di semua modul: tagihan, nilai, kehadiran, perpustakaan, dan lainnya.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Staf, siswa, dan orang tua',
-    text: 'Staf bekerja dari browser; siswa dan orang tua memantau lewat portal dari HP. Tanpa instalasi.',
-  },
-];
 
 const PLANS = [
   {
@@ -71,7 +52,7 @@ const PLANS = [
     tag: 'Gratis',
     text: 'Pasang di VPS milik sekolah dengan satu perintah. Installer menyiapkan database, HTTPS, akun admin, dan backup harian.',
     items: [
-      'Semua modul aktif',
+      'Semua modul gratis — aktifkan yang diperlukan',
       'Data sepenuhnya di server sekolah',
       'Domain sendiri atau alamat gratis',
     ],
@@ -176,10 +157,9 @@ export function Component() {
                 sekolah
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-5 sm:text-lg lg:mx-0">
-                SIMSchool adalah sistem manajemen sekolah all-in-one berbasis web dengan{' '}
-                <strong className="text-slate-900">{MODULES.length} modul</strong> yang saling
-                tersambung, untuk SD, SMP, SMA, SMK, MI, MTs, dan MA. Pakai versi cloud, atau pasang
-                gratis di server sekolah sendiri.
+                Aplikasi manajemen sekolah gratis untuk SD, SMP, SMA, SMK, hingga Madrasah. Pilih{' '}
+                <strong className="text-slate-900">{MODULES.length} modul</strong> sesuai kebutuhan,
+                atur hak akses peran, dan gunakan berbagai template website siap pakai.
               </p>
               <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start">
                 <a
@@ -198,27 +178,11 @@ export function Component() {
                   Lihat semua modul
                 </a>
               </div>
+              <HeroHighlightsTicker />
             </div>
             <div className="min-w-0 lg:col-span-6">
               <HeroInstallBar />
             </div>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200/70 bg-slate-50/60 py-10 sm:py-14">
-          <h2 className="sr-only">Keunggulan utama SIMSchool</h2>
-          <div className="mx-auto grid max-w-6xl gap-5 px-4 sm:gap-6 md:grid-cols-3">
-            {POINTS.map((p) => (
-              <div key={p.title} className="flex gap-3.5 sm:gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#172554] text-[#fbbf24] sm:size-11">
-                  <p.icon className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-semibold">{p.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{p.text}</p>
-                </div>
-              </div>
-            ))}
           </div>
         </section>
 
@@ -227,11 +191,31 @@ export function Component() {
         <section id="modul" className="scroll-mt-16 py-12 sm:scroll-mt-20 sm:py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeading
-              eyebrow={`${MODULES.length} Modul`}
-              title="Daftar modul"
-              text="Setiap modul bisa diaktifkan sesuai kebutuhan sekolah, dan datanya tetap tersambung satu sama lain."
+              eyebrow={`${MODULES.length} Modul Gratis`}
+              title="Pilih modul yang Anda butuhkan"
+              text="Setiap sekolah punya kebutuhan berbeda. Nyalakan modul yang dipakai sehari-hari agar menu staf tetap ringkas, dan aktifkan sisanya kapan saja."
             />
-            <div className="mt-8 grid gap-3 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-6 flex items-start gap-3.5 rounded-2xl border border-[#172554]/15 bg-[#172554]/[0.03] p-4 sm:mt-8 sm:items-center sm:px-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#172554] text-[#fbbf24]">
+                <SlidersHorizontal className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-slate-900">
+                    Nyalakan yang perlu, nonaktifkan yang belum dipakai
+                  </p>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    100% Gratis
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  Seluruh modul di bawah sudah termasuk gratis tanpa biaya tambahan. Anda bebas
+                  mengatur modul mana yang aktif dari dashboard sekolah—ruang kerja guru dan admin
+                  jadi lebih fokus dan tidak penuh menu yang belum terpakai.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {MODULES.map((m) => (
                 <Link
                   key={m.key}
