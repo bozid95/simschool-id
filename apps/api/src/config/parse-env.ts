@@ -16,6 +16,7 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  DEMO_RESET_INTERVAL_HOURS: z.coerce.number().int().min(0).max(168).default(0),
   GEOIP_DB_PATH: z.string().trim().min(1).optional(),
   GEOIP_AUTO_UPDATE: z
     .enum(['true', 'false'])

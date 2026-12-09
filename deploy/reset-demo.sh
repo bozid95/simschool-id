@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Reset otomatis database & upload storage untuk instance demo (mis. demo.simschool.web.id).
-# Contoh cron tiap 4 jam:
-#   0 */4 * * * /opt/simschool-demo/deploy/reset-demo.sh >> /var/log/simschool-demo-reset.log 2>&1
+# Reset manual database & upload storage untuk instance demo (mis. demo.simschool.web.id).
+# Untuk reset otomatis berkala, cukup set DEMO_RESET_INTERVAL_HOURS=4 di .env.
 
 APP_DIR="${SIMSCHOOL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$APP_DIR"
@@ -37,10 +36,10 @@ docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" \
 
 docker compose exec -T api sh -lc '
   rm -rf /app/apps/api/storage/* &&
-  node_modules/.bin/prisma migrate deploy --config apps/api/prisma.config.ts &&
-  node_modules/.bin/tsx apps/api/prisma/seed.ts &&
-  node_modules/.bin/tsx apps/api/prisma/seed-demo.ts
+  NODE_ENV=development pnpm exec prisma migrate deploy &&
+  node dist/cli/sync-catalog.js &&
+  NODE_ENV=development pnpm exec tsx prisma/seed.ts &&
+  NODE_ENV=development pnpm exec tsx prisma/seed-demo.ts
 '
 
 echo "[$(date -Iseconds)] Reset instance demo selesai."
-

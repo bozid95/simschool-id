@@ -33,6 +33,7 @@ services:
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       DATABASE_URL: postgresql://${POSTGRES_USER:-school_erp}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-school_erp_demo}?schema=public
       DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_RESET_INTERVAL_HOURS: ${DEMO_RESET_INTERVAL_HOURS:-0}
       DEMO_SEED: ${DEMO_SEED:-false}
       SELF_HOSTED: ${SELF_HOSTED:-false}
       PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-simschool.web.id}
