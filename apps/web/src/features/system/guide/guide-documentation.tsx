@@ -230,35 +230,35 @@ export function ArticleDocumentation({
       </nav>
 
       <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
+        <CardHeader className="p-4 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
               <span
                 className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${article.badgeColor}`}
               >
                 <article.icon className="size-5" aria-hidden="true" />
               </span>
-              <div>
-                <CardTitle className="text-lg">{article.title}</CardTitle>
+              <div className="min-w-0">
+                <CardTitle className="text-base sm:text-lg">{article.title}</CardTitle>
                 <CardDescription className="mt-1">{article.summary}</CardDescription>
               </div>
             </div>
             {!publicMode && article.openPath ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="w-full shrink-0 sm:w-auto">
                 <Link to={article.openPath}>
                   <span>{article.openLabel ?? 'Buka halaman'}</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </Button>
             ) : publicMode && article.openPath === '/tema' ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="w-full shrink-0 sm:w-auto">
                 <Link to="/tema">
                   <span>{article.openLabel ?? 'Buka Galeri Tema'}</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </Button>
             ) : publicMode && article.openPath ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="w-full shrink-0 sm:w-auto">
                 <a href={`${DEMO_URL}${article.openPath}`} target="_blank" rel="noreferrer">
                   <span>Coba di Demo</span>
                   <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -267,7 +267,7 @@ export function ArticleDocumentation({
             ) : null}
           </div>
         </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        <CardContent className="flex flex-col gap-6 p-4 pt-0 sm:p-6 sm:pt-0">
           {article.concepts && article.concepts.length > 0 && (
             <Alert>
               <Info className="size-4" aria-hidden="true" />

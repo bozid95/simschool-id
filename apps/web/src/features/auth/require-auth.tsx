@@ -18,7 +18,12 @@ export function RequireAuth() {
   }
 
   if (!me) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+    const dest = location.pathname + location.search;
+    const loginTo =
+      dest && dest !== '/' && !dest.startsWith('/login')
+        ? `/login?next=${encodeURIComponent(dest)}`
+        : '/login';
+    return <Navigate to={loginTo} replace state={{ from: dest }} />;
   }
 
   if (me.mustChangePassword && location.pathname !== CHANGE_PASSWORD_PATH) {

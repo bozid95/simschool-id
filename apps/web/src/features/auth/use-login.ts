@@ -5,6 +5,22 @@ import { ME_KEY } from '@/lib/query-client';
 
 import { login } from './api';
 
+export function resolvePostLoginTarget(state: unknown, search: string): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  const next = new URLSearchParams(search).get('next');
+  const candidate = typeof from === 'string' && from ? from : next;
+  if (
+    typeof candidate === 'string' &&
+    candidate.startsWith('/') &&
+    !candidate.startsWith('//') &&
+    candidate !== '/' &&
+    !candidate.startsWith('/login')
+  ) {
+    return candidate;
+  }
+  return '/app';
+}
+
 export function useLogin() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -14,12 +30,8 @@ export function useLogin() {
     mutationKey: ['login'],
     mutationFn: login,
     onSuccess: async () => {
+      const target = resolvePostLoginTarget(location.state, location.search);
       await queryClient.invalidateQueries({ queryKey: ME_KEY });
-      const from = (location.state as { from?: unknown } | null)?.from;
-      const target =
-        typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/'
-          ? from
-          : '/app';
       void navigate(target, { replace: true });
     },
   });

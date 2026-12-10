@@ -5,7 +5,6 @@ import {
   Code2,
   ExternalLink,
   GitBranch,
-  GraduationCap,
   Server,
 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -16,9 +15,10 @@ import { GuideContent } from '@/features/system/guide/guide-content';
 import { NAV_ITEMS } from '@/features/system/guide/guide-nav';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
+import { LandingFooter } from './components/landing-footer';
 import { LandingHeader } from './components/landing-header';
 import { buildGuideJsonLd } from './guide-seo';
-import { CONTACT_EMAIL, DEMO_URL, REPO_URL } from './landing-content';
+import { DEMO_URL, REPO_URL } from './landing-content';
 
 const VALID_KEYS = new Set(NAV_ITEMS.map((item) => item.key));
 
@@ -70,13 +70,13 @@ export function Component() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_22rem_at_90%_-10%,rgb(251_191_36/0.16),transparent),radial-gradient(45rem_20rem_at_0%_0%,rgb(30_58_138/0.10),transparent)]"
           aria-hidden="true"
         />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 md:flex-row md:items-end md:justify-between md:py-10">
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:py-8 md:flex-row md:items-end md:justify-between md:py-10">
           <div className="flex flex-col gap-2">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#172554]/5 px-3 py-1 text-xs font-semibold text-[#1e3a8a] ring-1 ring-[#172554]/10">
               <BookOpen className="size-3.5" aria-hidden="true" />
               Dokumentasi SIMSchool
             </span>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl">
               {activeArticle ? activeArticle.title : 'Dokumentasi & Panduan Pengguna'}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
@@ -85,10 +85,10 @@ export function Component() {
                 : 'Referensi pemasangan di VPS sendiri, alur setup sekolah, panduan lengkap 18 modul, flowchart operasional, dan tanya jawab (Q&A).'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <Link
               to="/panduan"
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 activeKey === 'overview'
                   ? 'border-[#172554] bg-[#172554] text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -99,7 +99,7 @@ export function Component() {
             </Link>
             <Link
               to="/panduan/self-host"
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 activeKey === 'self-host'
                   ? 'border-[#172554] bg-[#172554] text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -112,8 +112,13 @@ export function Component() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 md:py-10">
-        <GuideContent activeKey={activeKey} onSelectTopic={handleSelectTopic} publicMode />
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8 md:py-10">
+        <GuideContent
+          activeKey={activeKey}
+          onSelectTopic={handleSelectTopic}
+          publicMode
+          hideBottomNav
+        />
 
         {(prevItem || nextItem) && (
           <nav
@@ -134,7 +139,7 @@ export function Component() {
                 </div>
               </Link>
             ) : (
-              <div />
+              <div className="hidden sm:block" />
             )}
             {nextItem && (
               <Link
@@ -153,7 +158,7 @@ export function Component() {
           </nav>
         )}
 
-        <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Ingin mencoba langsung di demo interaktif?
@@ -163,55 +168,39 @@ export function Component() {
               sendiri.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
             <a
               href={DEMO_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#172554] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a]"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#172554] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3a8a] sm:w-auto"
             >
               Coba Demo
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
-            <Link
-              to="/#mulai"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Cara pasang
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Code2 className="size-4" aria-hidden="true" />
-              GitHub
-            </a>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+              <Link
+                to="/#mulai"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Cara pasang
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <Code2 className="size-4" aria-hidden="true" />
+                GitHub
+              </a>
+            </div>
           </div>
         </div>
       </main>
 
-      <footer className="mt-12 border-t border-slate-200 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 md:flex-row">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="size-4 text-[#1e3a8a]" aria-hidden="true" />©{' '}
-            {new Date().getFullYear()} SIMSchool · simschool.web.id
-          </div>
-          <nav aria-label="Tautan footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link to="/" className="hover:text-slate-900">
-              Beranda
-            </Link>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-slate-900">
-              GitHub
-            </a>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-slate-900">
-              Kontak
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

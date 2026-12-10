@@ -18,6 +18,7 @@ import {
 import { ThemeImageCarousel } from '@/features/blog/components/theme-image-carousel';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
+import { LandingFooter } from './components/landing-footer';
 import { LandingHeader } from './components/landing-header';
 import { ThemePreviewModal, type PreviewableTheme } from './components/theme-preview-modal';
 import { ThemeUploadDialog } from './components/theme-upload-dialog';
@@ -179,10 +180,10 @@ export function Component() {
               pasang langsung dari panel admin sekolah Anda dalam satu klik.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
             <Button
               size="sm"
-              className="h-10 rounded-full bg-[#172554] px-5 text-white hover:bg-[#1e3a8a]"
+              className="h-10 rounded-full bg-[#172554] px-4 text-white hover:bg-[#1e3a8a] sm:px-5"
               onClick={() => setUploadOpen(true)}
             >
               <Upload className="size-4" aria-hidden="true" />
@@ -201,13 +202,13 @@ export function Component() {
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-8">
         <section aria-label="Galeri pilihan tema" className="space-y-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
                   type="button"
                   onClick={() => setFilter(f.key)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     filter === f.key
                       ? 'bg-[#172554] text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -325,6 +326,8 @@ export function Component() {
           )}
         </section>
       </main>
+
+      <LandingFooter />
 
       <ThemeUploadDialog
         open={uploadOpen}

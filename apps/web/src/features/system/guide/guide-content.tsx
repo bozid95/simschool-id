@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -20,10 +22,12 @@ export function GuideContent({
   activeKey,
   onSelectTopic,
   publicMode = false,
+  hideBottomNav = false,
 }: {
   activeKey: string;
   onSelectTopic: (key: string) => void;
   publicMode?: boolean;
+  hideBottomNav?: boolean;
 }) {
   const [search, setSearch] = useState('');
   const trimmedSearch = search.trim().toLowerCase();
@@ -84,17 +88,31 @@ export function GuideContent({
           />
         </div>
 
-        <div className="lg:hidden">
+        <div className="space-y-1.5 lg:hidden">
+          <p className="text-xs font-semibold text-muted-foreground">Pilih Topik Panduan</p>
           <Select value={activeKey} onValueChange={selectTopic}>
-            <SelectTrigger>
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Pilih topik dokumentasi" />
             </SelectTrigger>
-            <SelectContent>
-              {visibleNavItems.map((item) => (
-                <SelectItem key={item.key} value={item.key}>
-                  {item.title}
-                </SelectItem>
-              ))}
+            <SelectContent
+              position="popper"
+              align="start"
+              className="max-h-80 w-(--radix-select-trigger-width) max-w-[calc(100vw-2rem)]"
+            >
+              {DOC_GROUPS.map((group) => {
+                const items = visibleNavItems.filter((i) => i.group === group.key);
+                if (items.length === 0) return null;
+                return (
+                  <SelectGroup key={group.key}>
+                    <SelectLabel>{group.label}</SelectLabel>
+                    {items.map((item) => (
+                      <SelectItem key={item.key} value={item.key} className="whitespace-normal">
+                        {item.title}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                );
+              })}
             </SelectContent>
           </Select>
         </div>
@@ -158,14 +176,14 @@ export function GuideContent({
               searchResults.map((sec) => (
                 <Card key={sec.key}>
                   <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                          className={`flex size-8 items-center justify-center rounded-lg ${sec.badgeColor}`}
+                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${sec.badgeColor}`}
                         >
                           <sec.icon className="size-4" aria-hidden="true" />
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <CardTitle className="text-base">{sec.title}</CardTitle>
                           <CardDescription className="text-xs">{sec.summary}</CardDescription>
                         </div>
@@ -174,6 +192,7 @@ export function GuideContent({
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="w-full shrink-0 sm:w-auto"
                         onClick={() => selectTopic(sec.key)}
                       >
                         Baca topik
@@ -205,30 +224,30 @@ export function GuideContent({
           />
         ) : null}
 
-        {!trimmedSearch && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        {!trimmedSearch && !hideBottomNav && (
+          <div className="mt-6 flex flex-col gap-2.5 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             {prevItem ? (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => selectTopic(prevItem.key)}
-                className="gap-2"
+                className="w-full max-w-full justify-start gap-2 sm:w-auto sm:max-w-[48%]"
               >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-                <span>{prevItem.title}</span>
+                <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{prevItem.title}</span>
               </Button>
             ) : (
-              <span />
+              <span className="hidden sm:inline" />
             )}
             {nextItem && (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => selectTopic(nextItem.key)}
-                className="ml-auto gap-2"
+                className="w-full max-w-full justify-end gap-2 sm:ml-auto sm:w-auto sm:max-w-[48%]"
               >
-                <span>{nextItem.title}</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <span className="truncate">{nextItem.title}</span>
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </Button>
             )}
           </div>

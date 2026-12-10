@@ -47,7 +47,7 @@ export function CodeBlock({
 
   return (
     <div
-      className={`${className} overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100`}
+      className={`${className} min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100`}
     >
       <div className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/70 px-3 py-1.5">
         <span className="font-mono text-2xs font-medium text-slate-400">{label}</span>

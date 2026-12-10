@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -15,7 +15,7 @@ import { getPublicWebsiteHome } from '@/features/blog/api';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD, DEMO_MODE } from '@/lib/site-host';
 
-import { useLogin } from './use-login';
+import { resolvePostLoginTarget, useLogin } from './use-login';
 import { useMe } from './use-me';
 
 const schema = z.object({
@@ -27,6 +27,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function LoginScreen({ variant }: { variant: 'school' | 'platform' }) {
   const isPlatform = variant === 'platform';
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const schoolParam = isPlatform ? '' : (searchParams.get('school') ?? '');
   const { data: me } = useMe();
@@ -73,7 +74,12 @@ export function LoginScreen({ variant }: { variant: 'school' | 'platform' }) {
     setValue('password', DEMO_ADMIN_PASSWORD, { shouldValidate: true });
   };
 
-  if (me) return <Navigate to="/app" replace />;
+  if (me) {
+    const target = isPlatform
+      ? '/platform'
+      : resolvePostLoginTarget(location.state, location.search);
+    return <Navigate to={target} replace />;
+  }
 
   const onSubmit = (values: FormValues) => {
     login.mutate(values);
