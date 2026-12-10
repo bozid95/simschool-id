@@ -1,17 +1,9 @@
-import {
-  CalendarCheck2,
-  Globe,
-  GraduationCap,
-  KeyRound,
-  School,
-  Settings,
-  UserPlus,
-  Wallet,
-} from 'lucide-react';
+import { CalendarCheck2, Globe, GraduationCap, School, UserPlus, Wallet } from 'lucide-react';
 import { PROMOTION_FLOW, PPDB_FLOW } from './guide-flows';
 import { ACADEMIC_ARTICLES } from './guide-articles-academic';
 import { EXTRA_ARTICLES } from './guide-articles-extra';
 import { SERVICE_ARTICLES } from './guide-articles-services';
+import { SYSTEM_ARTICLES } from './guide-articles-system';
 import { SELF_HOST_ARTICLE } from './guide-article-selfhost';
 import { COMMUNITY_THEMES_ARTICLE } from './guide-article-themes';
 import type { DocArticle } from './guide-types';
@@ -37,26 +29,36 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Aktifkan Tahun Ajaran & Semester',
         detail:
           'Buka Data Sekolah → Tahun ajaran, buat tahun ajaran (misal 2026/2027), tandai Aktif, lalu tambahkan Semester Ganjil/Genap. Tahun ajaran yang belum dipakai dapat dihapus jika salah input.',
+        path: '/core/academic-years',
+        pathLabel: 'Buka Tahun Ajaran',
       },
       {
         title: '2. Input Master Guru & Buat Akun Wali Kelas',
         detail:
           'Di Data Sekolah → Guru, simpan data guru (NIP, NUPTK, mapel). Klik tombol Buat Akun pada baris guru untuk langsung membuatkan login sekaligus assign role (misal Wali Kelas) dan scope kelasnya.',
+        path: '/core/teachers',
+        pathLabel: 'Buka Master Guru',
       },
       {
         title: '3. Buat Tingkat, Jurusan, Kelas & Set Wali Kelas',
         detail:
           'Di menu Kelas dan rombel, buat tingkat (X/XI/XII) dan jurusan, lalu buat kelas (atau pakai "Salin dari TA lain" saat tahun ajaran baru) serta pilih Wali Kelas pada form kelas.',
+        path: '/core/classrooms',
+        pathLabel: 'Buka Kelas & Rombel',
       },
       {
         title: '4. Input / Impor Data Siswa (Format Dapodik) & Penempatan Kelas',
         detail:
           'Tambahkan siswa satuan atau massal lewat Import Excel (.xlsx maks. 5 MB, pratinjau/dry-run). Profil siswa mendukung data lengkap format Dapodik beserta ekspor Excel Dapodik, penautan wali murid, dan aktivasi Portal Siswa.',
+        path: '/core/students',
+        pathLabel: 'Buka Data Siswa',
       },
       {
         title: '5. Proses Kenaikan Kelas & Kelulusan Massal',
         detail:
           'Saat pergantian tahun ajaran, buka menu Kenaikan kelas: luluskan siswa tingkat akhir (XII), lalu naikkan kelas di bawahnya secara sejalur ke tahun ajaran baru. Lepas centang bagi siswa yang tinggal kelas.',
+        path: '/core/promotion',
+        pathLabel: 'Buka Kenaikan Kelas',
       },
     ],
     flow: {
@@ -121,21 +123,29 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Buat Gelombang & Jalur Pendaftaran',
         detail:
           'Di SPMB → Dashboard & Gelombang, buat gelombang SPMB terkait tahun ajaran target, atur jadwal buka/tutup & syarat berkas, lalu tambahkan jalur (Reguler, Prestasi, Afirmasi) beserta kuotanya.',
+        path: '/ppdb',
+        pathLabel: 'Buka Gelombang SPMB',
       },
       {
         title: '2. Terima Pendaftaran Online atau Offline',
         detail:
           'Calon siswa mendaftar mandiri lewat /site/<slug-sekolah>/ppdb dan mendapat Nomor Pendaftaran (SPMB-YYYY-XXXX) serta Kode Akses (PIN). Untuk pendaftar langsung, panitia bisa input manual di menu Pendaftar SPMB.',
+        path: '/ppdb/applicants',
+        pathLabel: 'Buka Pendaftar SPMB',
       },
       {
         title: '3. Verifikasi Berkas & Tetapkan Hasil Seleksi',
         detail:
           'Di menu Pendaftar SPMB, klik tombol "Seleksi" untuk memverifikasi berkas, memberi catatan perbaikan, input nilai seleksi, lalu menetapkan status Diterima, Cadangan, atau Ditolak.',
+        path: '/ppdb/applicants',
+        pathLabel: 'Verifikasi di Pendaftar SPMB',
       },
       {
         title: '4. Cetak Bukti & Konversi Menjadi Siswa Aktif',
         detail:
           'Gunakan tombol "Cetak" untuk mencetak kartu bukti pendaftaran/kelulusan. Untuk pendaftar berstatus Diterima, klik "Daftarkan Siswa", isi NIS baru & kelas tujuan agar otomatis masuk ke Data Sekolah.',
+        path: '/ppdb/applicants',
+        pathLabel: 'Konversi di Pendaftar SPMB',
       },
     ],
     flow: {
@@ -176,26 +186,36 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Atur Jenis Biaya, Tarif per TA & Diskon',
         detail:
           'Buat jenis biaya (Bulanan/Semester/Sekali bayar), pasang aturan tarif per tahun ajaran/tingkat/jurusan/kelas, dan atur potongan siswa bila ada.',
+        path: '/finance/fee-types',
+        pathLabel: 'Buka Jenis Biaya',
       },
       {
         title: '2. Terbitkan Tagihan Satuan atau Massal',
         detail:
           'Di menu Tagihan, buat tagihan untuk 1 siswa atau gunakan Buat Tagihan Massal untuk seluruh siswa aktif di kelas/tingkat/sekolah.',
+        path: '/finance/invoices',
+        pathLabel: 'Buka Tagihan',
       },
       {
         title: '3. Catat Pembayaran & Kwitansi',
         detail:
           'Di menu Pembayaran, pilih siswa, nominal, dan metode bayar (Tunai/Transfer/QRIS). Satu pembayaran bisa melunasi beberapa tagihan (termasuk tunggakan tahun lalu).',
+        path: '/finance/payments',
+        pathLabel: 'Buka Pembayaran',
       },
       {
         title: '4. Pantau Tunggakan & Penerimaan',
         detail:
           'Gunakan menu Tunggakan dan Penerimaan untuk memantau tagihan lewat jatuh tempo serta rekap kas masuk.',
+        path: '/finance/reports/arrears',
+        pathLabel: 'Buka Tunggakan',
       },
       {
         title: '5. Rekening Koran per Siswa & Global',
         detail:
           'Buka Siswa → pilih siswa → tab Rekening Koran untuk mutasi tagihan dan pembayaran beserta saldo berjalan per periode. Menu Rekening koran menampilkan mutasi seluruh siswa dan rekap per kelas. Keduanya bisa diunduh Excel atau dicetak; pembatalan (void) tampil sebagai baris pembalik.',
+        path: '/finance/reports/ledger',
+        pathLabel: 'Buka Rekening Koran',
       },
     ],
     faqs: [
@@ -237,16 +257,22 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Atur Hari Sekolah, Batas Koreksi & Hari Libur',
         detail:
           'Di Pengaturan absensi, tentukan hari belajar aktif dan batas hari koreksi. Untuk libur semester/Ramadhan, isi Tanggal mulai dan Sampai tanggal.',
+        path: '/attendance/settings',
+        pathLabel: 'Buka Pengaturan Absensi',
       },
       {
         title: '2. Isi Absensi Harian',
         detail:
           'Buka Isi absensi, pilih kelas & tanggal. Semua siswa default Hadir (H); ketuk S/I/A/T hanya untuk siswa yang tidak hadir beserta catatannya.',
+        path: '/attendance/fill',
+        pathLabel: 'Buka Isi Absensi',
       },
       {
         title: '3. Lihat Rekap Bulanan & Ekspor Excel',
         detail:
           'Di Rekap absensi, pilih kelas dan bulan untuk melihat matriks H/S/I/A/T/L. Hari libur otomatis ditandai L dan tidak mengurangi persentase hadir.',
+        path: '/attendance/reports/monthly',
+        pathLabel: 'Buka Rekap Absensi',
       },
     ],
     faqs: [
@@ -280,16 +306,22 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Pilih Tema, Profil, Program & Peta Lokasi',
         detail:
           'Di Pengaturan website, pilih salah satu dari 10 tema bawaan (Editorial Hero, Modern Split, Surat Kabar, Vokasi, Madrasah, Minimalis, Ceria, Prestisius, Hijau Asri, Gradien) yang mengikuti warna sekolah, lalu lengkapi sambutan, visi misi, program unggulan sesuai jenjang, dan titik peta lokasi.',
+        path: '/blog/settings',
+        pathLabel: 'Buka Pengaturan Website',
       },
       {
         title: '2. Tulis & Terbitkan Berita / Pengumuman',
         detail:
           'Buat kategori berita, lalu tulis artikel. Ubah status dari Draf ke Terbit agar tampil di website publik dan Portal Siswa.',
+        path: '/blog/posts',
+        pathLabel: 'Buka Berita & Info',
       },
       {
         title: '3. Domain Sendiri & Tautan Otomatis ke SPMB / Login',
         detail:
           'Jika modul SPMB aktif, menu SPMB otomatis tampil di navbar website sekolah. Bila sekolah memakai domain kustom sendiri (mis. smkn1contoh.sch.id), website (/), login staf (/login), dan portal siswa (/portal/login) seluruhnya berjalan langsung di domain sekolah tersebut.',
+        path: '/blog/settings',
+        pathLabel: 'Atur Domain Website',
       },
     ],
     faqs: [
@@ -357,100 +389,6 @@ const BASE_ARTICLES: DocArticle[] = [
       },
     ],
   },
-  {
-    key: 'auth',
-    group: 'system',
-    title: 'Akses Sistem & Login Pertama',
-    summary:
-      'Pintu masuk staf/guru & siswa, branding sekolah di halaman login, serta syarat keamanan kata sandi.',
-    icon: KeyRound,
-    badgeColor: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
-    steps: [
-      {
-        title: 'Pilih pintu masuk sesuai peran',
-        detail:
-          'Staf, bendahara, dan guru masuk melalui /login (memakai Email). Siswa masuk melalui /portal/login (memakai NISN atau NIS). Tambahkan ?school=<slug> jika membuka halaman login sekolah tertentu.',
-      },
-      {
-        title: 'Ganti kata sandi saat login pertama',
-        detail:
-          'Akun baru atau akun yang baru di-reset wajib mengganti kata sandi sementara sebelum dapat membuka menu lain.',
-      },
-      {
-        title: 'Syarat kata sandi',
-        detail:
-          'Minimal 6 karakter dengan kombinasi huruf dan angka, tidak sama dengan kata sandi sebelumnya, dan untuk akun staf tidak memuat bagian depan email.',
-      },
-    ],
-    faqs: [
-      {
-        question: 'Apakah halaman login menampilkan logo dan nama masing-masing sekolah?',
-        cause: 'Sekolah memiliki slug website masing-masing untuk branding.',
-        solution:
-          'Ya. Halaman /login maupun /portal/login otomatis memuat logo, nama sekolah, dan favicon (pakai ?school=<slug-sekolah> untuk sekolah spesifik, atau sekolah default bila tanpa parameter).',
-      },
-      {
-        question: 'Lupa kata sandi akun staf atau siswa?',
-        cause: 'Sistem tidak memakai reset mandiri lewat email publik demi keamanan akun sekolah.',
-        solution:
-          'Staf dapat meminta Admin klik "Reset sandi" di Pengaturan → Pengguna. Siswa dapat meminta Operator klik "Reset sandi portal" di Detail Siswa.',
-      },
-    ],
-  },
-  {
-    key: 'system',
-    group: 'system',
-    title: 'Pengaturan Sistem, Role, Kop Surat & Log Audit',
-    summary:
-      'Manajemen pengguna, scope kelas, izin role, modul aktif, branding sekolah, kop surat & penandatangan resmi, serta log audit keamanan.',
-    icon: Settings,
-    badgeColor: 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
-    openPath: '/settings',
-    openLabel: 'Buka Pengaturan Sistem',
-    concepts: [
-      'Role seperti Wali Kelas dapat dibatasi per kelas (Classroom Scope) agar hanya bisa melihat data siswa, kelas, absensi, tagihan, dan pembayaran siswa di kelas binaannya saja.',
-    ],
-    steps: [
-      {
-        title: '1. Kelola Pengguna & Scope Kelas',
-        detail:
-          'Tambahkan akun staf/guru lewat Pengaturan → Pengguna atau langsung dari Master Guru. Untuk Wali Kelas, pilih cakupan "Kelas tertentu" lalu centang kelas binaannya.',
-      },
-      {
-        title: '2. Buat Role Kustom & Periksa Rekomendasi Izin',
-        detail:
-          'Izin dikelompokkan per modul dengan tombol Pilih semua. Ikuti banner rekomendasi jika suatu izin membutuhkan izin baca dari modul lain.',
-      },
-      {
-        title: '3. Aktifkan Modul, Branding, Kop Surat & Log Audit',
-        detail:
-          'Di tab Modul, atur modul aktif; di Tampilan & Logo, atur logo dan warna sekolah; di Kop Surat, atur kop & penandatangan resmi (dipakai rapor, surat keluar, kwitansi, kartu CBT). Menu Log Audit merekam pelaku, waktu, data sebelum/sesudah, perangkat, dan perkiraan lokasi IP (retensi 1 tahun).',
-      },
-    ],
-    faqs: [
-      {
-        question:
-          'Bagaimana membatasi Wali Kelas agar hanya melihat siswa & tagihan kelasnya sendiri?',
-        cause: 'Role Wali Kelas perlu dipasang cakupan per kelas (Classroom Scope).',
-        solution:
-          'Saat mengatur role Wali Kelas pada akun guru (di Master Guru → Buat/Atur Akun atau Pengaturan → Pengguna), pilih cakupan kelas tertentu dan pilih kelas yang diampu.',
-      },
-      {
-        question:
-          'Tombol "Aktifkan" di tab Modul ter-disable dan bertuliskan "Belum berlangganan"?',
-        cause:
-          'Sekolah belum memiliki langganan aktif untuk modul tersebut (misal Absensi atau SPMB).',
-        solution:
-          'Hubungi pengelola platform untuk mengaktifkan langganan modul tersebut terlebih dahulu, lalu refresh halaman.',
-      },
-      {
-        question: 'Logo sudah diunggah tetapi warna atau logo belum berubah?',
-        cause: 'Perlu menekan Simpan dan memuat ulang cache tampilan.',
-        solution:
-          'Pastikan klik "Simpan" pada Pengaturan tampilan, lalu refresh halaman (Ctrl+F5) jika cache browser belum diperbarui.',
-      },
-    ],
-  },
 ];
 
 export const DOC_ARTICLES: DocArticle[] = [
@@ -463,5 +401,5 @@ export const DOC_ARTICLES: DocArticle[] = [
   ...EXTRA_ARTICLES.filter((a) => a.group === 'services'),
   ...BASE_ARTICLES.filter((a) => a.group === 'public'),
   ...EXTRA_ARTICLES.filter((a) => a.group === 'public'),
-  ...BASE_ARTICLES.filter((a) => a.group === 'system'),
+  ...SYSTEM_ARTICLES,
 ];

@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  ExternalLink,
   GitBranch,
   HelpCircle,
   Info,
@@ -14,7 +15,7 @@ import { Link } from 'react-router';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CONTACT_EMAIL } from '@/features/landing/landing-content';
+import { CONTACT_EMAIL, DEMO_URL } from '@/features/landing/landing-content';
 import { CodeBlock } from './code-block';
 import { FlowDiagram, FlowNode } from './flow-diagram';
 import { DOC_ARTICLES } from './guide-articles';
@@ -242,14 +243,28 @@ export function ArticleDocumentation({
                 <CardDescription className="mt-1">{article.summary}</CardDescription>
               </div>
             </div>
-            {!publicMode && article.openPath && (
-              <Button asChild variant="outline" size="sm">
+            {!publicMode && article.openPath ? (
+              <Button asChild size="sm">
                 <Link to={article.openPath}>
                   <span>{article.openLabel ?? 'Buka halaman'}</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </Button>
-            )}
+            ) : publicMode && article.openPath === '/tema' ? (
+              <Button asChild size="sm">
+                <Link to="/tema">
+                  <span>{article.openLabel ?? 'Buka Galeri Tema'}</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : publicMode && article.openPath ? (
+              <Button asChild size="sm">
+                <a href={`${DEMO_URL}${article.openPath}`} target="_blank" rel="noreferrer">
+                  <span>Coba di Demo</span>
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </a>
+              </Button>
+            ) : null}
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -306,6 +321,17 @@ export function ArticleDocumentation({
                           {st.detail}
                         </p>
                         {st.code && <CodeBlock code={st.code} label={st.codeLabel} />}
+                        {!publicMode && st.path && (
+                          <div className="mt-2.5">
+                            <Link
+                              to={st.path}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                              <span>{st.pathLabel ?? 'Buka menu terkait'}</span>
+                              <ArrowRight className="size-3" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

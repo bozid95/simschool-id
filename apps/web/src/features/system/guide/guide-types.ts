@@ -12,6 +12,8 @@ export type DocFaq = {
 export type DocStep = {
   title: string;
   detail: string;
+  path?: string;
+  pathLabel?: string;
   code?: string;
   codeLabel?: string;
 };

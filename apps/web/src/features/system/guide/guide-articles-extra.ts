@@ -22,16 +22,22 @@ export const EXTRA_ARTICLES: DocArticle[] = [
         title: '1. Atur Format Nomor & Kop Surat',
         detail:
           'Buka Surat Menyurat → Pengaturan untuk mengatur format nomor surat keluar dan kode sekolah. Pastikan Kop Surat & Penandatangan sudah diisi di Pengaturan Sistem → Kop Surat.',
+        path: '/letters/settings',
+        pathLabel: 'Buka Pengaturan Surat',
       },
       {
         title: '2. Catat Surat Masuk & Buat Disposisi',
         detail:
           'Di menu Surat Masuk, catat nomor asal, pengirim, perihal, sifat & klasifikasi keamanan, serta unggah pindaian PDF/gambar. Dari detail surat, kirim disposisi berantai ke staf terkait dan pantau status selesainya.',
+        path: '/letters/incoming',
+        pathLabel: 'Buka Surat Masuk',
       },
       {
         title: '3. Buat Surat Keluar dari Template atau Bebas',
         detail:
           'Gunakan menu Template Surat (keterangan aktif siswa, undangan, surat tugas, dispensasi, dll.) agar data siswa/pegawai terisi otomatis. Terbitkan surat untuk mendapatkan nomor resmi dan cetak langsung dengan kop sekolah.',
+        path: '/letters/outgoing',
+        pathLabel: 'Buka Surat Keluar',
       },
     ],
     faqs: [
@@ -57,7 +63,7 @@ export const EXTRA_ARTICLES: DocArticle[] = [
       'Kanal aduan rahasia kekerasan/perundungan dari portal siswa & guru, penanganan kolaboratif oleh tim terbatas, dan rujukan ke Pokja (Permendikdasmen 6/2026).',
     icon: ShieldCheck,
     badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-    openPath: '/safety/reports',
+    openPath: '/safety/cases',
     openLabel: 'Buka Sekolah Aman',
     concepts: [
       'Akses modul Sekolah Aman sangat ketat: hanya pengguna dengan izin khusus (Tim Penanganan / Kepala Sekolah) yang dapat melihat isi aduan; staf biasa dan wali kelas lain tidak dapat mengakses.',
@@ -69,16 +75,22 @@ export const EXTRA_ARTICLES: DocArticle[] = [
         title: '1. Tetapkan Tim Penanganan Sekolah Aman',
         detail:
           'Di Pengaturan Sistem → Pengguna/Role, berikan izin modul Sekolah Aman hanya kepada anggota tim resmi (misal BK, Wakasek Kesiswaan, Kepala Sekolah).',
+        path: '/settings?tab=roles',
+        pathLabel: 'Atur Role Sekolah Aman',
       },
       {
         title: '2. Terima & Verifikasi Aduan',
         detail:
           'Aduan baru dari Portal Siswa atau input petugas masuk ke daftar aduan dengan status Baru. Tim memeriksa kronologi, kategori, dan tingkat urgensi.',
+        path: '/safety/cases',
+        pathLabel: 'Buka Penanganan Aduan',
       },
       {
         title: '3. Catat Tindak Lanjut atau Rujukan',
         detail:
           'Tambahkan catatan penanganan, langkah pendampingan korban/pelaku, atau tandai Rujukan ke Pokja/pihak berwenang bila kasus memerlukan penanganan eksternal. Semua aksi tercatat di log audit.',
+        path: '/safety/cases',
+        pathLabel: 'Kelola Tindak Lanjut',
       },
     ],
     faqs: [
@@ -98,7 +110,7 @@ export const EXTRA_ARTICLES: DocArticle[] = [
       'Pengisian harian 7 Kebiasaan Anak Indonesia Hebat oleh siswa/orang tua lewat Portal Siswa, dilengkapi rekap kelas dan tanggapan wali kelas.',
     icon: Sun,
     badgeColor: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
-    openPath: '/habits/recap',
+    openPath: '/habits',
     openLabel: 'Buka Jurnal 7 KAIH',
     concepts: [
       'Mencakup 7 Kebiasaan Anak Indonesia Hebat: bangun pagi, beribadah, berolahraga, makan sehat & bergizi, gemar belajar, bermasyarakat, dan tidur cepat.',
@@ -109,16 +121,22 @@ export const EXTRA_ARTICLES: DocArticle[] = [
         title: '1. Aktifkan Modul Jurnal 7 KAIH',
         detail:
           'Pastikan modul Jurnal 7 KAIH aktif di Pengaturan Sistem → Modul agar menu Jurnal 7 KAIH muncul di Portal Siswa dan menu wali kelas.',
+        path: '/settings?tab=modules',
+        pathLabel: 'Buka Pengaturan Modul',
       },
       {
         title: '2. Siswa/Orang Tua Mengisi Jurnal Harian',
         detail:
           'Dari Portal Siswa → Lainnya → Jurnal 7 KAIH, siswa mencentang kebiasaan yang dilakukan hari itu beserta catatan singkat lalu menyimpan.',
+        path: '/portal/habits',
+        pathLabel: 'Buka Portal 7 KAIH',
       },
       {
         title: '3. Wali Kelas Memantau Rekap & Memberi Komentar',
         detail:
           'Buka Jurnal 7 KAIH → Rekap, pilih kelas dan rentang tanggal/bulan untuk melihat tingkat konsistensi tiap siswa serta menulis komentar pembinaan.',
+        path: '/habits',
+        pathLabel: 'Buka Rekap Jurnal',
       },
     ],
     faqs: [
@@ -137,7 +155,7 @@ export const EXTRA_ARTICLES: DocArticle[] = [
       'Data lulusan per tahun & jurusan, tracer study keterserapan (BMW) lewat portal alumni, serta permohonan legalisir ijazah & SKL.',
     icon: GraduationCap,
     badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
-    openPath: '/alumni/graduates',
+    openPath: '/alumni',
     openLabel: 'Buka Modul Alumni',
     concepts: [
       'Data lulusan terisi otomatis dari siswa berstatus Lulus (hasil proses Kelulusan di Data Sekolah → Kenaikan Kelas); tahun lulus diambil dari tahun ajaran penempatan terakhirnya.',
@@ -149,11 +167,15 @@ export const EXTRA_ARTICLES: DocArticle[] = [
         title: '1. Kelola Data Lulusan & Ekspor Excel',
         detail:
           'Buka Alumni → Data Lulusan, filter berdasarkan tahun lulus, jurusan, atau pencarian nama/NISN, lalu unduh Excel bila diperlukan untuk pelaporan sekolah.',
+        path: '/alumni',
+        pathLabel: 'Buka Data Lulusan',
       },
       {
         title: '2. Pantau Tracer Study (BMW)',
         detail:
           'Alumni login ke Portal → Tracer Study untuk mengisi kegiatan saat ini (bekerja/kuliah/wirausaha/mencari kerja), tempat/instansi, kesesuaian jurusan, dan kontak. Sekolah memantau rekap persentasenya di menu Tracer Study.',
+        path: '/alumni',
+        pathLabel: 'Lihat Rekap Alumni',
       },
       {
         title: '3. Proses Permohonan Legalisir & SKL',

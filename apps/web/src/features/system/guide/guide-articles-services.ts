@@ -21,16 +21,22 @@ export const SERVICE_ARTICLES: DocArticle[] = [
         title: '1. Lengkapi Data Pegawai',
         detail:
           'Buka Kepegawaian → Data pegawai, tambahkan atau impor pegawai beserta status kepegawaian dan kontak.',
+        path: '/hris/employees',
+        pathLabel: 'Buka Data Pegawai',
       },
       {
         title: '2. Atur Tugas Tambahan',
         detail:
           'Di Tugas tambahan pilih pegawai, jenis tugas (wali kelas/guru piket/lainnya), kelas atau hari piket, serta tanggal mulai dan selesai.',
+        path: '/hris/assignments',
+        pathLabel: 'Buka Tugas Tambahan',
       },
       {
         title: '3. Cek Jadwal Piket & Presensi Pegawai',
         detail:
           'Menu Jadwal piket menampilkan guru piket per hari dalam satu minggu. Menu Presensi pegawai digunakan untuk mencatat kehadiran harian guru & tenaga kependidikan beserta rekap bulanannya.',
+        path: '/hris/duty',
+        pathLabel: 'Buka Jadwal Piket',
       },
     ],
     faqs: [
@@ -60,16 +66,22 @@ export const SERVICE_ARTICLES: DocArticle[] = [
         title: '1. Atur Tabungan',
         detail:
           'Di Pengaturan tabungan tentukan setoran minimal, saldo minimal, izin penarikan, metode (tunai/transfer), dan format nomor transaksi.',
+        path: '/savings/settings',
+        pathLabel: 'Buka Pengaturan Tabungan',
       },
       {
         title: '2. Saldo Awal, Impor Excel & Setor/Tarik',
         detail:
           'Buka Setor & tarik untuk transaksi harian bernomor otomatis (rekening dibuat otomatis pada setoran pertama). Untuk migrasi dari catatan lama, gunakan fitur Saldo Awal atau Impor Excel.',
+        path: '/savings/transact',
+        pathLabel: 'Buka Setor & Tarik',
       },
       {
         title: '3. Laporan',
         detail:
           'Rekening siswa menampilkan saldo per siswa; tab Rekening koran di detail siswa menampilkan buku tabungan per periode (saldo awal, setoran, penarikan, saldo berjalan) yang bisa diunduh Excel atau dicetak. Laporan tabungan merekap mutasi per periode. Siswa melihat saldo dan mencetak buku tabungannya di Portal Siswa.',
+        path: '/savings/reports',
+        pathLabel: 'Buka Laporan Tabungan',
       },
     ],
     faqs: [
@@ -99,16 +111,22 @@ export const SERVICE_ARTICLES: DocArticle[] = [
         title: '1. Isi Katalog',
         detail:
           'Buka Katalog buku, tambahkan atau impor buku (kode, judul, penulis, penerbit, tahun, jumlah eksemplar).',
+        path: '/library/books',
+        pathLabel: 'Buka Katalog Buku',
       },
       {
         title: '2. Atur Aturan Pinjam',
         detail:
           'Di Pengaturan perpustakaan tentukan lama pinjam, batas buku per peminjam, dan denda per hari.',
+        path: '/library/settings',
+        pathLabel: 'Buka Pengaturan Perpustakaan',
       },
       {
         title: '3. Layani Peminjaman',
         detail:
           'Di Pinjam & kembali pilih peminjam (siswa/guru), cari buku, lalu simpan. Untuk pengembalian, pilih pinjaman aktif lalu klik Kembalikan atau tandai Hilang.',
+        path: '/library/circulation',
+        pathLabel: 'Buka Pinjam & Kembali',
       },
     ],
     faqs: [
@@ -138,16 +156,22 @@ export const SERVICE_ARTICLES: DocArticle[] = [
       {
         title: '1. Buat Lokasi / Ruangan',
         detail: 'Buka Lokasi / ruangan dan tambahkan ruang kelas, lab, gudang, dan lainnya.',
+        path: '/inventory/locations',
+        pathLabel: 'Buka Lokasi / Ruangan',
       },
       {
         title: '2. Catat Barang',
         detail:
           'Di Daftar barang tambahkan atau impor barang dengan jumlah, kondisi, lokasi, dan nilai perolehan.',
+        path: '/inventory/items',
+        pathLabel: 'Buka Daftar Barang',
       },
       {
         title: '3. Perbarui & Hapus Aset',
         detail:
           'Ubah lokasi/kondisi saat barang dipindah atau rusak. Untuk aset yang tidak dipakai lagi, pilih Hapus aset dan isi alasannya. Daftar bisa diunduh Excel.',
+        path: '/inventory/items',
+        pathLabel: 'Kelola Aset Barang',
       },
     ],
     faqs: [
@@ -173,16 +197,22 @@ export const SERVICE_ARTICLES: DocArticle[] = [
         title: '1. Catat Kunjungan',
         detail:
           'Buka Daftar tamu, klik Tambah, isi nama, instansi, keperluan, dan orang yang ditemui. Klik Check-out saat tamu pulang.',
+        path: '/guestbook/visits',
+        pathLabel: 'Buka Daftar Tamu',
       },
       {
         title: '2. Aktifkan Formulir Online (opsional)',
         detail:
           'Di Pengaturan buku tamu aktifkan formulir publik dan tulis pesan sambutan. Bagikan tautannya (atau cetak QR) di pos keamanan agar tamu mengisi sendiri.',
+        path: '/guestbook/settings',
+        pathLabel: 'Buka Pengaturan Buku Tamu',
       },
       {
         title: '3. Rekap',
         detail:
           'Dashboard menampilkan jumlah tamu harian; daftar tamu bisa difilter dan diunduh Excel.',
+        path: '/guestbook',
+        pathLabel: 'Buka Dashboard Buku Tamu',
       },
     ],
     faqs: [
