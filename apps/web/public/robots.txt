@@ -1,7 +1,10 @@
 User-agent: *
 Allow: /
+Allow: /tema
 Allow: /panduan
 Allow: /site/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /app
 Disallow: /core
 Disallow: /finance
@@ -29,5 +32,61 @@ Disallow: /platform
 Disallow: /portal
 Disallow: /login
 Disallow: /change-password
+
+# AI Search & Citation Crawlers (GEO / AI SEO)
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /tema
+Allow: /panduan
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /app
+Disallow: /platform
+Disallow: /portal
+Disallow: /login
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /tema
+Allow: /panduan
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /app
+Disallow: /platform
+Disallow: /portal
+Disallow: /login
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /tema
+Allow: /panduan
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /app
+Disallow: /platform
+Disallow: /portal
+Disallow: /login
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /tema
+Allow: /panduan
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /app
+Disallow: /platform
+Disallow: /portal
+Disallow: /login
+
+User-agent: Google-Extended
+Allow: /
+Allow: /tema
+Allow: /panduan
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /app
+Disallow: /platform
+Disallow: /portal
+Disallow: /login
 
 Sitemap: https://simschool.web.id/sitemap.xml

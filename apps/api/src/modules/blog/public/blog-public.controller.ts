@@ -1,8 +1,9 @@
-import { Controller, Get, Param, Query, Req } from '@nestjs/common';
+import { Controller, Get, Header, Param, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { Public } from '../../../common/decorators/public.decorator.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import { buildVisitorHash } from '../shared/blog-analytics.store.js';
+import { BlogPublicSeoService } from './blog-public-seo.service.js';
 import { BlogPublicService } from './blog-public.service.js';
 import { SiteByHostQueryDto, ListPublicBlogPostsQueryDto } from './dto/blog-public.dto.js';
 
@@ -10,7 +11,31 @@ import { SiteByHostQueryDto, ListPublicBlogPostsQueryDto } from './dto/blog-publ
 @RateLimit({ limit: 120, ttlSeconds: 60, keyBy: 'ip' })
 @Controller('public/blog')
 export class BlogPublicController {
-  constructor(private readonly site: BlogPublicService) {}
+  constructor(
+    private readonly site: BlogPublicService,
+    private readonly seo: BlogPublicSeoService,
+  ) {}
+
+  @Get('seo/sitemap.xml')
+  @Header('Content-Type', 'application/xml; charset=utf-8')
+  @Header('Cache-Control', 'public, max-age=300')
+  sitemapXml(@Req() req: Request) {
+    return this.seo.buildSitemapXml(req);
+  }
+
+  @Get('seo/robots.txt')
+  @Header('Content-Type', 'text/plain; charset=utf-8')
+  @Header('Cache-Control', 'public, max-age=300')
+  robotsTxt(@Req() req: Request) {
+    return this.seo.buildRobotsTxt(req);
+  }
+
+  @Get('seo/llms.txt')
+  @Header('Content-Type', 'text/plain; charset=utf-8')
+  @Header('Cache-Control', 'public, max-age=300')
+  llmsTxt(@Req() req: Request) {
+    return this.seo.buildLlmsTxt(req);
+  }
 
   @Get('home')
   defaultHome(@Req() req: Request) {
