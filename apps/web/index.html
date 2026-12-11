@@ -63,5 +63,29 @@
     </noscript>
     <script src="/runtime-config.js"></script>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Histats.com START (async, SEO-safe & domain-scoped) -->
+    <script>
+      (function () {
+        var h = window.location.hostname;
+        if (h !== 'simschool.web.id' && h !== 'www.simschool.web.id') return;
+        function loadHistats() {
+          window._Hasync = window._Hasync || [];
+          window._Hasync.push(['Histats.start', '1,5068673,4,0,0,0,00010000']);
+          window._Hasync.push(['Histats.fasi', '1']);
+          window._Hasync.push(['Histats.track_hits', '']);
+          var hs = document.createElement('script');
+          hs.type = 'text/javascript';
+          hs.async = true;
+          hs.src = 'https://s10.histats.com/js15_as.js';
+          (document.head || document.body).appendChild(hs);
+        }
+        if (document.readyState === 'complete') {
+          loadHistats();
+        } else {
+          window.addEventListener('load', loadHistats, { once: true });
+        }
+      })();
+    </script>
+    <!-- Histats.com END -->
   </body>
 </html>
