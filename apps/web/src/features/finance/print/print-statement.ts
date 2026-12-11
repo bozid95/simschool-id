@@ -95,7 +95,7 @@ export function printStudentStatement(s: StudentStatement, school: SchoolInfo): 
     ${summary(s)}
     ${FOOTER(s.lines.length)}
     ${signaturesHtml(currentLetterhead(school), [{ caption: ['Bendahara,'], dated: true }])}`;
-  openPrintDocument(`Rekening Koran - ${s.student.name}`, body, 'statement');
+  openPrintDocument(`Rekening Koran - ${s.student.name}`, body, 'bank-statement');
 }
 
 export function printLedgerRecap(
@@ -140,5 +140,5 @@ export function printLedgerRecap(
     </table>
     ${FOOTER(g.byClass.length)}
     ${signatures(school)}`;
-  openPrintDocument('Rekening Koran Global', body, 'statement');
+  openPrintDocument('Rekening Koran Global', body, 'bank-statement');
 }

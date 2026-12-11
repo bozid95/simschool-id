@@ -1,4 +1,4 @@
-export type PrintVariant = 'receipt' | 'statement' | 'report' | 'letter';
+export type PrintVariant = 'receipt' | 'statement' | 'bank-statement' | 'report' | 'letter';
 
 const BASE_CSS = `
     * { box-sizing: border-box; }
@@ -177,10 +177,12 @@ const BASE_CSS = `
       border: 1px solid #1e293b;
       border-radius: 0;
       padding: 22px 26px;
-      font-family: "Courier New", Courier, "Liberation Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       line-height: 1.45;
       color: #0f172a;
+    }
+    .sheet-bank-statement {
+      font-family: "Courier New", Courier, "Liberation Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .sheet-statement .header {
       border-bottom: 2px solid #0f172a;
@@ -398,5 +400,6 @@ export function printCss(variant: PrintVariant): string {
 export function sheetClass(variant: PrintVariant): string {
   if (variant === 'receipt') return 'sheet';
   if (variant === 'letter') return 'sheet sheet-letter';
+  if (variant === 'bank-statement') return 'sheet sheet-statement sheet-bank-statement';
   return variant === 'statement' ? 'sheet sheet-statement' : 'sheet sheet-statement sheet-report';
 }

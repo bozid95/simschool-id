@@ -57,5 +57,5 @@ export function printSavingsStatement(
       <span>Jumlah baris: ${s.lines.length}</span>
     </div>
     ${signaturesHtml(lh, [{ caption: ['Petugas tabungan,'], dated: true }])}`;
-  openPrintDocument(`Buku Tabungan - ${s.student.name}`, body, 'statement');
+  openPrintDocument(`Buku Tabungan - ${s.student.name}`, body, 'bank-statement');
 }
