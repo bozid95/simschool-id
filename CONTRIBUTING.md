@@ -97,3 +97,14 @@ pnpm --filter api test:e2e
 - Semua PR akan dijalankan oleh CI GitHub Actions secara otomatis. Pastikan status CI hijau sebelum meminta review.
 - Pengelola meninjau setiap PR satu per satu. Mohon bersabar jika ada masukan revisi (_Request changes_) — tujuannya menjaga keamanan data sekolah dan kemudahan perawatan jangka panjang.
 - PR yang disetujui akan digabungkan menggunakan **Squash and merge** agar riwayat commit tetap rapi.
+
+---
+
+## Versioning & Rilis (Untuk Pengelola)
+
+- Commit harian **tidak** perlu menaikkan versi; cukup ikuti format **Conventional Commits**.
+- Saat akan merilis versi baru (SemVer), jalankan:
+  1. `pnpm release <versi>` (misalnya `pnpm release 0.1.0-beta.2`) untuk menyinkronkan versi di `package.json`, `apps/web/package.json`, `apps/api/package.json`, dan `install.sh`.
+  2. Tambahkan catatan rilis `## [<versi>]` di [CHANGELOG.md](CHANGELOG.md).
+  3. Jalankan `pnpm version:check` untuk memastikan semua versi sinkron.
+  4. Buat commit rilis (`chore(release): v<versi>`) dan tag Git `v<versi>`. Tag `v*` akan otomatis memicu build Docker image ber-tag SemVer di CI.

@@ -3,7 +3,7 @@ set -euo pipefail
 
 INSTALLER_VERSION="0.1.0-beta.1"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
-REF="${SIMSCHOOL_REF:-main}"
+REF="${SIMSCHOOL_REF:-v$INSTALLER_VERSION}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
 PROXY_PORT="${SIMSCHOOL_PROXY_PORT:-}"
 PROXY_BIND="${SIMSCHOOL_PROXY_BIND:-127.0.0.1}"
@@ -596,7 +596,58 @@ on_interrupt() {
   exit 130
 }
 
+normalize_ref() {
+  local val="$1"
+  if [[ "$val" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+    printf 'v%s' "$val"
+  else
+    printf '%s' "$val"
+  fi
+}
+
+parse_args() {
+  local positional_set=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -v | --version)
+        [ "$#" -ge 2 ] || fail "Opsi $1 membutuhkan nilai versi (contoh: --version 0.1.0-beta.2)"
+        REF=$(normalize_ref "$2")
+        shift 2
+        ;;
+      --version=*)
+        REF=$(normalize_ref "${1#*=}")
+        shift
+        ;;
+      -h | --help)
+        cat <<EOF
+Penggunaan: install.sh [versi|branch] [opsi]
+
+Contoh:
+  install.sh                    Instal versi rilis bawaan (v$INSTALLER_VERSION)
+  install.sh 0.1.0-beta.2       Instal versi tertentu (otomatis ke tag v0.1.0-beta.2)
+  install.sh --version main     Instal dari branch main
+
+Opsi:
+  -v, --version <versi|branch>  Pilih versi atau branch tertentu
+  -h, --help                    Tampilkan bantuan ini
+EOF
+        exit 0
+        ;;
+      -*)
+        fail "Opsi tidak dikenal: $1 (gunakan --help untuk melihat daftar opsi)"
+        ;;
+      *)
+        [ -z "$positional_set" ] || fail "Argumen berlebih: $1 (gunakan --help untuk bantuan)"
+        REF=$(normalize_ref "$1")
+        positional_set="1"
+        shift
+        ;;
+    esac
+  done
+}
+
 main() {
+  parse_args "$@"
   trap on_interrupt INT TERM
   banner
   check_system

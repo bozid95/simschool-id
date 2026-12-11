@@ -63,6 +63,9 @@ jobs:
       - name: Check deploy scripts
         run: bash -n install.sh deploy/simschool
 
+      - name: Check version sync
+        run: pnpm version:check
+
       - name: Lint
         run: pnpm lint
 

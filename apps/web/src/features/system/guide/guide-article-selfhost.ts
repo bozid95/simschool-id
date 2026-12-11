@@ -28,14 +28,14 @@ export const SELF_HOST_ARTICLE: DocArticle = {
     {
       title: '2. Jalankan Perintah Installer Satu Baris',
       detail:
-        "Login SSH ke VPS lalu jalankan perintah berikut. Installer otomatis memeriksa OS/RAM/disk/port, memasang Docker, mengambil konfigurasi ke /opt/simschool, mengunduh image siap pakai (±1–2 menit, tanpa perlu build berat di VPS), memasang HTTPS Let's Encrypt, membuat sekolah & akun admin, serta menanyakan apakah backup harian otomatis perlu diaktifkan:",
+        "Login SSH ke VPS lalu jalankan perintah berikut (otomatis memasang versi rilis bawaan; tambahkan `-s <versi>` di akhir perintah jika ingin memasang versi tertentu). Installer memeriksa OS/RAM/disk/port, memasang Docker, mengambil konfigurasi ke /opt/simschool, mengunduh image siap pakai (±1–2 menit, tanpa perlu build berat di VPS), memasang HTTPS Let's Encrypt, membuat sekolah & akun admin, serta menanyakan apakah backup harian otomatis perlu diaktifkan:",
       codeLabel: 'bash — instalasi interaktif',
       code: INSTALL_COMMAND,
     },
     {
       title: '3. Mode Instalasi Otomatis Tanpa Pertanyaan (Opsional)',
       detail:
-        'Semua isian identitas sekolah dan akun admin dapat langsung diberikan lewat variabel lingkungan. Variabel tambahan: SIMSCHOOL_REF (branch/tag, bawaan main), SIMSCHOOL_DIR (bawaan /opt/simschool), SIMSCHOOL_IGNORE_DNS=y:',
+        'Semua isian identitas sekolah dan akun admin dapat langsung diberikan lewat variabel lingkungan. Variabel tambahan: SIMSCHOOL_REF (opsional, bawaan mengikuti versi rilis installer), SIMSCHOOL_DIR (bawaan /opt/simschool), SIMSCHOOL_IGNORE_DNS=y:',
       codeLabel: 'bash — instalasi non-interaktif',
       code: `curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo \\
   APP_DOMAIN=sim.smkn1contoh.sch.id \\

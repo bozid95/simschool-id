@@ -28,6 +28,14 @@ Login ke VPS, lalu jalankan:
 curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash
 ```
 
+Perintah di atas otomatis memasang versi rilis stabil sesuai `INSTALLER_VERSION`. Jika ingin memasang versi atau branch tertentu:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash -s 0.1.0-beta.1
+# atau jika dijalankan langsung dari file:
+sudo bash install.sh --version 0.1.0-beta.1
+```
+
 Installer akan menanyakan domain, nama sekolah, NPSN, jenjang, zona waktu, nama dan email admin, lalu otomatis:
 
 1. memeriksa server (OS, RAM, ruang disk, port);
@@ -60,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.s
   bash
 ```
 
-Variabel lain: `SIMSCHOOL_REF` (versi/branch, bawaan `main`), `SIMSCHOOL_DIR` (bawaan `/opt/simschool`), `SIMSCHOOL_IGNORE_DNS=y` (lanjut walau DNS belum benar).
+Variabel lain: `SIMSCHOOL_REF` (opsional, versi/branch; bawaan mengikuti versi rilis installer), `SIMSCHOOL_DIR` (bawaan `/opt/simschool`), `SIMSCHOOL_IGNORE_DNS=y` (lanjut walau DNS belum benar).
 
 ## 3. Perintah sehari-hari
 
