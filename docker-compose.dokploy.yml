@@ -1,0 +1,19 @@
+services:
+  api:
+    environment:
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN wajib diisi}
+      SELF_HOSTED: 'true'
+
+  web:
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN wajib diisi}
+      SELF_HOSTED: 'true'
+    networks:
+      app_net: {}
+      dokploy-network:
+        aliases:
+          - simschool-web
+
+networks:
+  dokploy-network:
+    external: true

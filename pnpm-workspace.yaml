@@ -1,0 +1,15 @@
+packages:
+  - 'apps/*'
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - '@prisma/engines'
+  - prisma
+  - esbuild
+
+# argon2 memakai binary bawaan; skrip build-nya gagal di path berspasi.
+ignoredBuiltDependencies:
+  - argon2
+
+overrides:
+  effect: '>=3.22.1 <4'
