@@ -84,7 +84,7 @@ const COMMAND_TOKENS: readonly CommandToken[] = [
   { text: 'curl', className: 'text-sky-300' },
   { text: ' -fsSL ', className: 'text-slate-400' },
   {
-    text: 'https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh',
+    text: 'https://get.simschool.web.id',
     className: 'text-slate-100',
   },
   { text: ' | ', className: 'text-slate-400' },

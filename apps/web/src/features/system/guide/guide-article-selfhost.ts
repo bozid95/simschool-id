@@ -37,7 +37,7 @@ export const SELF_HOST_ARTICLE: DocArticle = {
       detail:
         'Semua isian identitas sekolah dan akun admin dapat langsung diberikan lewat variabel lingkungan. Variabel tambahan: SIMSCHOOL_REF (opsional, bawaan mengikuti versi rilis installer), SIMSCHOOL_MODULES (bawaan core,blog,ppdb atau all), SIMSCHOOL_DIR (bawaan /opt/simschool), SIMSCHOOL_IGNORE_DNS=y:',
       codeLabel: 'bash — instalasi non-interaktif',
-      code: `curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo \\
+      code: `curl -fsSL https://get.simschool.web.id | sudo \\
   APP_DOMAIN=sim.smkn1contoh.sch.id \\
   SCHOOL_NAME="SMK Negeri 1 Contoh" \\
   SCHOOL_NPSN=12345678 \\
@@ -76,10 +76,10 @@ simschool uninstall               # Hapus SIMSchool (backup terakhir disimpan di
         'Server Dokploy sudah ditangani otomatis. Untuk nginx, Apache, Caddy, Coolify, atau Nginx Proxy Manager yang sudah memakai port 80/443, jalankan mode reverse proxy (tambah SIMSCHOOL_PROXY_BIND=172.17.0.1 bila proxy berjalan di dalam Docker), lalu teruskan domain dengan HTTPS aktif, header Host & X-Forwarded-Proto, serta batas upload minimal 10 MB:',
       codeLabel: 'bash — mode reverse proxy',
       code: `# Pasang tanpa Caddy (aplikasi buka di 127.0.0.1:8080)
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo SIMSCHOOL_PROXY_PORT=8080 bash
+curl -fsSL https://get.simschool.web.id | sudo SIMSCHOOL_PROXY_PORT=8080 bash
 
 # Jika reverse proxy berjalan di dalam Docker (Coolify, NPM, Traefik):
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo SIMSCHOOL_PROXY_PORT=8080 SIMSCHOOL_PROXY_BIND=172.17.0.1 bash`,
+curl -fsSL https://get.simschool.web.id | sudo SIMSCHOOL_PROXY_PORT=8080 SIMSCHOOL_PROXY_BIND=172.17.0.1 bash`,
     },
     {
       title: '7. Contoh Konfigurasi nginx & Caddy (Mode Reverse Proxy)',

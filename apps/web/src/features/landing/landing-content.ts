@@ -11,8 +11,7 @@ export const REPO_URL = 'https://github.com/bozid95/simschool-id';
 
 export const DEMO_URL = 'https://demo.simschool.web.id';
 
-export const INSTALL_COMMAND =
-  'curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash';
+export const INSTALL_COMMAND = 'curl -fsSL https://get.simschool.web.id | sudo bash';
 
 export const DEMO_SCHOOL_SLUG = (
   import.meta.env.VITE_DEMO_SCHOOL_SLUG as string | undefined

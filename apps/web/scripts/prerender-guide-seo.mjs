@@ -174,7 +174,7 @@ function buildLlmsTxt(articles, full) {
 - Panduan lengkap: ${SITE_ORIGIN}/panduan
 - Repositori GitHub: https://github.com/bozid95/simschool-id
 - Lisensi: AGPL-3.0-only
-- Pemasangan VPS 1 perintah: \`curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash\`
+- Pemasangan VPS 1 perintah: \`curl -fsSL https://get.simschool.web.id | sudo bash\`
 
 ## Keunggulan Utama
 - **Modular & 100% Gratis**: Sekolah bebas menyalakan modul yang dibutuhkan saja dan mematikan sisanya kapan saja tanpa biaya tambahan.

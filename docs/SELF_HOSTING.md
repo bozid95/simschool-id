@@ -25,13 +25,13 @@ Perintahnya sama untuk semua kondisi. Pada server Dokploy, pakai subdomain yang 
 Login ke VPS, lalu jalankan:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash
+curl -fsSL https://get.simschool.web.id | sudo bash
 ```
 
 Perintah di atas otomatis memasang versi rilis stabil sesuai `INSTALLER_VERSION`. Jika ingin memasang versi atau branch tertentu:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash -s 0.1.0-beta.1
+curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0-beta.1
 # atau jika dijalankan langsung dari file:
 sudo bash install.sh --version 0.1.0-beta.1
 ```
@@ -62,7 +62,7 @@ Di akhir, installer menampilkan alamat login dan **kata sandi sementara** admin.
 Semua jawaban bisa diberikan lewat variabel lingkungan:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo \
+curl -fsSL https://get.simschool.web.id | sudo \
   APP_DOMAIN=sim.smkn1contoh.sch.id SCHOOL_NAME="SMK Negeri 1 Contoh" SCHOOL_NPSN=12345678 \
   SCHOOL_LEVEL=smk SCHOOL_TZ=Asia/Jakarta ADMIN_NAME="Operator" ADMIN_EMAIL=operator@contoh.sch.id \
   bash
@@ -117,7 +117,7 @@ Pada instalasi mandiri, sekolah adalah pengendali data pribadi siswa, orang tua,
 Bagian ini untuk pengguna yang sudah mengelola server sendiri. Server dengan Dokploy sudah ditangani otomatis. Bila port 80/443 dipegang reverse proxy lain (nginx, Apache, Caddy, Traefik, Coolify, Nginx Proxy Manager, dan lainnya), jalankan installer dalam **mode reverse proxy**:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo SIMSCHOOL_PROXY_PORT=8080 bash
+curl -fsSL https://get.simschool.web.id | sudo SIMSCHOOL_PROXY_PORT=8080 bash
 ```
 
 Dalam mode ini installer tidak memasang Caddy dan tidak menyentuh port 80/443. Aplikasi hanya dibuka di `127.0.0.1:8080`. Database, akun admin, backup harian, dan perintah `simschool` tetap dipasang seperti biasa.

@@ -68,14 +68,14 @@ Agar tidak merepotkan, pisahkan dua aktivitas ini:
 Secara bawaan, installer menginstal versi rilis sesuai `INSTALLER_VERSION` (tanpa perlu parameter tambahan):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash
+curl -fsSL https://get.simschool.web.id | sudo bash
 ```
 
 Jika ingin menginstal versi tertentu (atau branch tertentu seperti `main`), user dapat langsung menyebutkan versinya:
 
 ```bash
 # Versi tertentu (otomatis diarahkan ke tag v0.1.0-beta.2)
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash -s 0.1.0-beta.2
+curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0-beta.2
 
 # Atau jika menjalankan install.sh secara langsung:
 sudo bash install.sh 0.1.0-beta.2

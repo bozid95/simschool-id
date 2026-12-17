@@ -53,13 +53,13 @@ Panduan pemakaian langkah demi langkah tersedia langsung di dalam aplikasi (menu
 Siapkan VPS Ubuntu 22.04/24.04 atau Debian 12 (minimal 2 vCPU, RAM 2 GB), lalu jalankan:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash
+curl -fsSL https://get.simschool.web.id | sudo bash
 ```
 
 Untuk memasang versi tertentu (misalnya `0.1.0-beta.1`), sebutkan versinya di belakang perintah:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bozid95/simschool-id/main/install.sh | sudo bash -s 0.1.0-beta.1
+curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0-beta.1
 ```
 
 Installer menanyakan nama sekolah, data admin, dan domain, lalu memasang semuanya secara otomatis: Docker, database, HTTPS, akun admin, dan backup harian. Belum punya domain? Tekan Enter saat ditanya, installer memakai alamat gratis yang tetap ber-HTTPS.

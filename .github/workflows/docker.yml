@@ -116,7 +116,7 @@ jobs:
               '',
               '**Pasang baru di VPS (Ubuntu / Debian):**',
               '```bash',
-              `curl -fsSL https://raw.githubusercontent.com/${repo}/main/install.sh | sudo bash -s ${version}`,
+              `curl -fsSL https://get.simschool.web.id | sudo bash -s ${version}`,
               '```',
               '',
               '**Perbarui instalasi yang sudah ada:**',
