@@ -88,7 +88,7 @@ export function Component() {
     setDays(on ? [...days, iso] : days.filter((d) => d !== iso));
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         title="Pengaturan Absensi"
         description="Hari sekolah, batas waktu perubahan absensi, dan daftar hari libur."

@@ -170,6 +170,7 @@ export function ExcelImportDialog({
               <input
                 ref={fileRef}
                 type="file"
+                aria-label="Pilih file Excel (.xlsx)"
                 accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 onChange={(e) => {
                   const f = e.target.files?.[0] ?? null;

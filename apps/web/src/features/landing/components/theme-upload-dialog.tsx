@@ -150,6 +150,7 @@ export function ThemeUploadDialog({
               ref={fileRef}
               type="file"
               accept=".json,application/json"
+              aria-label="Pilih file tema .simschool-theme.json"
               className="hidden"
               onChange={handleFileChange}
             />
@@ -233,6 +234,7 @@ export function ThemeUploadDialog({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 multiple
+                aria-label="Pilih gambar pratinjau tema"
                 className="hidden"
                 onChange={handleAddImages}
               />

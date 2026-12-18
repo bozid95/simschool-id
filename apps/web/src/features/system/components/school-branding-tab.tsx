@@ -144,6 +144,7 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 ref={fileRef}
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
+                aria-label="Pilih file logo sekolah"
                 className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -330,6 +331,7 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 <Input
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
+                  aria-label="Kode hex warna utama"
                   className="font-mono text-xs"
                   maxLength={7}
                 />
@@ -352,6 +354,7 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 <Input
                   value={accentColor}
                   onChange={(e) => setAccentColor(e.target.value)}
+                  aria-label="Kode hex warna aksen"
                   className="font-mono text-xs"
                   maxLength={7}
                 />

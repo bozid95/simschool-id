@@ -144,7 +144,11 @@ function LogoPicker({
     <div className="flex items-center gap-3">
       <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
         {url ? (
-          <img src={url} alt="" className="size-full object-contain p-1" />
+          <img
+            src={url}
+            alt={`Logo ${side === 'left' ? 'kiri' : 'kanan'} kop surat`}
+            className="size-full object-contain p-1"
+          />
         ) : (
           <span className="text-xs text-muted-foreground">Kosong</span>
         )}
@@ -155,6 +159,7 @@ function LogoPicker({
           ref={ref}
           type="file"
           accept="image/png,image/jpeg,image/webp"
+          aria-label={`Pilih file logo ${side === 'left' ? 'kiri' : 'kanan'}`}
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];

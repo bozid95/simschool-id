@@ -18,6 +18,7 @@ function useUploader(accept: 'IMAGE' | 'AUDIO', onDone: (id: string) => void) {
       ref={ref}
       type="file"
       hidden
+      aria-label={accept === 'IMAGE' ? 'Pilih file gambar soal' : 'Pilih file audio soal'}
       accept={accept === 'IMAGE' ? 'image/png,image/jpeg,image/webp' : 'audio/*'}
       onChange={async (e) => {
         const file = e.target.files?.[0];

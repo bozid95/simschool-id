@@ -235,6 +235,7 @@ export function ThemeTab({
                 ref={fileRef}
                 type="file"
                 accept=".json,application/json"
+                aria-label="Pilih file tema JSON"
                 className="hidden"
                 onChange={handleImportFile}
               />

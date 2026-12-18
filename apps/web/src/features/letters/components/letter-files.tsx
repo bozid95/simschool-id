@@ -46,6 +46,7 @@ export function LetterFiles({
             ref={input}
             type="file"
             hidden
+            aria-label="Pilih file lampiran surat"
             accept="application/pdf,image/png,image/jpeg,image/webp"
             onChange={(e) => {
               const file = e.target.files?.[0];
