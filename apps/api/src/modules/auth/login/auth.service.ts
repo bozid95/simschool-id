@@ -227,12 +227,20 @@ export class AuthService {
         if (!adminRole) {
           throw new BadRequestException('Peran Admin sekolah belum tersedia pada sekolah tujuan.');
         }
-        await tx.schoolUser.create({
+        const created = await tx.schoolUser.create({
           data: {
             schoolId,
             userId: session.userId,
-            roleId: adminRole.id,
             status: 'ACTIVE',
+          },
+          select: { id: true },
+        });
+        await tx.schoolUserRole.create({
+          data: {
+            schoolId,
+            schoolUserId: created.id,
+            roleId: adminRole.id,
+            scopeType: 'SCHOOL',
           },
         });
       } else if (membership && membership.status !== 'ACTIVE' && isAdmin) {
