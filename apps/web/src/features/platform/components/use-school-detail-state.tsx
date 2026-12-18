@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
-import type { PlatformSchoolDetail, SubscriptionRow } from '../types';
+import { SCHOOL_MODULE_LABELS, type PlatformSchoolDetail, type SubscriptionRow } from '../types';
 import { useSubscriptionColumns } from './use-subscription-columns';
 
 export function useSchoolDetailState() {
@@ -43,9 +43,7 @@ export function useSchoolDetailState() {
   const subRows = useMemo<SubscriptionRow[]>(() => {
     const subs = data?.subscriptions ?? [];
     const byKey = new Map(subs.map((s) => [s.moduleKey, s]));
-    const keys = Array.from(
-      new Set(['core', 'finance', 'attendance', 'blog', 'ppdb', ...byKey.keys()]),
-    );
+    const keys = Array.from(new Set([...Object.keys(SCHOOL_MODULE_LABELS), ...byKey.keys()]));
     return keys.map((moduleKey) => {
       const existing = byKey.get(moduleKey);
       return {
