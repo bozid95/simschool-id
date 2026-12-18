@@ -1,11 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  Activity,
-  AlertCircle,
-  Building2,
-  GraduationCap,
-  Layers,
-} from 'lucide-react';
+import { Activity, AlertCircle, Building2, GraduationCap, Layers } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';

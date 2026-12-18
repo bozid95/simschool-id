@@ -1,17 +1,14 @@
 import { type UseMutateFunction } from '@tanstack/react-query';
-import { RowActions, RowActionButton } from '@/components/row-actions';
-import { CalendarClock } from 'lucide-react';
+import { Power, PowerOff } from 'lucide-react';
 import { useMemo } from 'react';
 import { type DataTableColumn } from '@/components/data-table';
+import { RowActionButton } from '@/components/row-actions';
 import { Badge } from '@/components/ui/badge';
-import { formatDateId } from '@/features/core/types';
-import { SUB_STATUS_LABELS, SCHOOL_MODULE_LABELS, type SubscriptionRow } from '../types';
+import { SCHOOL_MODULE_LABELS, type SubscriptionRow } from '../types';
 
 export function useSubscriptionColumns({
   isMutatingSub,
   mutateSub,
-  setExtendDate,
-  setExtendTarget,
 }: {
   isMutatingSub: boolean;
   mutateSub: UseMutateFunction<
@@ -20,8 +17,8 @@ export function useSubscriptionColumns({
     { moduleKey: string; action: 'activate' | 'extend' | 'suspend' | 'cancel'; to?: string },
     unknown
   >;
-  setExtendDate: React.Dispatch<React.SetStateAction<string>>;
-  setExtendTarget: React.Dispatch<React.SetStateAction<string | null>>;
+  setExtendDate?: React.Dispatch<React.SetStateAction<string>>;
+  setExtendTarget?: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
   const subColumns = useMemo<DataTableColumn<SubscriptionRow>[]>(
     () => [
@@ -34,29 +31,19 @@ export function useSubscriptionColumns({
       },
       {
         id: 'status',
-        header: 'Status Langganan',
+        header: 'Status Modul',
         cell: (r) => (
           <Badge variant={r.status === 'ACTIVE' ? 'default' : 'secondary'}>
-            {SUB_STATUS_LABELS[r.status] ?? 'Belum Berlangganan'}
+            {r.status === 'ACTIVE' ? 'Aktif' : 'Nonaktif'}
           </Badge>
         ),
-      },
-      {
-        id: 'endsAt',
-        header: 'Berlaku s/d',
-        cell: (r) =>
-          r.status === 'NOT_SUBSCRIBED'
-            ? '—'
-            : r.endsAt
-              ? formatDateId(r.endsAt.slice(0, 10))
-              : 'Tanpa batas',
       },
       {
         id: 'enabled',
         header: 'Status di Sekolah',
         cell: (r) => (
           <Badge variant={r.moduleEnabled ? 'outline' : 'secondary'}>
-            {r.moduleEnabled ? 'Aktif di Menu' : 'Nonaktif'}
+            {r.moduleEnabled ? 'Aktif di Menu' : 'Tersembunyi'}
           </Badge>
         ),
       },
@@ -65,46 +52,27 @@ export function useSubscriptionColumns({
         header: 'Aksi',
         align: 'right',
         hideable: false,
-        cell: (r) => (
-          <RowActions
-            label={r.moduleKey}
-            items={[
-              {
-                label: 'Aktifkan',
-                hidden: r.status === 'ACTIVE',
-                disabled: isMutatingSub,
-                onSelect: () => mutateSub({ moduleKey: r.moduleKey, action: 'activate' }),
-              },
-              {
-                label: 'Tangguhkan',
-                destructive: true,
-                confirm: {
-                  title: `Tangguhkan modul ${r.moduleKey}?`,
-                  description: 'Sekolah tidak bisa memakai modul ini sampai diaktifkan lagi.',
-                  confirmLabel: 'Tangguhkan',
-                  destructive: true,
-                },
-                hidden: r.status !== 'ACTIVE',
-                disabled: isMutatingSub,
-                onSelect: () => mutateSub({ moduleKey: r.moduleKey, action: 'suspend' }),
-              },
-            ]}
-          >
+        cell: (r) =>
+          r.status === 'ACTIVE' ? (
             <RowActionButton
-              icon={CalendarClock}
+              icon={PowerOff}
               disabled={isMutatingSub}
-              onClick={() => {
-                setExtendTarget(r.moduleKey);
-                setExtendDate(r.endsAt ? r.endsAt.slice(0, 10) : '');
-              }}
+              onClick={() => mutateSub({ moduleKey: r.moduleKey, action: 'suspend' })}
             >
-              Masa berlaku
+              Nonaktifkan
             </RowActionButton>
-          </RowActions>
-        ),
+          ) : (
+            <RowActionButton
+              icon={Power}
+              disabled={isMutatingSub}
+              onClick={() => mutateSub({ moduleKey: r.moduleKey, action: 'activate' })}
+            >
+              Aktifkan
+            </RowActionButton>
+          ),
       },
     ],
-    [isMutatingSub, mutateSub, setExtendDate, setExtendTarget],
+    [isMutatingSub, mutateSub],
   );
 
   return subColumns;

@@ -124,7 +124,7 @@ export const PLATFORM_ACTION_LABELS: Record<string, string> = {
   'platform.school.geocode': 'Cari lokasi dari alamat',
   'platform.school.domain': 'Ubah domain kustom website',
   'platform.school.domain_verify': 'Aktifkan domain kustom',
-  'platform.subscription.update': 'Ubah langganan modul',
+  'platform.subscription.update': 'Ubah akses modul',
   'platform.user.reset_password': 'Reset kata sandi akun',
   'platform.price.update': 'Ubah harga modul',
   'platform.invoice.create': 'Buat invoice langganan',
@@ -251,7 +251,7 @@ export const SUB_STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Aktif',
   SUSPENDED: 'Ditangguhkan',
   CANCELLED: 'Dibatalkan',
-  EXPIRED: 'Kedaluwarsa',
+  EXPIRED: 'Berakhir',
 };
 
 export const PLATFORM_PAYMENT_METHOD_LABELS: Record<PlatformPaymentMethod, string> = {

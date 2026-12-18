@@ -53,8 +53,6 @@ export function CreateSchoolDialog({
 
   const [adminEmail, setAdminEmail] = useState('');
 
-  const [endsAt, setEndsAt] = useState('');
-
   const [createdResult, setCreatedResult] = useState<BootstrapResult | null>(null);
 
   const { data: catalog } = useQuery({
@@ -73,7 +71,6 @@ export function CreateSchoolDialog({
       modules: string[];
       adminEmail: string;
       adminName: string;
-      endsAt?: string;
     }) => api.post<BootstrapResult>('/platform/schools', payload),
     onSuccess: (res) => {
       setCreatedResult(res);
@@ -92,7 +89,7 @@ export function CreateSchoolDialog({
         <DialogHeader>
           <DialogTitle>Tambah Sekolah Baru</DialogTitle>
           <DialogDescription>
-            Membuat tenant sekolah baru beserta modul langganan dan akun admin sekolah.
+            Membuat unit sekolah baru beserta modul aktif dan akun admin sekolah.
           </DialogDescription>
         </DialogHeader>
 
@@ -138,7 +135,6 @@ export function CreateSchoolDialog({
                 modules,
                 adminEmail: adminEmail.trim(),
                 adminName: adminName.trim(),
-                endsAt: endsAt || undefined,
               });
             }}
           >
@@ -284,19 +280,6 @@ export function CreateSchoolDialog({
                   placeholder="admin@sekolah.sch.id"
                 />
               </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="new-school-ends">Masa Berlaku Langganan (opsional)</Label>
-              <Input
-                id="new-school-ends"
-                type="date"
-                value={endsAt}
-                onChange={(e) => setEndsAt(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Kosongkan jika langganan tanpa batas waktu.
-              </p>
             </div>
 
             <DialogFooter>

@@ -54,7 +54,7 @@ export function SuspendDialog({
           <DialogDescription>
             {suspending
               ? 'Semua pengguna sekolah tidak bisa memakai modul apa pun, website publik dan pendaftaran online ditutup, dan siswa keluar dari portal. Data tidak dihapus.'
-              : 'Pengguna sekolah bisa kembali memakai modul yang langganannya masih aktif.'}
+              : 'Pengguna sekolah bisa kembali memakai modul yang masih aktif.'}
           </DialogDescription>
         </DialogHeader>
         {suspending && (
@@ -65,7 +65,7 @@ export function SuspendDialog({
               maxLength={300}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Misal: Tagihan langganan belum dibayar 3 bulan"
+              placeholder="Misal: Maintenance atau penyesuaian data unit sekolah"
             />
           </div>
         )}

@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   CalendarClock,
   GraduationCap,
-  Loader2,
   Pencil,
   PlayCircle,
   PauseCircle,
@@ -15,21 +14,11 @@ import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/stat-card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDateTimeWib } from '@/features/core/types';
 import { getInstitutionOption } from '@/lib/institution';
 
-import { formatLastActive, SCHOOL_MODULE_LABELS } from '../types';
+import { formatLastActive } from '../types';
 import { EditIdentityDialog } from '../components/edit-identity-dialog';
 import { SchoolStatusBadge } from '../components/school-status';
 import { SuspendDialog } from '../components/suspend-dialog';
@@ -38,21 +27,8 @@ import { useSchoolDetailState } from '../components/use-school-detail-state';
 
 export function Component() {
   const school = useSchoolDetailState();
-  const {
-    extendTarget,
-    setExtendTarget,
-    extendDate,
-    setExtendDate,
-    identityOpen,
-    setIdentityOpen,
-    statusOpen,
-    setStatusOpen,
-    data,
-    isLoading,
-    error,
-    mutateSub,
-    isMutatingSub,
-  } = school;
+  const { identityOpen, setIdentityOpen, statusOpen, setStatusOpen, data, isLoading, error } =
+    school;
 
   if (isLoading) {
     return (
@@ -163,45 +139,6 @@ export function Component() {
         <EditIdentityDialog school={data} open={identityOpen} onOpenChange={setIdentityOpen} />
       )}
       <SuspendDialog school={data} open={statusOpen} onOpenChange={setStatusOpen} />
-
-      <Dialog open={!!extendTarget} onOpenChange={(o) => !o && setExtendTarget(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              Atur Masa Berlaku —{' '}
-              {extendTarget ? (SCHOOL_MODULE_LABELS[extendTarget] ?? extendTarget) : ''}
-            </DialogTitle>
-            <DialogDescription>
-              Pilih tanggal berakhir akses modul untuk {data.name}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 py-2">
-            <Label htmlFor="extend-date">Berlaku sampai tanggal</Label>
-            <Input
-              id="extend-date"
-              type="date"
-              value={extendDate}
-              onChange={(e) => setExtendDate(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setExtendTarget(null)}>
-              Batal
-            </Button>
-            <Button
-              type="button"
-              disabled={!extendDate || isMutatingSub}
-              onClick={() => {
-                if (!extendTarget || !extendDate) return;
-                mutateSub({ moduleKey: extendTarget, action: 'extend', to: extendDate });
-              }}
-            >
-              {isMutatingSub && <Loader2 className="animate-spin" aria-hidden="true" />}
-              Simpan Tanggal
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

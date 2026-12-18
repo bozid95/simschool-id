@@ -14,7 +14,7 @@ export function SchoolDetailTabs({ school }: { school: SchoolDetailState }) {
   return (
     <Tabs defaultValue="subscriptions">
       <TabsList className="max-w-full justify-start overflow-x-auto">
-        <TabsTrigger value="subscriptions">Modul &amp; Masa Berlaku</TabsTrigger>
+        <TabsTrigger value="subscriptions">Modul Aktif</TabsTrigger>
         <TabsTrigger value="users">Akun Pengguna</TabsTrigger>
         <TabsTrigger value="domain">Domain Website</TabsTrigger>
         <TabsTrigger value="activity">Riwayat</TabsTrigger>
