@@ -71,11 +71,12 @@ test.describe.serial('Absensi (T13.4 & T13.5)', () => {
   test('pengaturan: tambah dan hapus hari libur', async ({ page }) => {
     await loginAs(page, ADMIN);
     await page.goto('/attendance/settings');
-    await page.getByLabel('Tanggal').fill('2027-01-01');
+    await page.getByLabel('Tanggal mulai').fill('2027-01-01');
     await page.getByLabel('Keterangan').fill('Tahun Baru');
     await page.getByRole('button', { name: 'Tambah' }).click();
     await expect(page.getByTestId('att-holidays').getByText('Tahun Baru')).toBeVisible();
     await page.getByRole('button', { name: 'Hapus Tahun Baru' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
     await expect(page.getByTestId('att-holidays')).toBeHidden();
   });
 
@@ -88,8 +89,6 @@ test.describe.serial('Absensi (T13.4 & T13.5)', () => {
     await page.keyboard.press('Escape');
 
     await page.goto('/attendance/settings');
-    await expect(
-      page.getByText('Anda tidak memiliki izin untuk membuka halaman ini.'),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kode error 403' })).toBeVisible();
   });
 });

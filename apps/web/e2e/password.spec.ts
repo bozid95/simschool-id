@@ -13,7 +13,8 @@ test('admin reset sandi → pengguna wajib ganti sandi sebelum bisa memakai apli
   await loginAs(page, ADMIN);
   await page.goto('/settings');
   const row = page.getByRole('row').filter({ hasText: TARGET });
-  await row.getByRole('button', { name: /^Reset kata sandi/ }).click();
+  await row.getByRole('button', { name: /^Aksi lain untuk / }).click();
+  await page.getByRole('menuitem', { name: 'Reset sandi' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Reset kata sandi' }).click();
   const tempField = dialog.getByLabel('Kata sandi sementara');
@@ -39,12 +40,12 @@ test('admin reset sandi → pengguna wajib ganti sandi sebelum bisa memakai apli
 
   await user.getByLabel('Ulangi kata sandi baru').fill(NEW_PASSWORD);
   await user.getByRole('button', { name: 'Simpan kata sandi baru' }).click();
-  await expect(user).toHaveURL(/\/core\/students$/);
+  await expect(user).toHaveURL(/\/modules$/);
 
   await context.clearCookies();
   await login(user, TARGET, temp);
   await expect(user.getByText('Email atau kata sandi salah')).toBeVisible();
   await login(user, TARGET, NEW_PASSWORD);
-  await expect(user).toHaveURL(/\/core\/students$/);
+  await expect(user).toHaveURL(/\/modules$/);
   await context.close();
 });

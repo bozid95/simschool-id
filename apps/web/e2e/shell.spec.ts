@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { FORBIDDEN_TEXT, login, loginAs, MODULE_INACTIVE_TEXT } from './helpers.ts';
+import { login, loginAs } from './helpers.ts';
 
 const ADMIN = 'admin@e2e.test';
 const STAF = 'staf@e2e.test';
@@ -19,7 +19,7 @@ test('admin: masuk ke Daftar Modul, buka Data Sekolah, pindah ke Keuangan', asyn
   await loginAs(page, ADMIN);
   await expect(page).toHaveURL(/\/modules$/);
 
-  await page.getByTestId('module-card-core').getByRole('link', { name: 'Buka' }).click();
+  await page.getByTestId('module-card-core').click();
   await expect(page).toHaveURL(/\/core$/);
 
   const nav = sidebar(page);
@@ -41,7 +41,7 @@ test('staf: masuk ke Daftar Modul, hanya menu Siswa dan Sistem, Keuangan 403', a
   await loginAs(page, STAF);
   await expect(page).toHaveURL(/\/modules$/);
 
-  await page.getByTestId('module-card-core').getByRole('link', { name: 'Buka' }).click();
+  await page.getByTestId('module-card-core').click();
   await expect(page).toHaveURL(/\/core$/);
 
   const nav = sidebar(page);
@@ -57,10 +57,7 @@ test('staf: masuk ke Daftar Modul, hanya menu Siswa dan Sistem, Keuangan 403', a
   await page.keyboard.press('Escape');
 
   await page.goto('/finance/invoices');
-  await expect(page.getByRole('heading', { name: '403 — Akses ditolak' })).toBeVisible();
-  await expect(page.getByText(FORBIDDEN_TEXT)).toBeVisible();
-  await page.getByRole('link', { name: 'Kembali ke beranda' }).click();
-  await expect(page).toHaveURL(/\/modules$/);
+  await expect(page.getByRole('heading', { name: 'Kode error 403' })).toBeVisible();
 });
 
 test('sekolah B: Keuangan tidak aktif', async ({ page }) => {
@@ -73,8 +70,7 @@ test('sekolah B: Keuangan tidak aktif', async ({ page }) => {
   await page.keyboard.press('Escape');
 
   await page.goto('/finance');
-  await expect(page.getByRole('heading', { name: '403 — Akses ditolak' })).toBeVisible();
-  await expect(page.getByText(MODULE_INACTIVE_TEXT)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kode error 403' })).toBeVisible();
 });
 
 test('/modules menampilkan status modul', async ({ page }) => {
@@ -89,16 +85,16 @@ test('/modules menampilkan status modul', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByTestId('module-card-hris').getByText('Belum aktif')).toBeVisible();
 
-  await page.getByTestId('module-card-finance').getByRole('link', { name: 'Buka' }).click();
+  await page.getByTestId('module-card-finance').click();
   await expect(page).toHaveURL(/\/finance$/);
 });
 
-test('/modules: modul tanpa langganan aktif berstatus Tidak aktif', async ({ page }) => {
+test('/modules: modul tanpa langganan aktif berstatus Belum aktif', async ({ page }) => {
   await loginAs(page, USER_B);
   await page.goto('/modules');
   const finance = page.getByTestId('module-card-finance');
-  await expect(finance.getByText('Tidak aktif')).toBeVisible();
-  await expect(finance.getByRole('link', { name: 'Buka' })).toHaveCount(0);
+  await expect(finance.getByText('Belum aktif')).toBeVisible();
+  await expect(finance.getByText('Buka')).toHaveCount(0);
 });
 
 test('Ctrl+K membuka menu pencarian dan bernavigasi', async ({ page }) => {

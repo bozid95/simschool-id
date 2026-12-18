@@ -4,6 +4,9 @@ import { loginAs } from './helpers.ts';
 
 test('mobile: tombol menu membuka sidebar dan tautan berpindah halaman', async ({ page }) => {
   await loginAs(page, 'admin@e2e.test');
+  await expect(page).toHaveURL(/\/modules$/);
+
+  await page.goto('/core/students');
   await expect(page).toHaveURL(/\/core\/students$/);
 
   await page.getByRole('button', { name: 'Buka menu' }).click();

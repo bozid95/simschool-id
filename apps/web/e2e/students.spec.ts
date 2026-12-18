@@ -20,7 +20,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.getByLabel('Tanggal selesai').fill('2027-06-30');
     await page.getByRole('button', { name: 'Simpan' }).click();
 
-    await expect(page.getByText('2026/2027')).toBeVisible();
+    await expect(page.getByText('2026/2027', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Aktifkan' }).click();
     await expect(page.getByText('Aktif', { exact: true })).toBeVisible();
 
@@ -35,24 +35,24 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await expect(page.getByRole('heading', { name: 'Kelas dan rombel' })).toBeVisible();
 
     await page.getByRole('tab', { name: 'Tingkat' }).click();
-    await page.getByRole('button', { name: 'Tambah tingkat' }).click();
+    await page.getByRole('button', { name: 'Tambah tingkat' }).first().click();
     await page.getByLabel('Nama tingkat').fill('X');
     await page.getByLabel('Urutan').fill('10');
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByRole('cell', { name: 'X', exact: true })).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Jurusan' }).click();
-    await page.getByRole('button', { name: 'Tambah jurusan' }).click();
-    await page.getByLabel('Kode jurusan').fill('AKL');
-    await page.getByLabel('Nama jurusan').fill('Akuntansi dan Keuangan Lembaga');
+    await page.getByRole('tab', { name: 'Program Keahlian' }).click();
+    await page.getByRole('button', { name: 'Tambah program keahlian' }).first().click();
+    await page.getByLabel('Kode').fill('AKL');
+    await page.getByLabel('Nama program keahlian').fill('Akuntansi dan Keuangan Lembaga');
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByRole('cell', { name: 'AKL', exact: true })).toBeVisible();
 
     await page.getByRole('tab', { name: 'Kelas & Rombel' }).click();
-    await page.getByRole('button', { name: 'Tambah kelas' }).click();
+    await page.getByRole('button', { name: 'Tambah kelas' }).first().click();
     await page.getByRole('combobox', { name: 'Tingkat' }).click();
     await page.getByRole('option', { name: 'X', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Jurusan (opsional)' }).click();
+    await page.getByRole('combobox', { name: 'Program Keahlian (opsional)' }).click();
     await page.getByRole('option', { name: /AKL/ }).click();
     await page.getByLabel('Nama kelas').fill('X AKL 1');
     await page.getByRole('button', { name: 'Simpan kelas' }).click();
@@ -61,7 +61,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.goto('/core/guardians');
     await expect(page.getByRole('heading', { name: 'Wali murid' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Tambah wali' }).click();
+    await page.getByRole('button', { name: 'Tambah wali' }).first().click();
     await page.getByLabel('Nama lengkap').fill('Budi Santoso');
     await page.getByLabel('Nomor HP (opsional)').fill('081234567890');
     await page.getByRole('button', { name: 'Simpan' }).click();
@@ -70,7 +70,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.goto('/core/students');
     await expect(page.getByRole('heading', { name: 'Siswa' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Tambah siswa' }).click();
+    await page.getByRole('button', { name: 'Tambah siswa' }).first().click();
     await page.getByLabel('NIS', { exact: true }).fill('260001');
     await page.getByLabel('Nama lengkap').fill('Aulia Rahma');
     await page.getByLabel('Kelas awal (opsional)').click();
@@ -102,6 +102,8 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     page,
   }) => {
     await loginAs(page, STAF);
+    await expect(page).toHaveURL(/\/modules$/);
+    await page.goto('/core/students');
     await expect(page).toHaveURL(/\/core\/students$/);
 
     await expect(page.getByRole('cell', { name: 'Aulia Rahmawati' })).toBeVisible();
