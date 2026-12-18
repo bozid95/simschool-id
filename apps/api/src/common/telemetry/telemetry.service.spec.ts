@@ -9,9 +9,15 @@ import {
 
 describe('TelemetryService helpers', () => {
   it('enables telemetry only when explicitly enabled outside test env', () => {
-    expect(isTelemetryEnabled({ NODE_ENV: 'production', SIMSCHOOL_TELEMETRY_ENABLED: true })).toBe(true);
-    expect(isTelemetryEnabled({ NODE_ENV: 'production', SIMSCHOOL_TELEMETRY_ENABLED: false })).toBe(false);
-    expect(isTelemetryEnabled({ NODE_ENV: 'development', SIMSCHOOL_TELEMETRY_ENABLED: false })).toBe(false);
+    expect(isTelemetryEnabled({ NODE_ENV: 'production', SIMSCHOOL_TELEMETRY_ENABLED: true })).toBe(
+      true,
+    );
+    expect(isTelemetryEnabled({ NODE_ENV: 'production', SIMSCHOOL_TELEMETRY_ENABLED: false })).toBe(
+      false,
+    );
+    expect(
+      isTelemetryEnabled({ NODE_ENV: 'development', SIMSCHOOL_TELEMETRY_ENABLED: false }),
+    ).toBe(false);
     expect(isTelemetryEnabled({ NODE_ENV: 'test', SIMSCHOOL_TELEMETRY_ENABLED: true })).toBe(false);
   });
 

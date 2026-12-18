@@ -203,7 +203,7 @@ export function Component() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Unit Sekolah"
-        description="Semua unit sekolah dalam naungan yayasan: jenjang, pemakaian, dan modul aktif."
+        description="Semua unit sekolah yang dikelola dalam satu server: jenjang, pemakaian, dan modul aktif."
         actions={
           <Button type="button" onClick={openCreateDialog}>
             <Plus className="size-4" aria-hidden="true" />

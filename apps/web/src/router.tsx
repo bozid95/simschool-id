@@ -123,7 +123,6 @@ const PLATFORM_ROUTES: RouteObject[] = [
     path: '/platform/schools/:id',
     lazy: () => import('@/features/platform/pages/school-detail-page'),
   },
-  { path: '/platform/themes', lazy: () => import('@/features/platform/pages/themes-page') },
   { path: '/platform/activity', lazy: () => import('@/features/platform/pages/activity-page') },
 ];
 

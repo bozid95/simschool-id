@@ -60,7 +60,7 @@ function platformTitle(pathname: string): string {
   const match = [...PLATFORM_NAV]
     .sort((a, b) => b.path.length - a.path.length)
     .find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`));
-  return match?.label ?? 'Panel Yayasan';
+  return match?.label ?? 'Panel Pengelola';
 }
 
 function PlatformNav() {
@@ -119,7 +119,7 @@ function PlatformUserMenu() {
           <DropdownMenuContent side="top" align="start" className="min-w-56">
             <DropdownMenuLabel className="font-normal">
               <div className="truncate font-medium">{me.user.name}</div>
-              <div className="truncate text-xs text-muted-foreground">Admin Yayasan</div>
+              <div className="truncate text-xs text-muted-foreground">Admin Pengelola</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="min-h-11" onSelect={() => void navigate('/modules')}>
@@ -156,7 +156,7 @@ export function PlatformLayout() {
     applySchoolTheme(null, null);
   }, []);
 
-  usePageSeo({ title: `${title} — Panel Yayasan`, noIndex: true });
+  usePageSeo({ title: `${title} — Panel Pengelola`, noIndex: true });
 
   return (
     <SidebarProvider>
@@ -167,15 +167,15 @@ export function PlatformLayout() {
               <ShieldCheck className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-base font-bold">Panel Yayasan</div>
-              <div className="truncate text-xs opacity-70">Kelola unit sekolah naungan</div>
+              <div className="truncate text-base font-bold">Panel Pengelola</div>
+              <div className="truncate text-xs opacity-70">Kelola banyak sekolah</div>
             </div>
           </div>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel className="text-2xs tracking-wide text-sidebar-foreground/70 uppercase">
-              Yayasan / Multi-Sekolah
+              Multi-Sekolah
             </SidebarGroupLabel>
             <PlatformNav />
           </SidebarGroup>
@@ -191,8 +191,8 @@ export function PlatformLayout() {
           <span className="min-w-0 truncate text-sm font-medium">{title}</span>
           <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary">
             <ShieldCheck className="size-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Mode Yayasan</span>
-            <span className="sm:hidden">Yayasan</span>
+            <span className="hidden sm:inline">Mode Pengelola</span>
+            <span className="sm:hidden">Pengelola</span>
           </span>
           <NotificationBell endpoint="/platform/notifications" />
         </header>

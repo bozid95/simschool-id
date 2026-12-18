@@ -3,7 +3,6 @@ import {
   Activity,
   AlertCircle,
   Building2,
-  CalendarClock,
   GraduationCap,
   Layers,
 } from 'lucide-react';
@@ -17,7 +16,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDateId } from '@/features/core/types';
 import { api } from '@/lib/api';
 import { getInstitutionOption } from '@/lib/institution';
 
@@ -148,10 +146,10 @@ export function Component() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Ringkasan & Analitik"
-        description="Pantau seluruh unit sekolah, siswa aktif, dan akses modul dalam satu yayasan."
+        description="Pantau seluruh unit sekolah, siswa aktif, dan akses modul dalam satu server."
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           title="Total Unit Sekolah"
           value={loading ? '...' : overview.totalSchools.toLocaleString('id-ID')}
@@ -177,14 +175,6 @@ export function Component() {
           subtitle="Total izin modul aktif lintas unit"
           icon={Layers}
           color="emerald"
-          to="/platform/schools"
-        />
-        <StatCard
-          title="Akses Segera Berakhir"
-          value={loading ? '...' : overview.expiringSoonSubscriptions.toLocaleString('id-ID')}
-          subtitle="Berakhir dalam 14 hari ke depan"
-          icon={CalendarClock}
-          color="amber"
           to="/platform/schools"
         />
       </div>
@@ -241,52 +231,26 @@ export function Component() {
               />
             </ChartCard>
             <ListCard
-              title="Akses Modul Segera Berakhir"
-              description="Berakhir dalam 30 hari ke depan"
-              empty="Tidak ada akses modul yang segera berakhir."
+              title="Sekolah Kurang Aktif"
+              description="Tidak ada aktivitas ≥ 14 hari — perlu pendampingan?"
+              empty="Semua sekolah aktif dalam 14 hari terakhir."
             >
-              {data.expiringSubscriptions.map((s) => (
-                <li key={`${s.schoolId}-${s.moduleKey}`} className="flex items-center gap-3 py-2.5">
-                  <CalendarClock className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/platform/schools/${s.schoolId}`}
-                      className="block truncate text-sm font-medium hover:underline"
-                    >
-                      {s.schoolName}
-                    </Link>
-                    <div className="text-xs text-muted-foreground">
-                      {PLATFORM_MODULE_LABELS[s.moduleKey] ?? s.moduleKey}
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-xs font-medium tabular-nums">
-                    {formatDateId(s.endsAt.slice(0, 10))}
+              {data.inactiveSchools.map((s) => (
+                <li key={s.schoolId} className="flex items-center gap-3 py-2.5">
+                  <Activity className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Link
+                    to={`/platform/schools/${s.schoolId}`}
+                    className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+                  >
+                    {s.schoolName}
+                  </Link>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {formatLastActive(s.lastActiveAt)}
                   </span>
                 </li>
               ))}
             </ListCard>
           </div>
-
-          <ListCard
-            title="Sekolah Kurang Aktif"
-            description="Tidak ada aktivitas ≥ 14 hari — perlu pendampingan?"
-            empty="Semua sekolah aktif dalam 14 hari terakhir."
-          >
-            {data.inactiveSchools.map((s) => (
-              <li key={s.schoolId} className="flex items-center gap-3 py-2.5">
-                <Activity className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <Link
-                  to={`/platform/schools/${s.schoolId}`}
-                  className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
-                >
-                  {s.schoolName}
-                </Link>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatLastActive(s.lastActiveAt)}
-                </span>
-              </li>
-            ))}
-          </ListCard>
         </>
       )}
     </div>

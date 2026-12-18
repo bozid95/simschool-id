@@ -30,7 +30,9 @@ export interface SchoolTelemetrySource {
   letterhead?: { address: string | null } | null;
 }
 
-export function isTelemetryEnabled(cfg: Pick<Env, 'NODE_ENV' | 'SIMSCHOOL_TELEMETRY_ENABLED'>): boolean {
+export function isTelemetryEnabled(
+  cfg: Pick<Env, 'NODE_ENV' | 'SIMSCHOOL_TELEMETRY_ENABLED'>,
+): boolean {
   return cfg.NODE_ENV !== 'test' && cfg.SIMSCHOOL_TELEMETRY_ENABLED;
 }
 
@@ -51,8 +53,10 @@ export function buildHeartbeatPayload(
   const address = school.letterhead?.address?.trim() || '';
   if (address) payload.address = address;
 
-  const lat = school.latitude !== null && school.latitude !== undefined ? Number(school.latitude) : NaN;
-  const lng = school.longitude !== null && school.longitude !== undefined ? Number(school.longitude) : NaN;
+  const lat =
+    school.latitude !== null && school.latitude !== undefined ? Number(school.latitude) : NaN;
+  const lng =
+    school.longitude !== null && school.longitude !== undefined ? Number(school.longitude) : NaN;
   if (Number.isFinite(lat) && Number.isFinite(lng)) {
     payload.latitude = lat;
     payload.longitude = lng;
