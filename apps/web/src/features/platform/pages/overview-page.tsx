@@ -153,7 +153,7 @@ export function Component() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total Sekolah"
+          title="Total Unit Sekolah"
           value={loading ? '...' : overview.totalSchools.toLocaleString('id-ID')}
           subtitle={
             data
@@ -165,7 +165,7 @@ export function Component() {
           to="/platform/schools"
         />
         <StatCard
-          title="Siswa Aktif (semua sekolah)"
+          title="Siswa Aktif (Lintas Unit)"
           value={loading ? '...' : data.usage.activeStudents.toLocaleString('id-ID')}
           subtitle={data ? `${data.usage.activeSchools7d} sekolah aktif minggu ini` : undefined}
           icon={GraduationCap}

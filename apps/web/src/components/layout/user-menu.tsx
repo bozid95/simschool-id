@@ -44,7 +44,7 @@ export function UserAvatarMenu() {
         {me.isPlatformAdmin && (
           <DropdownMenuItem className="min-h-11" onSelect={() => void navigate('/platform')}>
             <ShieldCheck aria-hidden="true" />
-            Panel Platform
+            Panel Yayasan
           </DropdownMenuItem>
         )}
         <DropdownMenuItem className="min-h-11" onSelect={() => void navigate(CHANGE_PASSWORD_PATH)}>
@@ -95,7 +95,7 @@ export function UserMenu() {
             {me.isPlatformAdmin && (
               <DropdownMenuItem className="min-h-11" onSelect={() => void navigate('/platform')}>
                 <ShieldCheck aria-hidden="true" />
-                Panel Platform
+                Panel Yayasan
               </DropdownMenuItem>
             )}
             <DropdownMenuItem

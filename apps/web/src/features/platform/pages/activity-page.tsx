@@ -10,7 +10,7 @@ export function Component() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Log Aktivitas"
-        description="Semua aktivitas di seluruh sekolah terdaftar dan tindakan Panel Platform. Gunakan filter lanjutan atau klik nilai di tabel untuk menelusuri."
+        description="Semua aktivitas di seluruh unit sekolah naungan dan tindakan Panel Yayasan. Gunakan filter lanjutan atau klik nilai di tabel untuk menelusuri."
       />
       <Card>
         <CardContent className="pt-6 max-md:pt-0">
