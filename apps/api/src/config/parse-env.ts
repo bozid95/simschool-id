@@ -26,6 +26,12 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
+  SIMSCHOOL_TELEMETRY_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  SIMSCHOOL_TELEMETRY_URL: z.url().default('https://simschool.web.id/api/heartbeat'),
+  SIMSCHOOL_TELEMETRY_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

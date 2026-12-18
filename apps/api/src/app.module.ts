@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { DemoModeGuard } from './common/demo/demo-mode.guard.js';
 import { DemoResetService } from './common/demo/demo-reset.service.js';
+import { TelemetryService } from './common/telemetry/telemetry.service.js';
 import { RateLimitGuard } from './common/rate-limit/rate-limit.guard.js';
 import { HealthController } from './health/health.controller.js';
 import { AccessModule } from './modules/access/access.module.js';
@@ -70,6 +71,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
   controllers: [HealthController],
   providers: [
     DemoResetService,
+    TelemetryService,
     { provide: APP_GUARD, useClass: DemoModeGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: RateLimitGuard },
