@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { api, ApiError } from '@/lib/api';
 import { INSTITUTION_TYPE_OPTIONS, type InstitutionType } from '@/lib/institution';
-import { type BootstrapResult, type PlatformModulePrice } from '../types';
+import { type BootstrapResult, SCHOOL_MODULE_LABELS } from '../types';
 
 export function CreateSchoolDialog({
   createOpen,
@@ -54,12 +54,6 @@ export function CreateSchoolDialog({
   const [adminEmail, setAdminEmail] = useState('');
 
   const [createdResult, setCreatedResult] = useState<BootstrapResult | null>(null);
-
-  const { data: catalog } = useQuery({
-    queryKey: ['platform', 'prices'],
-    queryFn: () => api.get<PlatformModulePrice[]>('/platform/prices'),
-    enabled: createOpen,
-  });
 
   const createMut = useMutation({
     mutationFn: (payload: {
@@ -239,17 +233,23 @@ export function CreateSchoolDialog({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label>Modul Aktif</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {(catalog ?? [])
-                  .filter((m) => m.moduleKey !== 'core')
-                  .map((m) => (
-                    <label key={m.moduleKey} className="flex items-center gap-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <Label>Modul Aktif</Label>
+                <span className="text-xs text-muted-foreground">
+                  {modules.filter((k) => k !== 'core').length} dari{' '}
+                  {Object.keys(SCHOOL_MODULE_LABELS).length - 1} modul dipilih
+                </span>
+              </div>
+              <div className="grid max-h-52 grid-cols-2 gap-2 overflow-y-auto rounded-md border p-3">
+                {Object.entries(SCHOOL_MODULE_LABELS)
+                  .filter(([key]) => key !== 'core')
+                  .map(([key, label]) => (
+                    <label key={key} className="flex items-center gap-2 text-sm">
                       <Checkbox
-                        checked={modules.includes(m.moduleKey)}
-                        onCheckedChange={(c) => toggleModule(m.moduleKey, c === true)}
+                        checked={modules.includes(key)}
+                        onCheckedChange={(c) => toggleModule(key, c === true)}
                       />
-                      {m.name}
+                      {label}
                     </label>
                   ))}
               </div>
