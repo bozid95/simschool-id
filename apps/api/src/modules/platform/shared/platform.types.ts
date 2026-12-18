@@ -2,9 +2,6 @@ export interface PlatformOverview {
   totalSchools: number;
   activeSubscriptions: number;
   expiringSoonSubscriptions: number;
-  unpaidInvoicesCount: number;
-  unpaidInvoicesAmount: string;
-  totalRevenueAmount: string;
 }
 
 export interface PlatformSubscriptionItem {
@@ -28,49 +25,10 @@ export interface PlatformSchoolListItem {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  unpaidInvoicesCount: number;
-  unpaidAmount: string;
   subscriptions: PlatformSubscriptionItem[];
 }
 
-export interface PlatformInvoiceListItem {
-  id: string;
-  schoolId: string;
-  schoolName: string;
-  schoolSlug: string | null;
-  number: string;
-  periodStart: string;
-  periodEnd: string;
-  dueDate: string;
-  amount: string;
-  paidAmount: string;
-  status: string;
-  notes: string | null;
-  createdAt: string;
-  items: {
-    id: string;
-    moduleKey: string;
-    description: string;
-    amount: string;
-  }[];
-}
-
-export interface PlatformPaymentItem {
-  id: string;
-  invoiceId: string;
-  invoiceNumber: string;
-  schoolId: string;
-  amount: string;
-  method: string;
-  referenceNo: string | null;
-  paidAt: string;
-  notes: string | null;
-  status: string;
-  recordedByName: string;
-}
-
 export interface PlatformAnalytics {
-  revenueByMonth: { month: string; amount: string }[];
   newSchoolsByMonth: { month: string; count: number }[];
   moduleAdoption: { moduleKey: string; activeSchools: number }[];
   schoolsByLevel: { institutionType: string; count: number }[];
@@ -86,14 +44,6 @@ export interface PlatformAnalytics {
     schoolName: string;
     moduleKey: string;
     endsAt: string;
-  }[];
-  overdueInvoices: {
-    id: string;
-    schoolId: string;
-    schoolName: string;
-    number: string;
-    dueDate: string;
-    outstanding: string;
   }[];
   inactiveSchools: { schoolId: string; schoolName: string; lastActiveAt: string | null }[];
 }
@@ -151,8 +101,6 @@ export interface PlatformSchoolDetail extends PlatformSchoolListItem {
   customDomainRequestedAt: string | null;
   appDomain: string;
   appDomainIps: string[];
-  platformInvoices: PlatformInvoiceListItem[];
-  platformPayments: PlatformPaymentItem[];
 }
 
 export interface PlatformMapPoint {

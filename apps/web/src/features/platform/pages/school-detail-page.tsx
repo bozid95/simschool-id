@@ -2,25 +2,19 @@ import {
   AlertCircle,
   ArrowLeft,
   CalendarClock,
-  FileText,
+  GraduationCap,
   Loader2,
   Pencil,
   PlayCircle,
-  Plus,
   PauseCircle,
-  Wallet,
+  Globe,
 } from 'lucide-react';
-
 import { Link } from 'react-router';
 
 import { PageHeader } from '@/components/layout/page-header';
-
 import { StatCard } from '@/components/stat-card';
-
 import { Alert, AlertDescription } from '@/components/ui/alert';
-
 import { Button } from '@/components/ui/button';
-
 import {
   Dialog,
   DialogContent,
@@ -29,28 +23,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-
 import { Input } from '@/components/ui/input';
-
 import { Label } from '@/components/ui/label';
-
 import { Skeleton } from '@/components/ui/skeleton';
-
 import { formatDateTimeWib } from '@/features/core/types';
-
-import { formatRupiah } from '@/lib/format';
-
 import { getInstitutionOption } from '@/lib/institution';
 
 import { formatLastActive, SCHOOL_MODULE_LABELS } from '../types';
-
 import { EditIdentityDialog } from '../components/edit-identity-dialog';
-
 import { SchoolStatusBadge } from '../components/school-status';
-
 import { SuspendDialog } from '../components/suspend-dialog';
-import { CreatePlatformInvoiceDialog } from '../components/create-platform-invoice-dialog';
-import { RecordPaymentDialog } from '../components/record-payment-dialog';
 import { SchoolDetailTabs } from '../components/school-detail-tabs';
 import { useSchoolDetailState } from '../components/use-school-detail-state';
 
@@ -65,15 +47,9 @@ export function Component() {
     setIdentityOpen,
     statusOpen,
     setStatusOpen,
-    voidTarget,
-    setVoidTarget,
-    voidReason,
-    setVoidReason,
     data,
     isLoading,
     error,
-    openCreateInvoice,
-    voidMut,
     mutateSub,
     isMutatingSub,
   } = school;
@@ -106,9 +82,6 @@ export function Component() {
   }
 
   const activeSubsCount = data.subscriptions.filter((s) => s.status === 'ACTIVE').length;
-  const totalPaidPlatform = data.platformPayments
-    .filter((p) => p.status === 'VALID')
-    .reduce((sum, p) => sum + Number(p.amount), 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -146,10 +119,6 @@ export function Component() {
                 )}
                 {data.status === 'ACTIVE' ? 'Tangguhkan' : 'Aktifkan Kembali'}
               </Button>
-              <Button type="button" onClick={openCreateInvoice}>
-                <Plus className="size-4" aria-hidden="true" />
-                Buat Invoice Langganan
-              </Button>
             </div>
           }
         />
@@ -174,17 +143,16 @@ export function Component() {
           color="blue"
         />
         <StatCard
-          title="Tagihan Belum Lunas"
-          value={formatRupiah(data.unpaidAmount)}
-          subtitle={`${data.unpaidInvoicesCount} invoice menunggu pembayaran`}
-          icon={FileText}
-          color="amber"
+          title="Siswa Aktif"
+          value={data.activeStudents.toLocaleString('id-ID')}
+          icon={GraduationCap}
+          color="violet"
         />
         <StatCard
-          title="Total Pembayaran Langganan"
-          value={formatRupiah(totalPaidPlatform)}
-          subtitle={`${data.platformPayments.filter((p) => p.status === 'VALID').length} pembayaran sah`}
-          icon={Wallet}
+          title="Domain Website"
+          value={data.customDomain ?? 'Default'}
+          subtitle={data.customDomainVerifiedAt ? 'Terverifikasi' : 'Belum terverifikasi'}
+          icon={Globe}
           color="emerald"
         />
       </div>
@@ -204,7 +172,7 @@ export function Component() {
               {extendTarget ? (SCHOOL_MODULE_LABELS[extendTarget] ?? extendTarget) : ''}
             </DialogTitle>
             <DialogDescription>
-              Pilih tanggal berakhir langganan modul untuk {data.name}.
+              Pilih tanggal berakhir akses modul untuk {data.name}.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 py-2">
@@ -230,48 +198,6 @@ export function Component() {
             >
               {isMutatingSub && <Loader2 className="animate-spin" aria-hidden="true" />}
               Simpan Tanggal
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <CreatePlatformInvoiceDialog school={school} />
-
-      <RecordPaymentDialog school={school} />
-
-      <Dialog open={!!voidTarget} onOpenChange={(o) => !o && setVoidTarget(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Batalkan Invoice — {voidTarget?.number}</DialogTitle>
-            <DialogDescription>
-              Invoice yang sudah dibatalkan tidak dapat dibayar lagi.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 py-2">
-            <Label htmlFor="void-reason">Alasan Pembatalan</Label>
-            <Input
-              id="void-reason"
-              required
-              value={voidReason}
-              onChange={(e) => setVoidReason(e.target.value)}
-              placeholder="Misal: Salah nominal atau ganti paket"
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setVoidTarget(null)}>
-              Tutup
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={!voidReason.trim() || voidMut.isPending}
-              onClick={() => {
-                if (!voidTarget || !voidReason.trim()) return;
-                voidMut.mutate({ invoiceId: voidTarget.id, reason: voidReason.trim() });
-              }}
-            >
-              {voidMut.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-              Batalkan Invoice
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -25,8 +25,6 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import { api } from '@/lib/api';
 
-import { formatRupiah } from '@/lib/format';
-
 import { getInstitutionOption, INSTITUTION_TYPE_OPTIONS } from '@/lib/institution';
 
 import { formatLastActive, type SchoolStatus } from '../types';
@@ -54,8 +52,6 @@ type PlatformSchoolListItem = {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  unpaidInvoicesCount: number;
-  unpaidAmount: string;
   subscriptions: PlatformSubscriptionItem[];
 };
 
@@ -170,26 +166,6 @@ export function Component() {
         },
       },
       {
-        id: 'billing',
-        mobile: 'full',
-        header: 'Tagihan Langganan',
-        align: 'right',
-        sortValue: (s) => Number(s.unpaidAmount),
-        cell: (s) =>
-          s.unpaidInvoicesCount > 0 ? (
-            <div className="text-right">
-              <div className="font-medium text-amber-600 tabular-nums dark:text-amber-400">
-                {formatRupiah(s.unpaidAmount)}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {s.unpaidInvoicesCount} invoice belum lunas
-              </div>
-            </div>
-          ) : (
-            <span className="text-xs text-muted-foreground">Tidak ada tunggakan</span>
-          ),
-      },
-      {
         id: 'subscriptions',
         mobile: 'full',
         header: 'Modul Aktif',
@@ -227,7 +203,7 @@ export function Component() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Sekolah"
-        description="Semua sekolah pelanggan: jenjang, pemakaian, modul aktif, dan tagihan langganan."
+        description="Semua unit sekolah dalam yayasan: jenjang, pemakaian, dan modul aktif."
         actions={
           <Button type="button" onClick={openCreateDialog}>
             <Plus className="size-4" aria-hidden="true" />

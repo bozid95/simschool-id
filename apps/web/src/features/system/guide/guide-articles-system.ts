@@ -92,7 +92,7 @@ export const SYSTEM_ARTICLES: DocArticle[] = [
         cause:
           'Saat pemasangan awal, hanya modul inti yang aktif agar tampilan menu tetap ringkas.',
         solution:
-          'Buka Pengaturan → Modul lalu aktifkan modul yang dibutuhkan sekolah Anda. Jika Anda menggunakan layanan terkelola (cloud/yayasan) dan tombol bertuliskan "Belum berlangganan", hubungi administrator layanan Anda untuk membuka akses modul tersebut.',
+          'Buka Pengaturan → Modul lalu aktifkan modul yang dibutuhkan sekolah Anda. Pada mode yayasan / multi-sekolah (lebih dari 1 sekolah dalam 1 platform), jika modul bertuliskan "Terkunci", hubungi administrator yayasan untuk membuka akses modul bagi sekolah tersebut.',
       },
       {
         question: 'Logo sudah diunggah tetapi warna atau logo belum berubah?',

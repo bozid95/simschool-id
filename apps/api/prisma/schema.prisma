@@ -103,14 +103,6 @@ enum SavingsTransactionType {
   WITHDRAWAL
 }
 
-enum PlatformPaymentMethod {
-  TRANSFER
-  VA
-  QRIS
-  CASH
-  OTHER
-}
-
 enum PpdbTrackKind {
   DOMICILE
   AFFIRMATION
@@ -234,8 +226,6 @@ model School {
   schoolHolidays                 SchoolHoliday[]
   studentAccounts                StudentAccount[]
   studentSessions                StudentSession[]
-  platformInvoices               PlatformInvoice[]
-  platformPayments               PlatformPayment[]
   ppdbPeriods                    PpdbPeriod[]
   ppdbTracks                     PpdbTrack[]
   ppdbApplicants                 PpdbApplicant[]
@@ -309,7 +299,6 @@ model User {
   blogPosts                BlogPost[]           @relation("BlogPostAuthor")
   recordedAttendanceDays   AttendanceDay[]      @relation("AttendanceDayRecorder")
   updatedAttendanceDays    AttendanceDay[]      @relation("AttendanceDayUpdater")
-  recordedPlatformPayments PlatformPayment[]    @relation("PlatformPaymentRecorder")
   verifiedPpdbApplicants   PpdbApplicant[]      @relation("PpdbApplicantVerifier")
   decidedPpdbApplicants    PpdbApplicant[]      @relation("PpdbApplicantDecider")
   teacherProfiles          Teacher[]
@@ -346,7 +335,6 @@ model Module {
   subscriptions        SchoolSubscription[]
   schoolModules        SchoolModule[]
   permissions          Permission[]
-  platformInvoiceItems PlatformInvoiceItem[]
 
   @@map("modules")
 }
@@ -1171,73 +1159,6 @@ model StudentSession {
   @@index([studentAccountId])
   @@index([expiresAt])
   @@map("student_sessions")
-}
-
-model PlatformInvoice {
-  id          String        @id @default(uuid(7)) @db.Uuid
-  schoolId    String        @map("school_id") @db.Uuid
-  number      String        @unique
-  periodStart DateTime      @map("period_start") @db.Date
-  periodEnd   DateTime      @map("period_end") @db.Date
-  dueDate     DateTime      @map("due_date") @db.Date
-  amount      Decimal       @db.Decimal(14, 2)
-  paidAmount  Decimal       @default(0) @map("paid_amount") @db.Decimal(14, 2)
-  status      InvoiceStatus @default(UNPAID)
-  notes       String?
-  voidReason  String?       @map("void_reason")
-  voidedAt    DateTime?     @map("voided_at") @db.Timestamptz(3)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  school   School                @relation(fields: [schoolId], references: [id])
-  items    PlatformInvoiceItem[]
-  payments PlatformPayment[]
-
-  @@index([schoolId, status])
-  @@index([status, dueDate])
-  @@index([createdAt])
-  @@map("platform_invoices")
-}
-
-model PlatformInvoiceItem {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  invoiceId   String   @map("invoice_id") @db.Uuid
-  moduleKey   String   @map("module_key")
-  description String
-  amount      Decimal  @db.Decimal(14, 2)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  invoice PlatformInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  module  Module          @relation(fields: [moduleKey], references: [key])
-
-  @@index([invoiceId])
-  @@map("platform_invoice_items")
-}
-
-model PlatformPayment {
-  id           String                @id @default(uuid(7)) @db.Uuid
-  invoiceId    String                @map("invoice_id") @db.Uuid
-  schoolId     String                @map("school_id") @db.Uuid
-  amount       Decimal               @db.Decimal(14, 2)
-  method       PlatformPaymentMethod
-  referenceNo  String?               @map("reference_no")
-  paidAt       DateTime              @map("paid_at") @db.Timestamptz(3)
-  notes        String?
-  recordedById String                @map("recorded_by_id") @db.Uuid
-  status       PaymentStatus         @default(VALID)
-  voidReason   String?               @map("void_reason")
-  voidedAt     DateTime?             @map("voided_at") @db.Timestamptz(3)
-  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  invoice    PlatformInvoice @relation(fields: [invoiceId], references: [id])
-  school     School          @relation(fields: [schoolId], references: [id])
-  recordedBy User            @relation("PlatformPaymentRecorder", fields: [recordedById], references: [id])
-
-  @@index([invoiceId])
-  @@index([schoolId, paidAt])
-  @@index([status, paidAt])
-  @@map("platform_payments")
 }
 
 model PpdbPeriod {

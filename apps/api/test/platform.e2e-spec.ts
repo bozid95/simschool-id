@@ -10,7 +10,6 @@ import { errOf, httpOf, signedIn } from './helpers.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Analytics {
-  revenueByMonth: { month: string; amount: string }[];
   newSchoolsByMonth: { month: string; count: number }[];
   moduleAdoption: { moduleKey: string; activeSchools: number }[];
   schoolsByLevel: { institutionType: string; count: number }[];
@@ -90,7 +89,6 @@ describe('platform owner panel (analytics & school list)', () => {
     const res = await api().get('/api/platform/analytics').set('Cookie', cookie).expect(200);
     const body = res.body as Analytics;
 
-    expect(body.revenueByMonth).toHaveLength(12);
     expect(body.newSchoolsByMonth).toHaveLength(12);
     expect(body.newSchoolsByMonth.at(-1)?.count).toBe(3);
     expect(body.usage).toEqual({
@@ -295,26 +293,6 @@ describe('platform owner panel (analytics & school list)', () => {
     expect(school.modules.map((m) => m.moduleKey).sort()).toEqual(['core', 'finance', 'ppdb']);
   });
 
-  it('manages module prices; school admins cannot', async () => {
-    const { cookie } = await ownerCookie();
-    const { cookie: staff } = await signedIn(['system.module.manage']);
-    await api().get('/api/platform/prices').set('Cookie', staff).expect(403);
-
-    await api()
-      .put('/api/platform/prices')
-      .set('Cookie', cookie)
-      .send({ items: [{ moduleKey: 'finance', monthlyPrice: -1 }] })
-      .expect(400);
-    const res = await api()
-      .put('/api/platform/prices')
-      .set('Cookie', cookie)
-      .send({ items: [{ moduleKey: 'finance', monthlyPrice: 150000 }] })
-      .expect(200);
-    const finance = (res.body as { moduleKey: string; monthlyPrice: string }[]).find(
-      (p) => p.moduleKey === 'finance',
-    );
-    expect(finance?.monthlyPrice).toBe('150000');
-  });
   it('map: manual coordinates, geocoding from the website address, never overwriting manual points', async () => {
     const prisma = getTestPrisma();
     const { cookie } = await ownerCookie();

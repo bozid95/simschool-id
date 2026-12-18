@@ -197,7 +197,7 @@ export function Component() {
                 )}
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-                {['Tanpa instalasi', 'Bisa dari HP', 'Bayar per modul'].map((t) => (
+                {['Gratis & open source', 'Bisa dari HP', 'Modular & fleksibel'].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
                     <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
                     {t}
@@ -351,21 +351,21 @@ export function Component() {
           </div>
         </section>
 
-        <section id="harga" className="scroll-mt-20 py-16 md:py-24">
+        <section id="yayasan" className="scroll-mt-20 py-16 md:py-24">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-2">
             <div>
               <SectionHeading
                 align="left"
-                eyebrow="Harga"
-                title="Bayar hanya untuk modul yang dipakai"
-                text="Biaya berlangganan dihitung per modul setiap bulan, menyesuaikan kebutuhan dan jumlah siswa. Hubungi kami untuk penawaran resmi."
+                eyebrow="Gratis & Open Source"
+                title="1 sekolah 1 VPS, atau banyak sekolah dalam 1 platform"
+                text="Seluruh modul bebas digunakan tanpa biaya lisensi. Jalankan secara mandiri per sekolah atau dalam mode yayasan untuk mengelola banyak unit sekolah sekaligus."
               />
               <a
                 href={CONTACT_HREF}
                 className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#fbbf24] px-6 text-sm font-semibold text-[#172554] shadow-sm transition-colors hover:bg-amber-300"
               >
                 <Mail className="size-4" aria-hidden="true" />
-                Minta Penawaran
+                Hubungi Pengembang
               </a>
             </div>
             <div className="flex flex-col gap-3">

@@ -88,9 +88,9 @@ pnpm dev                # API http://localhost:3000/api, web http://localhost:51
 
 Pemeriksaan sebelum mengirim perubahan: `pnpm lint && pnpm typecheck && pnpm test`.
 
-### 3. Layanan cloud terkelola (opsional)
+### 3. Mode Yayasan / Multi-Sekolah
 
-Jika sekolah tidak ingin mengelola VPS sendiri, tersedia opsi layanan terkelola di [simschool.web.id](https://simschool.web.id) (pembaruan, backup, dan keamanan server sudah ditangani).
+Selain untuk 1 sekolah mandiri, SIMSchool dapat dijalankan dalam **1 platform untuk mengelola banyak sekolah dalam satu yayasan** (misalnya SD, SMP, SMA/SMK dalam satu server dengan isolasi data per sekolah). Admin yayasan dapat mengatur daftar sekolah, hak akses modul per unit sekolah, dan domain masing-masing sekolah.
 
 ## Teknologi
 

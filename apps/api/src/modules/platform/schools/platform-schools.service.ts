@@ -76,27 +76,11 @@ export class PlatformSchoolsService {
     ]);
 
     const schoolIds = schools.map((s) => s.id);
-    const [unpaidAggs, usage] = await Promise.all([
-      this.prisma.platformInvoice.groupBy({
-        by: ['schoolId'],
-        where: { schoolId: { in: schoolIds }, status: { in: ['UNPAID', 'PARTIAL'] } },
-        _count: { id: true },
-        _sum: { amount: true, paidAmount: true },
-      }),
-      this.usage.forSchools(schoolIds),
-    ]);
-
-    const unpaidMap = new Map(
-      unpaidAggs.map((r) => {
-        const diff = Math.max(0, Number(r._sum.amount ?? 0) - Number(r._sum.paidAmount ?? 0));
-        return [r.schoolId, { count: r._count.id, amount: diff.toString() }];
-      }),
-    );
+    const usage = await this.usage.forSchools(schoolIds);
 
     return paginated(
       schools.map((s) => {
         const enabledMap = new Map(s.modules.map((m) => [m.moduleKey, m.enabled]));
-        const unpaid = unpaidMap.get(s.id) ?? { count: 0, amount: '0' };
         return {
           id: s.id,
           name: s.name,
@@ -110,8 +94,6 @@ export class PlatformSchoolsService {
           createdAt: s.createdAt.toISOString(),
           activeStudents: usage.students.get(s.id) ?? 0,
           lastActiveAt: usage.lastActive.get(s.id)?.toISOString() ?? null,
-          unpaidInvoicesCount: unpaid.count,
-          unpaidAmount: unpaid.amount,
           subscriptions: s.subscriptions.map((sub) => ({
             moduleKey: sub.moduleKey,
             status: sub.status,
@@ -167,40 +149,12 @@ export class PlatformSchoolsService {
       };
     };
 
-    const [unpaidAgg, platformInvoices, platformPayments, usage, appDomainIps] = await Promise.all([
-      this.prisma.platformInvoice.aggregate({
-        where: { schoolId, status: { in: ['UNPAID', 'PARTIAL'] } },
-        _count: { id: true },
-        _sum: { amount: true, paidAmount: true },
-      }),
-      this.prisma.platformInvoice.findMany({
-        where: { schoolId },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-        include: {
-          items: {
-            select: { id: true, moduleKey: true, description: true, amount: true },
-          },
-        },
-      }),
-      this.prisma.platformPayment.findMany({
-        where: { schoolId },
-        orderBy: { paidAt: 'desc' },
-        take: 50,
-        include: {
-          invoice: { select: { number: true } },
-          recordedBy: { select: { name: true } },
-        },
-      }),
+    const [usage, appDomainIps] = await Promise.all([
       this.usage.forSchools([schoolId]),
       resolveAppDomainIps(env.PUBLIC_APP_DOMAIN),
     ]);
 
     const enabledMap = new Map(s.modules.map((m) => [m.moduleKey, m.enabled]));
-    const unpaidAmount = Math.max(
-      0,
-      Number(unpaidAgg._sum.amount ?? 0) - Number(unpaidAgg._sum.paidAmount ?? 0),
-    );
 
     return {
       id: s.id,
@@ -221,48 +175,12 @@ export class PlatformSchoolsService {
       createdAt: s.createdAt.toISOString(),
       activeStudents: usage.students.get(s.id) ?? 0,
       lastActiveAt: usage.lastActive.get(s.id)?.toISOString() ?? null,
-      unpaidInvoicesCount: unpaidAgg._count.id,
-      unpaidAmount: unpaidAmount.toString(),
       subscriptions: s.subscriptions.map((sub) => ({
         moduleKey: sub.moduleKey,
         status: sub.status,
         startsAt: sub.startsAt.toISOString(),
         endsAt: sub.endsAt ? sub.endsAt.toISOString() : null,
         moduleEnabled: enabledMap.get(sub.moduleKey) ?? false,
-      })),
-      platformInvoices: platformInvoices.map((inv) => ({
-        id: inv.id,
-        schoolId: inv.schoolId,
-        schoolName: s.name,
-        schoolSlug: s.slug,
-        number: inv.number,
-        periodStart: inv.periodStart.toISOString().slice(0, 10),
-        periodEnd: inv.periodEnd.toISOString().slice(0, 10),
-        dueDate: inv.dueDate.toISOString().slice(0, 10),
-        amount: inv.amount.toString(),
-        paidAmount: inv.paidAmount.toString(),
-        status: inv.status,
-        notes: inv.notes,
-        createdAt: inv.createdAt.toISOString(),
-        items: inv.items.map((it) => ({
-          id: it.id,
-          moduleKey: it.moduleKey,
-          description: it.description,
-          amount: it.amount.toString(),
-        })),
-      })),
-      platformPayments: platformPayments.map((pay) => ({
-        id: pay.id,
-        invoiceId: pay.invoiceId,
-        invoiceNumber: pay.invoice.number,
-        schoolId: pay.schoolId,
-        amount: pay.amount.toString(),
-        method: pay.method,
-        referenceNo: pay.referenceNo,
-        paidAt: pay.paidAt.toISOString(),
-        notes: pay.notes,
-        status: pay.status,
-        recordedByName: pay.recordedBy.name,
       })),
     };
   }

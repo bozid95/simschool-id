@@ -267,7 +267,7 @@ detect_mode() {
     return 0
   fi
   warn "Port 80/443 sudah dipakai program lain yang belum didukung otomatis."
-  printf '  Pilihan termudah: pasang di VPS baru, atau pakai SIMSchool Cloud (https://simschool.web.id).\n'
+  printf '  Pilihan termudah: pasang di VPS baru atau gunakan mode reverse proxy (SIMSCHOOL_PROXY_PORT=8080).\n'
   printf '  Untuk pengelola server: panduan manual di docs/SELF_HOSTING.md bagian "Server yang sudah memakai reverse proxy".\n'
   fail "Instalasi dihentikan tanpa mengubah apa pun"
 }
@@ -374,7 +374,7 @@ rollback_dokploy() {
   cd "$APP_DIR"
   if [ -f "$APP_DIR/.installed" ]; then docker compose down >/dev/null 2>&1 || true; else docker compose down -v >/dev/null 2>&1 || true; fi
   warn "Semua perubahan SIMSchool sudah dibatalkan. Aplikasi lain di Dokploy tetap berjalan seperti sebelumnya."
-  printf '  Saran: pasang di VPS baru, atau pakai SIMSchool Cloud (https://simschool.web.id).\n'
+  printf '  Saran: pasang di VPS baru, atau gunakan subdomain yang belum dipakai aplikasi lain.\n'
   fail "$1"
 }
 

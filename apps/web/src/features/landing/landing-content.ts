@@ -27,7 +27,6 @@ export const NAV = [
   { href: '#fitur', label: 'Fitur' },
   { href: '#modul', label: 'Modul' },
   { href: '#cara-mulai', label: 'Cara Mulai' },
-  { href: '#harga', label: 'Harga' },
 ];
 
 export const HIGHLIGHTS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -74,8 +73,8 @@ export const FAQ = [
     a: 'Tidak. SIMSchool berbasis web dan bisa dibuka dari komputer maupun HP.',
   },
   {
-    q: 'Bagaimana cara pembayarannya?',
-    a: 'Biaya dihitung per modul yang aktif setiap bulan. Hubungi kami untuk penawaran sesuai jumlah siswa.',
+    q: 'Apakah SIMSchool benar-benar gratis?',
+    a: 'Ya, seluruh modul gratis dan open source (AGPL-3.0). Bisa dipasang 1 sekolah di 1 VPS atau dalam mode yayasan untuk banyak sekolah sekaligus.',
   },
   {
     q: 'Bisa minta fitur khusus untuk sekolah kami?',

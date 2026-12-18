@@ -25,7 +25,7 @@ export function ModulesTab({ settings }: { settings: SystemSettingsState }) {
                     <div className="flex items-center gap-2 font-semibold">
                       <span>{m.name}</span>
                       <Badge variant={m.subscribed ? 'secondary' : 'outline'}>
-                        {m.subscribed ? 'Berlangganan' : 'Belum berlangganan'}
+                        {m.subscribed ? 'Tersedia' : 'Terkunci'}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">Kode modul: {m.key}</p>

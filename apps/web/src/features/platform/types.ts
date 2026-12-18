@@ -12,13 +12,9 @@ export type PlatformOverview = {
   totalSchools: number;
   activeSubscriptions: number;
   expiringSoonSubscriptions: number;
-  unpaidInvoicesCount: number;
-  unpaidInvoicesAmount: string;
-  totalRevenueAmount: string;
 };
 
 export type PlatformAnalytics = {
-  revenueByMonth: { month: string; amount: string }[];
   newSchoolsByMonth: { month: string; count: number }[];
   moduleAdoption: { moduleKey: string; activeSchools: number }[];
   schoolsByLevel: { institutionType: string; count: number }[];
@@ -34,14 +30,6 @@ export type PlatformAnalytics = {
     schoolName: string;
     moduleKey: string;
     endsAt: string;
-  }[];
-  overdueInvoices: {
-    id: string;
-    schoolId: string;
-    schoolName: string;
-    number: string;
-    dueDate: string;
-    outstanding: string;
   }[];
   inactiveSchools: { schoolId: string; schoolName: string; lastActiveAt: string | null }[];
 };
@@ -256,11 +244,7 @@ export type PlatformSchoolDetail = {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  unpaidInvoicesCount: number;
-  unpaidAmount: string;
   subscriptions: SubscriptionRow[];
-  platformInvoices: PlatformInvoice[];
-  platformPayments: PlatformPayment[];
 };
 
 export const SUB_STATUS_LABELS: Record<string, string> = {

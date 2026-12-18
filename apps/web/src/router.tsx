@@ -119,9 +119,10 @@ const GUARDED: Guarded[] = [
 const PLATFORM_ROUTES: RouteObject[] = [
   { path: '/platform', lazy: () => import('@/features/platform/pages/overview-page') },
   { path: '/platform/schools', lazy: () => import('@/features/platform/pages/schools-page') },
-  { path: '/platform/schools/:id', lazy: () => import('@/features/platform/pages/school-detail-page') },
-  { path: '/platform/invoices', lazy: () => import('@/features/platform/pages/invoices-page') },
-  { path: '/platform/pricing', lazy: () => import('@/features/platform/pages/pricing-page') },
+  {
+    path: '/platform/schools/:id',
+    lazy: () => import('@/features/platform/pages/school-detail-page'),
+  },
   { path: '/platform/themes', lazy: () => import('@/features/platform/pages/themes-page') },
   { path: '/platform/activity', lazy: () => import('@/features/platform/pages/activity-page') },
 ];
@@ -187,12 +188,18 @@ const appRoutes: RouteObject[] = [
         ],
       },
       { path: '/site/:schoolSlug', lazy: () => import('@/features/blog/pages/public-home-page') },
-      { path: '/site/:schoolSlug/blog', lazy: () => import('@/features/blog/pages/public-blog-page') },
+      {
+        path: '/site/:schoolSlug/blog',
+        lazy: () => import('@/features/blog/pages/public-blog-page'),
+      },
       {
         path: '/site/:schoolSlug/blog/:postSlug',
         lazy: () => import('@/features/blog/pages/public-post-page'),
       },
-      { path: '/site/:schoolSlug/ppdb', lazy: () => import('@/features/ppdb/pages/public-ppdb-page') },
+      {
+        path: '/site/:schoolSlug/ppdb',
+        lazy: () => import('@/features/ppdb/pages/public-ppdb-page'),
+      },
       {
         path: '/site/:schoolSlug/guestbook',
         lazy: () => import('@/features/guestbook/pages/public-guestbook-page'),

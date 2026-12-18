@@ -25,7 +25,6 @@ import { LandingHeader } from '../components/landing-header';
 import { SectionHeading } from '../components/section-heading';
 import { ThemesShowcase } from '../components/themes-showcase';
 import {
-  CONTACT_HREF,
   INSTALL_COMMAND,
   REPO_URL,
   SEO_DESCRIPTION,
@@ -36,20 +35,20 @@ import {
 const PLANS = [
   {
     icon: Cloud,
-    title: 'SIMSchool Cloud',
-    tag: 'Tanpa repot',
-    text: 'Tidak perlu server atau tenaga IT. Kami siapkan akun sekolah, bantu impor data, dan mengurus pembaruan, backup, serta keamanan.',
+    title: 'Yayasan / Multi-Sekolah',
+    tag: 'Multi-unit',
+    text: 'Satu server untuk mengelola beberapa sekolah sekaligus dalam satu yayasan (SD, SMP, SMA/SMK) dengan data terpisah per unit.',
     items: [
-      'Langsung pakai dari browser',
-      'Bantuan impor data siswa',
-      'Backup & pembaruan otomatis',
+      'Kelola banyak unit dari satu dashboard',
+      'Atur akses modul per sekolah',
+      'Domain sendiri untuk tiap sekolah',
     ],
   },
   {
     icon: Server,
     title: 'Pasang di server sendiri',
     tag: 'Gratis',
-    text: 'Pasang di VPS milik sekolah dengan satu perintah. Installer menyiapkan database, HTTPS, akun admin, dan backup harian.',
+    text: 'Pasang 1 sekolah di 1 VPS dengan satu perintah. Installer menyiapkan database, HTTPS, akun admin, dan backup harian.',
     items: [
       'Semua modul gratis — aktifkan yang diperlukan',
       'Data sepenuhnya di server sekolah',
@@ -282,13 +281,13 @@ export function Component() {
                   </ul>
                   <div className="mt-auto pt-6">
                     {p.icon === Cloud ? (
-                      <a
-                        href={CONTACT_HREF}
+                      <Link
+                        to="/panduan/self-host"
                         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#172554] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a] sm:w-auto"
                       >
-                        Hubungi kami
+                        Lihat panduan
                         <ArrowRight className="size-4" aria-hidden="true" />
-                      </a>
+                      </Link>
                     ) : (
                       <div className="min-w-0 space-y-3">
                         <CodeBlock code={INSTALL_COMMAND} label="bash" className="mt-0" />

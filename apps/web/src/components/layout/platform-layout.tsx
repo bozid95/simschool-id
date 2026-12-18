@@ -7,9 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Palette,
-  ReceiptText,
   ShieldCheck,
-  Tags,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -53,8 +51,6 @@ type PlatformNavItem = { label: string; path: string; icon: LucideIcon; end?: bo
 const PLATFORM_NAV: PlatformNavItem[] = [
   { label: 'Ringkasan & Analitik', path: '/platform', icon: LayoutDashboard, end: true },
   { label: 'Sekolah', path: '/platform/schools', icon: Building2 },
-  { label: 'Tagihan Langganan', path: '/platform/invoices', icon: ReceiptText },
-  { label: 'Harga Modul', path: '/platform/pricing', icon: Tags },
   { label: 'Tema Komunitas', path: '/platform/themes', icon: Palette },
   { label: 'Log Aktivitas', path: '/platform/activity', icon: History },
 ];

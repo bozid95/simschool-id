@@ -5,7 +5,7 @@ import {
   Building2,
   CalendarClock,
   GraduationCap,
-  Wallet,
+  Layers,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -19,7 +19,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDateId } from '@/features/core/types';
 import { api } from '@/lib/api';
-import { formatRupiah } from '@/lib/format';
 import { getInstitutionOption } from '@/lib/institution';
 
 import { SchoolMapCard } from '../components/school-map-card';
@@ -30,11 +29,6 @@ import {
   type PlatformAnalytics,
   type PlatformOverview,
 } from '../types';
-
-const compactIdr = new Intl.NumberFormat('id-ID', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
 
 function ChartCard({
   title,
@@ -145,21 +139,16 @@ export function Component() {
   }
 
   const loading = !overview || !data;
-  const revenueData = (data?.revenueByMonth ?? []).map((r) => ({
-    month: formatMonthShort(r.month),
-    amount: Number(r.amount),
-  }));
   const schoolsData = (data?.newSchoolsByMonth ?? []).map((r) => ({
     month: formatMonthShort(r.month),
     count: r.count,
   }));
-  const revenue12m = revenueData.reduce((sum, r) => sum + r.amount, 0);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Ringkasan & Analitik"
-        description="Kondisi bisnis dan pemakaian seluruh sekolah dalam satu layar."
+        description="Pantau seluruh unit sekolah, siswa aktif, dan akses modul dalam satu yayasan."
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -183,25 +172,20 @@ export function Component() {
           color="violet"
         />
         <StatCard
-          title="Pendapatan 12 Bulan"
-          value={loading ? '...' : formatRupiah(revenue12m)}
-          subtitle={
-            overview
-              ? `Total sepanjang masa ${formatRupiah(overview.totalRevenueAmount)}`
-              : undefined
-          }
-          icon={Wallet}
+          title="Akses Modul Aktif"
+          value={loading ? '...' : overview.activeSubscriptions.toLocaleString('id-ID')}
+          subtitle="Total izin modul aktif lintas unit"
+          icon={Layers}
           color="emerald"
+          to="/platform/schools"
         />
         <StatCard
-          title="Tagihan Belum Lunas"
-          value={loading ? '...' : formatRupiah(overview.unpaidInvoicesAmount)}
-          subtitle={
-            overview ? `${overview.unpaidInvoicesCount} invoice menunggu pembayaran` : undefined
-          }
-          icon={AlertCircle}
+          title="Akses Segera Berakhir"
+          value={loading ? '...' : overview.expiringSoonSubscriptions.toLocaleString('id-ID')}
+          subtitle="Berakhir dalam 14 hari ke depan"
+          icon={CalendarClock}
           color="amber"
-          to="/platform/invoices"
+          to="/platform/schools"
         />
       </div>
 
@@ -215,24 +199,10 @@ export function Component() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ChartCard title="Pendapatan Langganan" description="Pembayaran sah per bulan (WIB)">
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={revenueData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-                    <YAxis
-                      tick={{ fontSize: 11 }}
-                      width={48}
-                      tickFormatter={(v: number) => compactIdr.format(v)}
-                    />
-                    <Tooltip formatter={(value) => [formatRupiah(Number(value)), 'Pendapatan']} />
-                    <Bar dataKey="amount" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </ChartCard>
-            <ChartCard title="Sekolah Baru" description="Jumlah sekolah yang mendaftar per bulan">
+            <ChartCard
+              title="Unit Sekolah Baru"
+              description="Jumlah sekolah yang ditambahkan per bulan"
+            >
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={schoolsData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -245,12 +215,9 @@ export function Component() {
                 </ResponsiveContainer>
               </div>
             </ChartCard>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Modul Paling Banyak Dipakai"
-              description="Jumlah sekolah dengan langganan aktif per modul"
+              description="Jumlah sekolah dengan akses aktif per modul"
             >
               <BarList
                 items={data.moduleAdoption.map((m) => ({
@@ -259,6 +226,9 @@ export function Component() {
                 }))}
               />
             </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Sebaran Jenjang"
               description="Jumlah sekolah per jenis satuan pendidikan"
@@ -270,13 +240,10 @@ export function Component() {
                 }))}
               />
             </ChartCard>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <ListCard
-              title="Langganan Segera Berakhir"
-              description="Berakhir dalam 30 hari — hubungi untuk perpanjangan"
-              empty="Tidak ada langganan yang segera berakhir."
+              title="Akses Modul Segera Berakhir"
+              description="Berakhir dalam 30 hari ke depan"
+              empty="Tidak ada akses modul yang segera berakhir."
             >
               {data.expiringSubscriptions.map((s) => (
                 <li key={`${s.schoolId}-${s.moduleKey}`} className="flex items-center gap-3 py-2.5">
@@ -298,52 +265,28 @@ export function Component() {
                 </li>
               ))}
             </ListCard>
-            <ListCard
-              title="Tagihan Lewat Jatuh Tempo"
-              description="Belum lunas setelah tanggal jatuh tempo"
-              empty="Tidak ada tagihan yang lewat jatuh tempo."
-            >
-              {data.overdueInvoices.map((inv) => (
-                <li key={inv.id} className="flex items-center gap-3 py-2.5">
-                  <AlertCircle className="size-4 shrink-0 text-rose-600" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/platform/schools/${inv.schoolId}`}
-                      className="block truncate text-sm font-medium hover:underline"
-                    >
-                      {inv.schoolName}
-                    </Link>
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {inv.number} · jatuh tempo {formatDateId(inv.dueDate)}
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">
-                    {formatRupiah(inv.outstanding)}
-                  </span>
-                </li>
-              ))}
-            </ListCard>
-            <ListCard
-              title="Sekolah Kurang Aktif"
-              description="Tidak ada aktivitas ≥ 14 hari — perlu pendampingan?"
-              empty="Semua sekolah aktif dalam 14 hari terakhir."
-            >
-              {data.inactiveSchools.map((s) => (
-                <li key={s.schoolId} className="flex items-center gap-3 py-2.5">
-                  <Activity className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <Link
-                    to={`/platform/schools/${s.schoolId}`}
-                    className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
-                  >
-                    {s.schoolName}
-                  </Link>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {formatLastActive(s.lastActiveAt)}
-                  </span>
-                </li>
-              ))}
-            </ListCard>
           </div>
+
+          <ListCard
+            title="Sekolah Kurang Aktif"
+            description="Tidak ada aktivitas ≥ 14 hari — perlu pendampingan?"
+            empty="Semua sekolah aktif dalam 14 hari terakhir."
+          >
+            {data.inactiveSchools.map((s) => (
+              <li key={s.schoolId} className="flex items-center gap-3 py-2.5">
+                <Activity className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Link
+                  to={`/platform/schools/${s.schoolId}`}
+                  className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+                >
+                  {s.schoolName}
+                </Link>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {formatLastActive(s.lastActiveAt)}
+                </span>
+              </li>
+            ))}
+          </ListCard>
         </>
       )}
     </div>
