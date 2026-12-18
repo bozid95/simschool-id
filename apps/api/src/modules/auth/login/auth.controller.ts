@@ -84,6 +84,7 @@ export class AuthController {
   }
 
   @SessionOnly()
+  @RateLimit({ limit: 30, ttlSeconds: 60, keyBy: 'user' })
   @Post('switch-school')
   @HttpCode(200)
   async switchSchool(
