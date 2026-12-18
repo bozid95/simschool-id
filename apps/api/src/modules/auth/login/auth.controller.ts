@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AllowPasswordChangePending } from '../../../common/decorators/allow-password-change-pending.decorator.js';
 import { Public } from '../../../common/decorators/public.decorator.js';
@@ -11,6 +11,7 @@ import type { AuthSession } from '../session/auth-session.js';
 import { AuthService } from './auth.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { SwitchSchoolDto } from './dto/switch-school.dto.js';
 import { clearSessionCookie, setSessionCookie } from '../session/session-cookie.js';
 import { SESSION_COOKIE } from '../session/session-token.js';
 
@@ -72,5 +73,26 @@ export class AuthController {
     @CurrentSession() session: AuthSession,
   ): Promise<void> {
     await this.auth.changePassword(session, dto, req.ip);
+  }
+
+  @SessionOnly()
+  @Get('schools')
+  async listSchools(
+    @CurrentSession() session: AuthSession,
+  ): Promise<{ id: string; name: string; slug: string | null; institutionType: string }[]> {
+    return this.auth.listUserSchools(session.userId);
+  }
+
+  @SessionOnly()
+  @Post('switch-school')
+  @HttpCode(200)
+  async switchSchool(
+    @Body() dto: SwitchSchoolDto,
+    @Req() req: Request,
+    @CurrentSession() session: AuthSession,
+  ): Promise<{
+    school: { id: string; name: string; slug: string | null; institutionType: string };
+  }> {
+    return this.auth.switchSchool(session, dto.schoolId, req.ip);
   }
 }

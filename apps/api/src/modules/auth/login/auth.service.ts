@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/
 import argon2 from 'argon2';
 import { resolveCustomDomainSchoolId } from '../../../common/http/request-host.js';
 import { env } from '../../../config/env.js';
+import { parsePlatformAdminEmails } from '../../../config/parse-env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import type { AuthSession } from '../session/auth-session.js';
@@ -149,6 +150,122 @@ export class AuthService {
         ip,
       });
     });
+  }
+
+  private async isPlatformAdminUser(userId: string): Promise<boolean> {
+    const allowed = parsePlatformAdminEmails(env.PLATFORM_ADMIN_EMAILS);
+    if (allowed.size === 0) return false;
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+    return !!user && allowed.has(user.email.toLowerCase());
+  }
+
+  async listUserSchools(
+    userId: string,
+  ): Promise<{ id: string; name: string; slug: string | null; institutionType: string }[]> {
+    if (await this.isPlatformAdminUser(userId)) {
+      return this.prisma.school.findMany({
+        where: { status: 'ACTIVE' },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, slug: true, institutionType: true },
+      });
+    }
+    const memberships = await this.prisma.schoolUser.findMany({
+      where: {
+        userId,
+        status: 'ACTIVE',
+        school: { status: 'ACTIVE' },
+      },
+      orderBy: { school: { name: 'asc' } },
+      select: {
+        school: {
+          select: { id: true, name: true, slug: true, institutionType: true },
+        },
+      },
+    });
+    return memberships.map((m) => m.school);
+  }
+
+  async switchSchool(
+    session: AuthSession,
+    schoolId: string,
+    ip?: string,
+  ): Promise<{
+    school: { id: string; name: string; slug: string | null; institutionType: string };
+  }> {
+    const targetSchool = await this.prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { id: true, name: true, slug: true, institutionType: true, status: true },
+    });
+    if (!targetSchool || targetSchool.status !== 'ACTIVE') {
+      throw new UnauthorizedException({
+        code: 'SCHOOL_ACCESS_DENIED',
+        message: 'Sekolah tidak ditemukan atau tidak aktif.',
+      });
+    }
+
+    const membership = await this.prisma.schoolUser.findUnique({
+      where: { schoolId_userId: { schoolId, userId: session.userId } },
+      select: { id: true, status: true },
+    });
+    const isAdmin = await this.isPlatformAdminUser(session.userId);
+    if ((!membership || membership.status !== 'ACTIVE') && !isAdmin) {
+      throw new UnauthorizedException({
+        code: 'SCHOOL_ACCESS_DENIED',
+        message: 'Anda tidak memiliki akses aktif ke sekolah tersebut.',
+      });
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (!membership && isAdmin) {
+        const adminRole = await tx.role.findFirst({
+          where: { schoolId, systemKey: 'admin' },
+          select: { id: true },
+        });
+        if (!adminRole) {
+          throw new BadRequestException('Peran Admin sekolah belum tersedia pada sekolah tujuan.');
+        }
+        await tx.schoolUser.create({
+          data: {
+            schoolId,
+            userId: session.userId,
+            roleId: adminRole.id,
+            status: 'ACTIVE',
+          },
+        });
+      } else if (membership && membership.status !== 'ACTIVE' && isAdmin) {
+        await tx.schoolUser.update({
+          where: { id: membership.id },
+          data: { status: 'ACTIVE' },
+        });
+      }
+
+      await tx.session.update({
+        where: { id: session.sessionId },
+        data: { schoolId, lastSeenAt: new Date() },
+      });
+      await this.audit.log(tx, {
+        schoolId,
+        userId: session.userId,
+        action: 'auth.switch_school',
+        entity: 'school',
+        entityId: schoolId,
+        before: { schoolId: session.schoolId },
+        after: { schoolId },
+        ip,
+      });
+    });
+
+    return {
+      school: {
+        id: targetSchool.id,
+        name: targetSchool.name,
+        slug: targetSchool.slug,
+        institutionType: targetSchool.institutionType,
+      },
+    };
   }
 
   async changePassword(

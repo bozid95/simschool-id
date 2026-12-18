@@ -1,5 +1,4 @@
 import {
-  ArrowLeftRight,
   Building2,
   ChevronsUpDown,
   History,
@@ -44,6 +43,7 @@ import { useMe } from '@/features/auth/use-me';
 import { usePageSeo } from '@/lib/seo';
 import { applySchoolTheme } from '@/lib/theme';
 import { initials } from '@/lib/utils';
+import { PlatformSchoolSwitchGroup } from './school-switcher-menu';
 
 type PlatformNavItem = { label: string; path: string; icon: LucideIcon; end?: boolean };
 
@@ -122,10 +122,6 @@ function PlatformUserMenu() {
               <div className="truncate text-xs text-muted-foreground">Admin Pengelola</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="min-h-11" onSelect={() => void navigate('/modules')}>
-              <ArrowLeftRight aria-hidden="true" />
-              Ke Panel Sekolah ({me.school.name})
-            </DropdownMenuItem>
             <DropdownMenuItem
               className="min-h-11"
               onSelect={() => void navigate(CHANGE_PASSWORD_PATH)}
@@ -179,6 +175,7 @@ export function PlatformLayout() {
             </SidebarGroupLabel>
             <PlatformNav />
           </SidebarGroup>
+          <PlatformSchoolSwitchGroup />
         </SidebarContent>
         <SidebarFooter className="border-t border-sidebar-border p-2">
           <PlatformUserMenu />

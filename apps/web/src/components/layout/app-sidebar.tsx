@@ -20,6 +20,7 @@ import { initials } from '@/lib/utils';
 
 import { ModuleSwitcher } from './module-switcher';
 import { ModuleNavGroups, QuickModulesGroup, SystemNavGroup } from './nav-groups';
+import { SchoolSwitcherSelect } from './school-switcher-menu';
 import { UserMenu } from './user-menu';
 
 export function AppSidebar() {
@@ -51,6 +52,7 @@ export function AppSidebar() {
           <span className="truncate text-base font-bold">{me.school.name}</span>
         </div>
         <ModuleSwitcher />
+        <SchoolSwitcherSelect />
       </SidebarHeader>
       <SidebarContent>
         {current ? (
