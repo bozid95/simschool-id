@@ -458,6 +458,22 @@ write_env() {
   local compose_file="docker-compose.prod.yml:docker-compose.selfhost.yml"
   if [ "$MODE" = proxy ]; then compose_file="docker-compose.prod.yml:docker-compose.proxy.yml"; fi
   if [ "$MODE" = dokploy ]; then compose_file="docker-compose.prod.yml:docker-compose.dokploy.yml"; fi
+  local telemetry_enabled="${SIMSCHOOL_TELEMETRY_ENABLED:-}"
+  if [ -z "$telemetry_enabled" ]; then
+    local tel_answer="y"
+    if [ -r /dev/tty ]; then
+      printf '\n%sTampilkan sekolah Anda di Peta Pengguna Resmi SIMSchool?%s\n' "$C_BOLD" "$C_RESET"
+      printf '  %sHanya mengirim nama sekolah, jenjang, domain, dan alamat/koordinat.%s\n' "$C_DIM" "$C_RESET"
+      printf '  %sTIDAK mengirim data pribadi maupun jumlah siswa/guru.%s\n' "$C_DIM" "$C_RESET"
+      printf '  Ikut tampilkan? [Y/n]: '
+      read -r tel_answer </dev/tty || tel_answer="y"
+    fi
+    case "${tel_answer:-y}" in
+      [nN]|[nN][oO]|[tT]|[tT][iI][dD][aA][kK]) telemetry_enabled="false" ;;
+      *) telemetry_enabled="true" ;;
+    esac
+  fi
+
   cat >"$APP_DIR/.env" <<ENV
 COMPOSE_FILE=$compose_file
 COMPOSE_PROJECT_NAME=simschool
@@ -469,7 +485,7 @@ POSTGRES_PASSWORD=$(random_secret 32)
 SESSION_TTL_DAYS=7
 PLATFORM_ADMIN_EMAILS=
 DEMO_SEED=false
-SIMSCHOOL_TELEMETRY_ENABLED=${SIMSCHOOL_TELEMETRY_ENABLED:-false}
+SIMSCHOOL_TELEMETRY_ENABLED=$telemetry_enabled
 ENV
   printf 'SIMSCHOOL_MODE=%s\n' "$MODE" >>"$APP_DIR/.env"
   if [ "$MODE" = proxy ]; then
