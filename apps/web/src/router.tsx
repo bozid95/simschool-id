@@ -150,7 +150,13 @@ const appRoutes: RouteObject[] = [
   {
     errorElement: <RouteErrorBoundary />,
     children: [
-      { path: '/', lazy: () => import('@/features/landing/pages/landing-page') },
+      {
+        path: '/',
+        lazy: () =>
+          getCustomDomainSlug() !== null
+            ? import('@/features/blog/pages/public-home-page')
+            : Promise.resolve({ Component: () => <Navigate to="/login" replace /> }),
+      },
       { path: '/panduan', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/panduan/:topic', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/tema', lazy: () => import('@/features/landing/pages/themes-gallery-page') },
