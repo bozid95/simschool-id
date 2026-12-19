@@ -87,56 +87,20 @@ cmd_restore() {
   if wait_healthy; then ok "Pemulihan selesai"; else fail "Aplikasi belum sehat setelah pemulihan. Lihat: simschool logs api"; fi
 }
 
-image_tag_for_ref() {
-  local ref="$1"
-  if [[ "$ref" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
-    printf '%s' "${BASH_REMATCH[1]}"
-  else
-    printf 'latest'
-  fi
-}
-
-set_env_var() {
-  local key="$1" val="$2" file=".env"
-  if grep -q "^${key}=" "$file" 2>/dev/null; then
-    sed -i "s|^${key}=.*|${key}=${val}|" "$file"
-  else
-    printf '%s=%s\n' "$key" "$val" >>"$file"
-  fi
-}
-
-images_fingerprint() { dc images -q 2>/dev/null | sort -u | tr '\n' ' '; }
-
 cmd_update() {
   local ref="${1:-${SIMSCHOOL_REF:-main}}"
-  local previous previous_tag new_tag
+  local previous
   previous="$(git rev-parse HEAD)"
-  previous_tag="${SIMSCHOOL_IMAGE_TAG:-latest}"
-  new_tag="$(image_tag_for_ref "$ref")"
-  git config core.fileMode false
   cmd_backup
   info "Mengambil versi terbaru ($ref)"
   git fetch --tags --quiet origin
   git checkout --quiet "$ref"
   if git symbolic-ref -q HEAD >/dev/null; then git pull --quiet --ff-only origin "$ref"; fi
-  if [ "$(git rev-parse HEAD)" = "$previous" ] && [ "$new_tag" = "$previous_tag" ]; then
-    # Kode sama, tetapi tag mengambang (latest) bisa saja sudah diperbarui di registry.
-    if [ "$new_tag" != "latest" ] || [ "${SIMSCHOOL_BUILD_LOCAL:-}" = "true" ]; then
-      ok "Sudah versi terbaru"
-      return 0
-    fi
-    info "Memeriksa image terbaru di registry"
-    local before
-    before="$(images_fingerprint)"
-    dc pull -q || true
-    if [ "$before" = "$(images_fingerprint)" ]; then
-      ok "Sudah versi terbaru"
-      return 0
-    fi
+  if [ "$(git rev-parse HEAD)" = "$previous" ]; then
+    ok "Sudah versi terbaru"
+    return 0
   fi
-  set_env_var SIMSCHOOL_IMAGE_TAG "$new_tag"
-  export SIMSCHOOL_IMAGE_TAG="$new_tag"
-  info "Mengunduh versi terbaru (image: $new_tag)"
+  info "Mengunduh versi terbaru"
   local old_images
   old_images="$(dc images -q 2>/dev/null | sort -u)"
   local updated=0
@@ -152,8 +116,6 @@ cmd_update() {
   fi
   echo "Update gagal, mengembalikan versi sebelumnya..." >&2
   git checkout --quiet "$previous"
-  set_env_var SIMSCHOOL_IMAGE_TAG "$previous_tag"
-  export SIMSCHOOL_IMAGE_TAG="$previous_tag"
   dc pull || dc build
   restore_file "$LAST_BACKUP"
   if wait_healthy; then
