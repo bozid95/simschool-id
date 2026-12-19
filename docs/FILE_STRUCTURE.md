@@ -75,6 +75,9 @@ apps/api/src/
 │   │   └── institution-type.ts
 │   ├── scope/
 │   │   └── student-scope.ts
+│   ├── telemetry/
+│   │   ├── telemetry.service.spec.ts               # Unit test
+│   │   └── telemetry.service.ts                    # Logika bisnis & query Prisma
 │   └── utils/
 │       ├── dates.ts
 │       ├── slug.ts
@@ -181,7 +184,8 @@ apps/api/src/
 │   │   ├── login/                                  # Resource login
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   ├── change-password.dto.ts          # Validasi input DTO (class-validator)
-│   │   │   │   └── login.dto.ts                    # Validasi input DTO (class-validator)
+│   │   │   │   ├── login.dto.ts                    # Validasi input DTO (class-validator)
+│   │   │   │   └── switch-school.dto.ts            # Validasi input DTO (class-validator)
 │   │   │   ├── auth.controller.ts                  # Endpoint HTTP & guard akses
 │   │   │   └── auth.service.ts                     # Logika bisnis & query Prisma
 │   │   ├── session/                                # Resource session
@@ -219,12 +223,6 @@ apps/api/src/
 │   │   │   ├── blog-mappers.ts
 │   │   │   ├── blog-shared.module.ts               # Sub-modul NestJS
 │   │   │   └── blog.types.ts                       # Tipe TypeScript & konstanta
-│   │   ├── themes/                                 # Resource themes
-│   │   │   ├── community-theme.schema.spec.ts      # Unit test
-│   │   │   ├── community-theme.schema.ts
-│   │   │   ├── community-themes.controller.ts      # Endpoint HTTP & guard akses
-│   │   │   ├── community-themes.module.ts          # Sub-modul NestJS
-│   │   │   └── community-themes.service.ts         # Logika bisnis & query Prisma
 │   │   ├── website/                                # Resource website
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── website-settings.dto.ts         # Validasi input DTO (class-validator)
@@ -517,10 +515,8 @@ apps/api/src/
 │   │   ├── billing/                                # Resource billing
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── platform-billing.dto.ts         # Validasi input DTO (class-validator)
-│   │   │   ├── module-prices.service.ts            # Logika bisnis & query Prisma
 │   │   │   ├── platform-billing.controller.ts      # Endpoint HTTP & guard akses
 │   │   │   ├── platform-billing.module.ts          # Sub-modul NestJS
-│   │   │   ├── platform-invoices.service.ts        # Logika bisnis & query Prisma
 │   │   │   └── platform-subscriptions.service.ts   # Logika bisnis & query Prisma
 │   │   ├── insights/                               # Resource insights
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
@@ -694,6 +690,7 @@ apps/web/src/
 │   │   ├── nav-groups.tsx                          # Komponen UI internal
 │   │   ├── page-header.tsx                         # Komponen UI internal
 │   │   ├── platform-layout.tsx                     # Komponen UI internal
+│   │   ├── school-switcher-menu.tsx                # Komponen UI internal
 │   │   ├── top-bar.tsx                             # Komponen UI internal
 │   │   └── user-menu.tsx                           # Komponen UI internal
 │   ├── ui/                                         # Komponen dasar shadcn/ui
@@ -809,7 +806,8 @@ apps/web/src/
 │   │   ├── use-institution-terms.ts                # React / TanStack Query hooks
 │   │   ├── use-login.ts                            # React / TanStack Query hooks
 │   │   ├── use-logout.ts                           # React / TanStack Query hooks
-│   │   └── use-me.ts                               # React / TanStack Query hooks
+│   │   ├── use-me.ts                               # React / TanStack Query hooks
+│   │   └── use-switch-school.ts                    # React / TanStack Query hooks
 │   ├── blog/                                       # Fitur frontend blog
 │   │   ├── components/                             # Komponen UI internal modul
 │   │   │   ├── community-themes-card.tsx           # Komponen UI internal
@@ -1133,12 +1131,10 @@ apps/web/src/
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── platform/                                   # Fitur frontend platform
 │   │   ├── components/                             # Komponen UI internal modul
-│   │   │   ├── create-platform-invoice-dialog.tsx  # Komponen UI internal
 │   │   │   ├── create-school-dialog.tsx            # Komponen UI internal
 │   │   │   ├── edit-identity-dialog.tsx            # Komponen UI internal
 │   │   │   ├── platform-activity-filters.tsx       # Komponen UI internal
 │   │   │   ├── platform-activity-table.tsx         # Komponen UI internal
-│   │   │   ├── record-payment-dialog.tsx           # Komponen UI internal
 │   │   │   ├── school-detail-tabs.tsx              # Komponen UI internal
 │   │   │   ├── school-domain-card.tsx              # Komponen UI internal
 │   │   │   ├── school-map-card.tsx                 # Komponen UI internal
@@ -1148,18 +1144,13 @@ apps/web/src/
 │   │   │   ├── suspend-dialog.tsx                  # Komponen UI internal
 │   │   │   ├── trace-button.tsx                    # Komponen UI internal
 │   │   │   ├── use-platform-activity-columns.tsx   # React / TanStack Query hooks
-│   │   │   ├── use-platform-invoice-columns.tsx    # React / TanStack Query hooks
-│   │   │   ├── use-platform-payment-columns.tsx    # React / TanStack Query hooks
 │   │   │   ├── use-school-detail-state.tsx         # React / TanStack Query hooks
 │   │   │   └── use-subscription-columns.tsx        # React / TanStack Query hooks
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
 │   │   │   ├── activity-page.tsx                   # Halaman rute UI
-│   │   │   ├── invoices-page.tsx                   # Halaman rute UI
 │   │   │   ├── overview-page.tsx                   # Halaman rute UI
-│   │   │   ├── pricing-page.tsx                    # Halaman rute UI
 │   │   │   ├── school-detail-page.tsx              # Halaman rute UI
-│   │   │   ├── schools-page.tsx                    # Halaman rute UI
-│   │   │   └── themes-page.tsx                     # Halaman rute UI
+│   │   │   └── schools-page.tsx                    # Halaman rute UI
 │   │   ├── activity-filters.ts
 │   │   ├── print-platform-invoice.ts               # Helper cetak dokumen
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
