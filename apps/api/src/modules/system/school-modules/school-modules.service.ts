@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { env } from '../../../config/env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
@@ -37,7 +38,7 @@ export class SchoolModulesService {
     return allModules.map((m) => ({
       key: m.key,
       name: m.name,
-      subscribed: m.key === 'core' || subSet.has(m.key),
+      subscribed: env.SELF_HOSTED || m.key === 'core' || subSet.has(m.key),
       enabled: m.key === 'core' ? true : (enabledMap.get(m.key) ?? false),
     }));
   }
@@ -69,10 +70,10 @@ export class SchoolModulesService {
       select: { id: true },
     });
 
-    if (dto.enabled && !activeSub && moduleKey !== 'core') {
+    if (dto.enabled && !env.SELF_HOSTED && !activeSub && moduleKey !== 'core') {
       throw new BadRequestException({
         code: 'MODULE_NOT_SUBSCRIBED',
-        message: 'Modul tidak dapat diaktifkan karena langganan tidak aktif',
+        message: 'Modul belum diaktifkan oleh pengelola',
       });
     }
 
@@ -98,7 +99,7 @@ export class SchoolModulesService {
     return {
       key: mod.key,
       name: mod.name,
-      subscribed: moduleKey === 'core' || !!activeSub,
+      subscribed: env.SELF_HOSTED || moduleKey === 'core' || !!activeSub,
       enabled: dto.enabled,
     };
   }

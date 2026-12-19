@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import type { Request } from 'express';
+import { env } from '../../../config/env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { AuthSession } from '../../auth/session/auth-session.js';
 import type { Access, AccessScope, PermissionScope } from './access.js';
@@ -34,16 +35,20 @@ export class AccessService {
         schoolId,
         enabled: true,
         moduleKey: { in: PAID_MODULE_KEYS },
-        module: {
-          subscriptions: {
-            some: {
-              schoolId,
-              status: 'ACTIVE',
-              startsAt: { lte: now },
-              OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-            },
-          },
-        },
+        ...(env.SELF_HOSTED
+          ? {}
+          : {
+              module: {
+                subscriptions: {
+                  some: {
+                    schoolId,
+                    status: 'ACTIVE',
+                    startsAt: { lte: now },
+                    OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+                  },
+                },
+              },
+            }),
       },
       select: { moduleKey: true },
     });
