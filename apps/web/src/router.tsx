@@ -75,7 +75,7 @@ const PAGE_MAP: Record<string, RouteObject['lazy']> = {
   '/finance/reports/income': () => import('@/features/finance/pages/income-report-page'),
   '/finance/reports/ledger': () => import('@/features/finance/pages/ledger-report-page'),
   '/finance/settings': () => import('@/features/finance/pages/settings-page'),
-  '/blog': () => import('@/features/blog/pages/dashboard-page'),
+  '/blog/overview': () => import('@/features/blog/pages/dashboard-page'),
   '/blog/posts': () => import('@/features/blog/pages/posts-page'),
   '/blog/categories': () => import('@/features/blog/pages/categories-page'),
   '/blog/settings': () => import('@/features/blog/pages/website-settings-page'),
@@ -88,7 +88,7 @@ const PAGE_MAP: Record<string, RouteObject['lazy']> = {
   '/savings/accounts': () => import('@/features/savings/pages/accounts-page'),
   '/savings/reports': () => import('@/features/savings/pages/reports-page'),
   '/savings/settings': () => import('@/features/savings/pages/settings-page'),
-  '/ppdb': () => import('@/features/ppdb/pages/dashboard-page'),
+  '/ppdb/overview': () => import('@/features/ppdb/pages/dashboard-page'),
   '/ppdb/applicants': () => import('@/features/ppdb/pages/applicants-page'),
   '/modules': () => import('@/features/system/pages/modules-page'),
   '/guide': () => import('@/features/system/pages/guide-page'),
@@ -224,24 +224,31 @@ const appRoutes: RouteObject[] = [
   },
 ];
 
-const siteRoutes: RouteObject[] = [
+// Rute publik dibuat dengan struktur yang sama seperti rute admin (path + anak index)
+// agar skor ranking React Router setara dan urutan daftar yang menentukan (publik lebih dulu).
+const publicRoute = (path: string, lazy: RouteObject['lazy']): RouteObject => ({
+  path,
+  children: [{ index: true, lazy }],
+});
+
+export const siteRoutes: RouteObject[] = [
   { path: '/', lazy: () => import('@/features/blog/pages/public-home-page') },
-  { path: '/blog', lazy: () => import('@/features/blog/pages/public-blog-page') },
-  { path: '/blog/:postSlug', lazy: () => import('@/features/blog/pages/public-post-page') },
-  { path: '/ppdb', lazy: () => import('@/features/ppdb/pages/public-ppdb-page') },
-  { path: '/guestbook', lazy: () => import('@/features/guestbook/pages/public-guestbook-page') },
+  publicRoute('/blog', () => import('@/features/blog/pages/public-blog-page')),
+  publicRoute('/blog/:postSlug', () => import('@/features/blog/pages/public-post-page')),
+  publicRoute('/ppdb', () => import('@/features/ppdb/pages/public-ppdb-page')),
+  publicRoute('/guestbook', () => import('@/features/guestbook/pages/public-guestbook-page')),
 ];
 
 const PRIMARY_ONLY = new Set(['/', '/panduan', '/panduan/:topic', '/tema', '/platform/login']);
 
-function customDomainRoutes(): RouteObject[] {
+export function customDomainRoutes(): RouteObject[] {
   const kept = (appRoutes[0].children ?? []).filter(
     (r) => r !== platformRoute && !PRIMARY_ONLY.has(r.path ?? ''),
   );
   return [{ errorElement: <RouteErrorBoundary />, children: [...siteRoutes, ...kept] }];
 }
 
-function selfHostedRoutes(): RouteObject[] {
+export function selfHostedRoutes(): RouteObject[] {
   const kept = (appRoutes[0].children ?? []).filter(
     (r) => r !== platformRoute && !PRIMARY_ONLY.has(r.path ?? ''),
   );

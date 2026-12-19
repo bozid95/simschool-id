@@ -10,7 +10,7 @@ export const guestbookModule: AppModule = {
   menus: [
     {
       label: 'Dashboard',
-      path: '/guestbook',
+      path: '/guestbook/overview',
       group: 'dashboard',
       permission: 'guestbook.visit.read',
       icon: LayoutDashboard,
@@ -33,7 +33,7 @@ export const guestbookModule: AppModule = {
 };
 
 export const guestbookPages: Record<string, RouteObject['lazy']> = {
-  '/guestbook': () => import('./pages/dashboard-page'),
+  '/guestbook/overview': () => import('./pages/dashboard-page'),
   '/guestbook/visits': () => import('./pages/visits-page'),
   '/guestbook/settings': () => import('./pages/settings-page'),
 };

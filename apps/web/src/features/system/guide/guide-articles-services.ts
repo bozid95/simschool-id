@@ -211,7 +211,7 @@ export const SERVICE_ARTICLES: DocArticle[] = [
         title: '3. Rekap',
         detail:
           'Dashboard menampilkan jumlah tamu harian; daftar tamu bisa difilter dan diunduh Excel.',
-        path: '/guestbook',
+        path: '/guestbook/overview',
         pathLabel: 'Buka Dashboard Buku Tamu',
       },
     ],

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALLER_VERSION="0.1.0-beta.3"
+INSTALLER_VERSION="0.1.0-beta.4"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
 REF="${SIMSCHOOL_REF:-v$INSTALLER_VERSION}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
@@ -474,6 +474,11 @@ write_env() {
     esac
   fi
 
+  local image_tag="${SIMSCHOOL_IMAGE_TAG:-latest}"
+  if [ -z "${SIMSCHOOL_IMAGE_TAG:-}" ] && [[ "$REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+    image_tag="${BASH_REMATCH[1]}"
+  fi
+
   cat >"$APP_DIR/.env" <<ENV
 COMPOSE_FILE=$compose_file
 COMPOSE_PROJECT_NAME=simschool
@@ -486,6 +491,7 @@ SESSION_TTL_DAYS=7
 PLATFORM_ADMIN_EMAILS=
 DEMO_SEED=false
 SIMSCHOOL_TELEMETRY_ENABLED=$telemetry_enabled
+SIMSCHOOL_IMAGE_TAG=$image_tag
 ENV
   printf 'SIMSCHOOL_MODE=%s\n' "$MODE" >>"$APP_DIR/.env"
   if [ "$MODE" = proxy ]; then

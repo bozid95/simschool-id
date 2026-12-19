@@ -206,7 +206,7 @@ export const MODULES: AppModule[] = [
     menus: [
       {
         label: 'Dashboard',
-        path: '/blog',
+        path: '/blog/overview',
         group: 'dashboard',
         permission: 'blog.post.read',
         icon: LayoutDashboard,
@@ -321,7 +321,7 @@ export const MODULES: AppModule[] = [
     menus: [
       {
         label: 'Dashboard & Gelombang',
-        path: '/ppdb',
+        path: '/ppdb/overview',
         group: 'dashboard',
         permission: 'ppdb.dashboard.read',
         icon: LayoutDashboard,

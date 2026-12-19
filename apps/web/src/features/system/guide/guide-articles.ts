@@ -112,7 +112,7 @@ const BASE_ARTICLES: DocArticle[] = [
       'Kelola gelombang, jalur kuota, pendaftaran online publik, verifikasi berkas, seleksi, cetak kartu, hingga konversi ke siswa aktif.',
     icon: UserPlus,
     badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
-    openPath: '/ppdb',
+    openPath: '/ppdb/overview',
     openLabel: 'Buka SPMB',
     concepts: [
       'Pendaftar yang sudah berstatus Diterima belum otomatis menjadi siswa aktif sampai panitia/operator melakukan aksi "Daftarkan Siswa" (pemberian NIS dan kelas awal).',
@@ -123,7 +123,7 @@ const BASE_ARTICLES: DocArticle[] = [
         title: '1. Buat Gelombang & Jalur Pendaftaran',
         detail:
           'Di SPMB → Dashboard & Gelombang, buat gelombang SPMB terkait tahun ajaran target, atur jadwal buka/tutup & syarat berkas, lalu tambahkan jalur (Reguler, Prestasi, Afirmasi) beserta kuotanya.',
-        path: '/ppdb',
+        path: '/ppdb/overview',
         pathLabel: 'Buka Gelombang SPMB',
       },
       {
@@ -299,7 +299,7 @@ const BASE_ARTICLES: DocArticle[] = [
       'Kelola profil halaman depan sekolah, 10 tema bawaan, program unggulan, peta lokasi, berita berkategori, domain sendiri, dan integrasi SPMB publik.',
     icon: Globe,
     badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-    openPath: '/blog',
+    openPath: '/blog/overview',
     openLabel: 'Buka Website Sekolah',
     steps: [
       {
