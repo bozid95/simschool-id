@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALLER_VERSION="0.1.0-beta.4"
+INSTALLER_VERSION="0.1.0-beta.5"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
 REF="${SIMSCHOOL_REF:-v$INSTALLER_VERSION}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
@@ -445,6 +445,7 @@ fetch_app() {
     run_step "Mengunduh kode aplikasi" git clone --quiet --branch "$REF" "$REPO_URL" "$APP_DIR" ||
       fail "Gagal mengunduh kode aplikasi"
   fi
+  git -C "$APP_DIR" config core.fileMode false
   ok "Versi $(git -C "$APP_DIR" describe --tags --always)"
 }
 

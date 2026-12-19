@@ -113,6 +113,7 @@ cmd_update() {
   previous="$(git rev-parse HEAD)"
   previous_tag="${SIMSCHOOL_IMAGE_TAG:-latest}"
   new_tag="$(image_tag_for_ref "$ref")"
+  git config core.fileMode false
   cmd_backup
   info "Mengambil versi terbaru ($ref)"
   git fetch --tags --quiet origin
