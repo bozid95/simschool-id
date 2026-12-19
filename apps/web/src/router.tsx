@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 
 import { RouteErrorBoundary } from '@/app/error-boundary';
 import { AppLayout } from '@/components/layout/app-layout';
@@ -8,7 +8,6 @@ import { EXTRA_MODULE_ROUTES, EXTRA_PAGES } from '@/config/extra-modules';
 import { MODULES, SYSTEM_MENUS } from '@/config/modules';
 import { CHANGE_PASSWORD_PATH, RequireAuth } from '@/features/auth/components/require-auth';
 import { PortalLayout } from '@/features/portal/components/portal-layout';
-import { getCustomDomainSlug } from '@/lib/site-host';
 
 const placeholder = () => import('@/app/placeholder-page');
 
@@ -150,13 +149,7 @@ const appRoutes: RouteObject[] = [
   {
     errorElement: <RouteErrorBoundary />,
     children: [
-      {
-        path: '/',
-        lazy: () =>
-          getCustomDomainSlug() !== null
-            ? import('@/features/blog/pages/public-home-page')
-            : Promise.resolve({ Component: () => <Navigate to="/login" replace /> }),
-      },
+      { path: '/', lazy: () => import('@/features/blog/pages/public-home-page') },
       { path: '/panduan', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/panduan/:topic', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/tema', lazy: () => import('@/features/landing/pages/themes-gallery-page') },
@@ -252,11 +245,7 @@ function selfHostedRoutes(): RouteObject[] {
   const kept = (appRoutes[0].children ?? []).filter(
     (r) => r !== platformRoute && !PRIMARY_ONLY.has(r.path ?? ''),
   );
-  const front: RouteObject[] =
-    getCustomDomainSlug() === null
-      ? [{ path: '/', element: <Navigate to="/login" replace /> }]
-      : siteRoutes;
-  return [{ errorElement: <RouteErrorBoundary />, children: [...front, ...kept] }];
+  return [{ errorElement: <RouteErrorBoundary />, children: [...siteRoutes, ...kept] }];
 }
 
 export function createAppRouter(mode: 'primary' | 'custom' | 'self-hosted') {
