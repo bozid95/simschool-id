@@ -9,6 +9,7 @@ export type LoginResult = { user: AuthUser; school: { id: string; name: string }
 export type Me = {
   mustChangePassword: boolean;
   isPlatformAdmin?: boolean;
+  platformScope?: 'global' | 'limited' | null;
   user: AuthUser;
   school: {
     id: string;

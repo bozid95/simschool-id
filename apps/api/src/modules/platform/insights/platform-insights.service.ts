@@ -2,20 +2,24 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { PlatformOverview, PlatformAnalytics } from '../shared/platform.types.js';
+import { schoolWhere, scopedSchoolIds, type PlatformScope } from '../shared/platform-scope.js';
 import { lastTwelveMonths, DAY_MS, monthKeyWib } from './analytics-months.js';
 
 @Injectable()
 export class PlatformInsightsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getOverview(): Promise<PlatformOverview> {
+  async getOverview(scope: PlatformScope): Promise<PlatformOverview> {
+    const ids = scopedSchoolIds(scope);
+    const subSchool: Prisma.SchoolSubscriptionWhereInput = ids ? { schoolId: { in: ids } } : {};
     const now = new Date();
     const soon = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
 
     const [totalSchools, activeSubscriptions, expiringSoonSubscriptions] = await Promise.all([
-      this.prisma.school.count(),
+      this.prisma.school.count({ where: schoolWhere(scope) }),
       this.prisma.schoolSubscription.count({
         where: {
+          ...subSchool,
           status: 'ACTIVE',
           startsAt: { lte: now },
           OR: [{ endsAt: null }, { endsAt: { gt: now } }],
@@ -23,6 +27,7 @@ export class PlatformInsightsService {
       }),
       this.prisma.schoolSubscription.count({
         where: {
+          ...subSchool,
           status: 'ACTIVE',
           endsAt: { gt: now, lte: soon },
         },
@@ -36,11 +41,14 @@ export class PlatformInsightsService {
     };
   }
 
-  async getAnalytics(): Promise<PlatformAnalytics> {
+  async getAnalytics(scope: PlatformScope): Promise<PlatformAnalytics> {
+    const ids = scopedSchoolIds(scope);
+    const subSchool: Prisma.SchoolSubscriptionWhereInput = ids ? { schoolId: { in: ids } } : {};
     const now = new Date();
     const { keys, start } = lastTwelveMonths(now);
     const in30Days = new Date(now.getTime() + 30 * DAY_MS);
     const activeSubWhere: Prisma.SchoolSubscriptionWhereInput = {
+      ...subSchool,
       status: 'ACTIVE',
       startsAt: { lte: now },
       OR: [{ endsAt: null }, { endsAt: { gt: now } }],
@@ -49,7 +57,7 @@ export class PlatformInsightsService {
     const [newSchools, adoption, levels, activeStudents, schools, activity, expiring] =
       await Promise.all([
         this.prisma.school.findMany({
-          where: { createdAt: { gte: start } },
+          where: { ...schoolWhere(scope), createdAt: { gte: start } },
           select: { createdAt: true },
         }),
         this.prisma.schoolSubscription.groupBy({
@@ -57,17 +65,25 @@ export class PlatformInsightsService {
           where: activeSubWhere,
           _count: { schoolId: true },
         }),
-        this.prisma.school.groupBy({ by: ['institutionType'], _count: { id: true } }),
-        this.prisma.student.count({ where: { status: 'ACTIVE' } }),
+        this.prisma.school.groupBy({
+          by: ['institutionType'],
+          where: schoolWhere(scope),
+          _count: { id: true },
+        }),
+        this.prisma.student.count({
+          where: { status: 'ACTIVE', ...(ids ? { schoolId: { in: ids } } : {}) },
+        }),
         this.prisma.school.findMany({
+          where: schoolWhere(scope),
           select: { id: true, name: true, createdAt: true, status: true },
         }),
         this.prisma.$queryRaw<{ school_id: string; last_at: Date | null }[]>`
           SELECT s.id::text AS school_id,
                  (SELECT max(a.created_at) FROM audit_logs a WHERE a.school_id = s.id) AS last_at
-          FROM schools s`,
+          FROM schools s
+          WHERE ${ids ? Prisma.sql`s.id = ANY(${ids}::uuid[])` : Prisma.sql`TRUE`}`,
         this.prisma.schoolSubscription.findMany({
-          where: { status: 'ACTIVE', endsAt: { gt: now, lte: in30Days } },
+          where: { ...subSchool, status: 'ACTIVE', endsAt: { gt: now, lte: in30Days } },
           orderBy: { endsAt: 'asc' },
           take: 10,
           select: {

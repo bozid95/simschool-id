@@ -5,6 +5,8 @@ import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import type { SubscriptionChangeResult } from '../../../bootstrap/subscription.js';
 import type { Access } from '../../access/permissions/access.js';
 import { PlatformAdminGuard } from '../shared/platform-admin.guard.js';
+import { CurrentPlatformScope } from '../shared/platform-scope.decorator.js';
+import { assertInScope, type PlatformScope } from '../shared/platform-scope.js';
 import { UpdatePlatformSubscriptionDto } from './dto/platform-billing.dto.js';
 import { PlatformSubscriptionsService } from './platform-subscriptions.service.js';
 
@@ -19,7 +21,9 @@ export class PlatformBillingController {
     @UuidParam() id: string,
     @Body() dto: UpdatePlatformSubscriptionDto,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<SubscriptionChangeResult> {
+    assertInScope(scope, id);
     return this.subscriptions.updateSubscription(id, dto, access);
   }
 }

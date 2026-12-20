@@ -96,17 +96,25 @@ export class NotificationsService {
     return { unreadCount, items: rows.map(toItem) };
   }
 
-  listForPlatform(): Promise<NotificationList> {
-    return this.list({ audience: 'PLATFORM' });
+  listForPlatform(schoolIds?: string[]): Promise<NotificationList> {
+    return this.list({
+      audience: 'PLATFORM',
+      ...(schoolIds ? { schoolId: { in: schoolIds } } : {}),
+    });
   }
 
   listForSchool(access: Access): Promise<NotificationList> {
     return this.list(this.schoolWhere(access));
   }
 
-  async markPlatformRead(ids?: string[]): Promise<void> {
+  async markPlatformRead(ids?: string[], schoolIds?: string[]): Promise<void> {
     await this.prisma.notification.updateMany({
-      where: { audience: 'PLATFORM', readAt: null, ...(ids?.length ? { id: { in: ids } } : {}) },
+      where: {
+        audience: 'PLATFORM',
+        readAt: null,
+        ...(schoolIds ? { schoolId: { in: schoolIds } } : {}),
+        ...(ids?.length ? { id: { in: ids } } : {}),
+      },
       data: { readAt: new Date() },
     });
   }

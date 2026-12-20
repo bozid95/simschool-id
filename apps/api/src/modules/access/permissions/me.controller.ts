@@ -3,16 +3,17 @@ import { ApiTags } from '@nestjs/swagger';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { AllowPasswordChangePending } from '../../../common/decorators/allow-password-change-pending.decorator.js';
 import { SessionOnly } from '../../../common/decorators/session-only.decorator.js';
-import { env } from '../../../config/env.js';
-import { parsePlatformAdminEmails } from '../../../config/parse-env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { toInstitutionType, type InstitutionType } from '../../../common/school/institution-type.js';
+import { resolveScopeForUser } from '../../platform/shared/platform-scope.js';
 import type { Access } from './access.js';
 import { MODULES, PERMISSION_CODES, type ModuleKey, type PermissionCode } from './permissions.js';
 
 export interface MeResponse {
   user: { id: string; name: string; email: string };
   isPlatformAdmin: boolean;
+  /** 'global' = semua sekolah, 'limited' = hanya sekolah yang ia kelola (self-hosted). */
+  platformScope: 'global' | 'limited' | null;
   mustChangePassword: boolean;
   school: {
     id: string;
@@ -57,10 +58,11 @@ export class MeController {
         },
       },
     });
-    const platformAdmins = parsePlatformAdminEmails(env.PLATFORM_ADMIN_EMAILS);
+    const scope = await resolveScopeForUser(this.prisma, access.userId);
     return {
       user: { id: membership.user.id, name: membership.user.name, email: membership.user.email },
-      isPlatformAdmin: platformAdmins.has(membership.user.email.toLowerCase()),
+      isPlatformAdmin: scope !== null,
+      platformScope: scope === null ? null : scope.global ? 'global' : 'limited',
       mustChangePassword: membership.user.mustChangePassword,
       school: {
         ...membership.school,

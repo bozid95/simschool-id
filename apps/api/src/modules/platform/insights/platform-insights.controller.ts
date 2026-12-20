@@ -9,6 +9,8 @@ import {
   type NotificationList,
 } from '../../notifications/notifications/notifications.service.js';
 import { PlatformAdminGuard } from '../shared/platform-admin.guard.js';
+import { CurrentPlatformScope } from '../shared/platform-scope.decorator.js';
+import type { PlatformScope } from '../shared/platform-scope.js';
 import {
   PlatformOverview,
   PlatformAnalytics,
@@ -34,43 +36,52 @@ export class PlatformInsightsController {
   ) {}
 
   @Get('notifications')
-  listNotifications(): Promise<NotificationList> {
-    return this.notifications.listForPlatform();
+  listNotifications(@CurrentPlatformScope() scope: PlatformScope): Promise<NotificationList> {
+    return this.notifications.listForPlatform(scope.global ? undefined : scope.schoolIds);
   }
 
   @Post('notifications/read')
   @HttpCode(204)
-  async markNotificationsRead(@Body() dto: MarkNotificationsReadDto): Promise<void> {
-    await this.notifications.markPlatformRead(dto.ids);
+  async markNotificationsRead(
+    @Body() dto: MarkNotificationsReadDto,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<void> {
+    await this.notifications.markPlatformRead(dto.ids, scope.global ? undefined : scope.schoolIds);
   }
 
   @Get('overview')
-  getOverview(): Promise<PlatformOverview> {
-    return this.insights.getOverview();
+  getOverview(@CurrentPlatformScope() scope: PlatformScope): Promise<PlatformOverview> {
+    return this.insights.getOverview(scope);
   }
 
   @Get('analytics')
-  getAnalytics(): Promise<PlatformAnalytics> {
-    return this.insights.getAnalytics();
+  getAnalytics(@CurrentPlatformScope() scope: PlatformScope): Promise<PlatformAnalytics> {
+    return this.insights.getAnalytics(scope);
   }
 
   @Get('map')
-  getMap(): Promise<PlatformMap> {
-    return this.map.getMap();
+  getMap(@CurrentPlatformScope() scope: PlatformScope): Promise<PlatformMap> {
+    return this.map.getMap(scope);
   }
 
   @Post('map/geocode')
-  geocodeSchools(@CurrentAccess() access: Access): Promise<GeocodeResult> {
-    return this.map.geocodeSchools(access);
+  geocodeSchools(
+    @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<GeocodeResult> {
+    return this.map.geocodeSchools(access, scope);
   }
 
   @Get('activity')
-  listActivity(@Query() query: ListPlatformActivityDto): Promise<Paginated<PlatformActivityItem>> {
-    return this.activity.list(query);
+  listActivity(
+    @Query() query: ListPlatformActivityDto,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<Paginated<PlatformActivityItem>> {
+    return this.activity.list(query, scope);
   }
 
   @Get('activity/options')
-  activityOptions(): Promise<PlatformActivityOptions> {
-    return this.activity.options();
+  activityOptions(@CurrentPlatformScope() scope: PlatformScope): Promise<PlatformActivityOptions> {
+    return this.activity.options(scope);
   }
 }

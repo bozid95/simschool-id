@@ -4,6 +4,6 @@ import { useMe } from '@/features/auth/use-me';
 
 export function Component() {
   const { data: me } = useMe();
-  const target = !me ? '/login' : me.isPlatformAdmin ? '/platform' : '/modules';
+  const target = !me ? '/login' : me.platformScope === 'global' ? '/platform' : '/modules';
   return <Navigate to={target} replace />;
 }

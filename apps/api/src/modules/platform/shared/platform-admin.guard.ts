@@ -4,35 +4,29 @@ import {
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
-import { env } from '../../../config/env.js';
-import { parsePlatformAdminEmails } from '../../../config/parse-env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
+import { resolveScopeForUser, type PlatformScope } from './platform-scope.js';
 
 @Injectable()
 export class PlatformAdminGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const req = context.switchToHttp().getRequest<{ access?: Access }>();
+    const req = context
+      .switchToHttp()
+      .getRequest<{ access?: Access; platformScope?: PlatformScope }>();
     const access = req.access;
     if (!access) {
       throw new ForbiddenException('Akses khusus pengelola platform');
     }
 
-    const allowed = parsePlatformAdminEmails(env.PLATFORM_ADMIN_EMAILS);
-    if (allowed.size === 0) {
-      throw new ForbiddenException('PLATFORM_ADMIN_EMAILS belum dikonfigurasi');
-    }
-
-    const user = await this.prisma.user.findUnique({
-      where: { id: access.userId },
-      select: { email: true, status: true },
-    });
-    if (!user || user.status !== 'ACTIVE' || !allowed.has(user.email.toLowerCase())) {
+    const scope = await resolveScopeForUser(this.prisma, access.userId);
+    if (!scope) {
       throw new ForbiddenException('Akses khusus pengelola platform');
     }
 
+    req.platformScope = scope;
     return true;
   }
 }

@@ -18,6 +18,7 @@ import { PlatformSchoolListItem, PlatformSchoolDetail } from '../shared/platform
 import { logPlatform } from '../shared/platform-audit.js';
 import { PlatformUsageService } from '../shared/platform-usage.service.js';
 import { effectiveLocation } from '../shared/school-location.js';
+import { assertInScope, schoolWhere, type PlatformScope } from '../shared/platform-scope.js';
 import {
   ListPlatformSchoolsDto,
   CreatePlatformSchoolDto,
@@ -33,8 +34,11 @@ export class PlatformSchoolsService {
     private readonly usage: PlatformUsageService,
   ) {}
 
-  async listSchools(q: ListPlatformSchoolsDto): Promise<Paginated<PlatformSchoolListItem>> {
-    const where: Prisma.SchoolWhereInput = {};
+  async listSchools(
+    q: ListPlatformSchoolsDto,
+    scope: PlatformScope,
+  ): Promise<Paginated<PlatformSchoolListItem>> {
+    const where: Prisma.SchoolWhereInput = { ...schoolWhere(scope) };
     if (q.institutionType) where.institutionType = q.institutionType;
     if (q.search?.trim()) {
       const term = q.search.trim();
@@ -108,7 +112,8 @@ export class PlatformSchoolsService {
     );
   }
 
-  async getSchoolDetail(schoolId: string): Promise<PlatformSchoolDetail> {
+  async getSchoolDetail(schoolId: string, scope: PlatformScope): Promise<PlatformSchoolDetail> {
+    assertInScope(scope, schoolId);
     const s = await this.prisma.school.findUnique({
       where: { id: schoolId },
       select: {
@@ -185,7 +190,11 @@ export class PlatformSchoolsService {
     };
   }
 
-  async createSchool(dto: CreatePlatformSchoolDto, actor: Access): Promise<BootstrapSchoolResult> {
+  async createSchool(
+    dto: CreatePlatformSchoolDto,
+    actor: Access,
+    scope: PlatformScope,
+  ): Promise<BootstrapSchoolResult> {
     let result: BootstrapSchoolResult;
     try {
       result = await bootstrapSchool(this.prisma, {
@@ -206,6 +215,7 @@ export class PlatformSchoolsService {
       }
       throw err;
     }
+    if (!scope.global) await this.grantCreatorAdmin(result.schoolId, actor.userId);
     await logPlatform(this.audit, this.prisma, actor, {
       schoolId: result.schoolId,
       action: 'platform.school.create',
@@ -221,11 +231,47 @@ export class PlatformSchoolsService {
     return result;
   }
 
+  /** Pembuat sekolah otomatis menjadi admin sekolah barunya agar sekolah itu masuk cakupannya. */
+  private async grantCreatorAdmin(schoolId: string, userId: string): Promise<void> {
+    const adminRole = await this.prisma.role.findFirst({
+      where: { schoolId, systemKey: 'admin' },
+      select: { id: true },
+    });
+    if (!adminRole) return;
+    await this.prisma.$transaction(async (tx) => {
+      const membership =
+        (await tx.schoolUser.findUnique({
+          where: { schoolId_userId: { schoolId, userId } },
+          select: { id: true },
+        })) ??
+        (await tx.schoolUser.create({
+          data: { schoolId, userId, status: 'ACTIVE' },
+          select: { id: true },
+        }));
+      const hasRole = await tx.schoolUserRole.findFirst({
+        where: { schoolUserId: membership.id, roleId: adminRole.id },
+        select: { id: true },
+      });
+      if (!hasRole) {
+        await tx.schoolUserRole.create({
+          data: {
+            schoolId,
+            schoolUserId: membership.id,
+            roleId: adminRole.id,
+            scopeType: 'SCHOOL',
+          },
+        });
+      }
+    });
+  }
+
   async updateSchool(
     schoolId: string,
     dto: UpdatePlatformSchoolDto,
     actor: Access,
+    scope: PlatformScope,
   ): Promise<{ id: string }> {
+    assertInScope(scope, schoolId);
     const identitySelect = {
       name: true,
       slug: true,
@@ -292,7 +338,9 @@ export class PlatformSchoolsService {
     schoolId: string,
     dto: SuspendPlatformSchoolDto,
     actor: Access,
+    scope: PlatformScope,
   ): Promise<{ status: string }> {
+    assertInScope(scope, schoolId);
     return this.prisma.$transaction(async (tx) => {
       const school = await tx.school.findUnique({
         where: { id: schoolId },
@@ -322,7 +370,12 @@ export class PlatformSchoolsService {
     });
   }
 
-  async activateSchool(schoolId: string, actor: Access): Promise<{ status: string }> {
+  async activateSchool(
+    schoolId: string,
+    actor: Access,
+    scope: PlatformScope,
+  ): Promise<{ status: string }> {
+    assertInScope(scope, schoolId);
     return this.prisma.$transaction(async (tx) => {
       const school = await tx.school.findUnique({
         where: { id: schoolId },

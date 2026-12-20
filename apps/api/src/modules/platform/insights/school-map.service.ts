@@ -6,6 +6,7 @@ import { parseWebsiteConfig } from '../../blog/website/website-config.js';
 import { PlatformMap, GeocodeResult } from '../shared/platform.types.js';
 import { logPlatform } from '../shared/platform-audit.js';
 import { PlatformUsageService } from '../shared/platform-usage.service.js';
+import { schoolWhere, type PlatformScope } from '../shared/platform-scope.js';
 import { effectiveLocation } from '../shared/school-location.js';
 import { GEOCODE_BATCH_SIZE, sleep, GEOCODE_DELAY_MS, geocodeAddress } from './geocoder.js';
 
@@ -17,8 +18,9 @@ export class SchoolMapService {
     private readonly usage: PlatformUsageService,
   ) {}
 
-  private async locationRows() {
+  private async locationRows(scope: PlatformScope) {
     const rows = await this.prisma.school.findMany({
+      where: schoolWhere(scope),
       orderBy: { name: 'asc' },
       select: {
         id: true,
@@ -44,8 +46,8 @@ export class SchoolMapService {
     });
   }
 
-  async getMap(): Promise<PlatformMap> {
-    const rows = await this.locationRows();
+  async getMap(scope: PlatformScope): Promise<PlatformMap> {
+    const rows = await this.locationRows(scope);
     const located = rows.flatMap((r) => (r.location ? [{ ...r, location: r.location }] : []));
     const usage = await this.usage.forSchools(located.map((r) => r.id));
     return {
@@ -64,8 +66,8 @@ export class SchoolMapService {
     };
   }
 
-  async geocodeSchools(actor: Access): Promise<GeocodeResult> {
-    const candidates = (await this.locationRows()).filter((r) => r.geocodable);
+  async geocodeSchools(actor: Access, scope: PlatformScope): Promise<GeocodeResult> {
+    const candidates = (await this.locationRows(scope)).filter((r) => r.geocodable);
     const batch = candidates.slice(0, GEOCODE_BATCH_SIZE);
     let found = 0;
     let processed = 0;

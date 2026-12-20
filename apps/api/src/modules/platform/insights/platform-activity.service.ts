@@ -4,6 +4,7 @@ import { describeUserAgent } from '../../../common/utils/user-agent.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { PlatformActivityItem, PlatformActivityOptions } from '../shared/platform.types.js';
+import { scopedSchoolIds, schoolWhere, type PlatformScope } from '../shared/platform-scope.js';
 import type { ListPlatformActivityDto } from './dto/platform-insights.dto.js';
 
 const PLATFORM_PREFIX = 'platform.';
@@ -13,8 +14,10 @@ const contains = (value: string) => ({ contains: value, mode: 'insensitive' as c
 export class PlatformActivityService {
   constructor(private readonly prisma: PrismaService) {}
 
-  buildWhere(q: ListPlatformActivityDto): Prisma.AuditLogWhereInput {
+  buildWhere(q: ListPlatformActivityDto, scope: PlatformScope): Prisma.AuditLogWhereInput {
     const and: Prisma.AuditLogWhereInput[] = [];
+    const ids = scopedSchoolIds(scope);
+    if (ids) and.push({ schoolId: { in: ids } });
     if (q.schoolId) and.push({ schoolId: q.schoolId });
     if (q.userId) and.push({ userId: q.userId });
     if (q.source === 'platform') and.push({ action: { startsWith: PLATFORM_PREFIX } });
@@ -51,8 +54,11 @@ export class PlatformActivityService {
     return and.length ? { AND: and } : {};
   }
 
-  async list(q: ListPlatformActivityDto): Promise<Paginated<PlatformActivityItem>> {
-    const where = this.buildWhere(q);
+  async list(
+    q: ListPlatformActivityDto,
+    scope: PlatformScope,
+  ): Promise<Paginated<PlatformActivityItem>> {
+    const where = this.buildWhere(q, scope);
     const { skip, take } = toPrismaPage(q);
     const [rows, total] = await Promise.all([
       this.prisma.auditLog.findMany({
@@ -101,10 +107,16 @@ export class PlatformActivityService {
     );
   }
 
-  async options(): Promise<PlatformActivityOptions> {
+  async options(scope: PlatformScope): Promise<PlatformActivityOptions> {
+    const ids = scopedSchoolIds(scope);
     const [schools, entities] = await Promise.all([
-      this.prisma.school.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+      this.prisma.school.findMany({
+        where: schoolWhere(scope),
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
       this.prisma.auditLog.findMany({
+        where: ids ? { schoolId: { in: ids } } : {},
         distinct: ['entity'],
         select: { entity: true },
         orderBy: { entity: 'asc' },

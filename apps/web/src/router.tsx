@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
 import { RouteErrorBoundary } from '@/app/error-boundary';
 import { AppLayout } from '@/components/layout/app-layout';
@@ -249,10 +249,18 @@ export function customDomainRoutes(): RouteObject[] {
 }
 
 export function selfHostedRoutes(): RouteObject[] {
-  const kept = (appRoutes[0].children ?? []).filter(
-    (r) => r !== platformRoute && !PRIMARY_ONLY.has(r.path ?? ''),
-  );
-  return [{ errorElement: <RouteErrorBoundary />, children: [...siteRoutes, ...kept] }];
+  // Panel Pengelola ikut aktif di self-hosted: admin sekolah mengelola sekolah miliknya sendiri.
+  const kept = (appRoutes[0].children ?? []).filter((r) => !PRIMARY_ONLY.has(r.path ?? ''));
+  return [
+    {
+      errorElement: <RouteErrorBoundary />,
+      children: [
+        ...siteRoutes,
+        { path: '/platform/login', element: <Navigate to="/login" replace /> },
+        ...kept,
+      ],
+    },
+  ];
 }
 
 export function createAppRouter(mode: 'primary' | 'custom' | 'self-hosted') {

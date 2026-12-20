@@ -8,6 +8,8 @@ import type { Access } from '../../access/permissions/access.js';
 import { SetSchoolDomainDto } from '../../domains/school-domains/dto/domain.dto.js';
 import { DomainsService, type DomainChangeResult } from '../../domains/school-domains/domains.service.js';
 import { PlatformAdminGuard } from '../shared/platform-admin.guard.js';
+import { CurrentPlatformScope } from '../shared/platform-scope.decorator.js';
+import { assertInScope, type PlatformScope } from '../shared/platform-scope.js';
 import {
   PlatformSchoolListItem,
   PlatformSchoolDetail,
@@ -33,21 +35,28 @@ export class PlatformSchoolsController {
   ) {}
 
   @Get('schools')
-  listSchools(@Query() query: ListPlatformSchoolsDto): Promise<Paginated<PlatformSchoolListItem>> {
-    return this.schools.listSchools(query);
+  listSchools(
+    @Query() query: ListPlatformSchoolsDto,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<Paginated<PlatformSchoolListItem>> {
+    return this.schools.listSchools(query, scope);
   }
 
   @Get('schools/:id')
-  getSchoolDetail(@UuidParam() id: string): Promise<PlatformSchoolDetail> {
-    return this.schools.getSchoolDetail(id);
+  getSchoolDetail(
+    @UuidParam() id: string,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<PlatformSchoolDetail> {
+    return this.schools.getSchoolDetail(id, scope);
   }
 
   @Post('schools')
   createSchool(
     @Body() dto: CreatePlatformSchoolDto,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<BootstrapSchoolResult> {
-    return this.schools.createSchool(dto, access);
+    return this.schools.createSchool(dto, access, scope);
   }
 
   @Patch('schools/:id')
@@ -55,8 +64,9 @@ export class PlatformSchoolsController {
     @UuidParam() id: string,
     @Body() dto: UpdatePlatformSchoolDto,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ id: string }> {
-    return this.schools.updateSchool(id, dto, access);
+    return this.schools.updateSchool(id, dto, access, scope);
   }
 
   @Put('schools/:id/domain')
@@ -64,7 +74,9 @@ export class PlatformSchoolsController {
     @UuidParam() id: string,
     @Body() dto: SetSchoolDomainDto,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<DomainChangeResult> {
+    assertInScope(scope, id);
     return this.domains.setByPlatform(id, dto.domain, access);
   }
 
@@ -72,7 +84,9 @@ export class PlatformSchoolsController {
   verifySchoolDomain(
     @UuidParam() id: string,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ customDomain: string; customDomainVerifiedAt: string }> {
+    assertInScope(scope, id);
     return this.domains.activateByPlatform(id, access);
   }
 
@@ -81,20 +95,26 @@ export class PlatformSchoolsController {
     @UuidParam() id: string,
     @Body() dto: SuspendPlatformSchoolDto,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ status: string }> {
-    return this.schools.suspendSchool(id, dto, access);
+    return this.schools.suspendSchool(id, dto, access, scope);
   }
 
   @Post('schools/:id/activate')
   activateSchool(
     @UuidParam() id: string,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ status: string }> {
-    return this.schools.activateSchool(id, access);
+    return this.schools.activateSchool(id, access, scope);
   }
 
   @Get('schools/:id/users')
-  listSchoolUsers(@UuidParam() id: string): Promise<PlatformSchoolUser[]> {
+  listSchoolUsers(
+    @UuidParam() id: string,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<PlatformSchoolUser[]> {
+    assertInScope(scope, id);
     return this.users.listSchoolUsers(id);
   }
 
@@ -103,7 +123,9 @@ export class PlatformSchoolsController {
     @UuidParam() id: string,
     @UuidParam('schoolUserId') schoolUserId: string,
     @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ temporaryPassword: string; email: string }> {
+    assertInScope(scope, id);
     return this.users.resetSchoolUserPassword(id, schoolUserId, access);
   }
 }
