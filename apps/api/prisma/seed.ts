@@ -17,8 +17,20 @@ const SCHOOL = {
   name: 'SMK Contoh',
   slug: 'smk-contoh',
   timezone: 'Asia/Jakarta',
+  institutionType: 'smk',
   primaryColor: '#1e3a8a',
   accentColor: '#fbbf24',
+};
+
+const SECOND_SCHOOL = {
+  name: 'SMP Nusantara Contoh',
+  slug: 'smp-nusantara',
+  timezone: 'Asia/Jakarta',
+  institutionType: 'smp',
+  primaryColor: '#065f46',
+  accentColor: '#f59e0b',
+  latitude: -7.7956,
+  longitude: 110.3695,
 };
 
 function readSeedEnv(): z.infer<typeof seedEnvSchema> {
@@ -59,25 +71,55 @@ async function main(): Promise<void> {
           console.log(`  Admin demo  : ${seedEnv.SEED_ADMIN_EMAIL} (sandi disinkronkan)`);
         }
       }
-      return;
+    } else {
+      const result = await bootstrapSchool(prisma, {
+        name: SCHOOL.name,
+        slug: SCHOOL.slug,
+        timezone: SCHOOL.timezone,
+        institutionType: SCHOOL.institutionType,
+        modules: MODULES.map((m) => m.key),
+        adminEmail: seedEnv.SEED_ADMIN_EMAIL,
+        adminName: 'Admin Sekolah',
+        adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
+      });
+      await prisma.school.update({
+        where: { id: result.schoolId },
+        data: { primaryColor: SCHOOL.primaryColor, accentColor: SCHOOL.accentColor },
+      });
+      console.log(`  Sekolah     : ${SCHOOL.name} (${result.schoolId}) dibuat`);
+      console.log(`  Admin       : ${result.adminEmail} dibuat`);
+      console.log(`  Modul       : ${result.modules.join(', ')}`);
     }
 
-    const result = await bootstrapSchool(prisma, {
-      name: SCHOOL.name,
-      slug: SCHOOL.slug,
-      timezone: SCHOOL.timezone,
-      modules: MODULES.map((m) => m.key),
-      adminEmail: seedEnv.SEED_ADMIN_EMAIL,
-      adminName: 'Admin Sekolah',
-      adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
+    // Sekolah demo kedua (jenjang SMP) agar fitur multi-sekolah & Panel Pengelola langsung terasa.
+    const existingSecond = await prisma.school.findFirst({
+      where: { OR: [{ slug: SECOND_SCHOOL.slug }, { name: SECOND_SCHOOL.name }] },
     });
-    await prisma.school.update({
-      where: { id: result.schoolId },
-      data: { primaryColor: SCHOOL.primaryColor, accentColor: SCHOOL.accentColor },
-    });
-    console.log(`  Sekolah     : ${SCHOOL.name} (${result.schoolId}) dibuat`);
-    console.log(`  Admin       : ${result.adminEmail} dibuat`);
-    console.log(`  Modul       : ${result.modules.join(', ')}`);
+    if (existingSecond) {
+      console.log(`  Sekolah 2   : ${SECOND_SCHOOL.name} (${existingSecond.id}) sudah ada`);
+    } else {
+      const second = await bootstrapSchool(prisma, {
+        name: SECOND_SCHOOL.name,
+        slug: SECOND_SCHOOL.slug,
+        timezone: SECOND_SCHOOL.timezone,
+        institutionType: SECOND_SCHOOL.institutionType,
+        modules: MODULES.map((m) => m.key),
+        adminEmail: seedEnv.SEED_ADMIN_EMAIL,
+        adminName: 'Admin Sekolah',
+        adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
+      });
+      await prisma.school.update({
+        where: { id: second.schoolId },
+        data: {
+          primaryColor: SECOND_SCHOOL.primaryColor,
+          accentColor: SECOND_SCHOOL.accentColor,
+          latitude: SECOND_SCHOOL.latitude,
+          longitude: SECOND_SCHOOL.longitude,
+          locationSource: 'MANUAL',
+        },
+      });
+      console.log(`  Sekolah 2   : ${SECOND_SCHOOL.name} (${second.schoolId}) dibuat`);
+    }
   } finally {
     await prisma.$disconnect();
   }

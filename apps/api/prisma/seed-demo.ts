@@ -5,6 +5,7 @@ import { env } from '../src/config/env.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
 import { seedAcademicExtra } from './demo-seed/seed-academic-extra.js';
 import { seedCommunityExtra } from './demo-seed/seed-community-extra.js';
+import { seedSecondDemoSchool } from './demo-seed/seed-second-school.js';
 import { seedServicesExtra } from './demo-seed/seed-services-extra.js';
 
 async function bumpSequences(
@@ -1354,6 +1355,8 @@ async function main(): Promise<void> {
     console.log(
       `seed-demo selesai: tahun ajaran=${years}, semester=${terms}, tingkat=${gradesN}, jurusan=${majorsN}, kelas=${classrooms}, guru=${teachersCount}, siswa=${students}, wali=${guardians}, penempatan=${enrollments}, biaya=${feeTypes}, tagihan=${invoices}, bayar=${payments}, kategori blog=${blogCats}, artikel blog=${blogPosts}`,
     );
+
+    await seedSecondDemoSchool(prisma);
   } finally {
     await prisma.$disconnect();
   }
