@@ -17,12 +17,20 @@ const DEMO_FORBIDDEN_MESSAGE =
   'Aksi ini dinonaktifkan pada Mode Demo agar akun dan konfigurasi tetap aman.';
 
 export function isBlockedInDemoMode(method: string, rawPath: string): boolean {
-  const path = rawPath.split('?')[0].toLowerCase();
-  if (path === '/api/platform' || path.startsWith('/api/platform/')) {
-    return true;
-  }
-  if (!WRITE_METHODS.has(method.toUpperCase())) {
+  const upperMethod = method.toUpperCase();
+  const path = rawPath.split('?')[0].toLowerCase().replace(/\/+$/, '');
+  if (!WRITE_METHODS.has(upperMethod)) {
     return false;
+  }
+  if (path === '/api/platform' || path.startsWith('/api/platform/')) {
+    // Di mode demo, izinkan hanya tambah sekolah (dibatasi maks 5) dan tandai notifikasi dibaca.
+    if (
+      upperMethod === 'POST' &&
+      (path === '/api/platform/schools' || path === '/api/platform/notifications/read')
+    ) {
+      return false;
+    }
+    return true;
   }
   return BLOCKED_WRITE_PATTERNS.some((pattern) => pattern.test(path));
 }

@@ -1,10 +1,19 @@
 import { isBlockedInDemoMode } from './demo-mode.guard.js';
 
 describe('isBlockedInDemoMode', () => {
-  it('memblokir seluruh rute platform (GET maupun mutasi)', () => {
-    expect(isBlockedInDemoMode('GET', '/api/platform/overview')).toBe(true);
-    expect(isBlockedInDemoMode('POST', '/api/platform/schools')).toBe(true);
-    expect(isBlockedInDemoMode('GET', '/api/platform?page=1')).toBe(true);
+  it('mengizinkan GET platform dan tambah sekolah di mode demo, memblokir mutasi berbahaya', () => {
+    expect(isBlockedInDemoMode('GET', '/api/platform/overview')).toBe(false);
+    expect(isBlockedInDemoMode('GET', '/api/platform/schools')).toBe(false);
+    expect(isBlockedInDemoMode('POST', '/api/platform/schools')).toBe(false);
+    expect(isBlockedInDemoMode('POST', '/api/platform/notifications/read')).toBe(false);
+    expect(isBlockedInDemoMode('PATCH', '/api/platform/schools/123')).toBe(true);
+    expect(isBlockedInDemoMode('POST', '/api/platform/schools/123/suspend')).toBe(true);
+    expect(isBlockedInDemoMode('POST', '/api/platform/schools/123/activate')).toBe(true);
+    expect(isBlockedInDemoMode('PUT', '/api/platform/schools/123/domain')).toBe(true);
+    expect(isBlockedInDemoMode('PATCH', '/api/platform/schools/123/modules/finance')).toBe(true);
+    expect(isBlockedInDemoMode('POST', '/api/platform/schools/123/users/456/reset-password')).toBe(
+      true,
+    );
   });
 
   it('memblokir ubah sandi staf maupun portal siswa', () => {

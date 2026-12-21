@@ -186,6 +186,14 @@ export class PlatformSchoolsService {
     actor: Access,
     scope: PlatformScope,
   ): Promise<BootstrapSchoolResult> {
+    if (env.DEMO_MODE) {
+      const totalSchools = await this.prisma.school.count();
+      if (totalSchools >= 5) {
+        throw new BadRequestException(
+          'Mode Demo dibatasi maksimal 5 unit sekolah. Data demo akan direset otomatis secara berkala.',
+        );
+      }
+    }
     let result: BootstrapSchoolResult;
     try {
       result = await bootstrapSchool(this.prisma, {
