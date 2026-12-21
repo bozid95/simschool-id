@@ -121,7 +121,7 @@ export function Component() {
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+      <div className="flex flex-col gap-4">
         <Card size="sm" className={`${softCard} px-4`}>
           <div className="flex items-center gap-4">
             <div

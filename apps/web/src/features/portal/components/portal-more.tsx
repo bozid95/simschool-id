@@ -1,13 +1,7 @@
-import { ChevronDown, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Sheet,
   SheetContent,
@@ -17,16 +11,31 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from 'cn';
 
-import type { PortalNavItem } from './portal-nav';
+import { groupServicesByCategory, type PortalNavItem } from './portal-nav';
+import { formatBadgeCount, type PortalModuleBadge } from './use-portal-badges';
 
-function isActiveIn(items: PortalNavItem[], pathname: string) {
-  return items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
-}
-
-export function MobileMoreButton({ items }: { items: PortalNavItem[] }) {
+export function MobileMoreButton({
+  items,
+  barPaths,
+  badges,
+}: {
+  items: PortalNavItem[];
+  barPaths: string[];
+  badges: Record<string, PortalModuleBadge>;
+}) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const active = isActiveIn(items, pathname);
+  const active = items.some(
+    (item) =>
+      !barPaths.includes(item.to) && (pathname === item.to || pathname.startsWith(`${item.to}/`)),
+  );
+  const groups = groupServicesByCategory(items);
+
+  const hiddenBadgeCount = items.reduce((sum, item) => {
+    if (barPaths.includes(item.to) || !item.module) return sum;
+    return sum + (badges[item.module]?.count ?? 0);
+  }, 0);
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <button
@@ -34,103 +43,91 @@ export function MobileMoreButton({ items }: { items: PortalNavItem[] }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
+          'flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors',
           active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
         )}
       >
         <span
           className={cn(
-            'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
-            active && 'bg-primary/10 text-primary',
+            'relative flex h-8 w-12 items-center justify-center rounded-full transition-colors',
+            active && 'bg-primary/12 text-primary',
           )}
         >
           <LayoutGrid className="size-4.5" aria-hidden="true" />
+          {hiddenBadgeCount > 0 && (
+            <span
+              className="absolute top-0 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] leading-none font-bold text-white ring-2 ring-background tabular-nums"
+              aria-label={`${hiddenBadgeCount} layanan perlu tindakan`}
+            >
+              {formatBadgeCount(hiddenBadgeCount)}
+            </span>
+          )}
         </span>
-        <span className={active ? 'font-semibold' : ''}>Lainnya</span>
+        <span className={active ? 'font-semibold' : ''}>Layanan</span>
       </button>
+
       <SheetContent
         side="bottom"
-        className="rounded-t-3xl px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        className="mx-auto max-h-[82dvh] max-w-lg overflow-y-auto rounded-t-3xl px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto mt-1 h-1.5 w-10 rounded-full bg-muted" aria-hidden="true" />
-        <SheetHeader className="px-1 pb-0">
-          <SheetTitle>Layanan lainnya</SheetTitle>
-          <SheetDescription>Pilih layanan yang ingin dibuka.</SheetDescription>
+        <SheetHeader className="px-1 pb-2 text-left">
+          <SheetTitle className="text-base">Semua Layanan Siswa</SheetTitle>
+          <SheetDescription className="text-xs">
+            Pilih layanan sekolah yang ingin dibuka.
+          </SheetDescription>
         </SheetHeader>
-        <ul className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
-          {items.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'flex h-full items-start gap-3 rounded-2xl border p-3 transition-colors hover:bg-muted/50',
-                    isActive && 'border-primary/40 bg-primary/5',
-                  )
-                }
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary">
-                  <item.icon className="size-4.5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{item.label}</span>
-                  {item.description && (
-                    <span className="block text-xs leading-snug text-muted-foreground">
-                      {item.description}
-                    </span>
-                  )}
-                </span>
-              </NavLink>
-            </li>
+
+        <div className="flex flex-col gap-5 pb-2">
+          {groups.map((group) => (
+            <section key={group.key}>
+              <h3 className="mb-2.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                {group.label}
+              </h3>
+              <ul className="grid grid-cols-4 gap-x-2 gap-y-3.5">
+                {group.items.map((item) => {
+                  const badge = item.module ? badges[item.module] : undefined;
+                  return (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        onClick={() => setOpen(false)}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition-colors hover:bg-muted/60',
+                            isActive && 'bg-primary/8',
+                          )
+                        }
+                      >
+                        <span
+                          className={cn(
+                            'relative flex size-12 items-center justify-center rounded-2xl shadow-2xs transition-transform active:scale-95',
+                            item.iconBg,
+                          )}
+                        >
+                          <item.icon className="size-5" aria-hidden="true" />
+                          {badge && badge.count > 0 && (
+                            <span
+                              className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] leading-none font-bold text-white ring-2 ring-background tabular-nums"
+                              aria-label={`${badge.count} perlu tindakan`}
+                            >
+                              {formatBadgeCount(badge.count)}
+                            </span>
+                          )}
+                        </span>
+                        <span className="line-clamp-2 text-[11px] leading-tight font-medium text-foreground">
+                          {item.shortLabel ?? item.label}
+                        </span>
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-export function DesktopMoreMenu({ items }: { items: PortalNavItem[] }) {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const active = isActiveIn(items, pathname);
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            'inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
-            active
-              ? 'bg-primary/10 text-primary'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-          )}
-        >
-          <LayoutGrid className="size-4" aria-hidden="true" />
-          Lainnya
-          <ChevronDown className="size-3.5" aria-hidden="true" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 p-1.5">
-        {items.map((item) => (
-          <DropdownMenuItem
-            key={item.to}
-            onSelect={() => void navigate(item.to)}
-            className="items-start gap-3 rounded-lg p-2"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
-              <item.icon className="size-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">{item.label}</span>
-              {item.description && (
-                <span className="block text-xs text-muted-foreground">{item.description}</span>
-              )}
-            </span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

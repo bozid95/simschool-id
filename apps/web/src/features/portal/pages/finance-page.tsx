@@ -7,10 +7,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { formatIsoDate } from '@/lib/format';
+
 import { formatDateShort, formatRupiah, getPortalFinance, portalKeys } from '../api';
 import { PortalEmpty, PortalPageHeader } from '../components/portal-ui';
 import { PortalStatementTab } from '../components/statement-tab';
-import { softCard, softHero } from '../styles';
+import { softCard } from '../styles';
 
 const INV_STATUS = {
   UNPAID: { label: 'Belum Lunas', cls: 'bg-rose-50 text-rose-600 border-rose-100' },
@@ -55,40 +57,53 @@ export function Component() {
   const hasDebt = summary.unpaidCount > 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <PortalPageHeader
         title="Tagihan & Pembayaran"
         description="Rincian tagihan sekolah dan riwayat pembayaranmu."
       />
 
-      <section className={`${softHero} p-5 md:p-6`}>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-background text-primary shadow-xs">
-            <Wallet className="size-4" aria-hidden="true" />
-          </span>
-          {hasDebt ? 'Total yang harus dibayar' : 'Status pembayaran'}
-        </div>
-        <div
-          className={`mt-3 text-3xl font-semibold tracking-tight tabular-nums ${hasDebt ? 'text-foreground' : 'text-emerald-600'}`}
-        >
-          {hasDebt ? formatRupiah(summary.totalUnpaid) : 'Semua lunas'}
-        </div>
-        <div className="mt-5 grid grid-cols-3 gap-2 text-xs">
-          <div className="rounded-xl bg-background/80 px-3 py-2.5 ring-1 ring-primary/8">
-            <div className="text-muted-foreground">Belum lunas</div>
-            <div className="mt-0.5 text-sm font-semibold tabular-nums">{summary.unpaidCount}</div>
+      <section className="relative overflow-hidden rounded-2xl border border-primary/40 bg-linear-to-br from-primary via-primary to-primary/85 p-5 text-primary-foreground shadow-sm">
+        <Wallet
+          className="pointer-events-none absolute -top-2 -right-3 size-24 text-white/10"
+          aria-hidden="true"
+        />
+        <div className="relative flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-medium text-white/85">
+            <span className="flex size-7 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/25">
+              <Wallet className="size-3.5" aria-hidden="true" />
+            </span>
+            {hasDebt ? 'Total yang harus dibayar' : 'Status pembayaran'}
           </div>
-          <div className="rounded-xl bg-background/80 px-3 py-2.5 ring-1 ring-primary/8">
-            <div className="text-muted-foreground">Lewat tempo</div>
-            <div
-              className={`mt-0.5 text-sm font-semibold tabular-nums ${summary.overdueCount > 0 ? 'text-rose-600' : ''}`}
-            >
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
+              hasDebt
+                ? 'bg-amber-400/20 text-amber-100 ring-amber-300/40'
+                : 'bg-emerald-400/20 text-emerald-100 ring-emerald-300/40'
+            }`}
+          >
+            {hasDebt ? `${summary.unpaidCount} belum lunas` : 'Lunas'}
+          </span>
+        </div>
+        <div className="relative mt-2.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+          {hasDebt ? formatRupiah(summary.totalUnpaid) : 'Semua Lunas'}
+        </div>
+        <div className="relative mt-4 grid grid-cols-3 gap-2 rounded-xl bg-white/12 p-2 text-xs ring-1 ring-white/15 backdrop-blur-xs">
+          <div className="min-w-0 px-1.5 py-1">
+            <div className="truncate text-[10px] text-white/80">Belum lunas</div>
+            <div className="mt-0.5 text-sm font-bold text-white tabular-nums">
+              {summary.unpaidCount}
+            </div>
+          </div>
+          <div className="min-w-0 px-1.5 py-1">
+            <div className="truncate text-[10px] text-white/80">Lewat tempo</div>
+            <div className="mt-0.5 text-sm font-bold text-white tabular-nums">
               {summary.overdueCount}
             </div>
           </div>
-          <div className="rounded-xl bg-background/80 px-3 py-2.5 ring-1 ring-primary/8">
-            <div className="text-muted-foreground">Dibayar</div>
-            <div className="mt-0.5 text-[13px] font-semibold break-words text-emerald-600 tabular-nums sm:text-sm">
+          <div className="min-w-0 px-1.5 py-1">
+            <div className="truncate text-[10px] text-white/80">Sudah dibayar</div>
+            <div className="mt-0.5 truncate text-xs font-bold text-white tabular-nums">
               {formatRupiah(summary.totalPaid)}
             </div>
           </div>
@@ -108,7 +123,7 @@ export function Component() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="invoices" className="mt-3 grid gap-3 md:grid-cols-2">
+        <TabsContent value="invoices" className="mt-3 flex flex-col gap-3">
           {invoices.length === 0 ? (
             <PortalEmpty
               icon={Receipt}
@@ -177,7 +192,7 @@ export function Component() {
           )}
         </TabsContent>
 
-        <TabsContent value="payments" className="mt-3 grid gap-3 md:grid-cols-2">
+        <TabsContent value="payments" className="mt-3 flex flex-col gap-3">
           {payments.length === 0 ? (
             <PortalEmpty
               icon={Wallet}
@@ -198,8 +213,7 @@ export function Component() {
                         {p.receiptNumber}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {formatDateShort(p.paidAt.slice(0, 10))} ·{' '}
-                        {METHOD_LABEL[p.method] ?? p.method}
+                        {formatIsoDate(p.paidAt)} · {METHOD_LABEL[p.method] ?? p.method}
                       </div>
                     </div>
                   </div>

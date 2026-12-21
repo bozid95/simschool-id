@@ -69,14 +69,15 @@ export function Component() {
             <Badge>{PLACEMENT_STATUS_LABEL[p.status]}</Badge>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="flex flex-col gap-3">
           <div className="space-y-1 text-sm">
             <div className="flex items-center gap-1.5 font-medium">
               <Building2 className="size-4 text-muted-foreground" />
               {p.partner.name}
             </div>
             <div className="text-muted-foreground">
-              {[p.partner.address, p.partner.city].filter(Boolean).join(', ') || 'Alamat belum diisi'}
+              {[p.partner.address, p.partner.city].filter(Boolean).join(', ') ||
+                'Alamat belum diisi'}
             </div>
             {p.mentorName && <div className="text-xs">Mentor DUDI: {p.mentorName}</div>}
           </div>
@@ -114,7 +115,7 @@ export function Component() {
                 save.mutate({ journalDate, activity, note: note || undefined });
               }}
             >
-              <div className="max-w-xs max-md:max-w-none">
+              <div className="w-full">
                 <Label htmlFor="portal-pkl-journal-date">Tanggal Kegiatan</Label>
                 <DateInput
                   id="portal-pkl-journal-date"
@@ -190,4 +191,3 @@ export function Component() {
     </div>
   );
 }
-

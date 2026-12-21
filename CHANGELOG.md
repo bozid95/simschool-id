@@ -13,6 +13,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 - **Notifikasi pembaruan aplikasi:** admin sekolah dan pengelola kini melihat tombol **Pembaruan Tersedia** di bagian bawah menu samping ketika ada versi baru, lengkap dengan dialog informasi versi, tautan catatan rilis, perintah pembaruan siap salin, dan opsi mematikan pengecekan otomatis.
 - **Catatan pembaruan langsung di aplikasi:** riwayat fitur baru dan perbaikan kini bisa dibaca langsung dari menu **Tentang aplikasi** (baik di dashboard sekolah maupun di **Panel Pengelola**) dengan tampilan ringkas yang bisa dibuka-tutup serta paginasi.
+- **Tampilan baru Portal Siswa ala aplikasi mobile:** halaman Portal Siswa kini dirancang khusus ramah layar HP dengan kartu ringkasan cepat (SPP, Kehadiran, Tabungan), grid layanan 4 kolom, notifikasi angka merah pada setiap menu yang memerlukan tindakan (tagihan, ujian, e-voting, perpustakaan, poin), skema warna yang otomatis mengikuti warna utama sekolah, serta format waktu sesuai zona waktu sekolah (WIB/WITA/WIT).
 
 ### Perbaikan & Penyempurnaan
 

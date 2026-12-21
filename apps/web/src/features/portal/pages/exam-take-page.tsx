@@ -216,7 +216,7 @@ function Runner({ attempt, examId }: { attempt: PortalAttempt; examId: string })
 
       <Card size="sm" className={`${softCard} gap-3 p-4`}>
         <div className="text-xs font-medium text-muted-foreground">Navigasi soal</div>
-        <div className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+        <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
           {attempt.questions.map((q, i) => (
             <button
               key={q.id}

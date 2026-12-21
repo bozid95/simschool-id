@@ -51,7 +51,7 @@ export function PortalStatementTab() {
         />
       )}
       {data && data.lines.length > 0 && (
-        <div className="grid gap-2 md:grid-cols-2">
+        <div className="flex flex-col gap-2">
           {data.lines.map((l) => {
             const credit = Number(l.credit) > 0;
             return (

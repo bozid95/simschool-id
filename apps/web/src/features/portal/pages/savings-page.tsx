@@ -11,10 +11,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { printSavingsStatement } from '@/features/savings/print-savings-statement';
 import type { SavingsStatement } from '@/features/savings/statement';
 import { api } from '@/lib/api';
+import { formatIsoDate } from '@/lib/format';
 
 import { formatRupiah, getPortalSavings, portalKeys } from '../api';
 import { PortalEmpty, PortalPageHeader } from '../components/portal-ui';
-import { softCard, softHero } from '../styles';
+import { softCard } from '../styles';
 
 export function Component() {
   const [page, setPage] = useState(1);
@@ -58,33 +59,37 @@ export function Component() {
   const totalPages = Math.max(1, Math.ceil(transactions.meta.total / transactions.meta.pageSize));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <PortalPageHeader title="Tabungan" description="Saldo dan riwayat transaksi tabunganmu." />
 
-      <section className={`${softHero} p-5 md:p-6`}>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-background text-primary shadow-xs">
-            <PiggyBank className="size-4" aria-hidden="true" />
+      <section className="relative overflow-hidden rounded-2xl border border-primary/40 bg-linear-to-br from-primary via-primary to-primary/85 p-5 text-primary-foreground shadow-sm">
+        <PiggyBank
+          className="pointer-events-none absolute -top-2 -right-3 size-24 text-white/10"
+          aria-hidden="true"
+        />
+        <div className="relative flex items-center gap-2 text-xs font-medium text-white/85">
+          <span className="flex size-7 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/25">
+            <PiggyBank className="size-3.5" aria-hidden="true" />
           </span>
-          Saldo tabungan
+          Saldo tabungan aktif
         </div>
-        <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
+        <div className="relative mt-2.5 text-2xl font-bold tracking-tight text-white tabular-nums">
           {formatRupiah(account?.balance ?? '0')}
         </div>
         {!account && (
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="relative mt-2 text-xs text-white/80">
             Belum ada tabungan. Setoran dilakukan melalui petugas sekolah.
           </p>
         )}
         {account?.status === 'CLOSED' && (
-          <p className="mt-2 text-xs text-muted-foreground">Rekening tabungan sudah ditutup.</p>
+          <p className="relative mt-2 text-xs text-white/80">Rekening tabungan sudah ditutup.</p>
         )}
         {account && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
-            className="mt-4"
+            className="relative mt-4 bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25"
             disabled={printing}
             onClick={() => void printBook()}
           >
@@ -124,10 +129,7 @@ export function Component() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium">{deposit ? 'Setoran' : 'Penarikan'}</div>
                       <div className="text-xs text-muted-foreground">
-                        {new Date(t.occurredAt).toLocaleDateString('id-ID', {
-                          dateStyle: 'medium',
-                        })}{' '}
-                        · {t.number}
+                        {formatIsoDate(t.occurredAt)} · {t.number}
                       </div>
                     </div>
                     <div className="text-right">

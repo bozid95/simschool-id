@@ -14,10 +14,11 @@ import { Link } from 'react-router';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { StatCard } from '@/components/stat-card';
 
-import { formatDateShort, formatRupiah, getPortalDashboard, portalKeys } from '../api';
-import { availableNav } from '../components/portal-nav';
+import { formatIsoDate, getHourInAppTimeZone } from '@/lib/format';
+
+import { formatRupiah, getPortalDashboard, portalKeys } from '../api';
+import { serviceNav } from '../components/portal-nav';
 import { PortalServices } from '../components/portal-services';
 import { softCard } from '../styles';
 
@@ -29,7 +30,7 @@ function getInitials(name: string): string {
 }
 
 function greeting(): string {
-  const h = new Date().getHours();
+  const h = getHourInAppTimeZone();
   if (h < 11) return 'Selamat pagi';
   if (h < 15) return 'Selamat siang';
   if (h < 18) return 'Selamat sore';
@@ -45,12 +46,9 @@ export function Component() {
   if (q.isLoading) {
     return (
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-40 w-full rounded-3xl" />
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-36 w-full rounded-2xl" />
-          <Skeleton className="h-36 w-full rounded-2xl" />
-        </div>
-        <Skeleton className="h-44 w-full rounded-2xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
+        <Skeleton className="h-52 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
     );
   }
@@ -69,83 +67,106 @@ export function Component() {
   const pct = attendanceSummary?.percentPresent ?? null;
   const hasDebt = (financeSummary?.unpaidCount ?? 0) > 0;
   const showNews = profile.modules.includes('blog');
-  const statCount = [financeSummary, attendanceSummary, savingsSummary].filter(Boolean).length;
-  const services = availableNav(profile.modules).filter((item) => !item.primary && item.module);
+  const services = serviceNav(profile.modules);
+
+  const quickStats = [
+    financeSummary
+      ? {
+          to: '/portal/finance',
+          label: 'Tagihan SPP',
+          value: hasDebt ? formatRupiah(financeSummary.totalUnpaid) : 'Lunas',
+          sub: hasDebt ? `${financeSummary.unpaidCount} tagihan` : 'Aman',
+          icon: Receipt,
+          alert: hasDebt,
+        }
+      : null,
+    attendanceSummary
+      ? {
+          to: '/portal/attendance',
+          label: 'Kehadiran',
+          value: pct !== null ? `${pct}%` : '—',
+          sub: `${attendanceSummary.PRESENT + attendanceSummary.LATE} hadir`,
+          icon: CalendarCheck2,
+          alert: false,
+        }
+      : null,
+    savingsSummary
+      ? {
+          to: '/portal/savings',
+          label: 'Tabungan',
+          value: formatRupiah(savingsSummary.balance),
+          sub: savingsSummary.status === 'ACTIVE' ? 'Aktif' : 'Ditutup',
+          icon: PiggyBank,
+          alert: false,
+        }
+      : null,
+  ].filter((s): s is NonNullable<typeof s> => s !== null);
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="relative overflow-hidden rounded-xl border border-primary/40 bg-linear-to-br from-primary to-primary/80 p-4 text-primary-foreground shadow-sm md:p-5">
+    <div className="flex flex-col gap-4">
+      <section className="relative overflow-hidden rounded-2xl border border-primary/40 bg-linear-to-br from-primary via-primary to-primary/85 p-4 text-primary-foreground shadow-sm">
         <GraduationCap
-          className="pointer-events-none absolute -right-3 -bottom-4 size-28 text-white/10"
+          className="pointer-events-none absolute -top-2 -right-4 size-28 text-white/10"
           aria-hidden="true"
         />
-        <div className="relative flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-base font-semibold ring-1 ring-white/25">
+        <Link to="/portal/profile" className="relative flex items-center gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-base font-bold ring-1 ring-white/25">
             {getInitials(profile.student.name)}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs text-white/80">{greeting()},</p>
-            <h1 className="truncate text-lg leading-tight font-semibold tracking-tight md:text-xl">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] text-white/80">{greeting()},</p>
+            <h1 className="truncate text-base leading-tight font-bold tracking-tight">
               {profile.student.name}
             </h1>
+            <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
+              <span className={heroChip}>
+                {profile.student.nisn
+                  ? `NISN ${profile.student.nisn}`
+                  : `NIS ${profile.student.nis}`}
+              </span>
+              {profile.activeClass && (
+                <span className={heroChip}>TA {profile.activeClass.academicYear}</span>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="relative mt-3 flex flex-wrap gap-1.5 text-xs">
-          <span className={heroChip}>
-            {profile.student.nisn ? `NISN ${profile.student.nisn}` : `NIS ${profile.student.nis}`}
-          </span>
-          {profile.activeClass && (
-            <>
-              <span className={heroChip}>Kelas {profile.activeClass.classroomName}</span>
-              <span className={heroChip}>TA {profile.activeClass.academicYear}</span>
-            </>
-          )}
-        </div>
-      </section>
+          <ChevronRight className="size-4 shrink-0 text-white/70" aria-hidden="true" />
+        </Link>
 
-      <div
-        className={`grid grid-cols-2 gap-3 empty:hidden [&>*:last-child:nth-child(odd)]:col-span-2 ${statCount === 3 ? 'lg:grid-cols-3 lg:[&>*:last-child:nth-child(odd)]:col-span-1' : ''}`}
-      >
-        {financeSummary && (
-          <StatCard
-            title="Tagihan SPP"
-            value={hasDebt ? formatRupiah(financeSummary.totalUnpaid) : 'Lunas'}
-            subtitle={
-              hasDebt
-                ? `${financeSummary.unpaidCount} tagihan${financeSummary.overdueCount ? ` · ${financeSummary.overdueCount} lewat tempo` : ''}`
-                : 'Tidak ada tunggakan'
-            }
-            icon={Receipt}
-            color={hasDebt ? 'rose' : 'emerald'}
-            to="/portal/finance"
-          />
+        {quickStats.length > 0 && (
+          <div
+            className="relative mt-4 grid gap-2 rounded-xl bg-white/12 p-2 backdrop-blur-xs ring-1 ring-white/15"
+            style={{ gridTemplateColumns: `repeat(${quickStats.length}, minmax(0, 1fr))` }}
+          >
+            {quickStats.map((stat) => (
+              <Link
+                key={stat.to}
+                to={stat.to}
+                className="flex min-w-0 flex-col rounded-lg px-2 py-1.5 transition-colors hover:bg-white/10 active:bg-white/15"
+              >
+                <span className="flex items-center gap-1 text-[10px] font-medium text-white/80">
+                  <stat.icon className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{stat.label}</span>
+                </span>
+                <span className="mt-0.5 truncate text-xs font-bold tracking-tight text-white tabular-nums">
+                  {stat.value}
+                </span>
+                <span
+                  className={`truncate text-[10px] ${
+                    stat.alert ? 'font-semibold text-amber-200' : 'text-white/75'
+                  }`}
+                >
+                  {stat.sub}
+                </span>
+              </Link>
+            ))}
+          </div>
         )}
-        {attendanceSummary && (
-          <StatCard
-            title="Kehadiran bulan ini"
-            value={pct !== null ? `${pct}%` : '—'}
-            subtitle={`${attendanceSummary.PRESENT + attendanceSummary.LATE} hadir · ${attendanceSummary.SICK + attendanceSummary.PERMIT} izin/sakit · ${attendanceSummary.ABSENT} alpa`}
-            icon={CalendarCheck2}
-            color="blue"
-            to="/portal/attendance"
-          />
-        )}
-        {savingsSummary && (
-          <StatCard
-            title="Saldo tabungan"
-            value={formatRupiah(savingsSummary.balance)}
-            subtitle={savingsSummary.status === 'ACTIVE' ? 'Rekening aktif' : 'Rekening ditutup'}
-            icon={PiggyBank}
-            color="violet"
-            to="/portal/savings"
-          />
-        )}
-      </div>
+      </section>
 
       <PortalServices items={services} modules={profile.modules} />
 
       {showNews && (
-        <section className="flex flex-col gap-3" aria-labelledby="announcements-heading">
+        <section className="flex flex-col gap-2.5" aria-labelledby="announcements-heading">
           <div className="flex items-center justify-between px-1">
             <h2
               id="announcements-heading"
@@ -165,7 +186,7 @@ export function Component() {
           </div>
 
           {announcements.length === 0 ? (
-            <Card size="sm" className={`${softCard} items-center py-10 text-center`}>
+            <Card size="sm" className={`${softCard} items-center py-8 text-center`}>
               <Megaphone className="size-6 text-muted-foreground/40" aria-hidden="true" />
               <p className="text-xs text-muted-foreground">Belum ada pengumuman terbaru.</p>
             </Card>
@@ -188,7 +209,7 @@ export function Component() {
                           )}
                           {post.publishedAt && (
                             <span className="text-muted-foreground">
-                              · {formatDateShort(post.publishedAt.slice(0, 10))}
+                              · {formatIsoDate(post.publishedAt)}
                             </span>
                           )}
                         </div>
@@ -201,21 +222,17 @@ export function Component() {
                           </p>
                         )}
                       </div>
-                      {schoolSlug && (
-                        <ChevronRight
-                          className="mt-1 size-4 shrink-0 text-muted-foreground/50"
-                          aria-hidden="true"
-                        />
-                      )}
+                      <ChevronRight
+                        className="mt-1 size-4 shrink-0 text-muted-foreground/60"
+                        aria-hidden="true"
+                      />
                     </div>
                   );
 
                   return (
                     <li key={post.id}>
                       {schoolSlug ? (
-                        <Link to={`/site/${schoolSlug}/blog/${post.slug}`} className="block">
-                          {content}
-                        </Link>
+                        <Link to={`/site/${schoolSlug}/blog/${post.slug}`}>{content}</Link>
                       ) : (
                         content
                       )}

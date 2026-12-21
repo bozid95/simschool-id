@@ -15,15 +15,25 @@ import {
   Vote,
 } from 'lucide-react';
 
+export type PortalNavCategory = 'utama' | 'akademik' | 'keuangan' | 'kesiswaan';
+
 export type PortalNavItem = {
   to: string;
   label: string;
+  shortLabel?: string;
   icon: typeof Home;
   end: boolean;
   module?: string;
-  primary: boolean;
+  category: PortalNavCategory;
+  iconBg: string;
   description?: string;
   alumniOnly?: boolean;
+};
+
+export const PORTAL_CATEGORY_LABELS: Record<Exclude<PortalNavCategory, 'utama'>, string> = {
+  akademik: 'Akademik',
+  keuangan: 'Keuangan',
+  kesiswaan: 'Kesiswaan & Layanan',
 };
 
 export const PORTAL_NAV: PortalNavItem[] = [
@@ -32,17 +42,20 @@ export const PORTAL_NAV: PortalNavItem[] = [
     label: 'Beranda',
     icon: Home,
     end: true,
-    primary: true,
+    category: 'utama',
+    iconBg: 'bg-primary/10 text-primary',
     description: 'Ringkasan informasi',
   },
   {
     to: '/portal/finance',
-    label: 'SPP',
+    label: 'Tagihan SPP',
+    shortLabel: 'SPP',
     icon: Receipt,
     end: false,
     module: 'finance',
+    category: 'keuangan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Tagihan dan riwayat pembayaran',
-    primary: true,
   },
   {
     to: '/portal/attendance',
@@ -50,8 +63,9 @@ export const PORTAL_NAV: PortalNavItem[] = [
     icon: CalendarCheck2,
     end: false,
     module: 'attendance',
+    category: 'akademik',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Rekap kehadiran bulanan',
-    primary: true,
   },
   {
     to: '/portal/savings',
@@ -59,16 +73,19 @@ export const PORTAL_NAV: PortalNavItem[] = [
     icon: PiggyBank,
     end: false,
     module: 'savings',
+    category: 'keuangan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Saldo dan mutasi tabungan',
-    primary: true,
   },
   {
     to: '/portal/exams',
-    label: 'Ujian',
+    label: 'Ujian Online',
+    shortLabel: 'Ujian',
     icon: MonitorCheck,
     end: false,
     module: 'cbt',
-    primary: false,
+    category: 'akademik',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Kerjakan ujian online',
   },
   {
@@ -77,34 +94,30 @@ export const PORTAL_NAV: PortalNavItem[] = [
     icon: FileText,
     end: false,
     module: 'academic',
-    primary: false,
+    category: 'akademik',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Nilai dan rapor semester',
   },
   {
     to: '/portal/library',
     label: 'Perpustakaan',
+    shortLabel: 'Perpus',
     icon: BookOpen,
     end: false,
     module: 'library',
-    primary: false,
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Buku yang sedang dipinjam',
   },
   {
-    to: '/portal/discipline',
-    label: 'Poin',
-    icon: ShieldAlert,
-    end: false,
-    module: 'discipline',
-    primary: false,
-    description: 'Catatan pelanggaran & poin',
-  },
-  {
     to: '/portal/habits',
-    label: '7 KAIH',
+    label: 'Jurnal 7 KAIH',
+    shortLabel: '7 KAIH',
     icon: HeartHandshake,
     end: false,
     module: 'habits',
-    primary: false,
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Jurnal 7 Kebiasaan Anak Indonesia Hebat',
   },
   {
@@ -113,25 +126,41 @@ export const PORTAL_NAV: PortalNavItem[] = [
     icon: BriefcaseBusiness,
     end: false,
     module: 'pkl',
-    primary: false,
+    category: 'akademik',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Penempatan & jurnal harian PKL',
   },
   {
+    to: '/portal/discipline',
+    label: 'Poin & Tata Tertib',
+    shortLabel: 'Poin',
+    icon: ShieldAlert,
+    end: false,
+    module: 'discipline',
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
+    description: 'Catatan pelanggaran & poin',
+  },
+  {
     to: '/portal/safety',
-    label: 'Lapor',
+    label: 'Sekolah Aman',
+    shortLabel: 'Lapor',
     icon: ShieldPlus,
     end: false,
     module: 'safety',
-    primary: false,
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Aduan rahasia perundungan/kekerasan',
   },
   {
     to: '/portal/voting',
-    label: 'E-Voting',
+    label: 'E-Voting OSIS',
+    shortLabel: 'E-Voting',
     icon: Vote,
     end: false,
     module: 'evoting',
-    primary: false,
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Pemilihan ketua OSIS',
   },
   {
@@ -140,7 +169,8 @@ export const PORTAL_NAV: PortalNavItem[] = [
     icon: GraduationCap,
     end: false,
     module: 'alumni',
-    primary: true,
+    category: 'utama',
+    iconBg: 'bg-primary/10 text-primary',
     alumniOnly: true,
     description: 'Tracer study & permohonan legalisir',
   },
@@ -149,7 +179,8 @@ export const PORTAL_NAV: PortalNavItem[] = [
     label: 'Profil',
     icon: User,
     end: false,
-    primary: true,
+    category: 'utama',
+    iconBg: 'bg-muted text-foreground',
     description: 'Data diri dan kata sandi',
   },
 ];
@@ -162,21 +193,51 @@ export function availableNav(modules: string[], alumni = false): PortalNavItem[]
   });
 }
 
-const MOBILE_BAR_LIMIT = 5;
-
-export function mobileNav(modules: string[], alumni = false) {
-  const all = availableNav(modules, alumni);
-  if (all.length <= MOBILE_BAR_LIMIT) return { bar: all, more: [] as PortalNavItem[] };
-  const profile = all.filter((item) => item.to === '/portal/profile');
-  const rest = all.filter((item) => item.to !== '/portal/profile');
-  const bar = rest.slice(0, MOBILE_BAR_LIMIT - 2);
-  return { bar: [...bar, ...profile], more: rest.slice(MOBILE_BAR_LIMIT - 2) };
+export function serviceNav(modules: string[]): PortalNavItem[] {
+  return availableNav(modules, false).filter((item) => item.category !== 'utama');
 }
 
-export function desktopNav(modules: string[], alumni = false) {
+export function groupServicesByCategory(items: PortalNavItem[]) {
+  const order: Exclude<PortalNavCategory, 'utama'>[] = ['akademik', 'keuangan', 'kesiswaan'];
+  return order
+    .map((cat) => ({
+      key: cat,
+      label: PORTAL_CATEGORY_LABELS[cat],
+      items: items.filter((item) => item.category === cat),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+export function findNavByPath(pathname: string): PortalNavItem | undefined {
+  return PORTAL_NAV.find((item) =>
+    item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`),
+  );
+}
+
+const BOTTOM_BAR_PRIORITY = ['/portal', '/portal/attendance', '/portal/finance'];
+
+export function bottomBarNav(modules: string[], alumni = false) {
   const all = availableNav(modules, alumni);
-  return {
-    main: all.filter((item) => item.primary),
-    more: all.filter((item) => !item.primary),
-  };
+  if (alumni) {
+    return { bar: all, allServices: [] as PortalNavItem[] };
+  }
+
+  const services = serviceNav(modules);
+  const profile = all.find((item) => item.to === '/portal/profile');
+
+  // Ambil maksimal 3 menu cepat (Beranda, Absensi, SPP) + tombol Layanan + Profil = 5 slot
+  const quick: PortalNavItem[] = [];
+  for (const path of BOTTOM_BAR_PRIORITY) {
+    const found = all.find((item) => item.to === path);
+    if (found) quick.push(found);
+  }
+  if (quick.length < 3) {
+    for (const item of services) {
+      if (quick.length >= 3) break;
+      if (!quick.some((q) => q.to === item.to)) quick.push(item);
+    }
+  }
+
+  const bar = profile ? [...quick, profile] : quick;
+  return { bar, allServices: services };
 }

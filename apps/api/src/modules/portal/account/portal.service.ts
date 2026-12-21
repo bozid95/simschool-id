@@ -47,6 +47,7 @@ export interface PortalProfileView {
     primaryColor: string | null;
     accentColor: string | null;
     institutionType: string;
+    timezone: string;
   };
   activeClass: {
     classroomName: string;
@@ -229,6 +230,7 @@ export class PortalService {
           institutionType: true,
           primaryColor: true,
           accentColor: true,
+          timezone: true,
         },
       }),
       this.prisma.enrollment.findFirst({

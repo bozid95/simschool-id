@@ -1,42 +1,29 @@
-import { ArrowLeft, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 
 import { Card } from '@/components/ui/card';
 
-import { pageTitle, softCard } from '../styles';
+import { softCard } from '../styles';
 
 export function PortalPageHeader({
-  title,
   description,
-  backTo,
-  backLabel = 'Beranda',
   action,
 }: {
-  title: string;
+  title?: string;
   description?: string;
   backTo?: string;
   backLabel?: string;
   action?: ReactNode;
 }) {
+  if (!description && !action) return null;
   return (
-    <div className="flex flex-col gap-2">
-      {backTo && (
-        <Link
-          to={backTo}
-          className="inline-flex w-fit items-center gap-1 rounded-md py-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {backLabel}
-        </Link>
+    <div className="flex items-center justify-between gap-3 px-0.5">
+      {description ? (
+        <p className="min-w-0 text-xs leading-relaxed text-muted-foreground">{description}</p>
+      ) : (
+        <span />
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className={pageTitle}>{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-        </div>
-        {action && <div className="shrink-0">{action}</div>}
-      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

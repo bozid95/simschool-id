@@ -18,6 +18,7 @@ export interface PortalProfile {
     logoUrl: string | null;
     primaryColor: string | null;
     accentColor: string | null;
+    timezone?: string | null;
   };
   activeClass: {
     classroomName: string;
