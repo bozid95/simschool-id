@@ -21,6 +21,7 @@ import { initials } from '@/lib/utils';
 import { ModuleSwitcher } from './module-switcher';
 import { ModuleNavGroups, QuickModulesGroup, SystemNavGroup } from './nav-groups';
 import { SchoolSwitcherSelect } from './school-switcher-menu';
+import { SidebarVersionBadge, UpdateAvailableButton } from './update-available-button';
 import { UserMenu } from './user-menu';
 
 export function AppSidebar() {
@@ -72,7 +73,9 @@ export function AppSidebar() {
         />
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border p-2">
+        <UpdateAvailableButton aboutPath="/about" />
         <UserMenu />
+        <SidebarVersionBadge />
       </SidebarFooter>
     </Sidebar>
   );

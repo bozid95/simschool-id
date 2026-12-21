@@ -45,6 +45,7 @@ import { usePageSeo } from '@/lib/seo';
 import { applySchoolTheme } from '@/lib/theme';
 import { initials } from '@/lib/utils';
 import { PlatformSchoolSwitchGroup } from './school-switcher-menu';
+import { SidebarVersionBadge, UpdateAvailableButton } from './update-available-button';
 
 type PlatformNavItem = { label: string; path: string; icon: LucideIcon; end?: boolean };
 
@@ -180,7 +181,9 @@ export function PlatformLayout() {
           <PlatformSchoolSwitchGroup />
         </SidebarContent>
         <SidebarFooter className="border-t border-sidebar-border p-2">
+          <UpdateAvailableButton aboutPath="/platform/about" />
           <PlatformUserMenu />
+          <SidebarVersionBadge />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0">

@@ -7,15 +7,21 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
-## [Unreleased]
+## [0.1.0-beta.8] - 2026-12-22
+
+### Fitur Baru
+
+- **Notifikasi pembaruan aplikasi:** admin sekolah dan pengelola kini melihat tombol **Pembaruan Tersedia** di bagian bawah menu samping ketika ada versi baru, lengkap dengan dialog informasi versi, tautan catatan rilis, perintah pembaruan siap salin, dan opsi mematikan pengecekan otomatis.
+- **Catatan pembaruan langsung di aplikasi:** riwayat fitur baru dan perbaikan kini bisa dibaca langsung dari menu **Tentang aplikasi** (baik di dashboard sekolah maupun di **Panel Pengelola**) dengan tampilan ringkas yang bisa dibuka-tutup serta paginasi.
 
 ### Perbaikan & Penyempurnaan
 
 - **Tampilan Panel Pengelola lebih ringkas:** halaman Ringkasan kini fokus menampilkan total unit sekolah, siswa aktif, modul aktif, peta sebaran lokasi, dan tombol **Tambah Sekolah**.
 - **Istilah lebih konsisten:** seluruh sisa istilah berbayar/langganan pada Panel Pengelola sudah dibersihkan, dan label peran disesuaikan menjadi **Pengelola**.
+- **Zoom peta lebih nyaman:** peta OpenStreetMap kini langsung mendukung zoom menggunakan roda mouse, touchpad, dan cubit (pinch) di layar sentuh tanpa harus menahan tombol `Ctrl`.
+- **Identitas peta pengguna lebih stabil:** mencegah duplikasi data sekolah pada peta pengguna resmi ketika server diperbarui atau dimulai ulang.
 - **Tampilan PKL lebih nyaman di HP:** dialog pada modul PKL dirapikan agar mudah dibaca di layar kecil, dengan format tanggal Bahasa Indonesia.
 - **Pesan gangguan lebih jelas:** jika server database sedang tidak terhubung, aplikasi langsung menampilkan pemberitahuan yang lebih mudah dipahami.
-- **Catatan Pembaruan di aplikasi:** riwayat fitur baru dan perbaikan kini bisa dibaca langsung dari menu **Tentang aplikasi**.
 
 ## [0.1.0-beta.7] - 2026-12-21
 
