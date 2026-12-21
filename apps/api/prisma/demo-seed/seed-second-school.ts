@@ -203,7 +203,7 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
           },
         }));
 
-      for (const [idx, t] of TERMS.entries()) {
+      for (const t of TERMS) {
         const exists = await tx.term.findUnique({
           where: { academicYearId_name: { academicYearId: year.id, name: t.name } },
         });
@@ -215,7 +215,6 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               name: t.name,
               startDate: new Date(t.start),
               endDate: new Date(t.end),
-              isActive: idx === 0,
             },
           });
         }
@@ -270,7 +269,6 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               gradeLevelId: g.id,
               majorId: null,
               name,
-              capacity: 32,
               homeroomTeacherId: teachers[idx % teachers.length]?.id ?? null,
             },
           }));
@@ -291,9 +289,6 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               name: s.name,
               gender: s.gender,
               birthDate: new Date(`${GRADES[s.gradeIdx].birthYear}-0${(idx % 9) + 1}-14`),
-              birthPlace: 'Yogyakarta',
-              address: `Jl. Kaliurang KM ${idx + 3}, Sleman, DI Yogyakarta`,
-              phone: s.phone,
               status: 'ACTIVE',
             },
           }));
@@ -308,7 +303,6 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               schoolId,
               name: s.guardian,
               phone: s.phone,
-              address: `Jl. Kaliurang KM ${idx + 3}, Sleman, DI Yogyakarta`,
             },
           });
           await tx.studentGuardian.create({
@@ -317,7 +311,6 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               studentId: student.id,
               guardianId: guardian.id,
               relation: idx % 2 === 0 ? 'FATHER' : 'MOTHER',
-              isPrimary: true,
             },
           });
         }
@@ -588,7 +581,7 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
     await Promise.all([
       prisma.academicYear.findFirst({ where: { schoolId, isActive: true }, select: { id: true } }),
       prisma.term.findFirst({
-        where: { schoolId, isActive: true },
+        where: { schoolId },
         orderBy: { startDate: 'asc' },
         select: { id: true },
       }),
