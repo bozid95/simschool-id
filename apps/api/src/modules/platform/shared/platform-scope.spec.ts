@@ -12,9 +12,9 @@ type FakeUser = { email: string; status: 'ACTIVE' | 'INACTIVE' } | null;
 
 function fakePrisma(user: FakeUser, adminSchoolIds: string[]) {
   return {
-    user: { findUnique: async () => user },
+    user: { findUnique: () => Promise.resolve(user) },
     schoolUser: {
-      findMany: async () => adminSchoolIds.map((schoolId) => ({ schoolId })),
+      findMany: () => Promise.resolve(adminSchoolIds.map((schoolId) => ({ schoolId }))),
     },
   } as unknown as Parameters<typeof resolvePlatformScope>[0];
 }
