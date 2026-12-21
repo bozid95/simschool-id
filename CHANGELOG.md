@@ -16,7 +16,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 ### Perbaikan & Penyempurnaan
 
-- **Tampilan Panel Pengelola lebih ringkas:** halaman Ringkasan kini fokus menampilkan total unit sekolah, siswa aktif, modul aktif, peta sebaran lokasi, dan tombol **Tambah Sekolah**.
+- **Ringkasan Panel Pengelola lebih informatif:** halaman Ringkasan kini menampilkan 4 kartu utama lintas unit (**Unit Sekolah** beserta sebaran jenjang, **Siswa Aktif** beserta jumlah rombel, **Guru & Tendik** beserta rasio siswa per guru, dan **Pemasukan Bulan Ini** beserta total tagihan belum lunas), tabel **Ringkasan per Unit Sekolah** dengan tombol cepat **Buka**, peta sebaran lokasi, serta tombol **Tambah Sekolah**.
 - **Istilah lebih konsisten:** seluruh sisa istilah berbayar/langganan pada Panel Pengelola sudah dibersihkan, dan label peran disesuaikan menjadi **Pengelola**.
 - **Zoom peta lebih nyaman:** peta OpenStreetMap kini langsung mendukung zoom menggunakan roda mouse, touchpad, dan cubit (pinch) di layar sentuh tanpa harus menahan tombol `Ctrl`.
 - **Identitas peta pengguna lebih stabil:** mencegah duplikasi data sekolah pada peta pengguna resmi ketika server diperbarui atau dimulai ulang.

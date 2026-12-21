@@ -1,6 +1,27 @@
+export interface PlatformOverviewSchoolSummary {
+  id: string;
+  name: string;
+  institutionType: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  activeStudents: number;
+  activeTeachers: number;
+  activeClassrooms: number;
+  monthIncome: number;
+  unpaidAmount: number;
+}
+
 export interface PlatformOverview {
   totalSchools: number;
   enabledModules: number;
+  activeSchools: number;
+  suspendedSchools: number;
+  activeStudents: number;
+  activeTeachers: number;
+  activeClassrooms: number;
+  monthIncome: number;
+  unpaidAmount: number;
+  schoolsByLevel: { institutionType: string; count: number }[];
+  schools: PlatformOverviewSchoolSummary[];
 }
 
 export interface PlatformSchoolModule {

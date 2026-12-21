@@ -1,6 +1,27 @@
+export type PlatformOverviewSchoolSummary = {
+  id: string;
+  name: string;
+  institutionType: string;
+  status: SchoolStatus;
+  activeStudents: number;
+  activeTeachers: number;
+  activeClassrooms: number;
+  monthIncome: number;
+  unpaidAmount: number;
+};
+
 export type PlatformOverview = {
   totalSchools: number;
   enabledModules: number;
+  activeSchools: number;
+  suspendedSchools: number;
+  activeStudents: number;
+  activeTeachers: number;
+  activeClassrooms: number;
+  monthIncome: number;
+  unpaidAmount: number;
+  schoolsByLevel: { institutionType: string; count: number }[];
+  schools: PlatformOverviewSchoolSummary[];
 };
 
 export type PlatformAnalytics = {

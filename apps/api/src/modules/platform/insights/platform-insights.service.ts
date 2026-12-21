@@ -5,22 +5,132 @@ import { PlatformOverview, PlatformAnalytics } from '../shared/platform.types.js
 import { schoolWhere, scopedSchoolIds, type PlatformScope } from '../shared/platform-scope.js';
 import { lastTwelveMonths, DAY_MS, monthKeyWib } from './analytics-months.js';
 
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function startOfMonthWib(now: Date): Date {
+  const wib = new Date(now.getTime() + WIB_OFFSET_MS);
+  return new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), 1) - WIB_OFFSET_MS);
+}
+
 @Injectable()
 export class PlatformInsightsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getOverview(scope: PlatformScope): Promise<PlatformOverview> {
     const ids = scopedSchoolIds(scope);
-    const moduleSchool: Prisma.SchoolModuleWhereInput = ids ? { schoolId: { in: ids } } : {};
+    const schoolFilter = ids ? { schoolId: { in: ids } } : {};
+    const monthStart = startOfMonthWib(new Date());
 
-    const [totalSchools, enabledModules] = await Promise.all([
-      this.prisma.school.count({ where: schoolWhere(scope) }),
-      this.prisma.schoolModule.count({ where: { ...moduleSchool, enabled: true } }),
+    const [
+      schools,
+      enabledModules,
+      studentsBySchool,
+      teachersBySchool,
+      classroomsBySchool,
+      paymentsBySchool,
+      unpaidBySchool,
+    ] = await Promise.all([
+      this.prisma.school.findMany({
+        where: schoolWhere(scope),
+        select: { id: true, name: true, institutionType: true, status: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.schoolModule.count({ where: { ...schoolFilter, enabled: true } }),
+      this.prisma.student.groupBy({
+        by: ['schoolId'],
+        where: { ...schoolFilter, status: 'ACTIVE' },
+        _count: { id: true },
+      }),
+      this.prisma.teacher.groupBy({
+        by: ['schoolId'],
+        where: { ...schoolFilter, status: 'ACTIVE' },
+        _count: { id: true },
+      }),
+      this.prisma.classroom.groupBy({
+        by: ['schoolId'],
+        where: { ...schoolFilter, academicYear: { isActive: true } },
+        _count: { id: true },
+      }),
+      this.prisma.payment.groupBy({
+        by: ['schoolId'],
+        where: { ...schoolFilter, status: 'VALID', paidAt: { gte: monthStart } },
+        _sum: { amount: true },
+      }),
+      this.prisma.invoice.groupBy({
+        by: ['schoolId'],
+        where: { ...schoolFilter, status: { in: ['UNPAID', 'PARTIAL'] } },
+        _sum: { total: true, paidAmount: true },
+      }),
     ]);
 
+    const studentMap = new Map(studentsBySchool.map((r) => [r.schoolId, r._count.id]));
+    const teacherMap = new Map(teachersBySchool.map((r) => [r.schoolId, r._count.id]));
+    const classroomMap = new Map(classroomsBySchool.map((r) => [r.schoolId, r._count.id]));
+    const incomeMap = new Map(
+      paymentsBySchool.map((r) => [r.schoolId, Number(r._sum.amount ?? 0)]),
+    );
+    const unpaidMap = new Map(
+      unpaidBySchool.map((r) => [
+        r.schoolId,
+        Math.max(0, Number(r._sum.total ?? 0) - Number(r._sum.paidAmount ?? 0)),
+      ]),
+    );
+
+    const levelCounts = new Map<string, number>();
+    let activeStudents = 0;
+    let activeTeachers = 0;
+    let activeClassrooms = 0;
+    let monthIncome = 0;
+    let unpaidAmount = 0;
+    let activeSchools = 0;
+    let suspendedSchools = 0;
+
+    const schoolSummaries = schools.map((s) => {
+      levelCounts.set(s.institutionType, (levelCounts.get(s.institutionType) ?? 0) + 1);
+      if (s.status === 'SUSPENDED') suspendedSchools++;
+      else activeSchools++;
+
+      const st = studentMap.get(s.id) ?? 0;
+      const tc = teacherMap.get(s.id) ?? 0;
+      const cl = classroomMap.get(s.id) ?? 0;
+      const inc = incomeMap.get(s.id) ?? 0;
+      const unp = unpaidMap.get(s.id) ?? 0;
+
+      activeStudents += st;
+      activeTeachers += tc;
+      activeClassrooms += cl;
+      monthIncome += inc;
+      unpaidAmount += unp;
+
+      return {
+        id: s.id,
+        name: s.name,
+        institutionType: s.institutionType,
+        status: s.status,
+        activeStudents: st,
+        activeTeachers: tc,
+        activeClassrooms: cl,
+        monthIncome: inc,
+        unpaidAmount: unp,
+      };
+    });
+
+    const schoolsByLevel = Array.from(levelCounts.entries())
+      .map(([institutionType, count]) => ({ institutionType, count }))
+      .sort((a, b) => b.count - a.count);
+
     return {
-      totalSchools,
+      totalSchools: schools.length,
       enabledModules,
+      activeSchools,
+      suspendedSchools,
+      activeStudents,
+      activeTeachers,
+      activeClassrooms,
+      monthIncome,
+      unpaidAmount,
+      schoolsByLevel,
+      schools: schoolSummaries,
     };
   }
 
