@@ -135,7 +135,6 @@ async function main(): Promise<void> {
       console.log(`  Sekolah 2   : ${SECOND_SCHOOL.name} (${second.schoolId}) dibuat`);
     }
 
-    // Pastikan akun admin demo utama juga menjadi admin di sekolah kedua agar bisa switch sekolah.
     // Sekolah demo ketiga (jenjang SD) agar demo multi-sekolah mencakup SD, SMP, dan SMK.
     let thirdSchoolId: string;
     const existingThird = await prisma.school.findFirst({
@@ -174,35 +173,11 @@ async function main(): Promise<void> {
       where: { email: seedEnv.SEED_ADMIN_EMAIL },
       select: { id: true },
     });
-    const secondAdminRole = await prisma.role.findFirst({
-      where: { schoolId: secondSchoolId, systemKey: 'admin' },
-      select: { id: true },
-    });
-    if (mainAdmin && secondAdminRole) {
-      const member =
-        (await prisma.schoolUser.findUnique({
-          where: { schoolId_userId: { schoolId: secondSchoolId, userId: mainAdmin.id } },
-          select: { id: true },
-        })) ??
-        (await prisma.schoolUser.create({
-          data: { schoolId: secondSchoolId, userId: mainAdmin.id, status: 'ACTIVE' },
-          select: { id: true },
-        }));
-      const hasRole = await prisma.schoolUserRole.findFirst({
-        where: { schoolUserId: member.id, roleId: secondAdminRole.id },
     for (const extraSchoolId of [secondSchoolId, thirdSchoolId]) {
       const adminRole = await prisma.role.findFirst({
         where: { schoolId: extraSchoolId, systemKey: 'admin' },
         select: { id: true },
       });
-      if (!hasRole) {
-        await prisma.schoolUserRole.create({
-          data: {
-            schoolId: secondSchoolId,
-            schoolUserId: member.id,
-            roleId: secondAdminRole.id,
-            scopeType: 'SCHOOL',
-          },
       if (mainAdmin && adminRole) {
         const member =
           (await prisma.schoolUser.findUnique({
