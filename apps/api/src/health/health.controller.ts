@@ -16,7 +16,10 @@ export class HealthController {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch {
-      throw new ServiceUnavailableException({ status: 'error', db: 'down' });
+      throw new ServiceUnavailableException({
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Database tidak dapat dihubungi. Coba lagi beberapa saat lagi.',
+      });
     }
     return { status: 'ok', db: 'ok' };
   }

@@ -33,6 +33,9 @@ describe('HealthController', () => {
     expect(error).toBeInstanceOf(ServiceUnavailableException);
     const exception = error as ServiceUnavailableException;
     expect(exception.getStatus()).toBe(503);
-    expect(exception.getResponse()).toEqual({ status: 'error', db: 'down' });
+    expect(exception.getResponse()).toEqual({
+      code: 'DATABASE_UNAVAILABLE',
+      message: 'Database tidak dapat dihubungi. Coba lagi beberapa saat lagi.',
+    });
   });
 });

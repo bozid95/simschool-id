@@ -7,6 +7,10 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
+import {
+  conciseErrorMessage,
+  isDatabaseUnavailableError,
+} from '../database/database-error.js';
 import { errorBody, type ErrorBody } from './error-body.js';
 
 const STATUS_CODES: Record<number, string> = {
@@ -108,6 +112,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   private map(exception: unknown): Mapped {
     if (exception instanceof HttpException) return fromHttpException(exception);
+    if (isDatabaseUnavailableError(exception)) {
+      this.logger.error(`Database tidak dapat dihubungi: ${conciseErrorMessage(exception)}`);
+      return {
+        status: 503,
+        body: errorBody(
+          'DATABASE_UNAVAILABLE',
+          'Database tidak dapat dihubungi. Coba lagi beberapa saat lagi.',
+        ),
+      };
+    }
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       const known = fromPrisma(exception);
       if (known) return known;
