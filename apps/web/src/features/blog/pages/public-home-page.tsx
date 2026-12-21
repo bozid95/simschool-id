@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ErrorView } from '@/components/error-view';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getPublicInstitutionPortal } from '@/features/platform/institution-api';
+import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
 
@@ -20,9 +22,24 @@ import { normalizeImageUrl } from '../types';
 
 export function Component() {
   const schoolSlug = useSiteSlug() || undefined;
+  const institutionQ = useQuery({
+    queryKey: ['public', 'institution'],
+    queryFn: getPublicInstitutionPortal,
+    enabled: !schoolSlug,
+    retry: false,
+  });
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname.toLowerCase().replace(/\.$/, '') : '';
+  const institutionCustomDomain = institutionQ.data?.settings.customDomain?.toLowerCase() ?? '';
+  const showInstitutionHome =
+    !schoolSlug &&
+    (institutionQ.data?.settings.useAsHomePage === true ||
+      (!!institutionCustomDomain && currentHost === institutionCustomDomain));
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-website-home', schoolSlug ?? '__default__'],
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
+    enabled: !!schoolSlug || (!institutionQ.isLoading && !showInstitutionHome),
   });
 
   usePageSeo({
@@ -71,7 +88,11 @@ export function Component() {
       : null,
   });
 
-  if (isLoading) {
+  if (showInstitutionHome && institutionQ.data) {
+    return <InstitutionLandingView data={institutionQ.data} />;
+  }
+
+  if ((!schoolSlug && institutionQ.isLoading) || isLoading) {
     return (
       <div className="min-h-svh bg-background">
         <div className="h-16 border-b bg-background" />

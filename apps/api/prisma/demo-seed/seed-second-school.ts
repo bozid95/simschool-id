@@ -181,6 +181,10 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
   if (!school) return;
 
   const schoolId = school.id;
+  await prisma.school.updateMany({
+    where: { id: schoolId, latitude: null },
+    data: { latitude: -7.7956, longitude: 110.3695, locationSource: 'MANUAL' },
+  });
   const adminMembership = await prisma.schoolUser.findFirst({
     where: { schoolId, status: 'ACTIVE' },
     select: { id: true, userId: true },

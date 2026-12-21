@@ -1,6 +1,7 @@
 import {
   Building2,
   ChevronsUpDown,
+  Globe,
   History,
   Info,
   KeyRound,
@@ -52,6 +53,7 @@ type PlatformNavItem = { label: string; path: string; icon: LucideIcon; end?: bo
 const PLATFORM_NAV: PlatformNavItem[] = [
   { label: 'Ringkasan & Analitik', path: '/platform', icon: LayoutDashboard, end: true },
   { label: 'Unit Sekolah', path: '/platform/schools', icon: Building2 },
+  { label: 'Halaman Lembaga', path: '/platform/institution', icon: Globe },
   { label: 'Log Aktivitas', path: '/platform/activity', icon: History },
   { label: 'Tentang aplikasi', path: '/platform/about', icon: Info },
 ];

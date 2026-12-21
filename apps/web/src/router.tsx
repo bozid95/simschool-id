@@ -122,6 +122,10 @@ const PLATFORM_ROUTES: RouteObject[] = [
     path: '/platform/schools/:id',
     lazy: () => import('@/features/platform/pages/school-detail-page'),
   },
+  {
+    path: '/platform/institution',
+    lazy: () => import('@/features/platform/pages/institution-settings-page'),
+  },
   { path: '/platform/activity', lazy: () => import('@/features/platform/pages/activity-page') },
   { path: '/platform/about', lazy: () => import('@/features/system/pages/about-page') },
 ];
@@ -151,6 +155,10 @@ const appRoutes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       { path: '/', lazy: () => import('@/features/blog/pages/public-home-page') },
+      {
+        path: '/lembaga',
+        lazy: () => import('@/features/platform/pages/institution-landing-page'),
+      },
       { path: '/panduan', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/panduan/:topic', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/tema', lazy: () => import('@/features/landing/pages/themes-gallery-page') },

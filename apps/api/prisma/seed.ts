@@ -33,6 +33,17 @@ const SECOND_SCHOOL = {
   longitude: 110.3695,
 };
 
+const THIRD_SCHOOL = {
+  name: 'SD Harapan Nusantara Contoh',
+  slug: 'sd-harapan',
+  timezone: 'Asia/Jakarta',
+  institutionType: 'sd',
+  primaryColor: '#7f1d1d',
+  accentColor: '#fbbf24',
+  latitude: -7.2575,
+  longitude: 112.7521,
+};
+
 function readSeedEnv(): z.infer<typeof seedEnvSchema> {
   const result = seedEnvSchema.safeParse(process.env);
   if (!result.success) {
@@ -125,6 +136,40 @@ async function main(): Promise<void> {
     }
 
     // Pastikan akun admin demo utama juga menjadi admin di sekolah kedua agar bisa switch sekolah.
+    // Sekolah demo ketiga (jenjang SD) agar demo multi-sekolah mencakup SD, SMP, dan SMK.
+    let thirdSchoolId: string;
+    const existingThird = await prisma.school.findFirst({
+      where: { OR: [{ slug: THIRD_SCHOOL.slug }, { name: THIRD_SCHOOL.name }] },
+    });
+    if (existingThird) {
+      thirdSchoolId = existingThird.id;
+      console.log(`  Sekolah 3   : ${THIRD_SCHOOL.name} (${existingThird.id}) sudah ada`);
+    } else {
+      const third = await bootstrapSchool(prisma, {
+        name: THIRD_SCHOOL.name,
+        slug: THIRD_SCHOOL.slug,
+        timezone: THIRD_SCHOOL.timezone,
+        institutionType: THIRD_SCHOOL.institutionType,
+        modules: MODULES.map((m) => m.key),
+        adminEmail: 'admin@sdharapan.sch.id',
+        adminName: 'Admin SD Harapan',
+        adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
+      });
+      thirdSchoolId = third.schoolId;
+      await prisma.school.update({
+        where: { id: third.schoolId },
+        data: {
+          primaryColor: THIRD_SCHOOL.primaryColor,
+          accentColor: THIRD_SCHOOL.accentColor,
+          latitude: THIRD_SCHOOL.latitude,
+          longitude: THIRD_SCHOOL.longitude,
+          locationSource: 'MANUAL',
+        },
+      });
+      console.log(`  Sekolah 3   : ${THIRD_SCHOOL.name} (${third.schoolId}) dibuat`);
+    }
+
+    // Pastikan akun admin demo utama juga menjadi admin di sekolah kedua & ketiga agar bisa switch sekolah.
     const mainAdmin = await prisma.user.findUnique({
       where: { email: seedEnv.SEED_ADMIN_EMAIL },
       select: { id: true },
@@ -145,6 +190,9 @@ async function main(): Promise<void> {
         }));
       const hasRole = await prisma.schoolUserRole.findFirst({
         where: { schoolUserId: member.id, roleId: secondAdminRole.id },
+    for (const extraSchoolId of [secondSchoolId, thirdSchoolId]) {
+      const adminRole = await prisma.role.findFirst({
+        where: { schoolId: extraSchoolId, systemKey: 'admin' },
         select: { id: true },
       });
       if (!hasRole) {
@@ -155,7 +203,30 @@ async function main(): Promise<void> {
             roleId: secondAdminRole.id,
             scopeType: 'SCHOOL',
           },
+      if (mainAdmin && adminRole) {
+        const member =
+          (await prisma.schoolUser.findUnique({
+            where: { schoolId_userId: { schoolId: extraSchoolId, userId: mainAdmin.id } },
+            select: { id: true },
+          })) ??
+          (await prisma.schoolUser.create({
+            data: { schoolId: extraSchoolId, userId: mainAdmin.id, status: 'ACTIVE' },
+            select: { id: true },
+          }));
+        const hasRole = await prisma.schoolUserRole.findFirst({
+          where: { schoolUserId: member.id, roleId: adminRole.id },
+          select: { id: true },
         });
+        if (!hasRole) {
+          await prisma.schoolUserRole.create({
+            data: {
+              schoolId: extraSchoolId,
+              schoolUserId: member.id,
+              roleId: adminRole.id,
+              scopeType: 'SCHOOL',
+            },
+          });
+        }
       }
     }
   } finally {

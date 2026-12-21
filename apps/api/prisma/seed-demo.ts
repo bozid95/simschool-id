@@ -6,6 +6,7 @@ import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
 import { seedAcademicExtra } from './demo-seed/seed-academic-extra.js';
 import { seedCommunityExtra } from './demo-seed/seed-community-extra.js';
 import { seedSecondDemoSchool } from './demo-seed/seed-second-school.js';
+import { seedThirdDemoSchool } from './demo-seed/seed-third-school.js';
 import { seedServicesExtra } from './demo-seed/seed-services-extra.js';
 
 async function bumpSequences(
@@ -1356,7 +1357,37 @@ async function main(): Promise<void> {
       `seed-demo selesai: tahun ajaran=${years}, semester=${terms}, tingkat=${gradesN}, jurusan=${majorsN}, kelas=${classrooms}, guru=${teachersCount}, siswa=${students}, wali=${guardians}, penempatan=${enrollments}, biaya=${feeTypes}, tagihan=${invoices}, bayar=${payments}, kategori blog=${blogCats}, artikel blog=${blogPosts}`,
     );
 
+    await prisma.school.updateMany({
+      where: { id: schoolId, latitude: null },
+      data: { latitude: -6.9175, longitude: 107.6191, locationSource: 'MANUAL' },
+    });
+
     await seedSecondDemoSchool(prisma);
+    await seedThirdDemoSchool(prisma);
+
+    await prisma.platformSetting.upsert({
+      where: { key: 'institution_portal' },
+      create: {
+        key: 'institution_portal',
+        value: {
+          name: 'Lembaga Pendidikan Nusantara Contoh',
+          tagline: 'Mencetak generasi unggul, berkarakter, dan siap menghadapi masa depan.',
+          description:
+            'Lembaga Pendidikan Nusantara Contoh menaungi jenjang SMP hingga SMK terpadu dengan fasilitas modern, pembelajaran berbasis proyek, dan layanan digital terintegrasi bagi siswa serta orang tua.',
+          primaryColor: '#1e3a8a',
+          logoUrl: '',
+          heroImageUrl:
+            'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&q=80&fm=webp&fit=crop',
+          heroVideoUrl: 'https://assets.mixkit.co/videos/35954/35954-720.mp4',
+          address: 'Jl. Pendidikan Nusantara No. 45, Kota Contoh 40123',
+          phone: '(022) 7201234',
+          email: 'sekretariat@nusantaracontoh.sch.id',
+          customDomain: '',
+          useAsHomePage: false,
+        },
+      },
+      update: {},
+    });
   } finally {
     await prisma.$disconnect();
   }

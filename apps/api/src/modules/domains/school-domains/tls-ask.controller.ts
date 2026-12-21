@@ -35,10 +35,23 @@ export class TlsAskController {
       where: { customDomain: domain, status: 'ACTIVE' },
       select: { id: true },
     });
-    if (!school) {
-      throw new ForbiddenException('Domain tidak terdaftar.');
+    if (school) {
+      return { allowed: true };
     }
 
-    return { allowed: true };
+    try {
+      const inst = await this.prisma.platformSetting.findUnique({
+        where: { key: 'institution_portal' },
+        select: { value: true },
+      });
+      const val = inst?.value as { customDomain?: unknown } | null | undefined;
+      if (typeof val?.customDomain === 'string' && val.customDomain.toLowerCase() === domain) {
+        return { allowed: true };
+      }
+    } catch {
+      // abaikan jika tabel belum dimigrasi
+    }
+
+    throw new ForbiddenException('Domain tidak terdaftar.');
   }
 }
