@@ -44,7 +44,9 @@ export function SchoolsMap({ points }: { points: PlatformMapPoint[] }) {
       <MapContainer
         center={INDONESIA_CENTER}
         zoom={INDONESIA_ZOOM}
-        scrollWheelZoom={false}
+        scrollWheelZoom
+        touchZoom
+        doubleClickZoom
         className="size-full"
       >
         <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
