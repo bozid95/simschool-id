@@ -1,8 +1,8 @@
 import {
   AlertCircle,
   ArrowLeft,
-  CalendarClock,
   GraduationCap,
+  Layers,
   Pencil,
   PlayCircle,
   PauseCircle,
@@ -57,7 +57,7 @@ export function Component() {
     );
   }
 
-  const activeSubsCount = data.subscriptions.filter((s) => s.status === 'ACTIVE').length;
+  const enabledModulesCount = data.modules.filter((m) => m.enabled).length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -114,8 +114,8 @@ export function Component() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <StatCard
           title="Modul Aktif"
-          value={activeSubsCount.toLocaleString('id-ID')}
-          icon={CalendarClock}
+          value={enabledModulesCount.toLocaleString('id-ID')}
+          icon={Layers}
           color="blue"
         />
         <StatCard

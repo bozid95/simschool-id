@@ -1,15 +1,11 @@
 export interface PlatformOverview {
   totalSchools: number;
-  activeSubscriptions: number;
-  expiringSoonSubscriptions: number;
+  enabledModules: number;
 }
 
-export interface PlatformSubscriptionItem {
+export interface PlatformSchoolModule {
   moduleKey: string;
-  status: string;
-  startsAt: string;
-  endsAt: string | null;
-  moduleEnabled: boolean;
+  enabled: boolean;
 }
 
 export interface PlatformSchoolListItem {
@@ -25,7 +21,7 @@ export interface PlatformSchoolListItem {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  subscriptions: PlatformSubscriptionItem[];
+  modules: PlatformSchoolModule[];
 }
 
 export interface PlatformAnalytics {
@@ -39,12 +35,6 @@ export interface PlatformAnalytics {
     activeSchools30d: number;
     suspendedSchools: number;
   };
-  expiringSubscriptions: {
-    schoolId: string;
-    schoolName: string;
-    moduleKey: string;
-    endsAt: string;
-  }[];
   inactiveSchools: { schoolId: string; schoolName: string; lastActiveAt: string | null }[];
 }
 
@@ -60,12 +50,6 @@ export interface PlatformSchoolUser {
   isPlatformAdmin: boolean;
   otherSchools: number;
   lastSeenAt: string | null;
-}
-
-export interface PlatformModulePrice {
-  moduleKey: string;
-  name: string;
-  monthlyPrice: string;
 }
 
 export interface PlatformActivityItem {

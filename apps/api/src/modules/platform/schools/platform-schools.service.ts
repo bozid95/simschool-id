@@ -5,12 +5,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { BootstrapError } from '../../../bootstrap/errors.js';
-import { bootstrapSchool, type BootstrapSchoolResult } from '../../../bootstrap/school.js';
+import {
+  bootstrapSchool,
+  defaultModuleConfig,
+  type BootstrapSchoolResult,
+} from '../../../bootstrap/school.js';
 import { paginated, toPrismaPage, type Paginated } from '../../../common/pagination/index.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { env } from '../../../config/env.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
+import { MODULE_KEYS, type ModuleKey } from '../../access/permissions/permissions.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import { parseWebsiteConfig } from '../../blog/website/website-config.js';
 import { resolveAppDomainIps } from '../../domains/shared/domain-dns.js';
@@ -24,6 +29,7 @@ import {
   CreatePlatformSchoolDto,
   UpdatePlatformSchoolDto,
   SuspendPlatformSchoolDto,
+  TogglePlatformModuleDto,
 } from './dto/platform-school.dto.js';
 
 @Injectable()
@@ -67,12 +73,9 @@ export class PlatformSchoolsService {
           suspendedReason: true,
           suspendedAt: true,
           createdAt: true,
-          subscriptions: {
-            select: { moduleKey: true, status: true, startsAt: true, endsAt: true },
-            orderBy: { moduleKey: 'asc' },
-          },
           modules: {
             select: { moduleKey: true, enabled: true },
+            orderBy: { moduleKey: 'asc' },
           },
         },
       }),
@@ -84,7 +87,6 @@ export class PlatformSchoolsService {
 
     return paginated(
       schools.map((s) => {
-        const enabledMap = new Map(s.modules.map((m) => [m.moduleKey, m.enabled]));
         return {
           id: s.id,
           name: s.name,
@@ -98,12 +100,9 @@ export class PlatformSchoolsService {
           createdAt: s.createdAt.toISOString(),
           activeStudents: usage.students.get(s.id) ?? 0,
           lastActiveAt: usage.lastActive.get(s.id)?.toISOString() ?? null,
-          subscriptions: s.subscriptions.map((sub) => ({
-            moduleKey: sub.moduleKey,
-            status: sub.status,
-            startsAt: sub.startsAt.toISOString(),
-            endsAt: sub.endsAt ? sub.endsAt.toISOString() : null,
-            moduleEnabled: enabledMap.get(sub.moduleKey) ?? false,
+          modules: s.modules.map((mod) => ({
+            moduleKey: mod.moduleKey,
+            enabled: mod.enabled,
           })),
         };
       }),
@@ -133,12 +132,9 @@ export class PlatformSchoolsService {
         customDomainVerifiedAt: true,
         customDomainRequestedAt: true,
         createdAt: true,
-        subscriptions: {
-          select: { moduleKey: true, status: true, startsAt: true, endsAt: true },
-          orderBy: { moduleKey: 'asc' },
-        },
         modules: {
           select: { moduleKey: true, enabled: true, config: true },
+          orderBy: { moduleKey: 'asc' },
         },
       },
     });
@@ -159,8 +155,6 @@ export class PlatformSchoolsService {
       resolveAppDomainIps(env.PUBLIC_APP_DOMAIN),
     ]);
 
-    const enabledMap = new Map(s.modules.map((m) => [m.moduleKey, m.enabled]));
-
     return {
       id: s.id,
       name: s.name,
@@ -180,12 +174,9 @@ export class PlatformSchoolsService {
       createdAt: s.createdAt.toISOString(),
       activeStudents: usage.students.get(s.id) ?? 0,
       lastActiveAt: usage.lastActive.get(s.id)?.toISOString() ?? null,
-      subscriptions: s.subscriptions.map((sub) => ({
-        moduleKey: sub.moduleKey,
-        status: sub.status,
-        startsAt: sub.startsAt.toISOString(),
-        endsAt: sub.endsAt ? sub.endsAt.toISOString() : null,
-        moduleEnabled: enabledMap.get(sub.moduleKey) ?? false,
+      modules: s.modules.map((mod) => ({
+        moduleKey: mod.moduleKey,
+        enabled: mod.enabled,
       })),
     };
   }
@@ -332,6 +323,58 @@ export class PlatformSchoolsService {
       throw err;
     }
     return { id: schoolId };
+  }
+
+  async toggleModule(
+    schoolId: string,
+    moduleKey: string,
+    dto: TogglePlatformModuleDto,
+    actor: Access,
+    scope: PlatformScope,
+  ): Promise<{ moduleKey: ModuleKey; enabled: boolean }> {
+    assertInScope(scope, schoolId);
+    if (!MODULE_KEYS.includes(moduleKey as ModuleKey)) {
+      throw new NotFoundException('Modul tidak ditemukan');
+    }
+    const key = moduleKey as ModuleKey;
+    if (key === 'core' && !dto.enabled) {
+      throw new BadRequestException({
+        code: 'CORE_MODULE_REQUIRED',
+        message: 'Modul Data Sekolah (core) tidak dapat dinonaktifkan',
+      });
+    }
+    const school = await this.prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { id: true },
+    });
+    if (!school) throw new NotFoundException('Sekolah tidak ditemukan');
+
+    await this.prisma.$transaction(async (tx) => {
+      const before = await tx.schoolModule.findUnique({
+        where: { schoolId_moduleKey: { schoolId, moduleKey: key } },
+        select: { enabled: true },
+      });
+      await tx.schoolModule.upsert({
+        where: { schoolId_moduleKey: { schoolId, moduleKey: key } },
+        update: { enabled: dto.enabled },
+        create: {
+          schoolId,
+          moduleKey: key,
+          enabled: dto.enabled,
+          config: defaultModuleConfig(key),
+        },
+      });
+      await logPlatform(this.audit, tx, actor, {
+        schoolId,
+        action: 'platform.module.toggle',
+        entity: 'school_module',
+        entityId: key,
+        before: { enabled: before?.enabled ?? false },
+        after: { enabled: dto.enabled },
+      });
+    });
+
+    return { moduleKey: key, enabled: dto.enabled };
   }
 
   async suspendSchool(

@@ -53,7 +53,7 @@ export function SchoolUsersTable({ schoolId }: { schoolId: string }) {
           <div>
             <div className="flex items-center gap-1.5 font-medium">
               {u.name}
-              {u.isPlatformAdmin && <Badge variant="secondary">Pemilik Platform</Badge>}
+              {u.isPlatformAdmin && <Badge variant="secondary">Pengelola</Badge>}
             </div>
             <div className="text-xs text-muted-foreground">{u.email}</div>
           </div>

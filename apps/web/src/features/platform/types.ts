@@ -1,17 +1,6 @@
-import type { InvoiceStatus, PaymentStatus } from '@/features/finance/types';
-
-export const PLATFORM_MODULE_LABELS: Record<string, string> = {
-  core: 'Data Sekolah',
-  finance: 'Keuangan',
-  attendance: 'Absensi',
-  blog: 'Website',
-  ppdb: 'SPMB',
-};
-
 export type PlatformOverview = {
   totalSchools: number;
-  activeSubscriptions: number;
-  expiringSoonSubscriptions: number;
+  enabledModules: number;
 };
 
 export type PlatformAnalytics = {
@@ -25,33 +14,15 @@ export type PlatformAnalytics = {
     activeSchools30d: number;
     suspendedSchools: number;
   };
-  expiringSubscriptions: {
-    schoolId: string;
-    schoolName: string;
-    moduleKey: string;
-    endsAt: string;
-  }[];
   inactiveSchools: { schoolId: string; schoolName: string; lastActiveAt: string | null }[];
 };
 
-export type PlatformInvoiceListItem = {
-  id: string;
-  schoolId: string;
-  schoolName: string;
-  schoolSlug: string | null;
-  number: string;
-  periodStart: string;
-  periodEnd: string;
-  dueDate: string;
-  amount: string;
-  paidAmount: string;
-  status: InvoiceStatus;
-  notes: string | null;
-  createdAt: string;
-  items: { id: string; moduleKey: string; description: string; amount: string }[];
-};
-
 export type SchoolStatus = 'ACTIVE' | 'SUSPENDED';
+
+export type PlatformSchoolModule = {
+  moduleKey: string;
+  enabled: boolean;
+};
 
 export type PlatformSchoolUser = {
   schoolUserId: string;
@@ -91,8 +62,6 @@ export type GeocodeResult = {
   remaining: number;
 };
 
-export type PlatformModulePrice = { moduleKey: string; name: string; monthlyPrice: string };
-
 export type PlatformActivityItem = {
   id: string;
   createdAt: string;
@@ -124,12 +93,9 @@ export const PLATFORM_ACTION_LABELS: Record<string, string> = {
   'platform.school.geocode': 'Cari lokasi dari alamat',
   'platform.school.domain': 'Ubah domain kustom website',
   'platform.school.domain_verify': 'Aktifkan domain kustom',
+  'platform.module.toggle': 'Ubah modul aktif sekolah',
   'platform.subscription.update': 'Ubah akses modul',
   'platform.user.reset_password': 'Reset kata sandi akun',
-  'platform.price.update': 'Ubah harga modul',
-  'platform.invoice.create': 'Buat invoice langganan',
-  'platform.invoice.void': 'Batalkan invoice langganan',
-  'platform.payment.create': 'Catat pembayaran langganan',
 };
 
 export const TIMEZONE_OPTIONS = [
@@ -176,52 +142,6 @@ export type BootstrapResult = {
   temporaryPassword: string | null;
 };
 
-export type SubscriptionRow = {
-  moduleKey: string;
-  status: string;
-  startsAt: string;
-  endsAt: string | null;
-  moduleEnabled: boolean;
-};
-
-export type PlatformInvoice = {
-  id: string;
-  schoolId: string;
-  schoolName: string;
-  schoolSlug: string | null;
-  number: string;
-  periodStart: string;
-  periodEnd: string;
-  dueDate: string;
-  amount: string;
-  paidAmount: string;
-  status: InvoiceStatus;
-  notes: string | null;
-  createdAt: string;
-  items: {
-    id: string;
-    moduleKey: string;
-    description: string;
-    amount: string;
-  }[];
-};
-
-export type PlatformPaymentMethod = 'TRANSFER' | 'VA' | 'QRIS' | 'CASH' | 'OTHER';
-
-export type PlatformPayment = {
-  id: string;
-  invoiceId: string;
-  invoiceNumber: string;
-  schoolId: string;
-  amount: string;
-  method: PlatformPaymentMethod;
-  referenceNo: string | null;
-  paidAt: string;
-  notes: string | null;
-  status: PaymentStatus;
-  recordedByName: string;
-};
-
 export type PlatformSchoolDetail = {
   id: string;
   name: string;
@@ -244,52 +164,8 @@ export type PlatformSchoolDetail = {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  subscriptions: SubscriptionRow[];
+  modules: PlatformSchoolModule[];
 };
-
-export const SUB_STATUS_LABELS: Record<string, string> = {
-  ACTIVE: 'Aktif',
-  SUSPENDED: 'Ditangguhkan',
-  CANCELLED: 'Dibatalkan',
-  EXPIRED: 'Berakhir',
-};
-
-export const PLATFORM_PAYMENT_METHOD_LABELS: Record<PlatformPaymentMethod, string> = {
-  TRANSFER: 'Transfer Bank',
-  VA: 'Virtual Account',
-  QRIS: 'QRIS',
-  CASH: 'Tunai',
-  OTHER: 'Lainnya',
-};
-
-export type InvoiceDraftItem = {
-  moduleKey: string;
-  description: string;
-  amount: string;
-};
-
-export function draftItem(
-  moduleKey: InvoiceDraftItem['moduleKey'],
-  prices?: PlatformModulePrice[],
-): InvoiceDraftItem {
-  const price = prices?.find((p) => p.moduleKey === moduleKey);
-  const amount = price ? Number(price.monthlyPrice) : 0;
-  return {
-    moduleKey,
-    description: `Langganan Modul ${price?.name ?? SCHOOL_MODULE_LABELS[moduleKey] ?? moduleKey} (1 Bulan)`,
-    amount: amount > 0 ? String(amount) : '',
-  };
-}
-
-export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-export function addDaysIso(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 export const SCHOOL_MODULE_LABELS: Record<string, string> = {
   core: 'Data Sekolah',

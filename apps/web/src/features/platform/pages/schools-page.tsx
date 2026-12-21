@@ -19,27 +19,22 @@ import { Button } from '@/components/ui/button';
 
 import { Card, CardContent } from '@/components/ui/card';
 
-import { formatDateId } from '@/features/core/types';
-
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import { api } from '@/lib/api';
 
 import { getInstitutionOption, INSTITUTION_TYPE_OPTIONS } from '@/lib/institution';
 
-import { formatLastActive, type SchoolStatus } from '../types';
+import {
+  formatLastActive,
+  SCHOOL_MODULE_LABELS,
+  type PlatformSchoolModule,
+  type SchoolStatus,
+} from '../types';
 
 import { SchoolStatusBadge } from '../components/school-status';
 
 import { CreateSchoolDialog } from '../components/create-school-dialog';
-
-type PlatformSubscriptionItem = {
-  moduleKey: string;
-  status: string;
-  startsAt: string;
-  endsAt: string | null;
-  moduleEnabled: boolean;
-};
 
 type PlatformSchoolListItem = {
   id: string;
@@ -52,20 +47,12 @@ type PlatformSchoolListItem = {
   createdAt: string;
   activeStudents: number;
   lastActiveAt: string | null;
-  subscriptions: PlatformSubscriptionItem[];
+  modules: PlatformSchoolModule[];
 };
 
 type PaginatedPlatformSchools = {
   data: PlatformSchoolListItem[];
   meta: { page: number; pageSize: number; total: number };
-};
-
-const MODULE_LABELS: Record<string, string> = {
-  core: 'Data Sekolah',
-  finance: 'Keuangan',
-  attendance: 'Absensi',
-  blog: 'Website',
-  ppdb: 'SPMB',
 };
 
 const ALL_LEVELS = 'all';
@@ -166,23 +153,24 @@ export function Component() {
         },
       },
       {
-        id: 'subscriptions',
+        id: 'modules',
         mobile: 'full',
         header: 'Modul Aktif',
-        cell: (s) => (
-          <div className="flex flex-wrap gap-1">
-            {s.subscriptions.map((sub) => (
-              <Badge
-                key={sub.moduleKey}
-                variant={sub.status === 'ACTIVE' ? 'default' : 'secondary'}
-                className="text-2xs"
-              >
-                {MODULE_LABELS[sub.moduleKey] ?? sub.moduleKey}
-                {sub.endsAt ? ` · s/d ${formatDateId(sub.endsAt.slice(0, 10))}` : ''}
-              </Badge>
-            ))}
-          </div>
-        ),
+        cell: (s) => {
+          const enabled = s.modules.filter((mod) => mod.enabled);
+          if (enabled.length === 0) {
+            return <span className="text-xs text-muted-foreground">Belum ada modul aktif</span>;
+          }
+          return (
+            <div className="flex flex-wrap gap-1">
+              {enabled.map((mod) => (
+                <Badge key={mod.moduleKey} variant="secondary" className="text-2xs">
+                  {SCHOOL_MODULE_LABELS[mod.moduleKey] ?? mod.moduleKey}
+                </Badge>
+              ))}
+            </div>
+          );
+        },
       },
       {
         id: 'actions',

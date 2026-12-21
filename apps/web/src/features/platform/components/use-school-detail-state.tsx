@@ -2,15 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+
 import { api } from '@/lib/api';
-import { SCHOOL_MODULE_LABELS, type PlatformSchoolDetail, type SubscriptionRow } from '../types';
-import { useSubscriptionColumns } from './use-subscription-columns';
+
+import {
+  SCHOOL_MODULE_LABELS,
+  type PlatformSchoolDetail,
+  type PlatformSchoolModule,
+} from '../types';
+import { useModuleColumns } from './use-module-columns';
 
 export function useSchoolDetailState() {
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
-  const [extendTarget, setExtendTarget] = useState<string | null>(null);
-  const [extendDate, setExtendDate] = useState('');
   const [identityOpen, setIdentityOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
@@ -20,47 +24,39 @@ export function useSchoolDetailState() {
     enabled: !!id,
   });
 
-  const subMutation = useMutation({
-    mutationFn: (payload: {
-      moduleKey: string;
-      action: 'activate' | 'suspend' | 'cancel' | 'extend';
-      to?: string;
-    }) => api.patch(`/platform/schools/${id}/subscriptions`, payload),
+  const moduleMutation = useMutation({
+    mutationFn: (payload: { moduleKey: string; enabled: boolean }) =>
+      api.patch(`/platform/schools/${id}/modules/${payload.moduleKey}`, {
+        enabled: payload.enabled,
+      }),
     onSuccess: () => {
-      toast.success('Akses modul berhasil diperbarui');
-      setExtendTarget(null);
-      setExtendDate('');
+      toast.success('Modul sekolah berhasil diperbarui');
       void qc.invalidateQueries({ queryKey: ['platform', 'school', id] });
       void qc.invalidateQueries({ queryKey: ['platform', 'schools'] });
       void qc.invalidateQueries({ queryKey: ['platform', 'overview'] });
       void qc.invalidateQueries({ queryKey: ['platform', 'analytics'] });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui akses modul');
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui modul sekolah');
     },
   });
 
-  const subRows = useMemo<SubscriptionRow[]>(() => {
-    const subs = data?.subscriptions ?? [];
-    const byKey = new Map(subs.map((s) => [s.moduleKey, s]));
+  const moduleRows = useMemo<PlatformSchoolModule[]>(() => {
+    const existing = data?.modules ?? [];
+    const byKey = new Map(existing.map((m) => [m.moduleKey, m]));
     const keys = Array.from(new Set([...Object.keys(SCHOOL_MODULE_LABELS), ...byKey.keys()]));
     return keys.map((moduleKey) => {
-      const existing = byKey.get(moduleKey);
+      const mod = byKey.get(moduleKey);
       return {
         moduleKey,
-        status: existing?.status ?? 'NONE',
-        startsAt: existing?.startsAt ?? '',
-        endsAt: existing?.endsAt ?? null,
-        moduleEnabled: existing?.moduleEnabled ?? false,
+        enabled: mod?.enabled ?? moduleKey === 'core',
       };
     });
-  }, [data?.subscriptions]);
+  }, [data?.modules]);
 
-  const subColumns = useSubscriptionColumns({
-    mutateSub: subMutation.mutate,
-    isMutatingSub: subMutation.isPending,
-    setExtendDate,
-    setExtendTarget,
+  const moduleColumns = useModuleColumns({
+    mutateModule: moduleMutation.mutate,
+    isMutating: moduleMutation.isPending,
   });
 
   return {
@@ -69,18 +65,12 @@ export function useSchoolDetailState() {
     isFetching,
     error,
     refetch,
-    subRows,
-    subColumns,
-    extendTarget,
-    setExtendTarget,
-    extendDate,
-    setExtendDate,
+    moduleRows,
+    moduleColumns,
     identityOpen,
     setIdentityOpen,
     statusOpen,
     setStatusOpen,
-    mutateSub: subMutation.mutate,
-    isMutatingSub: subMutation.isPending,
   };
 }
 

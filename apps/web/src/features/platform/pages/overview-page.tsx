@@ -1,101 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
-import { Activity, AlertCircle, Building2, GraduationCap, Layers } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AlertCircle, Building2, GraduationCap, Layers, Plus } from 'lucide-react';
+import { useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/stat-card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
-import { getInstitutionOption } from '@/lib/institution';
 
+import { CreateSchoolDialog } from '../components/create-school-dialog';
 import { SchoolMapCard } from '../components/school-map-card';
-import {
-  formatLastActive,
-  formatMonthShort,
-  PLATFORM_MODULE_LABELS,
-  type PlatformAnalytics,
-  type PlatformOverview,
-} from '../types';
-
-function ChartCard({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-function BarList({ items }: { items: { label: string; value: number }[] }) {
-  const max = Math.max(1, ...items.map((i) => i.value));
-  if (items.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">Belum ada data.</p>;
-  }
-  return (
-    <ul className="flex flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.label} className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span className="truncate">{item.label}</span>
-            <span className="font-semibold tabular-nums">{item.value.toLocaleString('id-ID')}</span>
-          </div>
-          <div className="h-2 rounded-full bg-muted">
-            <div
-              className="h-2 rounded-full bg-primary"
-              style={{ width: `${(item.value / max) * 100}%` }}
-            />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ListCard({
-  title,
-  description,
-  empty,
-  children,
-}: {
-  title: string;
-  description: string;
-  empty: string;
-  children: ReactNode[];
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {children.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>
-        ) : (
-          <ul className="flex flex-col divide-y">{children}</ul>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
+import { type PlatformAnalytics, type PlatformOverview } from '../types';
 
 export function Component() {
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createKey, setCreateKey] = useState(0);
+
   const overviewQuery = useQuery({
     queryKey: ['platform', 'overview'],
     queryFn: () => api.get<PlatformOverview>('/platform/overview'),
@@ -131,16 +51,24 @@ export function Component() {
   }
 
   const loading = !overview || !data;
-  const schoolsData = (data?.newSchoolsByMonth ?? []).map((r) => ({
-    month: formatMonthShort(r.month),
-    count: r.count,
-  }));
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Ringkasan & Analitik"
-        description="Pantau seluruh unit sekolah, siswa aktif, dan akses modul dalam satu server."
+        title="Ringkasan"
+        description="Pantau seluruh unit sekolah, siswa aktif, dan sebaran lokasi dalam satu server."
+        actions={
+          <Button
+            type="button"
+            onClick={() => {
+              setCreateKey((k) => k + 1);
+              setCreateOpen(true);
+            }}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Tambah Sekolah
+          </Button>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -164,9 +92,9 @@ export function Component() {
           color="violet"
         />
         <StatCard
-          title="Akses Modul Aktif"
-          value={loading ? '...' : overview.activeSubscriptions.toLocaleString('id-ID')}
-          subtitle="Total izin modul aktif lintas unit"
+          title="Modul Aktif di Sekolah"
+          value={loading ? '...' : overview.enabledModules.toLocaleString('id-ID')}
+          subtitle="Total modul yang diaktifkan lintas unit"
           icon={Layers}
           color="emerald"
           to="/platform/schools"
@@ -175,78 +103,7 @@ export function Component() {
 
       <SchoolMapCard />
 
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Skeleton className="h-80 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
-        </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ChartCard
-              title="Unit Sekolah Baru"
-              description="Jumlah sekolah yang ditambahkan per bulan"
-            >
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={schoolsData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
-                    <Tooltip formatter={(value) => [`${String(value)} sekolah`, 'Baru']} />
-                    <Bar dataKey="count" fill="var(--color-chart-2)" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </ChartCard>
-            <ChartCard
-              title="Modul Paling Banyak Dipakai"
-              description="Jumlah sekolah dengan akses aktif per modul"
-            >
-              <BarList
-                items={data.moduleAdoption.map((m) => ({
-                  label: PLATFORM_MODULE_LABELS[m.moduleKey] ?? m.moduleKey,
-                  value: m.activeSchools,
-                }))}
-              />
-            </ChartCard>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ChartCard
-              title="Sebaran Jenjang"
-              description="Jumlah sekolah per jenis satuan pendidikan"
-            >
-              <BarList
-                items={data.schoolsByLevel.map((l) => ({
-                  label: `${getInstitutionOption(l.institutionType).label} — ${getInstitutionOption(l.institutionType).description}`,
-                  value: l.count,
-                }))}
-              />
-            </ChartCard>
-            <ListCard
-              title="Sekolah Kurang Aktif"
-              description="Tidak ada aktivitas ≥ 14 hari — perlu pendampingan?"
-              empty="Semua sekolah aktif dalam 14 hari terakhir."
-            >
-              {data.inactiveSchools.map((s) => (
-                <li key={s.schoolId} className="flex items-center gap-3 py-2.5">
-                  <Activity className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <Link
-                    to={`/platform/schools/${s.schoolId}`}
-                    className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
-                  >
-                    {s.schoolName}
-                  </Link>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {formatLastActive(s.lastActiveAt)}
-                  </span>
-                </li>
-              ))}
-            </ListCard>
-          </div>
-        </>
-      )}
+      <CreateSchoolDialog key={createKey} createOpen={createOpen} setCreateOpen={setCreateOpen} />
     </div>
   );
 }

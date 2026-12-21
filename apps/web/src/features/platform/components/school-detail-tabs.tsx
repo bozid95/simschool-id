@@ -8,24 +8,24 @@ import { SchoolUsersTable } from './school-users-table';
 import type { SchoolDetailState } from './use-school-detail-state';
 
 export function SchoolDetailTabs({ school }: { school: SchoolDetailState }) {
-  const { data, isFetching, refetch, subColumns, subRows } = school;
+  const { data, isFetching, refetch, moduleColumns, moduleRows } = school;
   if (!data) return null;
 
   return (
-    <Tabs defaultValue="subscriptions">
+    <Tabs defaultValue="modules">
       <TabsList className="max-w-full justify-start overflow-x-auto">
-        <TabsTrigger value="subscriptions">Modul Aktif</TabsTrigger>
+        <TabsTrigger value="modules">Modul</TabsTrigger>
         <TabsTrigger value="users">Akun Pengguna</TabsTrigger>
         <TabsTrigger value="domain">Domain Website</TabsTrigger>
         <TabsTrigger value="activity">Riwayat</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="subscriptions" className="mt-4">
+      <TabsContent value="modules" className="mt-4">
         <Card>
           <CardContent className="pt-6 max-md:pt-0">
             <DataTable
-              data={subRows}
-              columns={subColumns}
+              data={moduleRows}
+              columns={moduleColumns}
               getRowId={(r) => r.moduleKey}
               onRefresh={() => void refetch()}
               isRefreshing={isFetching}

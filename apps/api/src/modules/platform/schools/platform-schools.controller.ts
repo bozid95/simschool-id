@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { SessionOnly } from '../../../common/decorators/session-only.decorator.js';
 import type { Paginated } from '../../../common/pagination/index.js';
@@ -20,6 +20,7 @@ import {
   CreatePlatformSchoolDto,
   UpdatePlatformSchoolDto,
   SuspendPlatformSchoolDto,
+  TogglePlatformModuleDto,
 } from './dto/platform-school.dto.js';
 import { PlatformSchoolUsersService } from './platform-school-users.service.js';
 import { PlatformSchoolsService } from './platform-schools.service.js';
@@ -67,6 +68,17 @@ export class PlatformSchoolsController {
     @CurrentPlatformScope() scope: PlatformScope,
   ): Promise<{ id: string }> {
     return this.schools.updateSchool(id, dto, access, scope);
+  }
+
+  @Patch('schools/:id/modules/:moduleKey')
+  toggleModule(
+    @UuidParam() id: string,
+    @Param('moduleKey') moduleKey: string,
+    @Body() dto: TogglePlatformModuleDto,
+    @CurrentAccess() access: Access,
+    @CurrentPlatformScope() scope: PlatformScope,
+  ): Promise<{ moduleKey: string; enabled: boolean }> {
+    return this.schools.toggleModule(id, moduleKey, dto, access, scope);
   }
 
   @Put('schools/:id/domain')

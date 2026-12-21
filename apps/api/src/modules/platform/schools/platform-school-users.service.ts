@@ -82,7 +82,7 @@ export class PlatformSchoolUsersService {
       if (member.userId === actor.userId || admins.has(member.user.email.toLowerCase())) {
         throw new BadRequestException({
           code: 'CANNOT_RESET_PLATFORM_ADMIN',
-          message: 'Akun pemilik platform tidak bisa direset dari sini',
+          message: 'Akun pengelola tidak bisa direset dari sini',
         });
       }
 

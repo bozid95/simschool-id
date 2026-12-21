@@ -26,6 +26,9 @@ apps/api/src/
 │   ├── subscription.ts
 │   └── sync-catalog.ts
 ├── common/                                         # Decorator, pipe, pagination, rate-limit, & util bersama
+│   ├── database/
+│   │   ├── database-error.spec.ts                  # Unit test
+│   │   └── database-error.ts
 │   ├── decorators/
 │   │   ├── allow-password-change-pending.decorator.ts  # Custom decorator NestJS
 │   │   ├── append-metadata.ts
@@ -47,6 +50,7 @@ apps/api/src/
 │   │   └── excel.util.ts
 │   ├── filters/
 │   │   ├── error-body.ts
+│   │   ├── http-exception.filter.spec.ts           # Unit test
 │   │   └── http-exception.filter.ts
 │   ├── geoip/
 │   │   ├── geoip-download.ts
@@ -538,6 +542,9 @@ apps/api/src/
 │   │   ├── shared/                                 # Helper, tipe, atau util bersama modul
 │   │   │   ├── platform-admin.guard.ts             # Guard autentikasi / otorisasi
 │   │   │   ├── platform-audit.ts
+│   │   │   ├── platform-scope.decorator.ts         # Custom decorator NestJS
+│   │   │   ├── platform-scope.spec.ts              # Unit test
+│   │   │   ├── platform-scope.ts
 │   │   │   ├── platform-shared.module.ts           # Sub-modul NestJS
 │   │   │   ├── platform-usage.service.ts           # Logika bisnis & query Prisma
 │   │   │   ├── platform.types.ts                   # Tipe TypeScript & konstanta
@@ -703,6 +710,7 @@ apps/web/src/
 │   │   ├── chart.tsx                               # Komponen dasar UI
 │   │   ├── checkbox.tsx                            # Komponen dasar UI
 │   │   ├── command.tsx                             # Komponen dasar UI
+│   │   ├── date-input.tsx                          # Komponen dasar UI
 │   │   ├── dialog.tsx                              # Komponen dasar UI
 │   │   ├── drawer.tsx                              # Komponen dasar UI
 │   │   ├── dropdown-menu.tsx                       # Komponen dasar UI
@@ -1118,6 +1126,7 @@ apps/web/src/
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── pkl/                                        # Fitur frontend pkl
 │   │   ├── components/                             # Komponen UI internal modul
+│   │   │   ├── dialog-mobile.ts
 │   │   │   ├── placement-create-dialog.tsx         # Komponen UI internal
 │   │   │   └── placement-dialogs.tsx               # Komponen UI internal
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
@@ -1143,16 +1152,15 @@ apps/web/src/
 │   │   │   ├── school-users-table.tsx              # Komponen UI internal
 │   │   │   ├── suspend-dialog.tsx                  # Komponen UI internal
 │   │   │   ├── trace-button.tsx                    # Komponen UI internal
+│   │   │   ├── use-module-columns.tsx              # React / TanStack Query hooks
 │   │   │   ├── use-platform-activity-columns.tsx   # React / TanStack Query hooks
-│   │   │   ├── use-school-detail-state.tsx         # React / TanStack Query hooks
-│   │   │   └── use-subscription-columns.tsx        # React / TanStack Query hooks
+│   │   │   └── use-school-detail-state.tsx         # React / TanStack Query hooks
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
 │   │   │   ├── activity-page.tsx                   # Halaman rute UI
 │   │   │   ├── overview-page.tsx                   # Halaman rute UI
 │   │   │   ├── school-detail-page.tsx              # Halaman rute UI
 │   │   │   └── schools-page.tsx                    # Halaman rute UI
 │   │   ├── activity-filters.ts
-│   │   ├── print-platform-invoice.ts               # Helper cetak dokumen
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── portal/                                     # Fitur frontend portal
 │   │   ├── components/                             # Komponen UI internal modul

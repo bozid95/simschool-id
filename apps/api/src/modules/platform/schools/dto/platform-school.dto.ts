@@ -1,6 +1,7 @@
 import {
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEmail,
   IsIn,
@@ -86,6 +87,11 @@ export class CreatePlatformSchoolDto {
   @IsOptional()
   @IsDateString({ strict: true })
   endsAt?: string;
+}
+
+export class TogglePlatformModuleDto {
+  @IsBoolean({ message: 'Status modul harus boolean' })
+  enabled!: boolean;
 }
 
 export class UpdatePlatformSchoolDto {
