@@ -126,6 +126,7 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
         where: { status: 'ACTIVE' },
         orderBy: { createdAt: 'asc' },
         select: {
+          id: true,
           name: true,
           institutionType: true,
           customDomain: true,
@@ -136,7 +137,8 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
       });
       if (!school) return false;
 
-      const instanceId = await getOrCreateInstanceId();
+      // Gunakan school.id (UUID permanen di PostgreSQL) agar instanceId tidak berubah saat container di-recreate.
+      const instanceId = UUID_RE.test(school.id) ? school.id : await getOrCreateInstanceId();
       const payload = buildHeartbeatPayload(instanceId, school, env.PUBLIC_APP_DOMAIN);
 
       const res = await fetch(env.SIMSCHOOL_TELEMETRY_URL, {
