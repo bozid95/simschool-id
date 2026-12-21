@@ -7,15 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDateId } from '@/features/core/types';
+import { formatDateId, todayYmd } from '@/features/core/types';
 import { pklApi } from '@/features/pkl/api';
 import { JOURNAL_STATUS_LABEL, PLACEMENT_STATUS_LABEL } from '@/features/pkl/types';
 
 export function Component() {
   const qc = useQueryClient();
-  const [journalDate, setJournalDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [journalDate, setJournalDate] = useState(() => todayYmd());
   const [activity, setActivity] = useState('');
   const [note, setNote] = useState('');
 
@@ -107,16 +108,16 @@ export function Component() {
           </CardHeader>
           <CardContent>
             <form
-              className="grid gap-3"
+              className="grid grid-cols-1 gap-3 [&>*]:min-w-0"
               onSubmit={(e) => {
                 e.preventDefault();
                 save.mutate({ journalDate, activity, note: note || undefined });
               }}
             >
-              <div className="max-w-xs">
-                <Label>Tanggal Kegiatan</Label>
-                <Input
-                  type="date"
+              <div className="max-w-xs max-md:max-w-none">
+                <Label htmlFor="portal-pkl-journal-date">Tanggal Kegiatan</Label>
+                <DateInput
+                  id="portal-pkl-journal-date"
                   value={journalDate}
                   onChange={(e) => setJournalDate(e.target.value)}
                   required
@@ -141,7 +142,7 @@ export function Component() {
                 />
               </div>
               <div>
-                <Button type="submit" disabled={save.isPending}>
+                <Button type="submit" className="max-md:w-full" disabled={save.isPending}>
                   <Send className="mr-1.5 size-4" />
                   {save.isPending ? 'Mengirim...' : 'Simpan Jurnal'}
                 </Button>

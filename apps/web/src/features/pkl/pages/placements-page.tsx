@@ -74,6 +74,7 @@ export function Component() {
       {
         id: 'partner',
         header: 'Mitra DUDI',
+        mobile: 'full',
         cell: (r) => (
           <div>
             <div className="font-medium">{r.partner.name}</div>
@@ -91,6 +92,7 @@ export function Component() {
       {
         id: 'period',
         header: 'Periode',
+        mobile: 'full',
         cell: (r) => (
           <div className="text-xs">
             <div className="font-medium">{r.period.name}</div>
@@ -127,6 +129,7 @@ export function Component() {
       {
         id: 'actions',
         header: 'Aksi',
+        mobile: 'actions',
         align: 'right',
         cell: (r) => (
           <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
@@ -165,6 +168,7 @@ export function Component() {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
+              className="max-md:col-span-2"
               disabled={!data?.items.length}
               onClick={() =>
                 data &&
@@ -178,7 +182,7 @@ export function Component() {
               Cetak Rekap
             </Button>
             {canManage && (
-              <Button onClick={() => setCreateOpen(true)}>
+              <Button className="max-md:col-span-2" onClick={() => setCreateOpen(true)}>
                 <Plus className="mr-1.5 size-4" />
                 Tambah Penempatan
               </Button>

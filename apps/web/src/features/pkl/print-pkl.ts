@@ -1,4 +1,4 @@
-import { formatDateId } from '@/features/core/types';
+import { formatDateId, todayYmd } from '@/features/core/types';
 import {
   currentLetterhead,
   docHeaderHtml,
@@ -19,7 +19,7 @@ export function printPklIntroLetter(p: PklPlacement, school?: SchoolFallback): v
         <tr><td style="width:24mm">Hal</td><td style="width:4mm">:</td><td>Permohonan Penempatan Praktik Kerja Lapangan (PKL)</td></tr>
         <tr><td>Periode</td><td>:</td><td>${escapeHtml(p.period.name)} (${escapeHtml(formatDateId(p.startDate))} s.d. ${escapeHtml(formatDateId(p.endDate))})</td></tr>
       </table>
-      <div style="white-space:nowrap">${escapeHtml(formatDateId(new Date().toISOString()))}</div>
+      <div style="white-space:nowrap">${escapeHtml(formatDateId(todayYmd()))}</div>
     </div>
     <div style="margin:20pt 0 12pt">
       Yth. Pimpinan / HRD ${escapeHtml(p.partner.name)}<br/>

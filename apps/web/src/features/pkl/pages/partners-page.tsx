@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -32,6 +33,7 @@ import { useUrlNumber } from '@/hooks/use-url-state';
 
 import { usePklMutations, usePklOptions, usePklPartners, usePklPeriods } from '../hooks';
 import type { PklPartner, PklPeriod } from '../types';
+import { pklDialogContentLg, pklDialogFooter, pklDialogForm, pklDialogHeader } from '../components/dialog-mobile';
 
 export function Component() {
   const canManage = usePermission('pkl.partner.manage');
@@ -152,11 +154,15 @@ export function Component() {
         actions={
           canManage && (
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => openPeriodForm(null)}>
+              <Button
+                variant="outline"
+                className="max-md:col-span-2"
+                onClick={() => openPeriodForm(null)}
+              >
                 <Plus className="mr-1.5 size-4" />
                 Tambah Periode
               </Button>
-              <Button onClick={() => openPartnerForm(null)}>
+              <Button className="max-md:col-span-2" onClick={() => openPartnerForm(null)}>
                 <Plus className="mr-1.5 size-4" />
                 Tambah Mitra DUDI
               </Button>
@@ -178,8 +184,8 @@ export function Component() {
                 onClick={() => canManage && openPeriodForm(p)}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{p.name}</span>
-                  <Badge variant={p.isActive ? 'default' : 'secondary'}>
+                  <span className="min-w-0 font-medium break-words">{p.name}</span>
+                  <Badge variant={p.isActive ? 'default' : 'secondary'} className="shrink-0">
                     {p.isActive ? 'Aktif' : 'Selesai'}
                   </Badge>
                 </div>
@@ -242,12 +248,12 @@ export function Component() {
       </Card>
 
       <Dialog open={partnerDialog} onOpenChange={setPartnerDialog}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className={pklDialogContentLg}>
+          <DialogHeader className={pklDialogHeader}>
             <DialogTitle>{editPartner ? 'Edit Mitra DUDI' : 'Tambah Mitra DUDI'}</DialogTitle>
           </DialogHeader>
           <form
-            className="grid gap-3"
+            className={`grid gap-3 ${pklDialogForm}`}
             onSubmit={(e) => {
               e.preventDefault();
               const body = {
@@ -270,38 +276,63 @@ export function Component() {
               }
             }}
           >
-            <div>
-              <Label>Nama Perusahaan / Instansi</Label>
-              <Input value={pName} onChange={(e) => setPName(e.target.value)} required />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Bidang Usaha</Label>
-                <Input value={pSector} onChange={(e) => setPSector(e.target.value)} />
-              </div>
-              <div>
-                <Label>Kota</Label>
-                <Input value={pCity} onChange={(e) => setPCity(e.target.value)} />
-              </div>
-            </div>
-            <div>
-              <Label>Alamat</Label>
-              <Input value={pAddress} onChange={(e) => setPAddress(e.target.value)} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Nama Kontak / HRD</Label>
-                <Input value={pContactName} onChange={(e) => setPContactName(e.target.value)} />
-              </div>
-              <div>
-                <Label>No. Telepon</Label>
-                <Input value={pContactPhone} onChange={(e) => setPContactPhone(e.target.value)} />
-              </div>
-            </div>
-            <div>
-              <Label>Kuota Siswa (0 = tidak dibatasi)</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="partner-name">Nama Perusahaan / Instansi</Label>
               <Input
+                id="partner-name"
+                value={pName}
+                onChange={(e) => setPName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="partner-sector">Bidang Usaha</Label>
+                <Input
+                  id="partner-sector"
+                  value={pSector}
+                  onChange={(e) => setPSector(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="partner-city">Kota</Label>
+                <Input id="partner-city" value={pCity} onChange={(e) => setPCity(e.target.value)} />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="partner-address">Alamat</Label>
+              <Input
+                id="partner-address"
+                value={pAddress}
+                onChange={(e) => setPAddress(e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="partner-contact-name">Nama Kontak / HRD</Label>
+                <Input
+                  id="partner-contact-name"
+                  value={pContactName}
+                  onChange={(e) => setPContactName(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="partner-contact-phone">No. Telepon</Label>
+                <Input
+                  id="partner-contact-phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={pContactPhone}
+                  onChange={(e) => setPContactPhone(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="partner-quota">Kuota Siswa (0 = tidak dibatasi)</Label>
+              <Input
+                id="partner-quota"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 value={pQuota}
                 onChange={(e) => setPQuota(e.target.value)}
@@ -320,7 +351,7 @@ export function Component() {
                 />
               </label>
             )}
-            <DialogFooter>
+            <DialogFooter className={pklDialogFooter}>
               <Button type="button" variant="outline" onClick={() => setPartnerDialog(false)}>
                 Batal
               </Button>
@@ -336,12 +367,12 @@ export function Component() {
       </Dialog>
 
       <Dialog open={periodDialog} onOpenChange={setPeriodDialog}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className={pklDialogContentLg}>
+          <DialogHeader className={pklDialogHeader}>
             <DialogTitle>{editPeriod ? 'Edit Periode PKL' : 'Tambah Periode PKL'}</DialogTitle>
           </DialogHeader>
           <form
-            className="grid gap-3"
+            className={`grid gap-3 ${pklDialogForm}`}
             onSubmit={(e) => {
               e.preventDefault();
               const body = {
@@ -361,10 +392,10 @@ export function Component() {
               }
             }}
           >
-            <div>
-              <Label>Tahun Ajaran</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="period-academic-year">Tahun Ajaran</Label>
               <Select value={perAyId} onValueChange={setPerAyId}>
-                <SelectTrigger>
+                <SelectTrigger id="period-academic-year" className="w-full">
                   <SelectValue placeholder="Pilih tahun ajaran" />
                 </SelectTrigger>
                 <SelectContent>
@@ -376,29 +407,30 @@ export function Component() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label>Nama Periode / Gelombang</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="period-name">Nama Periode / Gelombang</Label>
               <Input
+                id="period-name"
                 value={perName}
                 onChange={(e) => setPerName(e.target.value)}
                 placeholder="Contoh: PKL Gelombang 1 2026/2027"
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Tanggal Mulai</Label>
-                <Input
-                  type="date"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="period-start">Tanggal Mulai</Label>
+                <DateInput
+                  id="period-start"
                   value={perStart}
                   onChange={(e) => setPerStart(e.target.value)}
                   required
                 />
               </div>
-              <div>
-                <Label>Tanggal Selesai</Label>
-                <Input
-                  type="date"
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="period-end">Tanggal Selesai</Label>
+                <DateInput
+                  id="period-end"
                   value={perEnd}
                   onChange={(e) => setPerEnd(e.target.value)}
                   required
@@ -418,7 +450,7 @@ export function Component() {
                 />
               </label>
             )}
-            <DialogFooter>
+            <DialogFooter className={pklDialogFooter}>
               <Button type="button" variant="outline" onClick={() => setPeriodDialog(false)}>
                 Batal
               </Button>

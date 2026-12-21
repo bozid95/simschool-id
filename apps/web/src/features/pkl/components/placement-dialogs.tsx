@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -30,6 +31,7 @@ import {
   type PklPlacement,
   type PklPlacementStatus,
 } from '../types';
+import { pklDialogContentLg, pklDialogFooter, pklDialogForm, pklDialogHeader } from './dialog-mobile';
 
 export { CreatePlacementDialog } from './placement-create-dialog';
 
@@ -61,12 +63,12 @@ export function EditPlacementDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className={pklDialogContentLg}>
+        <DialogHeader className={pklDialogHeader}>
           <DialogTitle>Edit Penempatan — {placement.student.name}</DialogTitle>
         </DialogHeader>
         <form
-          className="grid gap-3"
+          className={`grid gap-3 ${pklDialogForm}`}
           onSubmit={(e) => {
             e.preventDefault();
             m.updatePlacement.mutate(
@@ -85,52 +87,58 @@ export function EditPlacementDialog({
             );
           }}
         >
-          <div>
-            <Label>Mitra DUDI</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-partner">Mitra DUDI</Label>
             <SearchableSelect
+              id="edit-partner"
               value={partnerId || placement.partnerId}
               onValueChange={setPartnerId}
               options={partnerOptionsList(opts)}
               searchPlaceholder="Cari mitra DUDI..."
             />
           </div>
-          <div>
-            <Label>Guru Pembimbing</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-teacher">Guru Pembimbing</Label>
             <SearchableSelect
+              id="edit-teacher"
               value={teacherId || 'NONE'}
               onValueChange={setTeacherId}
               options={teacherOptionsList(opts)}
               searchPlaceholder="Cari guru pembimbing..."
             />
           </div>
-          <div>
-            <Label>Mentor Industri</Label>
-            <Input value={mentorName} onChange={(e) => setMentorName(e.target.value)} />
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-mentor">Mentor Industri</Label>
+            <Input
+              id="edit-mentor"
+              value={mentorName}
+              onChange={(e) => setMentorName(e.target.value)}
+            />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>Tanggal Mulai</Label>
-              <Input
-                type="date"
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-start">Tanggal Mulai</Label>
+              <DateInput
+                id="edit-start"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
               />
             </div>
-            <div>
-              <Label>Tanggal Selesai</Label>
-              <Input
-                type="date"
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-end">Tanggal Selesai</Label>
+              <DateInput
+                id="edit-end"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
               />
             </div>
           </div>
-          <div>
-            <Label>Status</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-status">Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as PklPlacementStatus)}>
-              <SelectTrigger>
+              <SelectTrigger id="edit-status" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -142,7 +150,7 @@ export function EditPlacementDialog({
               </SelectContent>
             </Select>
           </div>
-          <DialogFooter>
+          <DialogFooter className={pklDialogFooter}>
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>
@@ -185,12 +193,12 @@ export function GradePlacementDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className={pklDialogContentLg}>
+        <DialogHeader className={pklDialogHeader}>
           <DialogTitle>Input Nilai PKL — {placement.student.name}</DialogTitle>
         </DialogHeader>
         <form
-          className="grid gap-3"
+          className={`grid gap-3 ${pklDialogForm}`}
           onSubmit={(e) => {
             e.preventDefault();
             m.gradePlacement.mutate(
@@ -206,21 +214,25 @@ export function GradePlacementDialog({
             );
           }}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>Nilai Pembimbing Sekolah (0–100)</Label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="grade-school-score">Nilai Pembimbing Sekolah (0–100)</Label>
               <Input
+                id="grade-school-score"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={100}
                 value={schoolScore}
                 onChange={(e) => setSchoolScore(e.target.value)}
               />
             </div>
-            <div>
-              <Label>Nilai Pembimbing DUDI (0–100)</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="grade-industry-score">Nilai Pembimbing DUDI (0–100)</Label>
               <Input
+                id="grade-industry-score"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={100}
                 value={industryScore}
@@ -229,7 +241,7 @@ export function GradePlacementDialog({
             </div>
           </div>
           {finalPreview !== null && !Number.isNaN(finalPreview) && (
-            <div className="flex items-center justify-between rounded-md border bg-muted/40 px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
               <span className="text-muted-foreground">Pratinjau Nilai Akhir</span>
               <div className="flex items-center gap-2 font-semibold tabular-nums">
                 <span>{finalPreview}</span>
@@ -237,11 +249,16 @@ export function GradePlacementDialog({
               </div>
             </div>
           )}
-          <div>
-            <Label>Catatan Penilaian</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="grade-notes">Catatan Penilaian</Label>
+            <Textarea
+              id="grade-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+            />
           </div>
-          <DialogFooter>
+          <DialogFooter className={pklDialogFooter}>
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>

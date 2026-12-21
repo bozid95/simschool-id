@@ -31,6 +31,7 @@ import { useUrlNumber, useUrlState } from '@/hooks/use-url-state';
 
 import { usePklJournals, usePklMutations } from '../hooks';
 import { JOURNAL_STATUS_LABEL, type PklJournal, type PklJournalStatus } from '../types';
+import { pklDialogContentLg, pklDialogFooter, pklDialogForm, pklDialogHeader } from '../components/dialog-mobile';
 
 const STATUS_FILTERS = ['ALL', 'SUBMITTED', 'APPROVED', 'REVISION'] as const;
 
@@ -89,6 +90,7 @@ export function Component() {
       {
         id: 'activity',
         header: 'Uraian Kegiatan',
+        mobile: 'full',
         cell: (r) => (
           <div className="max-w-md text-sm">
             <div>{r.activity}</div>
@@ -122,6 +124,7 @@ export function Component() {
             {
               id: 'actions',
               header: 'Aksi',
+              mobile: 'actions' as const,
               align: 'right' as const,
               cell: (r: PklJournal) =>
                 r.status !== 'APPROVED' ? (
@@ -222,12 +225,12 @@ export function Component() {
       </Card>
 
       <Dialog open={!!reviewing} onOpenChange={(o) => !o && setReviewing(null)}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className={pklDialogContentLg}>
+          <DialogHeader className={pklDialogHeader}>
             <DialogTitle>Verifikasi Jurnal — {reviewing?.placement.student.name ?? ''}</DialogTitle>
           </DialogHeader>
           <form
-            className="grid gap-3"
+            className={`grid gap-3 ${pklDialogForm}`}
             onSubmit={(e) => {
               e.preventDefault();
               if (!reviewing) return;
@@ -248,10 +251,12 @@ export function Component() {
                 <div className="mt-1">{reviewing.activity}</div>
               </div>
             )}
-            <div>
-              <Label>Status Verifikasi</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="review-status">Status Verifikasi</Label>
               <Select value={rStatus} onValueChange={(v) => setRStatus(v as PklJournalStatus)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="review-status" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="APPROVED">{JOURNAL_STATUS_LABEL.APPROVED}</SelectItem>
                   <SelectItem value="REVISION">{JOURNAL_STATUS_LABEL.REVISION}</SelectItem>
@@ -259,16 +264,17 @@ export function Component() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label>Catatan Pembimbing</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="review-comment">Catatan Pembimbing</Label>
               <Textarea
+                id="review-comment"
                 value={rComment}
                 onChange={(e) => setRComment(e.target.value)}
                 rows={3}
                 placeholder="Berikan tanggapan atau arahan revisi..."
               />
             </div>
-            <DialogFooter>
+            <DialogFooter className={pklDialogFooter}>
               <Button type="button" variant="outline" onClick={() => setReviewing(null)}>
                 Batal
               </Button>

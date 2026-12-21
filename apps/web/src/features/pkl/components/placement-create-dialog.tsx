@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -22,6 +23,7 @@ import {
 
 import { usePklMutations } from '../hooks';
 import { partnerOptionsList, teacherOptionsList, type PklOptions } from '../types';
+import { pklDialogContentXl, pklDialogFooter, pklDialogForm, pklDialogHeader } from './dialog-mobile';
 
 export function CreatePlacementDialog({
   open,
@@ -89,12 +91,12 @@ export function CreatePlacementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <DialogContent className={pklDialogContentXl}>
+        <DialogHeader className={pklDialogHeader}>
           <DialogTitle>Tambah Penempatan PKL</DialogTitle>
         </DialogHeader>
         <form
-          className="grid gap-3"
+          className={`grid gap-3 ${pklDialogForm}`}
           onSubmit={(e) => {
             e.preventDefault();
             if (selectedIds.length === 0) return;
@@ -122,11 +124,11 @@ export function CreatePlacementDialog({
             }
           }}
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label>Periode PKL</Label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="placement-period">Periode PKL</Label>
               <Select value={periodId || activePeriod?.id || ''} onValueChange={onPeriodChange}>
-                <SelectTrigger>
+                <SelectTrigger id="placement-period" className="w-full">
                   <SelectValue placeholder="Pilih periode" />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,9 +140,10 @@ export function CreatePlacementDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label>Mitra DUDI</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="placement-partner">Mitra DUDI</Label>
               <SearchableSelect
+                id="placement-partner"
                 value={partnerId || opts?.partners[0]?.id || ''}
                 onValueChange={onPartnerChange}
                 options={partnerOptionsList(opts)}
@@ -150,10 +153,11 @@ export function CreatePlacementDialog({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label>Guru Pembimbing</Label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="placement-teacher">Guru Pembimbing</Label>
               <SearchableSelect
+                id="placement-teacher"
                 value={teacherId}
                 onValueChange={setTeacherId}
                 options={teacherOptionsList(opts)}
@@ -161,9 +165,10 @@ export function CreatePlacementDialog({
                 searchPlaceholder="Cari nama atau NIP guru..."
               />
             </div>
-            <div>
-              <Label>Pembimbing Industri / Mentor</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="placement-mentor">Pembimbing Industri / Mentor</Label>
               <Input
+                id="placement-mentor"
                 value={mentorName}
                 onChange={(e) => setMentorName(e.target.value)}
                 placeholder="Otomatis dari kontak DUDI"
@@ -171,20 +176,20 @@ export function CreatePlacementDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>Tanggal Mulai</Label>
-              <Input
-                type="date"
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="placement-start">Tanggal Mulai</Label>
+              <DateInput
+                id="placement-start"
                 value={startDate || activePeriod?.startDate || ''}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
               />
             </div>
-            <div>
-              <Label>Tanggal Selesai</Label>
-              <Input
-                type="date"
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="placement-end">Tanggal Selesai</Label>
+              <DateInput
+                id="placement-end"
                 value={endDate || activePeriod?.endDate || ''}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
@@ -222,14 +227,20 @@ export function CreatePlacementDialog({
                 )}
               </div>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [&>*]:min-w-0">
               <Input
+                id="placement-student-search"
+                aria-label="Cari nama atau NIS siswa"
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 placeholder="Cari nama atau NIS siswa..."
               />
               <Select value={classFilter} onValueChange={setClassFilter}>
-                <SelectTrigger>
+                <SelectTrigger
+                  id="placement-class-filter"
+                  aria-label="Filter kelas"
+                  className="w-full"
+                >
                   <SelectValue placeholder="Semua kelas" />
                 </SelectTrigger>
                 <SelectContent>
@@ -242,19 +253,21 @@ export function CreatePlacementDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="max-h-44 space-y-1 overflow-y-auto rounded-md border bg-muted/20 p-2">
+            <div className="max-h-44 space-y-1 overflow-y-auto overscroll-contain rounded-md border bg-muted/20 p-2 max-md:max-h-64">
               {visibleStudents.map((s) => (
                 <label
                   key={s.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-accent"
+                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-accent max-md:py-2.5"
                 >
                   <Checkbox
                     checked={selectedSet.has(s.id)}
                     onCheckedChange={() => toggleStudent(s.id)}
                   />
-                  <span className="flex-1 truncate">{s.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {s.nis} · {s.classroomName ?? '—'}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{s.name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {s.nis} · {s.classroomName ?? '—'}
+                    </span>
                   </span>
                 </label>
               ))}
@@ -272,7 +285,7 @@ export function CreatePlacementDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className={pklDialogFooter}>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
