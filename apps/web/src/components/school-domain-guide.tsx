@@ -85,16 +85,17 @@ function Section({
 
 const FLOW = [
   {
-    title: 'Siapkan domain',
-    text: 'Sekolah membeli/memiliki domain, mis. di registrar .sch.id.',
+    title: 'Simpan domain',
+    text: 'Isi domain sekolah di kartu atas (mis. smp.yayasan.sch.id), lalu klik Simpan.',
   },
-  { title: 'Simpan di panel', text: 'Isi domain di kartu di atas (atau sekolah mengajukannya).' },
-  { title: 'Atur DNS', text: 'Buat rekaman CNAME/A di pengelola DNS domain sekolah.' },
   {
-    title: 'Pasang di server',
-    text: 'Domain dipasang oleh pemilik aplikasi di sisi server agar HTTPS terbit.',
+    title: 'Arahkan DNS',
+    text: 'Buat rekaman CNAME atau A record di pengelola DNS domain menuju server ini.',
   },
-  { title: 'Aktifkan', text: 'Klik Cek DNS & Aktifkan. Sekolah mendapat notifikasi.' },
+  {
+    title: 'Verifikasi & Aktifkan',
+    text: 'Klik Cek DNS & Aktifkan. Sertifikat HTTPS terbit otomatis oleh server.',
+  },
 ] as const;
 
 export function SchoolDomainGuide({
@@ -229,43 +230,32 @@ export function SchoolDomainGuide({
         </Section>
 
         {isPlatform && (
-          <Section title="2. Pasang domain di server aplikasi">
+          <Section title="2. Sertifikat HTTPS (SSL) otomatis">
             <p>
-              Domain <Value>{example}</Value> dipasang oleh pemilik aplikasi di sisi server,
-              termasuk sertifikat HTTPS. Bila domain tanpa www juga dipakai, keduanya dipasang.
+              Jika server dipasang menggunakan installer resmi SIMSchool, sertifikat HTTPS untuk{' '}
+              <Value>{example}</Value> <strong>terbit otomatis</strong> begitu domain disimpan di
+              atas dan DNS sudah mengarah ke server — tidak perlu mengubah konfigurasi di VPS.
             </p>
             <p>
-              Sertifikat HTTPS baru bisa terbit setelah DNS mengarah ke server, jadi urutan langkah
-              1 dan 2 boleh dibalik; tunggu saja sampai DNS menyebar.
+              Jika Anda memakai reverse proxy eksternal (misalnya Dokploy, Nginx Proxy Manager, atau
+              Cloudflare Tunnel), tambahkan juga domain <Value>{example}</Value> ke layanan{' '}
+              <code>web</code> di panel reverse proxy tersebut.
             </p>
           </Section>
         )}
 
-        <Section title={isPlatform ? '3. Cek & aktifkan' : '2. Cek DNS & aktivasi'}>
+        <Section title={isPlatform ? '3. Cek DNS & aktifkan' : '2. Cek DNS & aktivasi'}>
           <ul className="flex list-disc flex-col gap-1 pl-5">
-            <li>Perubahan DNS biasanya terlihat dalam 5–30 menit, paling lama sekitar 24 jam.</li>
-            {isPlatform ? (
-              <li>
-                Klik <strong>Cek DNS &amp; Aktifkan</strong> di kartu di atas. Bila lolos, status
-                menjadi <strong>Aktif</strong>, website langsung bisa dibuka di domain sekolah, dan
-                sekolah mendapat notifikasi.
-              </li>
-            ) : (
-              <>
-                <li>
-                  Klik <strong>Cek DNS</strong> di kartu di atas untuk memastikan rekaman sudah
-                  benar. Cek DNS tidak mengaktifkan domain.
-                </li>
-                <li>
-                  Admin SIMSchool menerima pengajuan Anda, memasang sertifikat HTTPS, lalu
-                  mengaktifkan domain. Anda akan mendapat notifikasi (ikon lonceng) saat domain
-                  aktif.
-                </li>
-              </>
-            )}
+            <li>Perubahan DNS biasanya terlihat dalam 5–30 menit (maksimal 24 jam).</li>
             <li>
-              Setelah aktif, alamat lama <code>{appDomain}/site/…</code> otomatis dialihkan ke
-              domain sekolah. Login dan Portal Siswa tetap di <code>{appDomain}</code>.
+              Klik <strong>Cek DNS &amp; Aktifkan</strong> di kartu di atas. Bila DNS sudah cocok,
+              status berubah menjadi <strong>Aktif</strong> dan website langsung bisa dibuka di
+              domain sekolah.
+            </li>
+            <li>
+              Setelah aktif, alamat bawaan <code>{appDomain}/site/…</code> otomatis dialihkan ke
+              domain sekolah. Login dashboard dan Portal Siswa tetap diakses melalui{' '}
+              <code>{appDomain}</code>.
             </li>
           </ul>
         </Section>
@@ -275,16 +265,15 @@ export function SchoolDomainGuide({
             <div>
               <dt className="font-medium text-foreground">“DNS belum ditemukan”</dt>
               <dd>
-                Rekaman belum dibuat atau belum menyebar. Periksa ejaan nama host, tunggu beberapa
-                menit, lalu cek lagi. Bisa dicek dari komputer dengan{' '}
-                <code>nslookup {example}</code>.
+                Rekaman DNS belum dibuat atau belum menyebar. Periksa kembali ejaan nama host,
+                tunggu beberapa menit, lalu klik cek lagi.
               </dd>
             </div>
             <div>
               <dt className="font-medium text-foreground">“Belum mengarah ke {appDomain}”</dt>
               <dd>
-                DNS mengarah ke tempat lain (hosting lama atau proxy Cloudflare). Pesan galat
-                menampilkan rekaman yang ditemukan: hapus/ubah rekaman itu sesuai tabel di atas.
+                DNS masih mengarah ke hosting lama atau proxy Cloudflare aktif. Ubah rekaman DNS
+                sesuai tabel di atas dan pastikan status Cloudflare adalah <em>DNS only</em>.
               </dd>
             </div>
             <div>
@@ -292,33 +281,23 @@ export function SchoolDomainGuide({
                 Status Aktif tapi browser menampilkan “tidak aman”
               </dt>
               <dd>
-                {isPlatform
-                  ? 'Domain belum dipasang di server aplikasi, atau sertifikat sedang diterbitkan. Pastikan langkah 2 selesai, tunggu 1–2 menit, lalu muat ulang.'
-                  : 'Sertifikat HTTPS sedang diterbitkan. Tunggu beberapa menit lalu muat ulang; bila berlanjut, hubungi admin SIMSchool.'}
+                Sertifikat HTTPS sedang diterbitkan otomatis oleh server. Tunggu 1–2 menit lalu muat
+                ulang browser. Jika memakai Dokploy/reverse proxy luar, pastikan domain sudah
+                ditambahkan di panel reverse proxy.
               </dd>
             </div>
             <div>
               <dt className="font-medium text-foreground">Website menampilkan halaman 404</dt>
               <dd>
-                Domain belum Aktif, modul Website Sekolah tidak aktif, atau sekolah sedang
-                ditangguhkan.
+                Pastikan status domain sudah <strong>Aktif</strong>, modul Website Sekolah menyala,
+                dan unit sekolah tidak sedang ditangguhkan.
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-foreground">Ingin berhenti memakai domain</dt>
+              <dt className="font-medium text-foreground">Ingin berhenti memakai domain kustom</dt>
               <dd>
-                {isPlatform ? (
-                  <>
-                    Klik <strong>Lepas Domain</strong>, lepas domain di server aplikasi, dan minta
-                    sekolah menghapus rekaman DNS-nya.
-                  </>
-                ) : (
-                  <>
-                    Klik <strong>Lepas Domain</strong> lalu hapus rekaman DNS-nya. Admin SIMSchool
-                    otomatis diberi tahu.
-                  </>
-                )}{' '}
-                Website kembali ke alamat <code>/site</code>.
+                Klik <strong>Lepas Domain</strong> di kartu atas lalu hapus rekaman DNS di pengelola
+                domain Anda. Website akan otomatis kembali ke alamat bawaan <code>/site</code>.
               </dd>
             </div>
           </dl>

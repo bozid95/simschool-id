@@ -15,14 +15,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { useMe } from '@/features/auth/use-me';
-import { SELF_HOSTED } from '@/lib/site-host';
 
 import { useWebsiteSettings } from '../hooks';
 
 import { useWebsiteDomain } from '../use-website-domain';
 
 import { WebsiteDomainSection } from '../components/website-domain-card';
-import { SelfHostedDomainInfo } from '../components/website-domain-help';
 
 import { type WebsiteConfig } from '../types';
 import { LAYOUT_PRESET_OPTIONS } from '../website-layout-presets';
@@ -152,9 +150,7 @@ export function Component() {
           majors={data.majors}
           canManage={canManage}
           domainTab={
-            !canManage ? undefined : SELF_HOSTED ? (
-              <SelfHostedDomainInfo />
-            ) : (
+            !canManage ? undefined : (
               <WebsiteDomainSection schoolName={me?.school.name ?? 'sekolah'} />
             )
           }

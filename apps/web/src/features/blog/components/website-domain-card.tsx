@@ -1,274 +1,111 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useConfirm } from '@/hooks/use-confirm';
-import {
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  Globe,
-  Loader2,
-  RefreshCw,
-  Send,
-  Trash2,
-} from 'lucide-react';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { ArrowRight, CheckCircle2, Clock, ExternalLink, Globe } from 'lucide-react';
+import { Link } from 'react-router';
 
-import { SchoolDomainGuide } from '@/components/school-domain-guide';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDateTimeWib } from '@/features/core/types';
-import { api } from '@/lib/api';
+import { useMe } from '@/features/auth/use-me';
 
-import {
-  useWebsiteDomain,
-  websiteDomainKey,
-  type DnsCheck,
-  type SchoolDomainStatus,
-  type SchoolDomainView,
-} from '../use-website-domain';
-import { DomainExample, DomainProgress } from './website-domain-help';
-import { errorText } from '@/lib/error-text';
+import { useWebsiteDomain, type SchoolDomainStatus } from '../use-website-domain';
 
 function StatusBadge({ status }: { status: SchoolDomainStatus }) {
   if (status === 'ACTIVE') {
     return (
       <Badge variant="outline" className="border-emerald-300 text-emerald-700">
         <CheckCircle2 className="size-3" aria-hidden="true" />
-        Aktif
+        Domain kustom aktif
       </Badge>
     );
   }
-  if (status === 'NONE') return null;
+  if (status === 'NONE') {
+    return (
+      <Badge variant="secondary" className="text-xs">
+        Alamat bawaan
+      </Badge>
+    );
+  }
   return (
     <Badge variant="outline" className="border-amber-300 text-amber-700">
       <Clock className="size-3" aria-hidden="true" />
-      {status === 'REQUESTED' ? 'Diajukan' : 'Menunggu aktivasi'}
+      Menunggu verifikasi DNS
     </Badge>
   );
 }
 
-function DomainForm({ view, schoolName }: { view: SchoolDomainView; schoolName: string }) {
-  const confirm = useConfirm();
-  const qc = useQueryClient();
-  const [domain, setDomain] = useState(view.customDomain ?? '');
-  const [check, setCheck] = useState<DnsCheck | null>(null);
-  const current = view.customDomain;
-  const active = view.status === 'ACTIVE';
+export function WebsiteDomainSection({ enabled = true }: { schoolName?: string; enabled?: boolean }) {
+  const { data: me } = useMe();
+  const { data, isLoading, error } = useWebsiteDomain(enabled);
 
-  const refresh = () => {
-    void qc.invalidateQueries({ queryKey: websiteDomainKey });
-    void qc.invalidateQueries({ queryKey: ['notifications'] });
-  };
-
-  const saveMut = useMutation({
-    mutationFn: (value: string | null) =>
-      api.put<{ customDomain: string | null }>('/blog/website/domain', { domain: value }),
-    onSuccess: (res) => {
-      setCheck(null);
-      toast.success(
-        res.customDomain
-          ? 'Domain diajukan. Admin SIMSchool akan memprosesnya.'
-          : 'Domain dilepas. Website kembali ke alamat bawaan.',
-      );
-      refresh();
-    },
-    onError: (err) => toast.error(errorText(err, 'Gagal menyimpan domain')),
-  });
-
-  const checkMut = useMutation({
-    mutationFn: () => api.post<DnsCheck>('/blog/website/domain/check'),
-    onSuccess: (res) => setCheck(res),
-    onError: (err) => toast.error(errorText(err, 'Gagal memeriksa DNS')),
-  });
-
-  const dirty = domain.trim().toLowerCase() !== (current ?? '');
-  const busy = saveMut.isPending || checkMut.isPending;
-
-  return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-            <Globe className="size-4" aria-hidden="true" />
-            Domain Website
-            <StatusBadge status={view.status} />
-          </CardTitle>
-          <CardDescription>
-            Pakai domain sekolah sendiri, mis. <code>www.namasekolahanda.sch.id</code>. Saat ini
-            website ada di{' '}
-            <code className="break-all">
-              {active && current
-                ? current
-                : `${view.appDomain}/site/${view.slug ?? 'alamat-sekolah'}`}
-            </code>
-            .
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {!view.slug && (
-            <Alert>
-              <AlertDescription>
-                Sekolah belum punya alamat website. Hubungi admin SIMSchool terlebih dahulu.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <form
-            className="flex flex-col gap-2 sm:flex-row sm:items-end"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!domain.trim()) return;
-              if (
-                active &&
-                !(await confirm({
-                  title: `Ganti domain ${current}?`,
-                  description:
-                    'Domain yang sedang aktif akan nonaktif sampai domain baru diaktifkan.',
-                  confirmLabel: 'Ganti domain',
-                }))
-              ) {
-                return;
-              }
-              saveMut.mutate(domain.trim());
-            }}
-          >
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Label htmlFor="school-custom-domain">Domain</Label>
-              <Input
-                id="school-custom-domain"
-                placeholder="www.namasekolahanda.sch.id"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-                disabled={!view.slug}
-              />
-            </div>
-            <Button type="submit" disabled={!view.slug || !domain.trim() || !dirty || busy}>
-              {saveMut.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Send className="size-4" aria-hidden="true" />
-              )}
-              {current ? 'Ajukan Perubahan' : 'Ajukan Domain'}
-            </Button>
-          </form>
-
-          {current && !active && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              {view.requestedAt && <>Diajukan {formatDateTimeWib(view.requestedAt)}. </>}
-              Atur DNS sesuai petunjuk di bawah, lalu klik “Cek DNS”. Admin SIMSchool akan
-              mengaktifkan domain dan Anda mendapat notifikasi di ikon lonceng.
-            </p>
-          )}
-
-          {check && (
-            <Alert variant={check.ok ? 'default' : 'destructive'}>
-              {check.ok ? (
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-              ) : (
-                <Clock className="size-4" aria-hidden="true" />
-              )}
-              <AlertDescription>{check.message}</AlertDescription>
-            </Alert>
-          )}
-
-          {current && (
-            <div className="flex flex-wrap items-center gap-2">
-              {!active && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => checkMut.mutate()}
-                  disabled={busy}
-                >
-                  {checkMut.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <RefreshCw className="size-4" aria-hidden="true" />
-                  )}
-                  Cek DNS
-                </Button>
-              )}
-              {active && (
-                <Button asChild variant="outline">
-                  <a href={`https://${current}/`} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                    Buka Website
-                  </a>
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive"
-                disabled={busy}
-                onClick={async () => {
-                  const ok = await confirm({
-                    title: active
-                      ? `Lepas domain ${current}?`
-                      : `Batalkan pengajuan domain ${current}?`,
-                    description: active ? 'Website kembali ke alamat bawaan.' : undefined,
-                    confirmLabel: active ? 'Lepas domain' : 'Batalkan pengajuan',
-                    cancelLabel: 'Kembali',
-                    destructive: true,
-                  });
-                  if (ok) saveMut.mutate(null);
-                }}
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-                {active ? 'Lepas Domain' : 'Batalkan Pengajuan'}
-              </Button>
-            </div>
-          )}
-
-          {active && view.verifiedAt && (
-            <p className="text-xs text-muted-foreground">
-              Aktif sejak {formatDateTimeWib(view.verifiedAt)}. Alamat lama{' '}
-              <code>/site/{view.slug}</code> otomatis dialihkan ke domain ini.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {!active && <DomainExample domain={current} appDomain={view.appDomain} />}
-
-      {!active && (
-        <SchoolDomainGuide
-          audience="school"
-          domain={current}
-          appDomain={view.appDomain}
-          appDomainIps={view.appDomainIps}
-          schoolName={schoolName}
-        />
-      )}
-    </>
-  );
-}
-
-export function WebsiteDomainSection({ schoolName }: { schoolName: string }) {
-  const { data, isLoading, error } = useWebsiteDomain();
-  if (error) {
+  if (!enabled) return null;
+  if (isLoading) return <Skeleton className="h-44 w-full rounded-xl" />;
+  if (error || !data) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>{error.message}</AlertDescription>
+        <AlertDescription>{error?.message ?? 'Gagal memuat informasi domain.'}</AlertDescription>
       </Alert>
     );
   }
-  if (isLoading || !data) return <Skeleton className="h-40 w-full" />;
+
+  const active = data.status === 'ACTIVE' && !!data.customDomain;
+  const fallbackUrl = data.slug ? `https://${data.appDomain}/site/${data.slug}` : null;
+  const primaryUrl = active ? `https://${data.customDomain}` : fallbackUrl;
+  const schoolId = me?.school.id;
+
   return (
-    <div className="flex flex-col gap-4">
-      <DomainProgress status={data.status} />
-      <DomainForm
-        key={`${data.customDomain ?? ''}-${data.status}`}
-        view={data}
-        schoolName={schoolName}
-      />
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+          <Globe className="size-4" aria-hidden="true" />
+          Domain Website Sekolah
+          <StatusBadge status={data.status} />
+        </CardTitle>
+        <CardDescription>
+          Pengaturan, pengecekan DNS, dan aktivasi domain kustom untuk setiap unit sekolah dikelola
+          secara terpusat di Panel Pengelola.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="rounded-xl border bg-muted/30 p-4 text-sm">
+          <div className="text-xs text-muted-foreground">Alamat website saat ini</div>
+          {primaryUrl ? (
+            <a
+              href={primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold break-all text-primary hover:underline"
+            >
+              {primaryUrl}
+              <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">Alamat website belum diatur.</p>
+          )}
+          {data.customDomain && !active && (
+            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+              Domain <code className="font-mono">{data.customDomain}</code> sudah dicatat, namun
+              belum diverifikasi di Panel Pengelola.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            {me?.isPlatformAdmin
+              ? 'Ingin menghubungkan domain sendiri (mis. smkn1.sch.id) atau cek DNS?'
+              : 'Hubungi admin sekolah atau pengelola yayasan untuk mengatur domain kustom.'}
+          </p>
+          {me?.isPlatformAdmin && schoolId && (
+            <Button asChild size="sm">
+              <Link to={`/platform/schools/${schoolId}`}>
+                Atur Domain di Panel Pengelola
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
