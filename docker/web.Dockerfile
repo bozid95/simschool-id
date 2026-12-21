@@ -4,7 +4,7 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml CHANGELOG.md ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/api/package.json ./apps/api/
 RUN pnpm install --frozen-lockfile --filter web...

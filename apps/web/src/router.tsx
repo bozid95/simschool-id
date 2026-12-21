@@ -123,6 +123,7 @@ const PLATFORM_ROUTES: RouteObject[] = [
     lazy: () => import('@/features/platform/pages/school-detail-page'),
   },
   { path: '/platform/activity', lazy: () => import('@/features/platform/pages/activity-page') },
+  { path: '/platform/about', lazy: () => import('@/features/system/pages/about-page') },
 ];
 
 function toRoute({ path, code, module, page }: Guarded): RouteObject {

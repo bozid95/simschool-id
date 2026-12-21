@@ -2,6 +2,7 @@ import {
   Building2,
   ChevronsUpDown,
   History,
+  Info,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -51,6 +52,7 @@ const PLATFORM_NAV: PlatformNavItem[] = [
   { label: 'Ringkasan & Analitik', path: '/platform', icon: LayoutDashboard, end: true },
   { label: 'Unit Sekolah', path: '/platform/schools', icon: Building2 },
   { label: 'Log Aktivitas', path: '/platform/activity', icon: History },
+  { label: 'Tentang aplikasi', path: '/platform/about', icon: Info },
 ];
 
 const ACTIVE =

@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
     version?: string;
   };
   const appVersion = rootPkg.version || '0.1.0-beta.1';
+  const changelogPath = path.join(rootDir, 'CHANGELOG.md');
+  const appChangelog = fs.existsSync(changelogPath) ? fs.readFileSync(changelogPath, 'utf8') : '';
   const rootEnv = loadEnv(mode, rootDir, '');
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const apiPort = rootEnv.API_PORT || '3000';
@@ -20,6 +22,7 @@ export default defineConfig(({ mode }) => {
     envDir: rootDir,
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_CHANGELOG__: JSON.stringify(appChangelog),
     },
     plugins: [react(), tailwindcss()],
     resolve: {

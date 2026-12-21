@@ -1,9 +1,14 @@
-import { ExternalLink, Globe, Mail, Puzzle } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, History, Mail, Puzzle } from 'lucide-react';
+import { useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { PaginationBar } from '@/components/pagination-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+import { parseChangelog, renderInlineMarkdown } from '../components/changelog-card';
 
 const DEVELOPER = {
   name: 'Widodo',
@@ -34,8 +39,31 @@ const APP_FEATURES = [
 ];
 
 const CUSTOM_HREF = `mailto:${DEVELOPER.email}?subject=${encodeURIComponent('Permintaan Modul Custom SIMSchool')}`;
+const CHANGELOG_ENTRIES = parseChangelog(__APP_CHANGELOG__).filter(
+  (entry) => entry.version !== 'Unreleased',
+);
 
 export function Component() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  const [openVersions, setOpenVersions] = useState<Set<string>>(() => {
+    const current = CHANGELOG_ENTRIES.find((e) => e.version === __APP_VERSION__);
+    const initial = current?.version ?? CHANGELOG_ENTRIES[0]?.version;
+    return initial ? new Set([initial]) : new Set();
+  });
+
+  const start = (page - 1) * pageSize;
+  const visibleEntries = CHANGELOG_ENTRIES.slice(start, start + pageSize);
+
+  const toggleVersion = (version: string) => {
+    setOpenVersions((prev) => {
+      const next = new Set(prev);
+      if (next.has(version)) next.delete(version);
+      else next.add(version);
+      return next;
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Tentang aplikasi" description="Informasi SIMSchool dan pengembangnya" />
@@ -142,6 +170,101 @@ export function Component() {
           </Button>
         </CardContent>
       </Card>
+
+      {CHANGELOG_ENTRIES.length > 0 && (
+        <Card>
+          <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <History className="size-4" aria-hidden="true" />
+                Catatan Rilis &amp; Perbaikan
+              </CardTitle>
+              <CardDescription>
+                Riwayat fitur baru, perbaikan, dan penyempurnaan di setiap versi.
+              </CardDescription>
+            </div>
+            <Button asChild size="sm" variant="outline" className="w-fit shrink-0">
+              <a
+                href="https://github.com/bozid95/simschool-id/releases"
+                target="_blank"
+                rel="noopener"
+              >
+                Lihat di GitHub
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+            </Button>
+          </CardHeader>
+          <CardContent className="flex flex-col divide-y">
+            {visibleEntries.map((entry) => {
+              const isCurrent = entry.version === __APP_VERSION__;
+              const isOpen = openVersions.has(entry.version);
+              return (
+                <section key={entry.version} className="py-3 first:pt-0 last:pb-0">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleVersion(entry.version)}
+                    className="flex w-full items-center justify-between gap-2 rounded-md py-1.5 text-left transition-colors hover:text-primary"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-semibold">v{entry.version}</span>
+                      {entry.date && (
+                        <span className="text-xs text-muted-foreground">{entry.date}</span>
+                      )}
+                      {isCurrent && (
+                        <Badge
+                          variant="outline"
+                          className="border-primary/25 bg-primary/10 text-xs text-primary"
+                        >
+                          Versi terpasang
+                        </Badge>
+                      )}
+                    </div>
+                    <ChevronDown
+                      className={cn(
+                        'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+                        isOpen && 'rotate-180',
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="mt-2 flex flex-col gap-3 pb-1">
+                      {entry.sections.map((section) => (
+                        <div key={section.title}>
+                          <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            {section.title}
+                          </div>
+                          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+                            {section.items.map((item, idx) => (
+                              <li key={idx}>{renderInlineMarkdown(item)}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+            {CHANGELOG_ENTRIES.length > 5 && (
+              <div className="pt-2">
+                <PaginationBar
+                  page={page}
+                  pageSize={pageSize}
+                  total={CHANGELOG_ENTRIES.length}
+                  onPageChange={setPage}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next);
+                    setPage(1);
+                  }}
+                  pageSizeOptions={[5, 10, 20]}
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

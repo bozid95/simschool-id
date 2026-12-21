@@ -7,6 +7,68 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [Unreleased]
+
+### Perbaikan & Penyempurnaan
+
+- **Tampilan Panel Pengelola lebih ringkas:** halaman Ringkasan kini fokus menampilkan total unit sekolah, siswa aktif, modul aktif, peta sebaran lokasi, dan tombol **Tambah Sekolah**.
+- **Istilah lebih konsisten:** seluruh sisa istilah berbayar/langganan pada Panel Pengelola sudah dibersihkan, dan label peran disesuaikan menjadi **Pengelola**.
+- **Tampilan PKL lebih nyaman di HP:** dialog pada modul PKL dirapikan agar mudah dibaca di layar kecil, dengan format tanggal Bahasa Indonesia.
+- **Pesan gangguan lebih jelas:** jika server database sedang tidak terhubung, aplikasi langsung menampilkan pemberitahuan yang lebih mudah dipahami.
+- **Catatan Pembaruan di aplikasi:** riwayat fitur baru dan perbaikan kini bisa dibaca langsung dari menu **Tentang aplikasi**.
+
+## [0.1.0-beta.7] - 2026-12-21
+
+### Fitur Baru
+
+- **Panel Pengelola langsung aktif:** sekolah atau yayasan yang memasang di server sendiri kini langsung dapat mengelola banyak unit sekolah dari satu tempat.
+- **Akses terpisah per sekolah:** admin sekolah hanya melihat dan mengelola unit sekolahnya sendiri, serta dapat menambahkan unit sekolah baru yang langsung masuk ke daftarnya.
+
+### Perbaikan
+
+- Halaman masuk dan arah tujuan setelah login kini disesuaikan agar lebih rapi bagi admin sekolah maupun pengelola banyak sekolah.
+
+## [0.1.0-beta.6] - 2026-12-20
+
+### Perbaikan
+
+- Memperbaiki kendala pembaruan pada server yang sudah terpasang agar proses pembaruan berjalan lancar tanpa hambatan.
+
+## [0.1.0-beta.5] - 2026-12-20
+
+### Perbaikan
+
+- Memperbaiki kelancaran proses pemasangan dan pembaruan otomatis di server.
+
+## [0.1.0-beta.4] - 2026-12-20
+
+### Perbaikan
+
+- **Halaman publik langsung terbuka:** menu Berita, SPMB, dan Buku Tamu di website sekolah kini langsung bisa diakses pengunjung tanpa diminta login terlebih dahulu.
+- **Pemisahan halaman kelola:** halaman dashboard admin untuk Website Sekolah, SPMB, dan Buku Tamu kini memiliki alamat khusus agar tidak bertabrakan dengan halaman pengunjung.
+- Pemasangan versi tertentu kini selalu mengikuti versi aplikasi yang dipilih secara utuh.
+
+## [0.1.0-beta.3] - 2026-12-20
+
+### Perbaikan
+
+- **Seluruh 19 modul siap dipakai:** setelah pemasangan baru, tidak ada lagi modul yang terkunci. Awalnya hanya _Data Sekolah_, _Website Sekolah_, dan _SPMB_ yang menyala agar menu tetap ringkas; modul lainnya dapat diaktifkan kapan saja di **Pengaturan → Modul**.
+- **Beranda menampilkan website sekolah:** alamat utama aplikasi langsung membuka halaman profil sekolah bagi pengunjung.
+- **Pilihan peta pengguna yang transparan:** saat pemasangan baru, pengguna diberi pilihan jelas apakah ingin menampilkan lokasi sekolah di peta pengguna resmi atau tidak (hanya info publik sekolah, tanpa data pribadi siswa maupun guru).
+
+## [0.1.0-beta.2] - 2026-12-19
+
+### Fitur Baru
+
+- **Pindah sekolah dari menu samping:** pengelola atau guru yang terdaftar di lebih dari satu sekolah dapat berpindah antar-sekolah dengan mudah.
+- **Peta pengguna resmi (opsional):** sekolah dapat memilih ikut tampil di peta pengguna resmi SIMSchool tanpa membagikan data pribadi.
+
+### Perubahan & Perbaikan
+
+- Menyelaraskan tampilan Panel Pengelola untuk kebutuhan gratis dan pengelolaan banyak sekolah/yayasan tanpa batas masa aktif modul.
+- Seluruh 19 modul kini tampil lengkap pada pilihan **Tambah Sekolah** dan **Detail Sekolah**.
+- Memperbaiki pemberian akses admin saat berpindah ke unit sekolah lain.
+
 ## [0.1.0-beta.1] - 2026-12-15
 
 ### 19 Modul Siap Pakai
