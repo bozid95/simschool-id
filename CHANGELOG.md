@@ -7,6 +7,18 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.9] - 2026-12-22
+
+### Fitur Baru
+
+- **Tema resmi Pondok Pesantren:** menambahkan berkas tema siap unggah **Pesantren Zamrud Nusantara** (`docs/examples/pesantren-zamrud-nusantara.simschool-theme.json`) dengan nuansa hijau zamrud dan emas klasik.
+
+### Perbaikan & Keamanan
+
+- **Pembatasan akses Panel Pengelola (self-hosted):** akses Panel Pengelola kini dibatasi khusus untuk **Pengelola Utama** (akun pertama dari installer / `PLATFORM_ADMIN_EMAILS`). Admin unit sekolah yang dibuat oleh Pengelola Utama langsung masuk ke dashboard sekolahnya sendiri dan tidak lagi memiliki akses berantai untuk membuat sekolah baru atau mengubah Halaman Lembaga.
+- **Perbaikan tombol Lihat Website:** tombol **Lihat Website** di Dashboard Website dan Pengaturan Website kini otomatis mengarah ke `/site/<slug>` untuk server multi-sekolah atau saat Halaman Lembaga aktif di `/`, serta tetap membuka `/` untuk instalasi sekolah tunggal dan `https://<domain>/` jika sekolah memiliki custom domain tersendiri.
+- **Pembaruan VPS lebih andal:** menambahkan `--force` pada sinkronisasi tag Git di `simschool update` dan `install.sh` agar proses pembaruan tidak berhenti diam-diam saat ada pembaruan tag.
+
 ## [0.1.0-beta.8] - 2026-12-22
 
 ### Fitur Baru

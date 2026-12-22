@@ -93,7 +93,7 @@ cmd_update() {
   previous="$(git rev-parse HEAD)"
   cmd_backup
   info "Mengambil versi terbaru ($ref)"
-  git fetch --tags --quiet origin
+  git fetch --tags --force --quiet origin
   git checkout --quiet "$ref"
   if git symbolic-ref -q HEAD >/dev/null; then git pull --quiet --ff-only origin "$ref"; fi
   if [ "$(git rev-parse HEAD)" = "$previous" ]; then

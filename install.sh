@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALLER_VERSION="0.1.0-beta.8"
+INSTALLER_VERSION="0.1.0-beta.9"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
 REF="${SIMSCHOOL_REF:-v$INSTALLER_VERSION}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
@@ -439,7 +439,7 @@ YAML
 fetch_app() {
   step_header 4 "Mengambil aplikasi ke $APP_DIR"
   if [ -d "$APP_DIR/.git" ]; then
-    run_step "Memperbarui kode aplikasi" bash -c "git -C '$APP_DIR' fetch --tags --quiet origin && git -C '$APP_DIR' checkout --quiet '$REF' && ( ! git -C '$APP_DIR' symbolic-ref -q HEAD >/dev/null || git -C '$APP_DIR' pull --quiet --ff-only origin '$REF' )" ||
+    run_step "Memperbarui kode aplikasi" bash -c "git -C '$APP_DIR' fetch --tags --force --quiet origin && git -C '$APP_DIR' checkout --quiet '$REF' && ( ! git -C '$APP_DIR' symbolic-ref -q HEAD >/dev/null || git -C '$APP_DIR' pull --quiet --ff-only origin '$REF' )" ||
       fail "Gagal memperbarui kode aplikasi"
   else
     run_step "Mengunduh kode aplikasi" git clone --quiet --branch "$REF" "$REPO_URL" "$APP_DIR" ||
