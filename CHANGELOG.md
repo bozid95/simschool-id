@@ -7,6 +7,22 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.10] - 2026-12-22
+
+### Fitur Baru
+
+- **Dukungan resmi jenjang PKBM (Paket A/B/C):** menambahkan jenjang `pkbm` dengan terminologi otomatis khas Pendidikan Kesetaraan (**PKBM**, **Kepala PKBM**, **Warga Belajar**, **Tutor**, **Kelompok Belajar**, **Program Kesetaraan**) di dashboard, website publik, dan installer.
+- **Tema bawaan PKBM & Kesetaraan:** tema bawaan baru `pkbm` bernuansa biru teal dan amber yang menonjolkan program Paket A/B/C serta pendaftaran warga belajar baru, ditambah berkas contoh tema `pkbm-kesetaraan-nusantara.simschool-theme.json`.
+- **Editor berita visual (Tiptap WYSIWYG):** ganti editor Markdown dengan editor visual modern yang mendukung **unggah langsung**, **drag & drop**, **copy-paste (`Ctrl+V`)** gambar/screenshot (otomatis WebP), serta **resize gambar interaktif** (`25% / 50% / 75% / 100%` atau tarik sisi) dan perataan kiri/tengah/kanan.
+- **Unggah foto Hero, Kepala Sekolah, & Sampul Berita langsung:** operator tidak lagi wajib menempel link eksternal; foto otomatis dikompresi ke WebP dan disimpan persisten di volume Docker `api_storage`.
+- **Tombol Lihat artikel di daftar berita:** berita berstatus **Terbit** kini memiliki tombol cepat **Lihat** untuk langsung membuka halaman publiknya.
+
+### Perbaikan & Keamanan
+
+- **Proteksi akun Pengelola Utama:** admin unit sekolah tidak lagi dapat mengubah nama, peran, status keanggotaan, maupun mereset kata sandi milik akun Pengelola Utama dari menu pengguna sekolah.
+- **Persistensi media saat redeploy:** menambahkan named volume `api_storage:/app/apps/api/storage` pada `docker-compose.prod.yml` agar unggahan gambar dan berkas tetap aman saat pembaruan atau deploy ulang.
+- **CI release gate:** workflow Docker Images & GitHub Release kini mewajibkan seluruh verifikasi CI (lint, typecheck, migrasi, 304 unit+E2E test, dan build) lulus terlebih dahulu sebelum merilis image baru.
+
 ## [0.1.0-beta.9] - 2026-12-22
 
 ### Fitur Baru

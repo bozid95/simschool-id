@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALLER_VERSION="0.1.0-beta.9"
+INSTALLER_VERSION="0.1.0-beta.10"
 REPO_URL="${SIMSCHOOL_REPO:-https://github.com/bozid95/simschool-id.git}"
 REF="${SIMSCHOOL_REF:-v$INSTALLER_VERSION}"
 APP_DIR="${SIMSCHOOL_DIR:-/opt/simschool}"
