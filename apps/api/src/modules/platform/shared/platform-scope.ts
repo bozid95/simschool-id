@@ -27,19 +27,23 @@ export async function resolvePlatformScope(
   if (!user || user.status !== 'ACTIVE') return null;
 
   const allowed = parsePlatformAdminEmails(options.adminEmails);
-  if (allowed.has(user.email.toLowerCase())) return GLOBAL_SCOPE;
+  if (allowed.size > 0) {
+    return allowed.has(user.email.toLowerCase()) ? GLOBAL_SCOPE : null;
+  }
   if (!options.selfHosted) return null;
 
-  const memberships = await prisma.schoolUser.findMany({
+  // Backward-compatibility untuk VPS self-hosted lama yang belum mengisi PLATFORM_ADMIN_EMAILS:
+  // hanya akun admin pertama paling awal di server yang menjadi Pengelola Utama.
+  const firstAdmin = await prisma.schoolUser.findFirst({
     where: {
-      userId,
       status: 'ACTIVE',
+      user: { status: 'ACTIVE' },
       roles: { some: { role: { systemKey: 'admin' } } },
     },
-    select: { schoolId: true },
+    orderBy: { createdAt: 'asc' },
+    select: { userId: true },
   });
-  const schoolIds = [...new Set(memberships.map((m) => m.schoolId))];
-  return schoolIds.length > 0 ? { global: false, schoolIds } : null;
+  return firstAdmin?.userId === userId ? GLOBAL_SCOPE : null;
 }
 
 export function resolveScopeForUser(

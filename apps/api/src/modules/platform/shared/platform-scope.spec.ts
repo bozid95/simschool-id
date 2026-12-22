@@ -10,44 +10,61 @@ import {
 
 type FakeUser = { email: string; status: 'ACTIVE' | 'INACTIVE' } | null;
 
-function fakePrisma(user: FakeUser, adminSchoolIds: string[]) {
+function fakePrisma(user: FakeUser, firstAdminUserId: string | null) {
   return {
     user: { findUnique: () => Promise.resolve(user) },
     schoolUser: {
-      findMany: () => Promise.resolve(adminSchoolIds.map((schoolId) => ({ schoolId }))),
+      findFirst: () => Promise.resolve(firstAdminUserId ? { userId: firstAdminUserId } : null),
     },
   } as unknown as Parameters<typeof resolvePlatformScope>[0];
 }
 
 const active = { email: 'Admin@Yayasan.sch.id', status: 'ACTIVE' as const };
+const unitAdmin = { email: 'admin@unit-b.sch.id', status: 'ACTIVE' as const };
 
 describe('resolvePlatformScope', () => {
   it('memberi akses global untuk email di PLATFORM_ADMIN_EMAILS', async () => {
-    const scope = await resolvePlatformScope(fakePrisma(active, []), 'u1', {
+    const scope = await resolvePlatformScope(fakePrisma(active, null), 'u1', {
       selfHosted: false,
       adminEmails: 'admin@yayasan.sch.id',
     });
     expect(scope).toEqual(GLOBAL_SCOPE);
   });
 
+  it('menolak admin unit sekolah saat PLATFORM_ADMIN_EMAILS sudah terisi meski self-hosted', async () => {
+    const scope = await resolvePlatformScope(fakePrisma(unitAdmin, 'u1'), 'u2', {
+      selfHosted: true,
+      adminEmails: 'admin@yayasan.sch.id',
+    });
+    expect(scope).toBeNull();
+  });
+
   it('menolak admin sekolah bila bukan self-hosted', async () => {
-    const scope = await resolvePlatformScope(fakePrisma(active, ['s1']), 'u1', {
+    const scope = await resolvePlatformScope(fakePrisma(active, 'u1'), 'u1', {
       selfHosted: false,
       adminEmails: '',
     });
     expect(scope).toBeNull();
   });
 
-  it('self-hosted: admin sekolah dibatasi ke sekolah yang ia kelola (tanpa duplikat)', async () => {
-    const scope = await resolvePlatformScope(fakePrisma(active, ['s1', 's2', 's1']), 'u1', {
-      selfHosted: true,
-      adminEmails: '',
-    });
-    expect(scope).toEqual({ global: false, schoolIds: ['s1', 's2'] });
+  it('self-hosted tanpa PLATFORM_ADMIN_EMAILS: hanya admin pertama yang mendapat akses global', async () => {
+    expect(
+      await resolvePlatformScope(fakePrisma(active, 'u1'), 'u1', {
+        selfHosted: true,
+        adminEmails: '',
+      }),
+    ).toEqual(GLOBAL_SCOPE);
+
+    expect(
+      await resolvePlatformScope(fakePrisma(unitAdmin, 'u1'), 'u2', {
+        selfHosted: true,
+        adminEmails: '',
+      }),
+    ).toBeNull();
   });
 
   it('self-hosted: bukan admin di sekolah mana pun tidak mendapat akses', async () => {
-    const scope = await resolvePlatformScope(fakePrisma(active, []), 'u1', {
+    const scope = await resolvePlatformScope(fakePrisma(active, null), 'u1', {
       selfHosted: true,
       adminEmails: '',
     });
@@ -58,12 +75,12 @@ describe('resolvePlatformScope', () => {
     const options = { selfHosted: true, adminEmails: 'admin@yayasan.sch.id' };
     expect(
       await resolvePlatformScope(
-        fakePrisma({ email: 'admin@yayasan.sch.id', status: 'INACTIVE' }, ['s1']),
+        fakePrisma({ email: 'admin@yayasan.sch.id', status: 'INACTIVE' }, 'u1'),
         'u1',
         options,
       ),
     ).toBeNull();
-    expect(await resolvePlatformScope(fakePrisma(null, ['s1']), 'u1', options)).toBeNull();
+    expect(await resolvePlatformScope(fakePrisma(null, 'u1'), 'u1', options)).toBeNull();
   });
 });
 
