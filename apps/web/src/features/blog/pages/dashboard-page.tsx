@@ -33,7 +33,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useInstitutionTerms, useTermText } from '@/features/auth/use-institution-terms';
 import { useMe } from '@/features/auth/use-me';
+import { useWebsiteDomain } from '@/features/blog/use-website-domain';
 import { api } from '@/lib/api';
+import { siteHome } from '@/lib/site-host';
 
 type BlogDashboardSummary = {
   schoolSlug: string | null;
@@ -86,12 +88,20 @@ export function Component() {
   const perms = new Set(me?.permissions ?? []);
   const canReadBlog = perms.has('blog.post.read');
   const canWrite = perms.has('blog.post.write');
+  const canManage = perms.has('blog.category.manage');
   const [chartRange, setChartRange] = useState<'7d' | '30d'>('30d');
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['blog', 'dashboard'],
     queryFn: () => api.get<BlogDashboardSummary>('/blog/dashboard'),
   });
+  const { data: domain } = useWebsiteDomain(canManage);
+  const activeDomain = domain?.status === 'ACTIVE' ? domain.customDomain : null;
+  const websiteHref = activeDomain
+    ? `https://${activeDomain}/`
+    : data?.schoolSlug
+      ? siteHome(data.schoolSlug)
+      : '/';
 
   const checklistItems = data
     ? [
@@ -120,7 +130,7 @@ export function Component() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline">
-              <a href="/" target="_blank" rel="noreferrer">
+              <a href={websiteHref} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-4" aria-hidden="true" />
                 Lihat Website
               </a>
