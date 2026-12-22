@@ -91,11 +91,11 @@ export class UpdateWebsiteSettingsDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL gambar hero harus diawali http:// atau https://' },
-  )
-  @MaxLength(500)
+  @IsString()
+  @Matches(/^(https?:\/\/.+|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i, {
+    message: 'Gambar hero harus berupa URL http(s):// atau unggahan WebP',
+  })
+  @MaxLength(700_000)
   heroImageUrl?: string | null;
 
   @IsOptional()
@@ -112,11 +112,11 @@ export class UpdateWebsiteSettingsDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL foto kepala sekolah harus diawali http:// atau https://' },
-  )
-  @MaxLength(500)
+  @IsString()
+  @Matches(/^(https?:\/\/.+|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i, {
+    message: 'Foto kepala sekolah harus berupa URL http(s):// atau unggahan WebP',
+  })
+  @MaxLength(350_000)
   principalPhotoUrl?: string | null;
 
   @IsOptional()

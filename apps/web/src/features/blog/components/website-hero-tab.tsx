@@ -1,9 +1,18 @@
+import { ImageUp, Trash2 } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { convertFileToWebpDataUrl } from '@/features/platform/institution-api';
+
+import { normalizeImageUrl } from '../types';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
 export function HeroTab({
@@ -13,7 +22,37 @@ export function HeroTab({
   settings: WebsiteSettingsFormState;
   canManage: boolean;
 }) {
-  const { errors, register, terms } = settings;
+  const { control, errors, register, setValue, terms } = settings;
+  const heroImageUrl = useWatch({ control, name: 'heroImageUrl' }) ?? '';
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [converting, setConverting] = useState(false);
+
+  const isUploadedDataUrl = heroImageUrl.startsWith('data:image/webp;base64,');
+  const previewSrc = heroImageUrl ? normalizeImageUrl(heroImageUrl) : '';
+
+  const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    setConverting(true);
+    try {
+      const dataUrl = await convertFileToWebpDataUrl(file, 1600, 0.82);
+      if (dataUrl.length > 700_000) {
+        toast.error('Ukuran hasil kompresi gambar masih terlalu besar. Pilih foto lain.');
+        return;
+      }
+      setValue('heroImageUrl', dataUrl, { shouldDirty: true, shouldValidate: true });
+      toast.success('Foto hero siap disimpan (otomatis dikonversi ke WebP).');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memproses gambar.');
+    } finally {
+      setConverting(false);
+    }
+  };
 
   return (
     <TabsContent value="hero" forceMount className="mt-4 data-[state=inactive]:hidden">
@@ -46,7 +85,7 @@ export function HeroTab({
             <Label htmlFor="ws-tagline">Tagline / Slogan</Label>
             <Input id="ws-tagline" disabled={!canManage} {...register('tagline')} />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 md:col-span-2">
             <Label htmlFor="ws-hero-title">Judul Hero</Label>
             <Input
               id="ws-hero-title"
@@ -55,14 +94,68 @@ export function HeroTab({
               {...register('heroTitle')}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ws-hero-img">URL Gambar Hero (opsional, dukung Google Drive)</Label>
-            <Input
-              id="ws-hero-img"
-              placeholder="https://drive.google.com/file/d/.../view atau https://..."
-              disabled={!canManage}
-              {...register('heroImageUrl')}
-            />
+          <div className="flex flex-col gap-2 md:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="ws-hero-img">Foto Hero Beranda (opsional)</Label>
+              {canManage && (
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Unggah foto hero"
+                    className="hidden"
+                    onChange={handleUpload}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={converting}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <ImageUp className="size-3.5" aria-hidden="true" />
+                    {converting ? 'Mengompres...' : 'Unggah Foto'}
+                  </Button>
+                  {heroImageUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() =>
+                        setValue('heroImageUrl', '', { shouldDirty: true, shouldValidate: true })
+                      }
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                      Hapus
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+            {previewSrc && (
+              <div className="overflow-hidden rounded-lg border bg-muted/30">
+                <img
+                  src={previewSrc}
+                  alt="Pratinjau foto hero"
+                  className="max-h-48 w-full object-cover"
+                />
+              </div>
+            )}
+            {isUploadedDataUrl ? (
+              <p className="text-xs text-muted-foreground">
+                Foto tersimpan dalam format WebP terkompresi. Klik &ldquo;Unggah Foto&rdquo; untuk
+                mengganti atau &ldquo;Hapus&rdquo; untuk memakai URL.
+              </p>
+            ) : (
+              <Input
+                id="ws-hero-img"
+                placeholder="Atau tempel URL gambar (https://... / Google Drive)"
+                disabled={!canManage}
+                {...register('heroImageUrl')}
+              />
+            )}
             {errors.heroImageUrl && (
               <p className="text-xs text-destructive">{errors.heroImageUrl.message}</p>
             )}

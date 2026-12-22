@@ -1,19 +1,26 @@
 import { z } from 'zod';
 
-const optionalHttpUrl = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || /^https?:\/\//i.test(v), 'URL harus diawali http:// atau https://');
+const optionalImageUrl = (maxLen: number) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (v) =>
+        v === '' ||
+        /^https?:\/\//i.test(v) ||
+        (v.startsWith('data:image/webp;base64,') && v.length <= maxLen),
+      'URL harus diawali http:// atau https://, atau unggah file gambar',
+    );
 
 export const settingsSchema = z
   .object({
     tagline: z.string().trim().max(160),
     heroTitle: z.string().trim().max(160),
     heroSubtitle: z.string().trim().max(500),
-    heroImageUrl: optionalHttpUrl,
+    heroImageUrl: optionalImageUrl(700_000),
     principalName: z.string().trim().max(120),
     principalTitle: z.string().trim().max(80),
-    principalPhotoUrl: optionalHttpUrl,
+    principalPhotoUrl: optionalImageUrl(350_000),
     principalMessage: z.string().trim().max(5000),
     vision: z.string().trim().max(1000),
     missionsText: z.string().max(4500),

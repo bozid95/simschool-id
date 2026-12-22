@@ -1,10 +1,17 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { ImageUp, Plus, Trash2 } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { convertFileToWebpDataUrl } from '@/features/platform/institution-api';
+
+import { normalizeImageUrl } from '../types';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
 export function ProfileTab({
@@ -14,7 +21,37 @@ export function ProfileTab({
   settings: WebsiteSettingsFormState;
   canManage: boolean;
 }) {
-  const { errors, highlights, register, setHighlights, terms } = settings;
+  const { control, errors, highlights, register, setHighlights, setValue, terms } = settings;
+  const principalPhotoUrl = useWatch({ control, name: 'principalPhotoUrl' }) ?? '';
+  const photoRef = useRef<HTMLInputElement>(null);
+  const [converting, setConverting] = useState(false);
+
+  const isUploadedPhoto = principalPhotoUrl.startsWith('data:image/webp;base64,');
+  const previewPhotoSrc = principalPhotoUrl ? normalizeImageUrl(principalPhotoUrl) : '';
+
+  const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    setConverting(true);
+    try {
+      const dataUrl = await convertFileToWebpDataUrl(file, 800, 0.84);
+      if (dataUrl.length > 350_000) {
+        toast.error('Ukuran hasil kompresi foto masih terlalu besar. Pilih foto lain.');
+        return;
+      }
+      setValue('principalPhotoUrl', dataUrl, { shouldDirty: true, shouldValidate: true });
+      toast.success(`Foto ${terms.leader.toLowerCase()} siap disimpan (otomatis WebP).`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memproses foto.');
+    } finally {
+      setConverting(false);
+    }
+  };
 
   return (
     <TabsContent
@@ -43,16 +80,71 @@ export function ProfileTab({
             <Label htmlFor="ws-principal-title">Jabatan</Label>
             <Input id="ws-principal-title" disabled={!canManage} {...register('principalTitle')} />
           </div>
-          <div className="flex flex-col gap-1.5 md:col-span-2">
-            <Label htmlFor="ws-principal-photo">
-              URL Foto {terms.leader} (opsional, dukung Google Drive)
-            </Label>
-            <Input
-              id="ws-principal-photo"
-              placeholder="https://drive.google.com/file/d/.../view atau https://..."
-              disabled={!canManage}
-              {...register('principalPhotoUrl')}
-            />
+          <div className="flex flex-col gap-2 md:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="ws-principal-photo">Foto {terms.leader} (opsional)</Label>
+              {canManage && (
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={photoRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label={`Unggah foto ${terms.leader}`}
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={converting}
+                    onClick={() => photoRef.current?.click()}
+                  >
+                    <ImageUp className="size-3.5" aria-hidden="true" />
+                    {converting ? 'Mengompres...' : 'Unggah Foto'}
+                  </Button>
+                  {principalPhotoUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() =>
+                        setValue('principalPhotoUrl', '', {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                      Hapus
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+            {previewPhotoSrc && (
+              <div className="w-fit overflow-hidden rounded-lg border bg-muted/30">
+                <img
+                  src={previewPhotoSrc}
+                  alt={`Pratinjau foto ${terms.leader}`}
+                  className="h-36 w-28 object-cover"
+                />
+              </div>
+            )}
+            {isUploadedPhoto ? (
+              <p className="text-xs text-muted-foreground">
+                Foto tersimpan dalam format WebP terkompresi. Klik &ldquo;Unggah Foto&rdquo; untuk
+                mengganti atau &ldquo;Hapus&rdquo; untuk memakai URL.
+              </p>
+            ) : (
+              <Input
+                id="ws-principal-photo"
+                placeholder="Atau tempel URL foto (https://... / Google Drive)"
+                disabled={!canManage}
+                {...register('principalPhotoUrl')}
+              />
+            )}
             {errors.principalPhotoUrl && (
               <p className="text-xs text-destructive">{errors.principalPhotoUrl.message}</p>
             )}
