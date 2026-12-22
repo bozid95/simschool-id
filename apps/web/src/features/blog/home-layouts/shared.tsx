@@ -210,6 +210,16 @@ const TICKER_STYLES: Record<
     sep: 'text-white/50',
     fade: 'from-sidebar-primary',
   },
+  pkbm: {
+    section: 'border-b border-sidebar-primary/30 bg-sidebar text-white',
+    inner: '',
+    label: 'm-1 rounded-md bg-sidebar-primary text-slate-950 font-bold normal-case tracking-normal',
+    labelText: 'Pengumuman',
+    item: 'text-white/90 hover:text-amber-200',
+    date: 'text-white/60',
+    sep: 'text-sidebar-primary',
+    fade: 'from-sidebar',
+  },
 };
 
 export function AnnouncementTicker({

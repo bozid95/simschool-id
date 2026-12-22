@@ -64,6 +64,7 @@ const SHELL_VARIANTS: Record<
   prestige: { Header: PrestigeHeader, Footer: PrestigeFooter, page: 'bg-[#faf8f3]' },
   nature: { Header: NatureHeader, Footer: NatureFooter, page: 'bg-[#f6f4ec]' },
   gradient: { Header: GradientHeader, Footer: GradientFooter, page: 'bg-slate-50' },
+  pkbm: { Header: ClassicHeader, Footer: ClassicFooter, page: 'bg-[#f3f8f9]' },
 };
 
 export function PublicSiteShell({

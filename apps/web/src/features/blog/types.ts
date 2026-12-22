@@ -47,6 +47,7 @@ export const POST_STATUS_LABELS: Record<PostStatus, string> = {
 export function normalizeImageUrl(raw: string | null | undefined): string {
   if (!raw) return '';
   const url = raw.trim();
+  if (/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/i.test(url)) return url;
   if (!/^https?:\/\/\S+$/i.test(url)) return '';
 
   const fileMatch = /^https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i.exec(url);
@@ -77,7 +78,8 @@ export type WebsiteLayoutPreset =
   | 'playful'
   | 'prestige'
   | 'nature'
-  | 'gradient';
+  | 'gradient'
+  | 'pkbm';
 
 export type { InstitutionType } from '@/lib/institution';
 

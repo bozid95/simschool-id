@@ -9,6 +9,7 @@ export const INSTITUTION_TYPES = [
   'mts',
   'ma',
   'mak',
+  'pkbm',
 ] as const;
 export type InstitutionType = (typeof INSTITUTION_TYPES)[number];
 
@@ -25,5 +26,6 @@ const MADRASAH_TYPES: readonly InstitutionType[] = ['mi', 'mts', 'ma', 'mak'];
 export function leaderTitle(type: InstitutionType): string {
   if (type === 'tk') return 'Kepala TK';
   if (type === 'ra') return 'Kepala RA';
+  if (type === 'pkbm') return 'Kepala PKBM';
   return MADRASAH_TYPES.includes(type) ? 'Kepala Madrasah' : 'Kepala Sekolah';
 }

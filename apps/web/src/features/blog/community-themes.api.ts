@@ -164,6 +164,16 @@ export const BUILTIN_THEME_SHOWCASE: BuiltinThemeShowcase[] = [
     primaryColor: '#0f172a',
     accentColor: '#ca8a04',
   },
+  {
+    id: 'pkbm',
+    name: 'PKBM & Kesetaraan',
+    description:
+      'Modern & inklusif untuk PKBM dan pendidikan nonformal: sorotan Paket A/B/C, program kesetaraan tampil pertama, dan pendaftaran warga belajar.',
+    category: 'umum',
+    styleTag: 'Kesetaraan A/B/C',
+    primaryColor: '#0f4c5c',
+    accentColor: '#f59e0b',
+  },
 ];
 
 export const OFFICIAL_THEME_HUB_API = 'https://simschool.web.id/api/public/themes';

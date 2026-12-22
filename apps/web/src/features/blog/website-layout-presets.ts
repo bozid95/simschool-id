@@ -65,4 +65,10 @@ export const LAYOUT_PRESET_OPTIONS: {
     description:
       'Tegas & akademis ala portal kampus unggulan (ITB/UI/UGM): hero fotografi formal, bilah statistik menempel, berita utama & daftar pengumuman.',
   },
+  {
+    id: 'pkbm',
+    name: 'PKBM & Kesetaraan',
+    description:
+      'Modern & inklusif untuk PKBM dan pendidikan nonformal: hero split Paket A/B/C, program kesetaraan tampil pertama, dan ajakan pendaftaran warga belajar.',
+  },
 ];

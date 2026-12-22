@@ -1,8 +1,13 @@
-import { INSTITUTION_TYPES, toInstitutionType } from './institution-type.js';
+import { INSTITUTION_TYPES, leaderTitle, toInstitutionType } from './institution-type.js';
 
 describe('toInstitutionType', () => {
-  it('keeps every supported level from TK/RA to SMA/SMK/MA/MAK', () => {
+  it('keeps every supported level from TK/RA to SMA/SMK/MA/MAK/PKBM', () => {
     for (const t of INSTITUTION_TYPES) expect(toInstitutionType(t)).toBe(t);
+  });
+
+  it('returns Kepala PKBM for pkbm', () => {
+    expect(toInstitutionType('pkbm')).toBe('pkbm');
+    expect(leaderTitle('pkbm')).toBe('Kepala PKBM');
   });
 
   it('falls back to smk for unknown or empty values', () => {

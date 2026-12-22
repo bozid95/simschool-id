@@ -7,6 +7,7 @@ import { MadrasahHomeLayout } from './madrasah';
 import { MinimalHomeLayout } from './minimal';
 import { ModernSplitHomeLayout } from './modern-split';
 import { NatureHomeLayout } from './nature';
+import { PkbmHomeLayout } from './pkbm';
 import { PlayfulHomeLayout } from './playful';
 import { PortalHomeLayout } from './portal';
 import { PrestigeHomeLayout } from './prestige';
@@ -51,4 +52,5 @@ export const HOME_LAYOUTS: Record<WebsiteLayoutPreset, ComponentType<HomeLayoutP
   prestige: PrestigeHomeLayout,
   nature: NatureHomeLayout,
   gradient: GradientHomeLayout,
+  pkbm: PkbmHomeLayout,
 };

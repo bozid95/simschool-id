@@ -12,6 +12,20 @@ const httpUrlOrNull = z
   .transform((v) => (v === '' ? null : v))
   .nullable();
 
+const imageUrlOrWebp = (maxLen: number) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (v) =>
+        v === '' ||
+        (/^https?:\/\//i.test(v) && v.length <= 500) ||
+        (v.startsWith('data:image/webp;base64,') && v.length <= maxLen),
+      'Harus berupa URL http(s):// atau gambar WebP yang valid',
+    )
+    .transform((v) => (v === '' ? null : v))
+    .nullable();
+
 export const majorMediaItemSchema = z.object({
   imageUrl: httpUrlOrNull.default(null),
   summary: z.string().trim().max(240).default(''),
@@ -28,6 +42,7 @@ export const WEBSITE_LAYOUT_PRESETS = [
   'prestige',
   'nature',
   'gradient',
+  'pkbm',
 ] as const;
 export type WebsiteLayoutPreset = (typeof WEBSITE_LAYOUT_PRESETS)[number];
 
@@ -102,10 +117,10 @@ export const websiteConfigSchema = z.object({
     .trim()
     .max(500)
     .default('Selamat datang di portal resmi informasi, berita, dan pengumuman sekolah.'),
-  heroImageUrl: httpUrlOrNull.default(null),
+  heroImageUrl: imageUrlOrWebp(700_000).default(null),
   principalName: z.string().trim().max(120).default(''),
   principalTitle: z.string().trim().max(80).default('Kepala Sekolah'),
-  principalPhotoUrl: httpUrlOrNull.default(null),
+  principalPhotoUrl: imageUrlOrWebp(350_000).default(null),
   principalMessage: z.string().trim().max(5000).default(''),
   vision: z.string().trim().max(1000).default(''),
   missions: z.array(z.string().trim().min(1).max(300)).max(15).default([]),

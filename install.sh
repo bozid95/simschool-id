@@ -119,8 +119,8 @@ ask_email() {
 }
 
 choose_level() {
-  local -a levels=(tk ra sd mi smp mts sma smk ma mak)
-  local -a labels=(TK RA SD MI SMP MTs SMA "SMK (bawaan)" MA MAK)
+  local -a levels=(tk ra sd mi smp mts sma smk ma mak pkbm)
+  local -a labels=(TK RA SD MI SMP MTs SMA "SMK (bawaan)" MA MAK "PKBM (Paket A/B/C)")
   if [ -n "${SCHOOL_LEVEL:-}" ]; then
     SCHOOL_LEVEL=$(printf '%s' "$SCHOOL_LEVEL" | tr '[:upper:]' '[:lower:]')
     return 0
@@ -128,16 +128,17 @@ choose_level() {
   printf 'Jenjang sekolah:\n'
   printf '   1) %-6s  2) %-6s  3) %-6s  4) %-6s  5) %-6s\n' "${labels[0]}" "${labels[1]}" "${labels[2]}" "${labels[3]}" "${labels[4]}"
   printf '   6) %-6s  7) %-6s  8) %-12s  9) %-6s 10) %-6s\n' "${labels[5]}" "${labels[6]}" "${labels[7]}" "${labels[8]}" "${labels[9]}"
+  printf '  11) %s\n' "${labels[10]}"
   local pick=""
   while true; do
     printf 'Pilih nomor jenjang [8]: '
     read -r pick </dev/tty || true
     pick="${pick:-8}"
-    if [[ "$pick" =~ ^[0-9]+$ ]] && [ "$pick" -ge 1 ] && [ "$pick" -le 10 ]; then
+    if [[ "$pick" =~ ^[0-9]+$ ]] && [ "$pick" -ge 1 ] && [ "$pick" -le 11 ]; then
       SCHOOL_LEVEL="${levels[$((pick - 1))]}"
       return 0
     fi
-    warn "Masukkan angka 1 sampai 10."
+    warn "Masukkan angka 1 sampai 11."
   done
 }
 

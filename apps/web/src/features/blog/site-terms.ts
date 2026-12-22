@@ -25,6 +25,7 @@ export const RECOMMENDED_LAYOUT: Record<InstitutionType, WebsiteLayoutPreset> = 
   mts: 'madrasah',
   ma: 'madrasah',
   mak: 'madrasah',
+  pkbm: 'pkbm',
 };
 
 export function leaderTitle(

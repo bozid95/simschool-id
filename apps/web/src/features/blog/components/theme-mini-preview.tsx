@@ -126,6 +126,32 @@ export function ThemeMiniPreview({
             <span className="h-3 w-12 rounded-md" style={{ backgroundColor: primaryColor }} />
           </div>
         </div>
+      ) : layout === 'pkbm' ? (
+        <div
+          className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-2 px-3 py-2"
+          style={{ background: `linear-gradient(135deg, ${primaryColor}, #082d38)` }}
+        >
+          <div className="col-span-7 space-y-1.5">
+            <span
+              className="block h-1.5 w-14 rounded-full"
+              style={{ backgroundColor: accentColor }}
+            />
+            <span className="block h-3 w-5/6 rounded-xs bg-white" />
+            <span className="block h-1.5 w-3/4 rounded-xs bg-white/55" />
+            <span className="block h-3 w-12 rounded" style={{ backgroundColor: accentColor }} />
+          </div>
+          <div className="col-span-5 space-y-1.5 rounded-lg border border-white/20 bg-white/10 p-2">
+            <span
+              className="block h-1.5 w-10 rounded-full"
+              style={{ backgroundColor: accentColor }}
+            />
+            <span className="block h-2 w-full rounded-xs bg-white/80" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-5 rounded bg-white/25" />
+              <span className="h-2 w-5 rounded bg-white/25" />
+            </div>
+          </div>
+        </div>
       ) : layout === 'vocational' ? (
         <div
           className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-2 px-3 py-2"
