@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import type { Access } from '../../access/permissions/access.js';
 import { CLASSROOM_SCOPABLE_PERMISSIONS } from '../../access/permissions/permissions.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import { generateTemporaryPassword, hashPassword } from '../../auth/session/password.js';
+import { resolveScopeForUser } from '../../platform/shared/platform-scope.js';
 import { RoleGrantService } from '../roles/role-grant.service.js';
 import { SystemUserView, ResolvedAssignment, ResetPasswordResult } from '../shared/system.types.js';
 import {
@@ -233,6 +235,14 @@ export class SystemUsersService {
       });
       if (!existing) throw new NotFoundException('Pengguna tidak ditemukan');
 
+      const targetIsPlatformAdmin = Boolean(await resolveScopeForUser(tx, existing.userId));
+      if (targetIsPlatformAdmin && !(await resolveScopeForUser(tx, access.userId))) {
+        throw new ForbiddenException({
+          code: 'CANNOT_MODIFY_PLATFORM_ADMIN',
+          message: 'Akun Pengelola Utama tidak dapat diubah oleh admin sekolah',
+        });
+      }
+
       const before = toUserView(
         existing,
         await this.classroomNames(tx, access.schoolId, [existing]),
@@ -321,6 +331,12 @@ export class SystemUsersService {
         throw new BadRequestException({
           code: 'CANNOT_RESET_OWN_PASSWORD',
           message: 'Gunakan menu "Ganti kata sandi" untuk akun Anda sendiri',
+        });
+      }
+      if (await resolveScopeForUser(tx, existing.userId)) {
+        throw new ForbiddenException({
+          code: 'CANNOT_RESET_PLATFORM_ADMIN',
+          message: 'Kata sandi akun Pengelola Utama tidak dapat direset dari sini',
         });
       }
 
