@@ -27,6 +27,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - api_storage:/app/apps/api/storage
     environment:
       NODE_ENV: production
       API_PORT: 4000
@@ -78,3 +80,4 @@ networks:
 
 volumes:
   pg_data:
+  api_storage:

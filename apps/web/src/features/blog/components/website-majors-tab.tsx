@@ -62,7 +62,7 @@ export function MajorsTab({
             <CardTitle>Foto &amp; Ringkasan Jurusan</CardTitle>
             <CardDescription>
               Opsional — tampil pada kartu Program &amp; Jurusan di beranda publik. Mendukung URL
-              gambar http/https maupun tautan berbagi Google Drive publik.
+              gambar (https://...).
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -102,7 +102,7 @@ export function MajorsTab({
                       id={`ws-major-img-${m.code}`}
                       value={draft.imageUrl}
                       disabled={!canManage}
-                      placeholder="https://drive.google.com/file/d/.../view atau https://..."
+                      placeholder="https://contoh.sch.id/gambar.webp"
                       onChange={(e) => updateMajorField(m.code, 'imageUrl', e.target.value)}
                     />
                   </div>
@@ -199,7 +199,7 @@ export function MajorsTab({
                         id={`ws-program-img-${idx}`}
                         value={item.imageUrl ?? ''}
                         disabled={!canManage}
-                        placeholder="https://drive.google.com/file/d/.../view"
+                        placeholder="https://contoh.sch.id/gambar.webp"
                         onChange={(e) => update({ imageUrl: e.target.value })}
                       />
                     </div>

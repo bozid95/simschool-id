@@ -5,8 +5,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
   IsUUID,
+  Matches,
   MaxLength,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../../common/pagination/pagination.js';
@@ -44,9 +44,12 @@ export class CreateBlogPostDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL gambar sampul harus diawali http:// atau https://' },
+  @IsString()
+  @Matches(
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
+    {
+      message: 'URL gambar sampul harus diawali http://, https://, atau hasil unggahan',
+    },
   )
   @MaxLength(500)
   coverImageUrl?: string | null;

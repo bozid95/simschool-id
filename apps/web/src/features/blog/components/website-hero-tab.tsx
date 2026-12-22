@@ -151,7 +151,7 @@ export function HeroTab({
             ) : (
               <Input
                 id="ws-hero-img"
-                placeholder="Atau tempel URL gambar (https://... / Google Drive)"
+                placeholder="Atau tempel URL gambar (https://...)"
                 disabled={!canManage}
                 {...register('heroImageUrl')}
               />

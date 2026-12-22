@@ -1,22 +1,6 @@
-import {
-  AlertCircle,
-  ArrowLeft,
-  Bold,
-  Columns2,
-  Heading2,
-  Heading3,
-  ImagePlus,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  Loader2,
-  Quote,
-  Save,
-  Send,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Loader2, Save, Send } from 'lucide-react';
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 
@@ -29,7 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
 import { useMe } from '@/features/auth/use-me';
 
 import {
@@ -39,6 +22,7 @@ import {
   usePublishBlogPost,
   useUpdateBlogPost,
 } from '../hooks';
+import { BlogRichEditor } from '../components/blog-rich-editor';
 import { RichContent } from '../components/rich-content';
 import { normalizeImageUrl, type BlogCategory, type BlogPostDetail } from '../types';
 import { NONE } from '@/lib/select-values';
@@ -77,67 +61,8 @@ function PostEditorForm({
     isPinned !== (existing?.isPinned ?? false);
   const { allowNavigation } = useUnsavedChanges(dirty);
 
-  const [showImageBar, setShowImageBar] = useState(false);
-  const [imgUrl, setImgUrl] = useState('');
-  const [imgAlt, setImgAlt] = useState('');
-  const [showLinkBar, setShowLinkBar] = useState(false);
-  const [linkUrl, setLinkUrl] = useState('');
-  const [linkText, setLinkText] = useState('');
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
   const busy = createMut.isPending || updateMut.isPending || publishMut.isPending;
   const mutError = createMut.error ?? updateMut.error ?? publishMut.error;
-
-  const insertAtCursor = (before: string, after = '', placeholder = '') => {
-    const el = textareaRef.current;
-    if (!el) {
-      setContent((prev) => `${prev}${before}${placeholder}${after}`);
-      return;
-    }
-    const start = el.selectionStart;
-    const end = el.selectionEnd;
-    const selected = content.slice(start, end) || placeholder;
-    const next = `${content.slice(0, start)}${before}${selected}${after}${content.slice(end)}`;
-    setContent(next);
-    requestAnimationFrame(() => {
-      el.focus();
-      const cursorPos = start + before.length + selected.length;
-      el.setSelectionRange(cursorPos, cursorPos);
-    });
-  };
-
-  const insertLinePrefix = (prefix: string, placeholder: string) => {
-    const el = textareaRef.current;
-    const needsNewline = el && el.selectionStart > 0 && content[el.selectionStart - 1] !== '\n';
-    insertAtCursor(`${needsNewline ? '\n' : ''}${prefix}`, '', placeholder);
-  };
-
-  const handleInsertImage = () => {
-    const cleanUrl = imgUrl.trim();
-    if (!/^https?:\/\/\S+$/i.test(cleanUrl)) {
-      toast.error('URL gambar harus diawali http:// atau https://');
-      return;
-    }
-    const alt = imgAlt.trim() || 'Dokumentasi kegiatan';
-    insertAtCursor(`\n\n![${alt}](${cleanUrl})\n\n`);
-    setImgUrl('');
-    setImgAlt('');
-    setShowImageBar(false);
-  };
-
-  const handleInsertLink = () => {
-    const cleanUrl = linkUrl.trim();
-    if (!/^https?:\/\/\S+$/i.test(cleanUrl)) {
-      toast.error('URL tautan harus diawali http:// atau https://');
-      return;
-    }
-    const label = linkText.trim() || cleanUrl;
-    insertAtCursor(`[${label}](${cleanUrl})`);
-    setLinkUrl('');
-    setLinkText('');
-    setShowLinkBar(false);
-  };
 
   const save = async (andPublish: boolean) => {
     const payload = {
@@ -168,150 +93,6 @@ function PostEditorForm({
   };
 
   const previewCover = normalizeImageUrl(coverImageUrl);
-
-  const editorToolbar = (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-1 rounded-t-lg border bg-muted/40 p-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Subjudul (H2)"
-          onClick={() => insertLinePrefix('## ', 'Subjudul')}
-        >
-          <Heading2 className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Sub-subjudul (H3)"
-          onClick={() => insertLinePrefix('### ', 'Bagian')}
-        >
-          <Heading3 className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Tebal"
-          onClick={() => insertAtCursor('**', '**', 'teks tebal')}
-        >
-          <Bold className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Miring"
-          onClick={() => insertAtCursor('*', '*', 'teks miring')}
-        >
-          <Italic className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Daftar poin"
-          onClick={() => insertLinePrefix('- ', 'Poin daftar')}
-        >
-          <List className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Daftar bernomor"
-          onClick={() => insertLinePrefix('1. ', 'Langkah pertama')}
-        >
-          <ListOrdered className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2"
-          title="Kutipan"
-          onClick={() => insertLinePrefix('> ', 'Kutipan penting')}
-        >
-          <Quote className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant={showLinkBar ? 'secondary' : 'ghost'}
-          size="sm"
-          className="h-8 px-2"
-          title="Sisipkan tautan"
-          onClick={() => {
-            setShowLinkBar((v) => !v);
-            setShowImageBar(false);
-          }}
-        >
-          <Link2 className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant={showImageBar ? 'secondary' : 'ghost'}
-          size="sm"
-          className="h-8 gap-1 px-2.5 text-xs"
-          title="Sisipkan gambar via URL / Google Drive"
-          onClick={() => {
-            setShowImageBar((v) => !v);
-            setShowLinkBar(false);
-          }}
-        >
-          <ImagePlus className="size-4" aria-hidden="true" />
-          Gambar URL
-        </Button>
-      </div>
-
-      {showImageBar && (
-        <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 sm:grid-cols-12">
-          <Input
-            className="sm:col-span-6"
-            value={imgUrl}
-            onChange={(e) => setImgUrl(e.target.value)}
-            placeholder="URL gambar / link Google Drive publik (https://...)"
-          />
-          <Input
-            className="sm:col-span-4"
-            value={imgAlt}
-            onChange={(e) => setImgAlt(e.target.value)}
-            placeholder="Keterangan gambar (opsional)"
-          />
-          <Button type="button" size="sm" className="sm:col-span-2" onClick={handleInsertImage}>
-            Sisipkan
-          </Button>
-        </div>
-      )}
-
-      {showLinkBar && (
-        <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 sm:grid-cols-12">
-          <Input
-            className="sm:col-span-4"
-            value={linkText}
-            onChange={(e) => setLinkText(e.target.value)}
-            placeholder="Teks tautan"
-          />
-          <Input
-            className="sm:col-span-6"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-            placeholder="https://..."
-          />
-          <Button type="button" size="sm" className="sm:col-span-2" onClick={handleInsertLink}>
-            Sisipkan
-          </Button>
-        </div>
-      )}
-    </div>
-  );
 
   const previewBox = (
     <div className="min-h-[460px] rounded-lg border bg-card p-6">
@@ -365,40 +146,12 @@ function PostEditorForm({
               <div className="flex items-center justify-between gap-2">
                 <TabsList>
                   <TabsTrigger value="write">Editor konten</TabsTrigger>
-                  <TabsTrigger value="split" className="hidden gap-1.5 lg:inline-flex">
-                    <Columns2 className="size-3.5" aria-hidden="true" />
-                    Berdampingan
-                  </TabsTrigger>
                   <TabsTrigger value="preview">Pratinjau</TabsTrigger>
                 </TabsList>
-                <span className="text-xs text-muted-foreground">{content.length} karakter</span>
               </div>
 
-              <TabsContent value="write" className="mt-0 flex flex-col gap-2">
-                {editorToolbar}
-                <Textarea
-                  ref={textareaRef}
-                  rows={20}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Tulis isi berita lengkap di sini... Mendukung subjudul (##), tebal (**teks**), miring (*teks*), daftar (-), kutipan (>), tautan, dan gambar via URL/Google Drive."
-                  className="min-h-[460px] max-md:min-h-[320px] resize-y font-mono text-base leading-relaxed md:text-sm"
-                />
-              </TabsContent>
-
-              <TabsContent value="split" className="mt-0 flex flex-col gap-2">
-                {editorToolbar}
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <Textarea
-                    ref={textareaRef}
-                    rows={20}
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    placeholder="Tulis isi berita di kiri, pratinjau langsung tampil di kanan..."
-                    className="min-h-[460px] resize-y font-mono text-base leading-relaxed md:text-sm"
-                  />
-                  <div className="max-h-[600px] overflow-y-auto">{previewBox}</div>
-                </div>
+              <TabsContent value="write" className="mt-0">
+                <BlogRichEditor value={content} onChange={setContent} />
               </TabsContent>
 
               <TabsContent value="preview" className="mt-0">
@@ -509,7 +262,7 @@ export function Component() {
 
       <PageHeader
         title={isEdit ? 'Ubah berita' : 'Tulis berita baru'}
-        description="Tulis informasi, pengumuman, atau prestasi sekolah dengan editor konten dan dukungan URL gambar / Google Drive"
+        description="Tulis informasi, pengumuman, atau prestasi dengan editor visual, unggah/paste gambar, dan pengaturan ukuran gambar"
       />
 
       <PostEditorForm

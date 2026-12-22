@@ -140,7 +140,7 @@ export function ProfileTab({
             ) : (
               <Input
                 id="ws-principal-photo"
-                placeholder="Atau tempel URL foto (https://... / Google Drive)"
+                placeholder="Atau tempel URL foto (https://...)"
                 disabled={!canManage}
                 {...register('principalPhotoUrl')}
               />

@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
+import { sanitizeHtml } from '../home-layouts/custom-template-utils';
 import { normalizeImageUrl } from '../types';
+
+function isHtmlArticle(raw: string): boolean {
+  return /<\/?(p|h[1-6]|ul|ol|li|blockquote|img|figure|strong|em|u|a|br|pre|div)\b/i.test(raw);
+}
 
 function isSafeHttpUrl(url: string): boolean {
   return /^https?:\/\/\S+$/i.test(url.trim());
@@ -68,6 +73,18 @@ function renderInline(text: string): ReactNode[] {
 }
 
 export function RichContent({ content }: { content: string }) {
+  const htmlMode = isHtmlArticle(content);
+  const safeHtml = useMemo(() => (htmlMode ? sanitizeHtml(content) : ''), [content, htmlMode]);
+
+  if (htmlMode) {
+    return (
+      <div
+        className="space-y-3 text-base leading-relaxed text-foreground/90 [&_h2]:pt-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h3]:pt-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_p]:leading-7 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border"
+        dangerouslySetInnerHTML={{ __html: safeHtml }}
+      />
+    );
+  }
+
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
   let i = 0;

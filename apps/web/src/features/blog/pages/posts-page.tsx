@@ -25,6 +25,7 @@ import {
   usePublishBlogPost,
 } from '../hooks';
 import { POST_STATUS_LABELS, type BlogPostListItem, type PostStatus } from '../types';
+import { useSchoolWebsiteHref } from '../use-website-domain';
 import { ALL } from '@/lib/select-values';
 
 function statusVariant(status: PostStatus): 'default' | 'secondary' | 'outline' {
@@ -37,11 +38,13 @@ export function Component() {
   const { data: me } = useMe();
   const perms = new Set(me?.permissions ?? []);
   const canWrite = perms.has('blog.post.write');
+  const canManage = perms.has('blog.category.manage');
   const { data: dashboard } = useQuery({
     queryKey: ['blog', 'dashboard'],
     queryFn: () => api.get<{ schoolSlug: string | null }>('/blog/dashboard'),
   });
   const schoolSlug = dashboard?.schoolSlug;
+  const websiteLink = useSchoolWebsiteHref(schoolSlug, canManage);
   const canPublish = perms.has('blog.post.publish');
 
   const [search, setSearch] = useUrlSearch();
@@ -183,6 +186,18 @@ export function Component() {
               },
             ]}
           >
+            {p.status === 'PUBLISHED' && websiteLink && (
+              <Button asChild size="sm" variant="ghost" className="h-8 gap-1 px-2 text-xs">
+                <a
+                  href={`${websiteLink.href.replace(/\/$/, '')}/blog/${p.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  Lihat
+                </a>
+              </Button>
+            )}
             {canWrite && (
               <RowActionButton icon={Pencil} to={`/blog/posts/${p.id}/edit`}>
                 Ubah
@@ -192,7 +207,7 @@ export function Component() {
         ),
       },
     ],
-    [canWrite, canPublish, publishMut, archiveMut, deleteMut],
+    [canWrite, canPublish, websiteLink, publishMut, archiveMut, deleteMut],
   );
 
   return (
@@ -202,12 +217,12 @@ export function Component() {
         description="Kelola berita, pengumuman, dan artikel untuk website sekolah"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {schoolSlug && (
+            {websiteLink && (
               <Button asChild variant="outline">
-                <Link to={`/site/${schoolSlug}`} target="_blank" rel="noreferrer">
+                <a href={websiteLink.href} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="size-4" aria-hidden="true" />
                   Website sekolah
-                </Link>
+                </a>
               </Button>
             )}
             {canWrite && (
