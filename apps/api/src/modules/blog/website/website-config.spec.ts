@@ -15,8 +15,8 @@ describe('website config', () => {
     expect(cfg.institutionType).toBe('ma');
   });
 
-  it('accepts all 10 website themes', () => {
-    expect(WEBSITE_LAYOUT_PRESETS).toHaveLength(10);
+  it('accepts all 11 website themes', () => {
+    expect(WEBSITE_LAYOUT_PRESETS).toHaveLength(11);
     for (const preset of WEBSITE_LAYOUT_PRESETS) {
       expect(parseWebsiteConfig({ layoutPreset: preset }).layoutPreset).toBe(preset);
     }

@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: structure-doc-${{ github.ref }}
@@ -31,7 +32,9 @@ jobs:
       - name: Generate structure doc
         run: node scripts/generate-structure-doc.mjs
 
-      - name: Commit and push if changed
+      - name: Commit and open PR if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet docs/FILE_STRUCTURE.md; then
             echo "Tidak ada perubahan struktur."
@@ -39,6 +42,14 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B docs/auto-structure
           git add docs/FILE_STRUCTURE.md
           git commit -m "docs: perbarui struktur folder otomatis [skip ci]"
-          git push origin HEAD:main
+          git push --force origin HEAD:refs/heads/docs/auto-structure
+          if ! gh pr list --head docs/auto-structure --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create \
+              --base main \
+              --head docs/auto-structure \
+              --title "docs: perbarui struktur folder otomatis" \
+              --body "PR otomatis dari workflow **Update Structure Doc** untuk menyinkronkan \`docs/FILE_STRUCTURE.md\`."
+          fi
