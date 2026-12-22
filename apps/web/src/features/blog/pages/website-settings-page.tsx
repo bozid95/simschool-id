@@ -18,7 +18,7 @@ import { useMe } from '@/features/auth/use-me';
 
 import { useWebsiteSettings } from '../hooks';
 
-import { useWebsiteDomain } from '../use-website-domain';
+import { useSchoolWebsiteHref } from '../use-website-domain';
 
 import { WebsiteDomainSection } from '../components/website-domain-card';
 
@@ -104,8 +104,7 @@ export function Component() {
   const { data: me } = useMe();
   const canManage = !!me?.permissions.includes('blog.category.manage');
   const { data, isLoading, error } = useWebsiteSettings();
-  const { data: domain } = useWebsiteDomain(canManage);
-  const activeDomain = domain?.status === 'ACTIVE' ? domain.customDomain : null;
+  const websiteLink = useSchoolWebsiteHref(data?.schoolSlug, canManage);
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,19 +112,19 @@ export function Component() {
         title="Pengaturan website sekolah"
         description="Atur konten halaman utama publik: hero, sambutan kepala sekolah, visi misi, foto jurusan, dan kontak."
         actions={
-          activeDomain ? (
+          websiteLink ? (
             <Button asChild variant="outline">
-              <a href={`https://${activeDomain}/`} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="size-4" aria-hidden="true" />
-                Lihat website publik
-              </a>
-            </Button>
-          ) : data?.schoolSlug ? (
-            <Button asChild variant="outline">
-              <Link to={`/site/${data.schoolSlug}`} target="_blank" rel="noreferrer">
-                <ExternalLink className="size-4" aria-hidden="true" />
-                Lihat website publik
-              </Link>
+              {websiteLink.external ? (
+                <a href={websiteLink.href} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  Lihat website publik
+                </a>
+              ) : (
+                <Link to={websiteLink.href} target="_blank" rel="noreferrer">
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  Lihat website publik
+                </Link>
+              )}
             </Button>
           ) : undefined
         }

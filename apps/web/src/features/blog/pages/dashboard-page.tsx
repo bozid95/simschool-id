@@ -33,9 +33,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useInstitutionTerms, useTermText } from '@/features/auth/use-institution-terms';
 import { useMe } from '@/features/auth/use-me';
-import { useWebsiteDomain } from '@/features/blog/use-website-domain';
+import { useSchoolWebsiteHref } from '@/features/blog/use-website-domain';
 import { api } from '@/lib/api';
-import { siteHome } from '@/lib/site-host';
 
 type BlogDashboardSummary = {
   schoolSlug: string | null;
@@ -95,13 +94,8 @@ export function Component() {
     queryKey: ['blog', 'dashboard'],
     queryFn: () => api.get<BlogDashboardSummary>('/blog/dashboard'),
   });
-  const { data: domain } = useWebsiteDomain(canManage);
-  const activeDomain = domain?.status === 'ACTIVE' ? domain.customDomain : null;
-  const websiteHref = activeDomain
-    ? `https://${activeDomain}/`
-    : data?.schoolSlug
-      ? siteHome(data.schoolSlug)
-      : '/';
+  const websiteLink = useSchoolWebsiteHref(data?.schoolSlug, canManage);
+  const websiteHref = websiteLink?.href ?? '/';
 
   const checklistItems = data
     ? [
