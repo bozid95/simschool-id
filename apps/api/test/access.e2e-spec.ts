@@ -282,6 +282,7 @@ describe('access (modules, permissions, tenant isolation, GET /me)', () => {
         user: { id: user.id, name: user.name, email: user.email },
         mustChangePassword: false,
         isPlatformAdmin: false,
+        platformScope: null,
         school: {
           id: school.id,
           name: 'SMA Satu',

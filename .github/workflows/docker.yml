@@ -15,8 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    name: Verify CI before build & release
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build & push ${{ matrix.service }}
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:

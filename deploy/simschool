@@ -115,6 +115,8 @@ cmd_update() {
   git fetch --tags --force --quiet origin
   git checkout --quiet "$ref"
   if git symbolic-ref -q HEAD >/dev/null; then git pull --quiet --ff-only origin "$ref"; fi
+  git config core.fileMode false
+  chmod +x "$APP_DIR/deploy/simschool"
   if [ "$(git rev-parse HEAD)" = "$previous" ] && [ "$new_tag" = "$old_tag" ]; then
     ok "Sudah versi terbaru"
     return 0
