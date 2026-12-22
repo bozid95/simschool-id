@@ -87,20 +87,40 @@ cmd_restore() {
   if wait_healthy; then ok "Pemulihan selesai"; else fail "Aplikasi belum sehat setelah pemulihan. Lihat: simschool logs api"; fi
 }
 
+set_image_tag() {
+  local tag="$1"
+  [ -f .env ] || return 0
+  if grep -q '^SIMSCHOOL_IMAGE_TAG=' .env; then
+    sed -i "s#^SIMSCHOOL_IMAGE_TAG=.*#SIMSCHOOL_IMAGE_TAG=$tag#" .env
+  else
+    printf 'SIMSCHOOL_IMAGE_TAG=%s\n' "$tag" >>.env
+  fi
+  export SIMSCHOOL_IMAGE_TAG="$tag"
+}
+
 cmd_update() {
   local ref="${1:-${SIMSCHOOL_REF:-main}}"
-  local previous
+  if [[ "$ref" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+    ref="v$ref"
+  fi
+  local previous old_tag new_tag
   previous="$(git rev-parse HEAD)"
+  old_tag="${SIMSCHOOL_IMAGE_TAG:-latest}"
+  new_tag="latest"
+  if [[ "$ref" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+    new_tag="${BASH_REMATCH[1]}"
+  fi
   cmd_backup
   info "Mengambil versi terbaru ($ref)"
   git fetch --tags --force --quiet origin
   git checkout --quiet "$ref"
   if git symbolic-ref -q HEAD >/dev/null; then git pull --quiet --ff-only origin "$ref"; fi
-  if [ "$(git rev-parse HEAD)" = "$previous" ]; then
+  if [ "$(git rev-parse HEAD)" = "$previous" ] && [ "$new_tag" = "$old_tag" ]; then
     ok "Sudah versi terbaru"
     return 0
   fi
-  info "Mengunduh versi terbaru"
+  set_image_tag "$new_tag"
+  info "Mengunduh versi terbaru (image: $new_tag)"
   local old_images
   old_images="$(dc images -q 2>/dev/null | sort -u)"
   local updated=0
@@ -116,6 +136,7 @@ cmd_update() {
   fi
   echo "Update gagal, mengembalikan versi sebelumnya..." >&2
   git checkout --quiet "$previous"
+  set_image_tag "$old_tag"
   dc pull || dc build
   restore_file "$LAST_BACKUP"
   if wait_healthy; then
