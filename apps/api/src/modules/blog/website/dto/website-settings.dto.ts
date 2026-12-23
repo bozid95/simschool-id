@@ -207,9 +207,12 @@ export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @BlankToNull()
   @IsString()
-  @Matches(/^(https?:\/\/.+|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i, {
-    message: 'Gambar hero harus berupa URL http(s):// atau unggahan WebP',
-  })
+  @Matches(
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i,
+    {
+      message: 'Gambar hero harus berupa URL http(s):// atau hasil unggahan',
+    },
+  )
   @MaxLength(700_000)
   heroImageUrl?: string | null;
 
@@ -228,9 +231,12 @@ export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @BlankToNull()
   @IsString()
-  @Matches(/^(https?:\/\/.+|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i, {
-    message: 'Foto kepala sekolah harus berupa URL http(s):// atau unggahan WebP',
-  })
+  @Matches(
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i,
+    {
+      message: 'Foto kepala sekolah harus berupa URL http(s):// atau hasil unggahan',
+    },
+  )
   @MaxLength(350_000)
   principalPhotoUrl?: string | null;
 

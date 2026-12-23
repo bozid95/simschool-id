@@ -1,8 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
-  CheckCircle2,
-  Circle,
   ExternalLink,
   Eye,
   FileEdit,
@@ -10,12 +8,10 @@ import {
   Image as ImageIcon,
   Newspaper,
   Plus,
-  Trash2,
   TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { toast } from 'sonner';
 import {
   Area,
   AreaChart,
@@ -37,6 +33,7 @@ import { useInstitutionTerms, useTermText } from '@/features/auth/use-institutio
 import { useMe } from '@/features/auth/use-me';
 import { useSchoolWebsiteHref } from '@/features/blog/use-website-domain';
 import { api } from '@/lib/api';
+import { WebsiteReadinessCard } from '../components/website-readiness-card';
 
 type BlogDashboardSummary = {
   schoolSlug: string | null;
@@ -98,34 +95,35 @@ export function Component() {
   });
   const websiteLink = useSchoolWebsiteHref(data?.schoolSlug, canManage);
   const websiteHref = websiteLink?.href ?? '/';
-  const cleanupMut = useMutation({
-    mutationFn: () => api.post<{ deletedCount: number; freedBytes: number }>('/blog/media/cleanup'),
-    onSuccess: (res) => {
-      if (res.deletedCount === 0) {
-        toast.info('Penyimpanan media website sudah bersih (tidak ada file yatim).');
-      } else {
-        const kb = Math.max(1, Math.round(res.freedBytes / 1024));
-        toast.success(
-          `${res.deletedCount} file media tidak terpakai dihapus (~${kb} KB dibebaskan).`,
-        );
-      }
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Gagal membersihkan media.'),
-  });
 
   const checklistItems = data
     ? [
-        { label: 'Gambar hero beranda terpasang', done: data.checklist.hasHeroImage },
+        {
+          label: 'Gambar hero beranda terpasang',
+          done: data.checklist.hasHeroImage,
+          to: '/blog/settings?tab=hero',
+        },
         {
           label: `Sambutan ${terms.leader.toLowerCase()} terisi`,
           done: data.checklist.hasPrincipalGreeting,
+          to: '/blog/settings?tab=profile',
         },
-        { label: t('Kontak & alamat sekolah terisi'), done: data.checklist.hasContactInfo },
+        {
+          label: t('Kontak & alamat sekolah terisi'),
+          done: data.checklist.hasContactInfo,
+          to: '/blog/settings?tab=contact',
+        },
+        {
+          label: 'Minimal 1 berita sudah terbit',
+          done: data.kpi.publishedPosts > 0,
+          to: '/blog/posts/new',
+        },
         ...(data.kpi.totalMajors > 0
           ? [
               {
                 label: `Foto ${terms.major.toLowerCase()} lengkap (${data.kpi.majorsWithImage}/${data.kpi.totalMajors})`,
                 done: data.checklist.hasAllMajorImages,
+                to: '/blog/settings?tab=majors',
               },
             ]
           : []),
@@ -457,51 +455,7 @@ export function Component() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-base">Kesiapan Website</CardTitle>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/blog/settings">Atur</Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                {checklistItems.map((item) => (
-                  <div key={item.label} className="flex items-start gap-2.5 text-sm">
-                    {item.done ? (
-                      <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0 text-emerald-600"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Circle
-                        className="mt-0.5 size-4 shrink-0 text-muted-foreground/50"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className={item.done ? 'text-foreground' : 'text-muted-foreground'}>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-                {canManage && (
-                  <div className="mt-2 border-t pt-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="w-full gap-1.5 text-xs"
-                      disabled={cleanupMut.isPending}
-                      onClick={() => cleanupMut.mutate()}
-                    >
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                      {cleanupMut.isPending
-                        ? 'Membersihkan media...'
-                        : 'Bersihkan media tidak terpakai'}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <WebsiteReadinessCard items={checklistItems} canManage={canManage} />
           </div>
         </>
       )}

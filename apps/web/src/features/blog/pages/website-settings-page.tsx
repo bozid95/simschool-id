@@ -2,7 +2,8 @@ import { AlertCircle, ExternalLink, Loader2, Save } from 'lucide-react';
 
 import { type ReactNode } from 'react';
 
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 
 import { PageHeader } from '@/components/layout/page-header';
 
@@ -31,6 +32,7 @@ import { HeroTab } from '../components/website-hero-tab';
 import { MajorsTab } from '../components/website-majors-tab';
 import { MenuTab } from '../components/website-menu-tab';
 import { PagesTab } from '../components/website-pages-tab';
+import { WebsitePreviewDialog } from '../components/website-preview-dialog';
 import { ProfileTab } from '../components/website-profile-tab';
 import { ThemeTab } from '../components/website-theme-tab';
 
@@ -39,15 +41,22 @@ function WebsiteSettingsForm({
   majors,
   canManage,
   domainTab,
+  initialTab,
+  websiteHref,
+  onTabChange,
 }: {
   initialConfig: WebsiteConfig;
   majors: { code: string; name: string }[];
   canManage: boolean;
   domainTab?: ReactNode;
+  initialTab?: string;
+  websiteHref?: string;
+  onTabChange?: (nextTab: string) => void;
 }) {
-  const settings = useWebsiteSettingsForm({ initialConfig, majors });
+  const settings = useWebsiteSettingsForm({ initialConfig, majors, initialTab, websiteHref });
   const {
     updateMut,
+    hasUnsavedChanges,
     tab,
     setTab,
     programs,
@@ -59,9 +68,15 @@ function WebsiteSettingsForm({
     handleSubmit,
     onSubmit,
   } = settings;
+  useUnsavedChanges(canManage && hasUnsavedChanges && !updateMut.isPending);
+
+  const handleTabChange = (nextTab: string) => {
+    setTab(nextTab);
+    onTabChange?.(nextTab);
+  };
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-6">
+    <Tabs value={tab} onValueChange={handleTabChange} className="flex flex-col gap-6">
       <TabsList className="w-full justify-start overflow-x-auto">
         <TabsTrigger value="theme">
           Tema ({LAYOUT_PRESET_OPTIONS.length + (initialConfig.installedThemes?.length ?? 0)})
@@ -104,14 +119,25 @@ function WebsiteSettingsForm({
         <ContactTab settings={settings} canManage={canManage} />
 
         {canManage && tab !== 'domain' && (
-          <div className="flex justify-end">
+          <div
+            className={
+              hasUnsavedChanges
+                ? 'sticky bottom-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-background/95 px-4 py-3 shadow-lg backdrop-blur'
+                : 'flex justify-end'
+            }
+          >
+            {hasUnsavedChanges && (
+              <span className="text-sm font-medium text-foreground">
+                Ada perubahan yang belum disimpan.
+              </span>
+            )}
             <Button type="submit" disabled={updateMut.isPending}>
               {updateMut.isPending ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (
                 <Save className="size-4" aria-hidden="true" />
               )}
-              Simpan pengaturan website
+              {hasUnsavedChanges ? 'Simpan Perubahan Sekarang' : 'Simpan pengaturan website'}
             </Button>
           </div>
         )}
@@ -127,9 +153,23 @@ function WebsiteSettingsForm({
 
 export function Component() {
   const { data: me } = useMe();
+  const [searchParams, setSearchParams] = useSearchParams();
   const canManage = !!me?.permissions.includes('blog.category.manage');
   const { data, isLoading, error } = useWebsiteSettings();
   const websiteLink = useSchoolWebsiteHref(data?.schoolSlug, canManage);
+  const validTabs = new Set([
+    'theme',
+    'hero',
+    'profile',
+    'majors',
+    'pages',
+    'gallery',
+    'menu',
+    'contact',
+    'domain',
+  ]);
+  const queryTab = searchParams.get('tab') ?? '';
+  const initialTab = validTabs.has(queryTab) ? queryTab : 'theme';
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,19 +178,22 @@ export function Component() {
         description="Atur konten halaman utama publik: hero, sambutan kepala sekolah, visi misi, foto jurusan, dan kontak."
         actions={
           websiteLink ? (
-            <Button asChild variant="outline">
-              {websiteLink.external ? (
-                <a href={websiteLink.href} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                  Lihat website publik
-                </a>
-              ) : (
-                <Link to={websiteLink.href} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                  Lihat website publik
-                </Link>
-              )}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <WebsitePreviewDialog href={websiteLink.href} external={websiteLink.external} />
+              <Button asChild variant="outline">
+                {websiteLink.external ? (
+                  <a href={websiteLink.href} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                    Lihat website publik
+                  </a>
+                ) : (
+                  <Link to={websiteLink.href} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                    Lihat website publik
+                  </Link>
+                )}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -173,6 +216,18 @@ export function Component() {
           initialConfig={data.config}
           majors={data.majors}
           canManage={canManage}
+          initialTab={initialTab}
+          websiteHref={websiteLink?.href}
+          onTabChange={(nextTab) => {
+            setSearchParams(
+              (prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('tab', nextTab);
+                return next;
+              },
+              { replace: true },
+            );
+          }}
           domainTab={
             !canManage ? undefined : (
               <WebsiteDomainSection schoolName={me?.school.name ?? 'sekolah'} />

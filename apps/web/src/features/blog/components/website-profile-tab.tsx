@@ -9,8 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { convertFileToWebpDataUrl } from '@/features/platform/institution-api';
-
+import { uploadBlogImageFile } from '../blog-media';
 import { normalizeImageUrl } from '../types';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
@@ -39,15 +38,13 @@ export function ProfileTab({
     }
     setConverting(true);
     try {
-      const dataUrl = await convertFileToWebpDataUrl(file, 800, 0.84);
-      if (dataUrl.length > 350_000) {
-        toast.error('Ukuran hasil kompresi foto masih terlalu besar. Pilih foto lain.');
-        return;
-      }
-      setValue('principalPhotoUrl', dataUrl, { shouldDirty: true, shouldValidate: true });
-      toast.success(`Foto ${terms.leader.toLowerCase()} siap disimpan (otomatis WebP).`);
+      const url = await uploadBlogImageFile(file);
+      setValue('principalPhotoUrl', url, { shouldDirty: true, shouldValidate: true });
+      toast.success(
+        `Foto ${terms.leader.toLowerCase()} berhasil diunggah (WebP). Jangan lupa klik Simpan.`,
+      );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal memproses foto.');
+      toast.error(err instanceof Error ? err.message : 'Gagal mengunggah foto.');
     } finally {
       setConverting(false);
     }
@@ -82,7 +79,12 @@ export function ProfileTab({
           </div>
           <div className="flex flex-col gap-2 md:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label htmlFor="ws-principal-photo">Foto {terms.leader} (opsional)</Label>
+              <div>
+                <Label htmlFor="ws-principal-photo">Foto {terms.leader} (opsional)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Disarankan foto potret (rasio 3:4) dengan wajah di tengah.
+                </p>
+              </div>
               {canManage && (
                 <div className="flex items-center gap-2">
                   <input

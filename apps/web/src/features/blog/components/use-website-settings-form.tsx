@@ -21,12 +21,16 @@ import { type SettingsFormValues, settingsSchema } from '../website-settings-sch
 export function useWebsiteSettingsForm({
   initialConfig,
   majors,
+  initialTab = 'theme',
+  websiteHref,
 }: {
   initialConfig: WebsiteConfig;
   majors: { code: string; name: string }[];
+  initialTab?: string;
+  websiteHref?: string;
 }) {
   const updateMut = useUpdateWebsiteSettings();
-  const [tab, setTab] = useState('theme');
+  const [tab, setTab] = useState(initialTab);
   const [layoutPreset, setLayoutPreset] = useState<WebsiteLayoutPreset>(
     initialConfig.layoutPreset ?? 'classic',
   );
@@ -97,7 +101,7 @@ export function useWebsiteSettingsForm({
     handleSubmit,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors, isDirty: formIsDirty },
   } = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
@@ -252,13 +256,46 @@ export function useWebsiteSettingsForm({
         installedThemes,
       },
       {
-        onSuccess: () => toast.success('Pengaturan website sekolah berhasil disimpan'),
+        onSuccess: () =>
+          toast.success('Pengaturan website sekolah berhasil disimpan', {
+            action: websiteHref
+              ? {
+                  label: 'Lihat Website',
+                  onClick: () => window.open(websiteHref, '_blank', 'noopener,noreferrer'),
+                }
+              : undefined,
+          }),
       },
     );
   };
 
+  const hasUnsavedChanges =
+    formIsDirty ||
+    layoutPreset !== (initialConfig.layoutPreset ?? 'classic') ||
+    activeCommunityThemeId !== (initialConfig.activeCommunityThemeId ?? null) ||
+    programsTitle !== (initialConfig.programsTitle ?? '') ||
+    customHtml !== (initialConfig.customHtml ?? '') ||
+    customCss !== (initialConfig.customCss ?? '') ||
+    customHeaderHtml !== (initialConfig.customHeaderHtml ?? '') ||
+    customFooterHtml !== (initialConfig.customFooterHtml ?? '') ||
+    JSON.stringify(highlights) !== JSON.stringify(initialConfig.highlights ?? []) ||
+    JSON.stringify(programs) !== JSON.stringify(initialConfig.programs ?? []) ||
+    JSON.stringify(pages) !== JSON.stringify(initialConfig.pages ?? []) ||
+    JSON.stringify(albums) !== JSON.stringify(initialConfig.albums ?? []) ||
+    JSON.stringify(navItems) !== JSON.stringify(initialConfig.navItems ?? []) ||
+    JSON.stringify(installedThemes) !== JSON.stringify(initialConfig.installedThemes ?? []) ||
+    majors.some((m) => {
+      const cur = initialConfig.majorMedia?.[m.code];
+      const draft = majorDrafts[m.code];
+      return (
+        (draft?.imageUrl ?? '') !== (cur?.imageUrl ?? '') ||
+        (draft?.summary ?? '') !== (cur?.summary ?? '')
+      );
+    });
+
   return {
     updateMut,
+    hasUnsavedChanges,
     tab,
     setTab,
     layoutPreset,

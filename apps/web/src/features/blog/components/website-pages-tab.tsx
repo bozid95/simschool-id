@@ -1,4 +1,4 @@
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { FileText, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,39 @@ function slugifyPage(raw: string): string {
     .slice(0, 60);
 }
 
+const PAGE_PRESETS: { slug: string; title: string; content: string }[] = [
+  {
+    slug: 'struktur-organisasi',
+    title: 'Struktur Organisasi',
+    content:
+      '<h2>Susunan Pengurus &amp; Pimpinan</h2><p>Berikut struktur organisasi dan tim pengelola yang mendukung kegiatan belajar mengajar:</p><table><thead><tr><th>Jabatan</th><th>Nama</th><th>Tugas Utama</th></tr></thead><tbody><tr><td>Kepala Sekolah</td><td>Isi nama kepala sekolah</td><td>Pimpinan dan penanggung jawab satuan pendidikan</td></tr><tr><td>Wakil Kurikulum</td><td>Isi nama</td><td>Pengelolaan kurikulum &amp; pembelajaran</td></tr><tr><td>Wakil Kesiswaan</td><td>Isi nama</td><td>Pembinaan siswa &amp; ekstrakurikuler</td></tr></tbody></table>',
+  },
+  {
+    slug: 'kurikulum',
+    title: 'Kurikulum',
+    content:
+      '<h2>Kurikulum &amp; Program Pembelajaran</h2><p>Kami menerapkan pembelajaran yang berpusat pada peserta didik untuk membentuk kompetensi akademik, karakter, dan keterampilan abad ke-21.</p><h3>Program Unggulan</h3><ul><li>Penguatan literasi, numerasi, dan karakter</li><li>Pembelajaran berbasis proyek (Project-Based Learning)</li><li>Pembinaan prestasi akademik dan non-akademik</li></ul>',
+  },
+  {
+    slug: 'fasilitas',
+    title: 'Fasilitas',
+    content:
+      '<h2>Sarana &amp; Prasarana</h2><p>Lingkungan belajar yang nyaman dan lengkap untuk menunjang kegiatan peserta didik:</p><ul><li>Ruang kelas nyaman dengan pencahayaan baik</li><li>Laboratorium komputer &amp; akses internet</li><li>Perpustakaan &amp; ruang baca</li><li>Lapangan olahraga dan ruang ibadah</li></ul>',
+  },
+  {
+    slug: 'ekstrakurikuler',
+    title: 'Ekstrakurikuler',
+    content:
+      '<h2>Kegiatan Ekstrakurikuler</h2><p>Wadah pengembangan minat, bakat, dan kepemimpinan peserta didik di luar jam pelajaran:</p><ul><li>Pramuka &amp; Kepemimpinan</li><li>Olahraga (Futsal, Voli, Bulutangkis)</li><li>Seni, Musik, dan Teater</li><li>Karya Ilmiah &amp; Teknologi</li></ul>',
+  },
+  {
+    slug: 'tata-tertib',
+    title: 'Tata Tertib',
+    content:
+      '<h2>Tata Tertib Peserta Didik</h2><ol><li>Hadir tepat waktu sesuai jadwal yang ditetapkan.</li><li>Mengenakan seragam rapi sesuai ketentuan hari.</li><li>Menjaga kebersihan, ketertiban, dan fasilitas bersama.</li><li>Saling menghormati guru, staf, dan sesama peserta didik.</li></ol>',
+  },
+];
+
 export function PagesTab({
   settings,
   canManage,
@@ -42,6 +75,20 @@ export function PagesTab({
       showInNav: true,
     };
     setPages((prev) => [...prev, next]);
+    setSelectedIdx(pages.length);
+  };
+
+  const addPreset = (preset: (typeof PAGE_PRESETS)[number]) => {
+    const existingIdx = pages.findIndex((p) => p.slug === preset.slug);
+    if (existingIdx !== -1) {
+      setSelectedIdx(existingIdx);
+      return;
+    }
+    if (pages.length >= 10) return;
+    setPages((prev) => [
+      ...prev,
+      { slug: preset.slug, title: preset.title, content: preset.content, showInNav: true },
+    ]);
     setSelectedIdx(pages.length);
   };
 
@@ -73,6 +120,30 @@ export function PagesTab({
           )}
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
+          {canManage && pages.length < 10 && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-muted/25 px-3 py-2.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                Template 1-klik:
+              </span>
+              {PAGE_PRESETS.map((preset) => {
+                const exists = pages.some((p) => p.slug === preset.slug);
+                return (
+                  <Button
+                    key={preset.slug}
+                    type="button"
+                    size="sm"
+                    variant={exists ? 'secondary' : 'outline'}
+                    className="h-7 px-2.5 text-xs"
+                    onClick={() => addPreset(preset)}
+                  >
+                    {exists ? `✓ ${preset.title}` : `+ ${preset.title}`}
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+
           {pages.length === 0 ? (
             <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
               Belum ada halaman statis. Klik &ldquo;Tambah Halaman&rdquo; untuk membuat halaman baru
@@ -140,15 +211,21 @@ export function PagesTab({
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="page-slug">Alamat Slug (/p/...)</Label>
-                      <Input
-                        id="page-slug"
-                        value={activePage.slug}
-                        maxLength={60}
-                        disabled={!canManage}
-                        placeholder="struktur-organisasi"
-                        onChange={(e) => updatePage({ slug: slugifyPage(e.target.value) })}
-                      />
+                      <Label htmlFor="page-slug">Alamat Halaman (otomatis dari judul)</Label>
+                      <div className="flex items-center rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+                        <span className="select-none border-r bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground">
+                          /p/
+                        </span>
+                        <input
+                          id="page-slug"
+                          className="h-9 w-full bg-transparent px-2.5 text-sm focus:outline-none disabled:opacity-50"
+                          value={activePage.slug}
+                          maxLength={60}
+                          disabled={!canManage}
+                          placeholder="struktur-organisasi"
+                          onChange={(e) => updatePage({ slug: slugifyPage(e.target.value) })}
+                        />
+                      </div>
                     </div>
                   </div>
 

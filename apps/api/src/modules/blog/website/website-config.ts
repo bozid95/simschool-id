@@ -32,9 +32,10 @@ const imageUrlOrWebp = (maxLen: number) =>
     .refine(
       (v) =>
         v === '' ||
+        BLOG_MEDIA_PATH_RE.test(v) ||
         (/^https?:\/\//i.test(v) && v.length <= 500) ||
         (v.startsWith('data:image/webp;base64,') && v.length <= maxLen),
-      'Harus berupa URL http(s):// atau gambar WebP yang valid',
+      'Harus berupa URL http(s):// atau gambar hasil unggahan yang valid',
     )
     .transform((v) => (v === '' ? null : v))
     .nullable();

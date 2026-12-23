@@ -10,8 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { convertFileToWebpDataUrl } from '@/features/platform/institution-api';
-
+import { uploadBlogImageFile } from '../blog-media';
 import { normalizeImageUrl } from '../types';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
@@ -40,15 +39,11 @@ export function HeroTab({
     }
     setConverting(true);
     try {
-      const dataUrl = await convertFileToWebpDataUrl(file, 1600, 0.82);
-      if (dataUrl.length > 700_000) {
-        toast.error('Ukuran hasil kompresi gambar masih terlalu besar. Pilih foto lain.');
-        return;
-      }
-      setValue('heroImageUrl', dataUrl, { shouldDirty: true, shouldValidate: true });
-      toast.success('Foto hero siap disimpan (otomatis dikonversi ke WebP).');
+      const url = await uploadBlogImageFile(file);
+      setValue('heroImageUrl', url, { shouldDirty: true, shouldValidate: true });
+      toast.success('Foto hero berhasil diunggah (WebP). Jangan lupa klik Simpan.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal memproses gambar.');
+      toast.error(err instanceof Error ? err.message : 'Gagal mengunggah gambar.');
     } finally {
       setConverting(false);
     }
@@ -96,7 +91,12 @@ export function HeroTab({
           </div>
           <div className="flex flex-col gap-2 md:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label htmlFor="ws-hero-img">Foto Hero Beranda (opsional)</Label>
+              <div>
+                <Label htmlFor="ws-hero-img">Foto Hero Beranda (opsional)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Disarankan foto mendatar (rasio 16:9), mis. gedung atau suasana kegiatan sekolah.
+                </p>
+              </div>
               {canManage && (
                 <div className="flex items-center gap-2">
                   <input
