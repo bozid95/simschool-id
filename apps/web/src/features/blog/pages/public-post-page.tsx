@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, Newspaper } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, Copy, Newspaper, Share2 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -43,6 +44,21 @@ export function Component() {
 
   const relatedPosts = data?.relatedPosts ?? [];
   const seoSchoolName = data?.school.name ?? home?.school.name;
+  const [copied, setCopied] = useState(false);
+
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const waShareHref = data
+    ? `https://wa.me/?text=${encodeURIComponent(`${data.post.title}\n${shareUrl}`)}`
+    : '';
+
+  const handleCopyLink = async () => {
+    if (!shareUrl || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
   usePageSeo({
     title: data
@@ -151,6 +167,34 @@ export function Component() {
 
                   <div className="mx-auto w-full max-w-[68ch] pt-1">
                     <RichContent content={data.post.content} />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Bagikan artikel ini:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button asChild size="sm" variant="outline" className="gap-1.5">
+                        <a href={waShareHref} target="_blank" rel="noopener noreferrer">
+                          <Share2 className="size-3.5 text-emerald-600" aria-hidden="true" />
+                          WhatsApp
+                        </a>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="gap-1.5"
+                        onClick={() => void handleCopyLink()}
+                      >
+                        {copied ? (
+                          <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <Copy className="size-3.5" aria-hidden="true" />
+                        )}
+                        {copied ? 'Tautan disalin' : 'Salin tautan'}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>

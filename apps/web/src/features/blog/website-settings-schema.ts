@@ -27,6 +27,40 @@ export const settingsSchema = z
     address: z.string().trim().max(400),
     phone: z.string().trim().max(60),
     email: z.string().trim().max(120),
+    whatsappNumber: z.string().trim().max(30),
+    whatsappMessage: z.string().trim().max(240),
+    socialInstagram: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => v === '' || /^https?:\/\//i.test(v),
+        'URL harus diawali http:// atau https://',
+      ),
+    socialYoutube: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => v === '' || /^https?:\/\//i.test(v),
+        'URL harus diawali http:// atau https://',
+      ),
+    socialTiktok: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => v === '' || /^https?:\/\//i.test(v),
+        'URL harus diawali http:// atau https://',
+      ),
+    socialFacebook: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => v === '' || /^https?:\/\//i.test(v),
+        'URL harus diawali http:// atau https://',
+      ),
     latitude: z.string().trim(),
     longitude: z.string().trim(),
   })

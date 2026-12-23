@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   BadRequestException,
@@ -7,6 +7,7 @@ import {
   NotFoundException,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
+import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 
 export const MAX_BLOG_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -53,6 +54,8 @@ function detectImageExt(buf: Buffer): 'webp' | 'png' | 'jpg' | null {
 
 @Injectable()
 export class BlogMediaService {
+  constructor(private readonly prisma: PrismaService) {}
+
   async upload(
     access: Access,
     file: UploadedBlogImage | undefined,
@@ -98,5 +101,52 @@ export class BlogMediaService {
     } catch {
       throw new NotFoundException('Gambar tidak ditemukan');
     }
+  }
+
+  async cleanupUnused(access: Access): Promise<{ deletedCount: number; freedBytes: number }> {
+    const schoolDir = path.join(STORAGE_ROOT, access.schoolId);
+    let entries: string[];
+    try {
+      entries = await readdir(schoolDir);
+    } catch {
+      return { deletedCount: 0, freedBytes: 0 };
+    }
+
+    const [posts, mod] = await Promise.all([
+      this.prisma.blogPost.findMany({
+        where: { schoolId: access.schoolId },
+        select: { content: true, coverImageUrl: true },
+      }),
+      this.prisma.schoolModule.findUnique({
+        where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
+        select: { config: true },
+      }),
+    ]);
+
+    const corpus = [
+      JSON.stringify(mod?.config ?? {}),
+      ...posts.map((p) => `${p.coverImageUrl ?? ''}\n${p.content}`),
+    ].join('\n');
+
+    const oneHourAgo = Date.now() - 60 * 60 * 1000;
+    let deletedCount = 0;
+    let freedBytes = 0;
+
+    for (const filename of entries) {
+      if (!SAFE_FILENAME_RE.test(filename)) continue;
+      if (corpus.includes(filename)) continue;
+      const fullPath = path.join(schoolDir, filename);
+      try {
+        const info = await stat(fullPath);
+        if (info.mtimeMs > oneHourAgo) continue;
+        await unlink(fullPath);
+        deletedCount += 1;
+        freedBytes += info.size;
+      } catch {
+        // Abaikan jika file sudah terhapus atau sedang dipakai
+      }
+    }
+
+    return { deletedCount, freedBytes };
   }
 }

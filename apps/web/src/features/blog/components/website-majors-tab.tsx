@@ -1,10 +1,13 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { ImageUp, Loader2, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
+import { uploadBlogImageFile } from '../blog-media';
 import { normalizeImageUrl, type WebsiteProgramItem } from '../types';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
@@ -26,6 +29,25 @@ export function MajorsTab({
     setProgramsTitle,
     updateMajorField,
   } = settings;
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  const handleUploadImage = async (
+    key: string,
+    file: File | undefined,
+    onUploaded: (url: string) => void,
+  ) => {
+    if (!file) return;
+    setUploadingKey(key);
+    try {
+      const url = await uploadBlogImageFile(file);
+      onUploaded(url);
+      toast.success('Foto program berhasil diunggah (WebP).');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengunggah foto.');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
 
   return (
     <TabsContent
@@ -98,6 +120,36 @@ export function MajorsTab({
                     <Label htmlFor={`ws-major-img-${m.code}`} className="text-xs">
                       URL Gambar Jurusan
                     </Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor={`ws-major-img-${m.code}`} className="text-xs">
+                        Foto Jurusan (Unggah / URL)
+                      </Label>
+                      {canManage && (
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border bg-background px-2 py-0.5 text-[11px] font-medium hover:bg-muted">
+                          {uploadingKey === `major-${m.code}` ? (
+                            <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <ImageUp className="size-3" aria-hidden="true" />
+                          )}
+                          <span>
+                            {uploadingKey === `major-${m.code}` ? 'Mengunggah...' : 'Unggah'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            disabled={uploadingKey !== null}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleUploadImage(`major-${m.code}`, f, (url) =>
+                                updateMajorField(m.code, 'imageUrl', url),
+                              );
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
                     <Input
                       id={`ws-major-img-${m.code}`}
                       value={draft.imageUrl}
@@ -195,6 +247,36 @@ export function MajorsTab({
                       <Label htmlFor={`ws-program-img-${idx}`} className="text-xs">
                         URL Gambar (opsional)
                       </Label>
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`ws-program-img-${idx}`} className="text-xs">
+                          Foto (Unggah / URL)
+                        </Label>
+                        {canManage && (
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border bg-background px-2 py-0.5 text-[11px] font-medium hover:bg-muted">
+                            {uploadingKey === `prog-${idx}` ? (
+                              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <ImageUp className="size-3" aria-hidden="true" />
+                            )}
+                            <span>
+                              {uploadingKey === `prog-${idx}` ? 'Mengunggah...' : 'Unggah'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              disabled={uploadingKey !== null}
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                e.target.value = '';
+                                void handleUploadImage(`prog-${idx}`, f, (url) =>
+                                  update({ imageUrl: url }),
+                                );
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
                       <Input
                         id={`ws-program-img-${idx}`}
                         value={item.imageUrl ?? ''}

@@ -136,6 +136,84 @@ export function ContactTab({
           </div>
         </CardContent>
       </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>WhatsApp Layanan &amp; Media Sosial</CardTitle>
+          <CardDescription>
+            Nomor WhatsApp akan tampil sebagai tombol chat mengambang di pojok kanan bawah website
+            publik. Tautan media sosial tampil di bagian bawah website.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-wa-num">Nomor WhatsApp (opsional)</Label>
+            <Input
+              id="ws-wa-num"
+              placeholder="Contoh: 081234567890 atau 6281234567890"
+              disabled={!canManage}
+              {...register('whatsappNumber')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-wa-msg">Pesan Pembuka WhatsApp (opsional)</Label>
+            <Input
+              id="ws-wa-msg"
+              placeholder="Halo, saya ingin bertanya tentang pendaftaran..."
+              disabled={!canManage}
+              {...register('whatsappMessage')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-ig">Instagram (URL)</Label>
+            <Input
+              id="ws-ig"
+              placeholder="https://instagram.com/namasekolah"
+              disabled={!canManage}
+              {...register('socialInstagram')}
+            />
+            {errors.socialInstagram && (
+              <p className="text-xs text-destructive">{errors.socialInstagram.message}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-yt">YouTube (URL)</Label>
+            <Input
+              id="ws-yt"
+              placeholder="https://youtube.com/@namasekolah"
+              disabled={!canManage}
+              {...register('socialYoutube')}
+            />
+            {errors.socialYoutube && (
+              <p className="text-xs text-destructive">{errors.socialYoutube.message}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-tt">TikTok (URL)</Label>
+            <Input
+              id="ws-tt"
+              placeholder="https://tiktok.com/@namasekolah"
+              disabled={!canManage}
+              {...register('socialTiktok')}
+            />
+            {errors.socialTiktok && (
+              <p className="text-xs text-destructive">{errors.socialTiktok.message}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-fb">Facebook (URL)</Label>
+            <Input
+              id="ws-fb"
+              placeholder="https://facebook.com/namasekolah"
+              disabled={!canManage}
+              {...register('socialFacebook')}
+            />
+            {errors.socialFacebook && (
+              <p className="text-xs text-destructive">{errors.socialFacebook.message}</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </TabsContent>
   );
 }

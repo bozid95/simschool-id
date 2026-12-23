@@ -5,12 +5,25 @@ import {
   type InstitutionType,
 } from '../../../common/school/institution-type.js';
 
+const BLOG_MEDIA_PATH_RE =
+  /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i;
+
 const httpUrlOrNull = z
   .string()
   .trim()
-  .refine((v) => v === '' || /^https?:\/\//i.test(v), 'URL harus diawali http:// atau https://')
+  .refine(
+    (v) => v === '' || /^https?:\/\//i.test(v) || BLOG_MEDIA_PATH_RE.test(v),
+    'URL harus diawali http://, https://, atau hasil unggahan',
+  )
   .transform((v) => (v === '' ? null : v))
   .nullable();
+
+const optionalSocialUrl = z
+  .string()
+  .trim()
+  .max(200)
+  .refine((v) => v === '' || /^https?:\/\//i.test(v), 'URL harus diawali http:// atau https://')
+  .default('');
 
 const imageUrlOrWebp = (maxLen: number) =>
   z
@@ -57,6 +70,45 @@ export const websiteProgramItemSchema = z.object({
   title: z.string().trim().min(1).max(100),
   description: z.string().trim().max(300).default(''),
   imageUrl: httpUrlOrNull.default(null),
+});
+
+export const websiteStaticPageSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .max(60),
+  title: z.string().trim().min(1).max(100),
+  content: z.string().max(30_000).default(''),
+  showInNav: z.boolean().default(true),
+});
+
+export const websiteGalleryPhotoSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .refine((v) => /^https?:\/\//i.test(v) || BLOG_MEDIA_PATH_RE.test(v), 'URL foto tidak valid'),
+  caption: z.string().trim().max(160).default(''),
+});
+
+export const websiteGalleryAlbumSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(100),
+  description: z.string().trim().max(300).default(''),
+  date: z.string().trim().max(30).default(''),
+  photos: z.array(websiteGalleryPhotoSchema).max(12).default([]),
+});
+
+const NAV_TARGET_RE =
+  /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i;
+
+export const websiteNavItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  label: z.string().trim().min(1).max(40),
+  target: z.string().trim().max(300).regex(NAV_TARGET_RE, 'Target menu tidak valid'),
+  visible: z.boolean().default(true),
+  parentId: z.string().trim().max(60).nullable().optional().default(null),
 });
 
 export const DEFAULT_WEBSITE_HIGHLIGHTS = [
@@ -129,10 +181,19 @@ export const websiteConfigSchema = z.object({
   longitude: z.number().min(-180).max(180).nullable().default(null),
   phone: z.string().trim().max(60).default(''),
   email: z.string().trim().max(120).default(''),
+  whatsappNumber: z.string().trim().max(30).default(''),
+  whatsappMessage: z.string().trim().max(240).default(''),
+  socialInstagram: optionalSocialUrl,
+  socialYoutube: optionalSocialUrl,
+  socialTiktok: optionalSocialUrl,
+  socialFacebook: optionalSocialUrl,
   highlights: z.array(websiteHighlightItemSchema).max(6).default(DEFAULT_WEBSITE_HIGHLIGHTS),
   majorMedia: z.record(z.string().trim().max(30), majorMediaItemSchema).default({}),
   programsTitle: z.string().trim().max(60).default(''),
   programs: z.array(websiteProgramItemSchema).max(8).default([]),
+  pages: z.array(websiteStaticPageSchema).max(10).default([]),
+  albums: z.array(websiteGalleryAlbumSchema).max(12).default([]),
+  navItems: z.array(websiteNavItemSchema).max(20).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),
   customHeaderHtml: z.string().max(15_000).default(''),

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   CheckCircle2,
@@ -10,10 +10,12 @@ import {
   Image as ImageIcon,
   Newspaper,
   Plus,
+  Trash2,
   TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { toast } from 'sonner';
 import {
   Area,
   AreaChart,
@@ -96,6 +98,20 @@ export function Component() {
   });
   const websiteLink = useSchoolWebsiteHref(data?.schoolSlug, canManage);
   const websiteHref = websiteLink?.href ?? '/';
+  const cleanupMut = useMutation({
+    mutationFn: () => api.post<{ deletedCount: number; freedBytes: number }>('/blog/media/cleanup'),
+    onSuccess: (res) => {
+      if (res.deletedCount === 0) {
+        toast.info('Penyimpanan media website sudah bersih (tidak ada file yatim).');
+      } else {
+        const kb = Math.max(1, Math.round(res.freedBytes / 1024));
+        toast.success(
+          `${res.deletedCount} file media tidak terpakai dihapus (~${kb} KB dibebaskan).`,
+        );
+      }
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Gagal membersihkan media.'),
+  });
 
   const checklistItems = data
     ? [
@@ -467,6 +483,23 @@ export function Component() {
                     </span>
                   </div>
                 ))}
+                {canManage && (
+                  <div className="mt-2 border-t pt-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full gap-1.5 text-xs"
+                      disabled={cleanupMut.isPending}
+                      onClick={() => cleanupMut.mutate()}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                      {cleanupMut.isPending
+                        ? 'Membersihkan media...'
+                        : 'Bersihkan media tidak terpakai'}
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

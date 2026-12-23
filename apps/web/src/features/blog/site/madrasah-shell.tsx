@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { IslamicPattern, StarOrnament } from '../home-layouts/shared';
 import { SiteCopyright } from '../components/site-copyright';
 import { footerGroups, loginHref, portalHref } from '../site-shell-utils';
-import { LogoMark, MobileMenu, ContactList } from './shell-parts';
+import { LogoMark, MobileMenu, ContactList, NavLinks } from './shell-parts';
 import type { ShellContext } from './shell-types';
 
 export function MadrasahHeader({ ctx }: { ctx: ShellContext }) {
@@ -50,23 +50,16 @@ export function MadrasahHeader({ ctx }: { ctx: ShellContext }) {
       <header className="sticky top-0 z-30 hidden border-b-2 border-sidebar-primary bg-background/95 backdrop-blur lg:block">
         <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4">
           <nav aria-label="Navigasi utama">
-            <ul className="flex items-center">
-              {ctx.navItems.map((item, idx) => (
-                <li key={item.to} className="flex items-center">
-                  {idx > 0 && <StarOrnament className="size-2 text-sidebar-primary" />}
-                  <Link
-                    to={item.to}
-                    onClick={() => ctx.onNavigate(item.to)}
-                    aria-current={item.active ? 'page' : undefined}
-                    className={`inline-flex min-h-12 items-center px-3 font-serif text-[15px] font-semibold whitespace-nowrap transition-colors xl:px-4 ${
-                      item.active ? 'text-primary' : 'text-foreground/80 hover:text-primary'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <NavLinks
+              ctx={ctx}
+              className="flex items-center"
+              separator={<StarOrnament className="size-2 text-sidebar-primary" />}
+              linkClassName={(active) =>
+                `inline-flex min-h-12 items-center px-3 font-serif text-[15px] font-semibold whitespace-nowrap transition-colors xl:px-4 ${
+                  active ? 'text-primary' : 'text-foreground/80 hover:text-primary'
+                }`
+              }
+            />
           </nav>
           <span className="mx-2 h-5 w-px bg-border" aria-hidden="true" />
           <Link

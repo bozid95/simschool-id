@@ -9,9 +9,12 @@ import {
   type InstitutionType,
   type MajorMediaItem,
   type WebsiteConfig,
+  type WebsiteGalleryAlbum,
   type WebsiteHighlightItem,
+  type WebsiteNavItem,
   type WebsiteProgramItem,
   type WebsiteLayoutPreset,
+  type WebsiteStaticPage,
 } from '../types';
 import { type SettingsFormValues, settingsSchema } from '../website-settings-schema';
 
@@ -64,6 +67,9 @@ export function useWebsiteSettingsForm({
   const [programs, setPrograms] = useState<WebsiteProgramItem[]>(
     () => initialConfig.programs ?? [],
   );
+  const [pages, setPages] = useState<WebsiteStaticPage[]>(() => initialConfig.pages ?? []);
+  const [albums, setAlbums] = useState<WebsiteGalleryAlbum[]>(() => initialConfig.albums ?? []);
+  const [navItems, setNavItems] = useState<WebsiteNavItem[]>(() => initialConfig.navItems ?? []);
   const [programsTitle, setProgramsTitle] = useState(initialConfig.programsTitle ?? '');
   const programLabel =
     programsTitle.trim() ||
@@ -108,6 +114,12 @@ export function useWebsiteSettingsForm({
       address: initialConfig.address,
       phone: initialConfig.phone,
       email: initialConfig.email,
+      whatsappNumber: initialConfig.whatsappNumber ?? '',
+      whatsappMessage: initialConfig.whatsappMessage ?? '',
+      socialInstagram: initialConfig.socialInstagram ?? '',
+      socialYoutube: initialConfig.socialYoutube ?? '',
+      socialTiktok: initialConfig.socialTiktok ?? '',
+      socialFacebook: initialConfig.socialFacebook ?? '',
       latitude: initialConfig.latitude?.toString() ?? '',
       longitude: initialConfig.longitude?.toString() ?? '',
     },
@@ -133,12 +145,15 @@ export function useWebsiteSettingsForm({
     }));
   };
   const onSubmit = (values: SettingsFormValues) => {
+    const isValidImageRef = (u: string) =>
+      /^https?:\/\//i.test(u) ||
+      /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(u);
     const majorMedia: Record<string, MajorMediaItem> = {};
     for (const m of majors) {
       const draft = majorDrafts[m.code];
       const url = (draft?.imageUrl ?? '').trim();
       const summary = (draft?.summary ?? '').trim();
-      if (url && !/^https?:\/\//i.test(url)) {
+      if (url && !isValidImageRef(url)) {
         setMajorUrlError(`URL gambar jurusan ${m.code} harus diawali http:// atau https://`);
         return;
       }
@@ -153,7 +168,7 @@ export function useWebsiteSettingsForm({
         imageUrl: (p.imageUrl ?? '').trim() || null,
       }))
       .filter((p) => p.title.length > 0);
-    const badProgram = cleanPrograms.find((p) => p.imageUrl && !/^https?:\/\//i.test(p.imageUrl));
+    const badProgram = cleanPrograms.find((p) => p.imageUrl && !isValidImageRef(p.imageUrl));
     if (badProgram) {
       setMajorUrlError(
         `URL gambar program "${badProgram.title}" harus diawali http:// atau https://`,
@@ -186,12 +201,49 @@ export function useWebsiteSettingsForm({
         longitude: values.longitude === '' ? null : Number(Number(values.longitude).toFixed(6)),
         phone: values.phone,
         email: values.email,
+        whatsappNumber: values.whatsappNumber,
+        whatsappMessage: values.whatsappMessage,
+        socialInstagram: values.socialInstagram,
+        socialYoutube: values.socialYoutube,
+        socialTiktok: values.socialTiktok,
+        socialFacebook: values.socialFacebook,
         highlights: highlights
           .map((h) => ({ title: h.title.trim(), description: h.description.trim() }))
           .filter((h) => h.title.length > 0),
         majorMedia,
         programsTitle: programsTitle.trim(),
         programs: cleanPrograms,
+        pages: pages
+          .map((p) => ({
+            slug: p.slug
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 60),
+            title: p.title.trim(),
+            content: p.content,
+            showInNav: p.showInNav,
+          }))
+          .filter((p) => p.slug.length > 0 && p.title.length > 0),
+        albums: albums
+          .map((a) => ({
+            id: a.id.trim() || `album-${Date.now()}`,
+            title: a.title.trim(),
+            description: a.description.trim(),
+            date: a.date.trim(),
+            photos: a.photos.filter((ph) => ph.url.trim().length > 0).slice(0, 12),
+          }))
+          .filter((a) => a.title.length > 0),
+        navItems: navItems
+          .map((item) => ({
+            id: item.id.trim() || `nav-${Date.now()}`,
+            label: item.label.trim(),
+            target: item.target.trim(),
+            visible: item.visible,
+            parentId: item.parentId?.trim() || null,
+          }))
+          .filter((item) => item.label.length > 0 && item.target.length > 0),
         customHtml,
         customCss,
         customHeaderHtml,
@@ -232,6 +284,12 @@ export function useWebsiteSettingsForm({
     setHighlights,
     programs,
     setPrograms,
+    pages,
+    setPages,
+    albums,
+    setAlbums,
+    navItems,
+    setNavItems,
     programsTitle,
     setProgramsTitle,
     programLabel,

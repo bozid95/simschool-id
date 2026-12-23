@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { useLocation } from 'react-router';
 
 import { applySchoolFavicon } from '@/lib/seo';
@@ -140,6 +141,89 @@ export function PublicSiteShell({
     }
   };
 
+  const defaultNavItems = [
+    { to: home, label: 'Beranda', active: isHome },
+    ...(hasPrincipal ? [{ to: `${home}#sambutan`, label: 'Sambutan', active: false }] : []),
+    ...(hasVisionMission ? [{ to: `${home}#visi-misi`, label: 'Visi & Misi', active: false }] : []),
+    ...(majors.length > 0 ? [{ to: `${home}#program`, label: terms.program, active: false }] : []),
+    { to: `${base}/blog`, label: 'Berita', active: activeNav === 'blog' },
+    ...((website?.albums?.length ?? 0) > 0
+      ? [{ to: `${base}/galeri`, label: 'Galeri', active: false }]
+      : []),
+    ...(website?.pages ?? [])
+      .filter((p) => p.showInNav && p.slug && p.title)
+      .slice(0, 4)
+      .map((p) => ({ to: `${base}/p/${p.slug}`, label: p.title, active: false })),
+    ...(ppdbOpen ? [{ to: `${base}/ppdb`, label: 'SPMB', active: activeNav === 'ppdb' }] : []),
+  ];
+
+  const resolveNavTarget = (
+    label: string,
+    target: string,
+  ): {
+    to: string;
+    label: string;
+    active: boolean;
+    external?: boolean;
+    isGroup?: boolean;
+  } | null => {
+    const t = target.trim();
+    if (t === 'group') return { to: '#menu-group', label, active: false, isGroup: true };
+    if (t === 'home') return { to: home, label, active: isHome };
+    if (t === 'sambutan') {
+      return hasPrincipal ? { to: `${home}#sambutan`, label, active: false } : null;
+    }
+    if (t === 'visi-misi') {
+      return hasVisionMission ? { to: `${home}#visi-misi`, label, active: false } : null;
+    }
+    if (t === 'program') {
+      return majors.length > 0 || (website?.programs?.length ?? 0) > 0
+        ? { to: `${home}#program`, label, active: false }
+        : null;
+    }
+    if (t === 'blog') return { to: `${base}/blog`, label, active: activeNav === 'blog' };
+    if (t === 'galeri') return { to: `${base}/galeri`, label, active: false };
+    if (t === 'ppdb') {
+      return ppdbOpen ? { to: `${base}/ppdb`, label, active: activeNav === 'ppdb' } : null;
+    }
+    if (t.startsWith('page:')) {
+      const slug = t.slice(5);
+      return slug ? { to: `${base}/p/${slug}`, label, active: false } : null;
+    }
+    if (/^https?:\/\/\S+$/i.test(t)) {
+      return { to: t, label, active: false, external: true };
+    }
+    return null;
+  };
+
+  const customNavItems =
+    (website?.navItems?.length ?? 0) > 0
+      ? (() => {
+          const visible = (website?.navItems ?? []).filter(
+            (item) => item.visible !== false && item.label.trim() && item.target.trim(),
+          );
+          const childrenMap = new Map<string, ShellContext['navItems']>();
+          for (const item of visible) {
+            if (!item.parentId) continue;
+            const resolved = resolveNavTarget(item.label, item.target);
+            if (!resolved || resolved.isGroup) continue;
+            const list = childrenMap.get(item.parentId) ?? [];
+            list.push(resolved);
+            childrenMap.set(item.parentId, list);
+          }
+          const roots: ShellContext['navItems'] = [];
+          for (const item of visible) {
+            if (item.parentId) continue;
+            const resolved = resolveNavTarget(item.label, item.target);
+            if (!resolved) continue;
+            const kids = childrenMap.get(item.id) ?? [];
+            if (resolved.isGroup && kids.length === 0) continue;
+            roots.push(kids.length > 0 ? { ...resolved, children: kids } : resolved);
+          }
+          return roots;
+        })()
+      : null;
+
   const ctx: ShellContext = {
     base,
     home,
@@ -155,18 +239,7 @@ export function PublicSiteShell({
     leader: website ? leaderTitle(website, terms) : terms.leader,
     hasPrincipal,
     hasVisionMission,
-    navItems: [
-      { to: home, label: 'Beranda', active: isHome },
-      ...(hasPrincipal ? [{ to: `${home}#sambutan`, label: 'Sambutan', active: false }] : []),
-      ...(hasVisionMission
-        ? [{ to: `${home}#visi-misi`, label: 'Visi & Misi', active: false }]
-        : []),
-      ...(majors.length > 0
-        ? [{ to: `${home}#program`, label: terms.program, active: false }]
-        : []),
-      { to: `${base}/blog`, label: 'Berita', active: activeNav === 'blog' },
-      ...(ppdbOpen ? [{ to: `${base}/ppdb`, label: 'SPMB', active: activeNav === 'ppdb' }] : []),
-    ],
+    navItems: customNavItems ?? defaultNavItems,
     onNavigate,
     menuOpen,
     setMenuOpen,
@@ -206,6 +279,12 @@ export function PublicSiteShell({
     ? renderSanitizedCustomBlock(website.customFooterHtml, shellCtxData)
     : '';
 
+  const waDigits = (website?.whatsappNumber ?? '').replace(/\D/g, '');
+  const waNormalized = waDigits.startsWith('0') ? `62${waDigits.slice(1)}` : waDigits;
+  const waHref = waNormalized
+    ? `https://wa.me/${waNormalized}${website?.whatsappMessage?.trim() ? `?text=${encodeURIComponent(website.whatsappMessage.trim())}` : ''}`
+    : '';
+
   return (
     <div
       className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
@@ -226,6 +305,19 @@ export function PublicSiteShell({
           <Footer ctx={ctx} />
         )}
       </div>
+      {waHref && (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat WhatsApp"
+          title="Hubungi via WhatsApp"
+          className="fixed right-4 bottom-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-105 hover:bg-emerald-700"
+        >
+          <MessageCircle className="size-5" aria-hidden="true" />
+          <span className="hidden sm:inline">WhatsApp</span>
+        </a>
+      )}
     </div>
   );
 }

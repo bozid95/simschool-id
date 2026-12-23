@@ -211,6 +211,14 @@ const appRoutes: RouteObject[] = [
         path: '/site/:schoolSlug/guestbook',
         lazy: () => import('@/features/guestbook/pages/public-guestbook-page'),
       },
+      {
+        path: '/site/:schoolSlug/galeri',
+        lazy: () => import('@/features/blog/pages/public-gallery-page'),
+      },
+      {
+        path: '/site/:schoolSlug/p/:pageSlug',
+        lazy: () => import('@/features/blog/pages/public-static-page'),
+      },
       platformRoute,
       {
         element: <RequireAuth />,
@@ -246,6 +254,8 @@ export const siteRoutes: RouteObject[] = [
   publicRoute('/blog/:postSlug', () => import('@/features/blog/pages/public-post-page')),
   publicRoute('/ppdb', () => import('@/features/ppdb/pages/public-ppdb-page')),
   publicRoute('/guestbook', () => import('@/features/guestbook/pages/public-guestbook-page')),
+  publicRoute('/galeri', () => import('@/features/blog/pages/public-gallery-page')),
+  publicRoute('/p/:pageSlug', () => import('@/features/blog/pages/public-static-page')),
 ];
 
 const PRIMARY_ONLY = new Set(['/', '/panduan', '/panduan/:topic', '/tema', '/platform/login']);

@@ -97,6 +97,34 @@ export type WebsiteProgramItem = {
   imageUrl: string | null;
 };
 
+export type WebsiteStaticPage = {
+  slug: string;
+  title: string;
+  content: string;
+  showInNav: boolean;
+};
+
+export type WebsiteGalleryPhoto = {
+  url: string;
+  caption: string;
+};
+
+export type WebsiteGalleryAlbum = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  photos: WebsiteGalleryPhoto[];
+};
+
+export type WebsiteNavItem = {
+  id: string;
+  label: string;
+  target: string;
+  visible: boolean;
+  parentId?: string | null;
+};
+
 export type InstalledCommunityTheme = {
   id: string;
   name: string;
@@ -131,9 +159,18 @@ export type WebsiteConfig = {
   longitude?: number | null;
   phone: string;
   email: string;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  socialInstagram?: string;
+  socialYoutube?: string;
+  socialTiktok?: string;
+  socialFacebook?: string;
   majorMedia: Record<string, MajorMediaItem>;
   programsTitle?: string;
   programs?: WebsiteProgramItem[];
+  pages?: WebsiteStaticPage[];
+  albums?: WebsiteGalleryAlbum[];
+  navItems?: WebsiteNavItem[];
   customHtml?: string;
   customCss?: string;
   customHeaderHtml?: string;

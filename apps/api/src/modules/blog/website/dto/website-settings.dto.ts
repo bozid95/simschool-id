@@ -2,13 +2,13 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsNumber,
   IsIn,
   IsNotEmpty,
   IsObject,
   IsOptional,
   IsString,
-  IsUrl,
   Matches,
   Max,
   MaxLength,
@@ -48,12 +48,127 @@ export class WebsiteProgramItemDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL gambar program harus diawali http:// atau https://' },
+  @IsString()
+  @Matches(
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
+    {
+      message: 'URL gambar program harus diawali http://, https://, atau hasil unggahan',
+    },
   )
   @MaxLength(500)
   imageUrl?: string | null;
+}
+
+export class WebsiteStaticPageDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug halaman hanya boleh huruf kecil, angka, dan tanda hubung',
+  })
+  @MaxLength(60)
+  slug!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30_000)
+  content?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  showInNav?: boolean;
+}
+
+export class WebsiteGalleryPhotoDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @Matches(
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
+    { message: 'URL foto galeri harus diawali http://, https://, atau hasil unggahan' },
+  )
+  @MaxLength(500)
+  url!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(160)
+  caption?: string;
+}
+
+export class WebsiteGalleryAlbumDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  title!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  description?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(30)
+  date?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteGalleryPhotoDto)
+  photos?: WebsiteGalleryPhotoDto[];
+}
+
+export class WebsiteNavItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(40)
+  label!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @Matches(
+    /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i,
+    { message: 'Tujuan menu harus berupa halaman internal, grup dropdown, atau URL http(s)://' },
+  )
+  @MaxLength(300)
+  target!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  visible?: boolean;
+
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  parentId?: string | null;
 }
 
 export class UpdateWebsiteSettingsDto {
@@ -171,6 +286,46 @@ export class UpdateWebsiteSettingsDto {
   email?: string;
 
   @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(30)
+  whatsappNumber?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(240)
+  whatsappMessage?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^https?:\/\/.+/i, { message: 'URL Instagram harus diawali http:// atau https://' })
+  @MaxLength(200)
+  socialInstagram?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^https?:\/\/.+/i, { message: 'URL YouTube harus diawali http:// atau https://' })
+  @MaxLength(200)
+  socialYoutube?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^https?:\/\/.+/i, { message: 'URL TikTok harus diawali http:// atau https://' })
+  @MaxLength(200)
+  socialTiktok?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^https?:\/\/.+/i, { message: 'URL Facebook harus diawali http:// atau https://' })
+  @MaxLength(200)
+  socialFacebook?: string;
+
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(6)
   @ValidateNested({ each: true })
@@ -193,6 +348,27 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteProgramItemDto)
   programs?: WebsiteProgramItemDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteStaticPageDto)
+  pages?: WebsiteStaticPageDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteGalleryAlbumDto)
+  albums?: WebsiteGalleryAlbumDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteNavItemDto)
+  navItems?: WebsiteNavItemDto[];
 
   @IsOptional()
   @IsString()

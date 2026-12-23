@@ -33,6 +33,12 @@ export class BlogMediaController {
   upload(@CurrentAccess() access: Access, @UploadedFile() file: UploadedBlogImage | undefined) {
     return this.media.upload(access, file);
   }
+
+  @RequirePermission('blog.category.manage')
+  @Post('cleanup')
+  cleanup(@CurrentAccess() access: Access) {
+    return this.media.cleanupUnused(access);
+  }
 }
 
 @Public()

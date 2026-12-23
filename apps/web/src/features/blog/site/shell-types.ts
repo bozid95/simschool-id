@@ -1,7 +1,14 @@
 import type { InstitutionTerms } from '../site-terms';
 import type { WebsiteConfig } from '../types';
 
-export type NavItem = { to: string; label: string; active: boolean };
+export type NavItem = {
+  to: string;
+  label: string;
+  active: boolean;
+  external?: boolean;
+  isGroup?: boolean;
+  children?: NavItem[];
+};
 
 export type ShellContext = {
   base: string;

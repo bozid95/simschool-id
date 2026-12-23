@@ -26,8 +26,11 @@ import { type WebsiteConfig } from '../types';
 import { LAYOUT_PRESET_OPTIONS } from '../website-layout-presets';
 import { useWebsiteSettingsForm } from '../components/use-website-settings-form';
 import { ContactTab } from '../components/website-contact-tab';
+import { GalleryTab } from '../components/website-gallery-tab';
 import { HeroTab } from '../components/website-hero-tab';
 import { MajorsTab } from '../components/website-majors-tab';
+import { MenuTab } from '../components/website-menu-tab';
+import { PagesTab } from '../components/website-pages-tab';
 import { ProfileTab } from '../components/website-profile-tab';
 import { ThemeTab } from '../components/website-theme-tab';
 
@@ -43,8 +46,19 @@ function WebsiteSettingsForm({
   domainTab?: ReactNode;
 }) {
   const settings = useWebsiteSettingsForm({ initialConfig, majors });
-  const { updateMut, tab, setTab, programs, programLabel, majorUrlError, handleSubmit, onSubmit } =
-    settings;
+  const {
+    updateMut,
+    tab,
+    setTab,
+    programs,
+    pages,
+    albums,
+    navItems,
+    programLabel,
+    majorUrlError,
+    handleSubmit,
+    onSubmit,
+  } = settings;
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-6">
@@ -56,6 +70,11 @@ function WebsiteSettingsForm({
         <TabsTrigger value="profile">Sambutan &amp; Visi Misi</TabsTrigger>
         <TabsTrigger value="majors">
           {programLabel} ({majors.length > 0 ? majors.length : programs.length})
+        </TabsTrigger>
+        <TabsTrigger value="pages">Halaman ({pages.length})</TabsTrigger>
+        <TabsTrigger value="gallery">Galeri ({albums.length})</TabsTrigger>
+        <TabsTrigger value="menu">
+          Menu{navItems.length > 0 ? ` (${navItems.length})` : ''}
         </TabsTrigger>
         <TabsTrigger value="contact">Kontak &amp; Alamat</TabsTrigger>
         {domainTab && <TabsTrigger value="domain">Domain Website</TabsTrigger>}
@@ -75,6 +94,12 @@ function WebsiteSettingsForm({
         <ProfileTab settings={settings} canManage={canManage} />
 
         <MajorsTab settings={settings} canManage={canManage} majors={majors} />
+
+        <PagesTab settings={settings} canManage={canManage} />
+
+        <GalleryTab settings={settings} canManage={canManage} />
+
+        <MenuTab settings={settings} canManage={canManage} />
 
         <ContactTab settings={settings} canManage={canManage} />
 

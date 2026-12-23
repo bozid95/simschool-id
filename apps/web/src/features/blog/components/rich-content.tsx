@@ -1,10 +1,69 @@
 import { useMemo, type ReactNode } from 'react';
 
-import { sanitizeHtml } from '../home-layouts/custom-template-utils';
 import { normalizeImageUrl } from '../types';
+
+const YOUTUBE_EMBED_RE =
+  /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[a-zA-Z0-9_-]+/i;
+const FORBIDDEN_ARTICLE_TAGS = new Set([
+  'SCRIPT',
+  'OBJECT',
+  'EMBED',
+  'LINK',
+  'META',
+  'BASE',
+  'STYLE',
+  'FORM',
+  'INPUT',
+  'TEXTAREA',
+  'SELECT',
+  'BUTTON',
+]);
+
+function sanitizeArticleHtml(rawHtml: string): string {
+  if (typeof window === 'undefined' || !rawHtml) return '';
+  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  const clean = (el: Element) => {
+    for (const child of Array.from(el.children)) {
+      const tag = child.tagName.toUpperCase();
+      if (FORBIDDEN_ARTICLE_TAGS.has(tag)) {
+        child.remove();
+        continue;
+      }
+      if (tag === 'IFRAME') {
+        const src = (child.getAttribute('src') ?? '').trim();
+        if (!YOUTUBE_EMBED_RE.test(src)) {
+          child.remove();
+          continue;
+        }
+        child.setAttribute('allowfullscreen', 'true');
+        child.setAttribute('loading', 'lazy');
+      }
+      for (const attr of Array.from(child.attributes)) {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim();
+        if (name.startsWith('on') || name === 'srcdoc') {
+          child.removeAttribute(attr.name);
+          continue;
+        }
+        if (
+          (name === 'href' || name === 'src' || name === 'poster') &&
+          (/^\s*javascript:/i.test(val) || /^\s*data:text\/html/i.test(val))
+        ) {
+          child.removeAttribute(attr.name);
+        }
+      }
+      clean(child);
+    }
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
 
 function isHtmlArticle(raw: string): boolean {
   return /<\/?(p|h[1-6]|ul|ol|li|blockquote|img|figure|strong|em|u|a|br|pre|div)\b/i.test(raw);
+  return /<\/?(p|h[1-6]|ul|ol|li|blockquote|img|figure|strong|em|u|a|br|pre|div|table|iframe)\b/i.test(
+    raw,
+  );
 }
 
 function isSafeHttpUrl(url: string): boolean {
@@ -74,12 +133,15 @@ function renderInline(text: string): ReactNode[] {
 
 export function RichContent({ content }: { content: string }) {
   const htmlMode = isHtmlArticle(content);
-  const safeHtml = useMemo(() => (htmlMode ? sanitizeHtml(content) : ''), [content, htmlMode]);
+  const safeHtml = useMemo(
+    () => (htmlMode ? sanitizeArticleHtml(content) : ''),
+    [content, htmlMode],
+  );
 
   if (htmlMode) {
     return (
       <div
-        className="space-y-3 text-base leading-relaxed text-foreground/90 [&_h2]:pt-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h3]:pt-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_p]:leading-7 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border"
+        className="space-y-3 text-base leading-relaxed text-foreground/90 [&_h2]:pt-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h3]:pt-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_p]:leading-7 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-x-auto [&_table]:text-sm [&_th]:border [&_th]:bg-muted/60 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_iframe]:my-4 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:rounded-lg [&_iframe]:border"
         dangerouslySetInnerHTML={{ __html: safeHtml }}
       />
     );
