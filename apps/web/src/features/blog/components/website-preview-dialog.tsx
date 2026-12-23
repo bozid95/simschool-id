@@ -11,13 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-export function WebsitePreviewDialog({
-  href,
-  external,
-}: {
-  href: string;
-  external: boolean;
-}) {
+export function WebsitePreviewDialog({ href, external }: { href: string; external: boolean }) {
   const [open, setOpen] = useState(false);
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [reloadKey, setReloadKey] = useState(0);
@@ -74,11 +68,7 @@ export function WebsitePreviewDialog({
               Muat Ulang
             </Button>
             <Button asChild size="sm" variant="outline" className="h-8 gap-1 text-xs">
-              <a
-                href={href}
-                target="_blank"
-                rel={external ? 'noopener noreferrer' : 'noreferrer'}
-              >
+              <a href={href} target="_blank" rel={external ? 'noopener noreferrer' : 'noreferrer'}>
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 Tab Baru
               </a>
@@ -101,4 +91,3 @@ export function WebsitePreviewDialog({
     </Dialog>
   );
 }
-
