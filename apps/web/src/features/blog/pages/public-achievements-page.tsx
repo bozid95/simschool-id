@@ -6,11 +6,11 @@ import { Link } from 'react-router';
 import { ErrorView } from '@/components/error-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { ShareBar } from '../components/share-bar';
 import { normalizeImageUrl, type WebsiteAchievementItem } from '../types';
@@ -55,9 +55,32 @@ export function Component() {
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
   });
 
+  const achievementsDesc = data
+    ? `Rekam jejak prestasi dan penghargaan siswa, tim, serta pendidik ${data.school.name}.`
+    : undefined;
+  const achievementsImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: data ? `Prestasi — ${data.school.name}` : 'Prestasi',
+    description: achievementsDesc,
+    imageUrl: achievementsImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      data && achievementsDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Prestasi & Penghargaan',
+            description: achievementsDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/prestasi`,
+          })
+        : null,
   });
 
   const achievements = useMemo(() => {
@@ -67,11 +90,7 @@ export function Component() {
   }, [data?.website.achievements, level]);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="grid" />;
   }
 
   if (error || !data) {

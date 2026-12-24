@@ -142,6 +142,20 @@
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
+  .simschool-custom-site {
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  .simschool-custom-site h1,
+  .simschool-custom-site h2,
+  .simschool-custom-site h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
 }
 
 @keyframes erp-marquee-scroll {

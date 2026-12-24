@@ -11,10 +11,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { usePageSeo } from '@/lib/seo';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteHome } from '@/lib/site-host';
 
 import { getPublicWebsiteHome, listPublicBlogPosts } from '../api';
-import { postHref } from '../home-layouts/utils';
+import { blogHref, postHref } from '../home-layouts/utils';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { useSiteSlug } from '../use-site-slug';
 import { normalizeImageUrl } from '../types';
@@ -46,14 +47,30 @@ export function Component() {
   });
 
   const seoSchoolName = data?.school.name ?? home?.school.name;
+  const blogDesc = seoSchoolName
+    ? `Arsip berita kegiatan, prestasi siswa, dan pengumuman resmi ${seoSchoolName}.`
+    : undefined;
+  const blogImage = home?.website.heroImageUrl
+    ? normalizeImageUrl(home.website.heroImageUrl)
+    : data?.school.logoUrl || home?.school.logoUrl || null;
+
   usePageSeo({
     title: seoSchoolName ? `Berita & Pengumuman — ${seoSchoolName}` : 'Berita & Pengumuman',
-    description: seoSchoolName
-      ? `Arsip berita kegiatan, prestasi siswa, dan pengumuman resmi ${seoSchoolName}.`
-      : undefined,
-    imageUrl: data?.school.logoUrl ?? home?.school.logoUrl,
+    description: blogDesc,
+    imageUrl: blogImage,
     siteName: seoSchoolName,
     themeColor: data?.school.primaryColor ?? home?.school.primaryColor,
+    jsonLd:
+      seoSchoolName && blogDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Berita & Pengumuman',
+            description: blogDesc,
+            schoolName: seoSchoolName,
+            homePath: siteHome(schoolSlug),
+            pagePath: blogHref(schoolSlug),
+          })
+        : null,
   });
 
   return (

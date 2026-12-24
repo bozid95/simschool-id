@@ -5,13 +5,14 @@ import { Link, useParams } from 'react-router';
 import { ErrorView } from '@/components/error-view';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { RichContent } from '../components/rich-content';
+import { normalizeImageUrl } from '../types';
 import { useSiteSlug } from '../use-site-slug';
 
 export function Component() {
@@ -25,17 +26,47 @@ export function Component() {
 
   const page = data?.website.pages?.find((p) => p.slug === pageSlug);
 
+  const plainExcerpt = page?.content
+    ? page.content
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/[#*_`>[\]()!]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 155)
+    : '';
+  const pageDesc =
+    page && data
+      ? plainExcerpt || `Informasi resmi ${page.title} di ${data.school.name}.`
+      : data
+        ? `Halaman informasi resmi ${data.school.name}.`
+        : undefined;
+  const pageImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: page && data ? `${page.title} — ${data.school.name}` : (data?.school.name ?? 'Halaman'),
+    description: pageDesc,
+    imageUrl: pageImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      page && data && pageDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'WebPage',
+            name: page.title,
+            description: pageDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/p/${page.slug}`,
+          })
+        : null,
   });
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-12">
-        <Skeleton className="h-96 w-full rounded-xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="article" />;
   }
 
   if (error || !data || !page) {

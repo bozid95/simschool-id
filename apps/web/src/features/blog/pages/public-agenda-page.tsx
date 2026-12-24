@@ -6,14 +6,14 @@ import { Link } from 'react-router';
 import { ErrorView } from '@/components/error-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { ShareBar } from '../components/share-bar';
-import type { WebsiteEventItem } from '../types';
+import { normalizeImageUrl, type WebsiteEventItem } from '../types';
 import { useSiteSlug } from '../use-site-slug';
 
 type CategoryFilter = 'semua' | WebsiteEventItem['category'];
@@ -135,9 +135,32 @@ export function Component() {
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
   });
 
+  const agendaDesc = data
+    ? `Jadwal kegiatan akademik, kesiswaan, dan agenda penting di ${data.school.name}.`
+    : undefined;
+  const agendaImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: data ? `Agenda Kegiatan — ${data.school.name}` : 'Agenda Kegiatan',
+    description: agendaDesc,
+    imageUrl: agendaImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      data && agendaDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Agenda Kegiatan',
+            description: agendaDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/agenda`,
+          })
+        : null,
   });
 
   const { upcoming, past } = useMemo(() => {
@@ -158,11 +181,7 @@ export function Component() {
   }, [data?.website.events, category]);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-12">
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="list" />;
   }
 
   if (error || !data) {

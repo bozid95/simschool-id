@@ -7,12 +7,13 @@ import { ErrorView } from '@/components/error-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
+import { normalizeImageUrl } from '../types';
 import { useSiteSlug } from '../use-site-slug';
 
 function formatPublishedDate(ymd: string): string {
@@ -43,12 +44,35 @@ export function Component() {
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
   });
 
+  const downloadsDesc = data
+    ? `Unduh formulir, brosur, panduan, dan dokumen resmi ${data.school.name}.`
+    : undefined;
+  const downloadsImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: data ? `Dokumen Unduhan — ${data.school.name}` : 'Dokumen Unduhan',
+    description: downloadsDesc,
+    imageUrl: downloadsImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      data && downloadsDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Dokumen Unduhan',
+            description: downloadsDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/unduhan`,
+          })
+        : null,
   });
 
-  const allDownloads = data?.website.downloads ?? [];
+  const allDownloads = useMemo(() => data?.website.downloads ?? [], [data?.website.downloads]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -75,11 +99,7 @@ export function Component() {
   }, [allDownloads, category, search]);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-12">
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="list" />;
   }
 
   if (error || !data) {

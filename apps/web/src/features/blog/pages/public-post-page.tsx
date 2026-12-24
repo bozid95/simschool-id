@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
+import { toAbsoluteSeoUrl, usePageSeo } from '@/lib/seo';
+import { siteHome } from '@/lib/site-host';
 
 import { getPublicBlogPost, getPublicWebsiteHome } from '../api';
 import { blogHref, postHref } from '../home-layouts/utils';
@@ -44,6 +45,13 @@ export function Component() {
 
   const relatedPosts = data?.relatedPosts ?? [];
   const seoSchoolName = data?.school.name ?? home?.school.name;
+  const postImage = data?.post.coverImageUrl
+    ? normalizeImageUrl(data.post.coverImageUrl)
+    : (data?.school.logoUrl ?? home?.school.logoUrl ?? null);
+  const absPostImage = postImage ? toAbsoluteSeoUrl(postImage) : null;
+  const homeUrl = toAbsoluteSeoUrl(siteHome(schoolSlug));
+  const blogListUrl = toAbsoluteSeoUrl(blogHref(schoolSlug));
+  const postUrl = data ? toAbsoluteSeoUrl(postHref(schoolSlug, data.post.slug)) : '';
 
   usePageSeo({
     title: data
@@ -54,23 +62,56 @@ export function Component() {
         ? `Berita — ${seoSchoolName}`
         : 'Detail Berita',
     description: data?.post.excerpt ?? undefined,
-    imageUrl: data?.post.coverImageUrl
-      ? normalizeImageUrl(data.post.coverImageUrl)
-      : (data?.school.logoUrl ?? home?.school.logoUrl),
+    imageUrl: postImage,
     type: 'article',
     siteName: seoSchoolName,
     themeColor: data?.school.primaryColor ?? home?.school.primaryColor,
     jsonLd: data
       ? {
           '@context': 'https://schema.org',
-          '@type': 'NewsArticle',
-          headline: data.post.title,
-          ...(data.post.excerpt ? { description: data.post.excerpt } : {}),
-          ...(data.post.publishedAt ? { datePublished: data.post.publishedAt } : {}),
-          ...(data.post.author?.name
-            ? { author: { '@type': 'Person', name: data.post.author.name } }
-            : {}),
-          ...(seoSchoolName ? { publisher: { '@type': 'Organization', name: seoSchoolName } } : {}),
+          '@graph': [
+            {
+              '@type': 'NewsArticle',
+              headline: data.post.title,
+              inLanguage: 'id-ID',
+              mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+              ...(data.post.excerpt ? { description: data.post.excerpt } : {}),
+              ...(absPostImage ? { image: [absPostImage] } : {}),
+              ...(data.post.publishedAt ? { datePublished: data.post.publishedAt } : {}),
+              ...(data.post.updatedAt || data.post.publishedAt
+                ? { dateModified: data.post.updatedAt || data.post.publishedAt }
+                : {}),
+              ...(data.post.author?.name
+                ? { author: { '@type': 'Person', name: data.post.author.name } }
+                : {}),
+              ...(seoSchoolName
+                ? { publisher: { '@type': 'Organization', name: seoSchoolName } }
+                : {}),
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: seoSchoolName || 'Beranda',
+                  item: homeUrl,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'Berita & Pengumuman',
+                  item: blogListUrl,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: data.post.title,
+                  item: postUrl,
+                },
+              ],
+            },
+          ],
         }
       : null,
   });

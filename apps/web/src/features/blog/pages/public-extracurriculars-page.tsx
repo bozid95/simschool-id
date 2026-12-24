@@ -6,11 +6,11 @@ import { Link } from 'react-router';
 import { ErrorView } from '@/components/error-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { ShareBar } from '../components/share-bar';
 import { normalizeImageUrl } from '../types';
@@ -37,9 +37,32 @@ export function Component() {
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
   });
 
+  const ekskulDesc = data
+    ? `Daftar kegiatan ekstrakurikuler pengembangan bakat, minat, dan karakter di ${data.school.name}.`
+    : undefined;
+  const ekskulImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: data ? `Ekstrakurikuler — ${data.school.name}` : 'Ekstrakurikuler',
+    description: ekskulDesc,
+    imageUrl: ekskulImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      data && ekskulDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Ekstrakurikuler',
+            description: ekskulDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/ekskul`,
+          })
+        : null,
   });
 
   const items = useMemo(() => {
@@ -51,11 +74,7 @@ export function Component() {
   }, [data?.website.showExtracurricularsPublic, data?.publicExtracurriculars, filter]);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="grid" />;
   }
 
   if (error || !data) {

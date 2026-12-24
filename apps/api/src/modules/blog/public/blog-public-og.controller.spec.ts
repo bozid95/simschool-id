@@ -49,6 +49,31 @@ describe('BlogPublicOgController', () => {
     );
     expect(html).toContain('<title>SMA Dua Nusantara — Sekolah Kedua</title>');
     expect(html).toContain('Portal resmi SMA Dua Nusantara');
+    expect(html).toContain('<link rel="canonical" href="https://smadua.sch.id:443/">');
+    expect(html).toContain(
+      '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">',
+    );
+    expect(html).toContain('<main><h1>SMA Dua Nusantara</h1>');
+    expect(html).toContain('<nav aria-label="Navigasi Sekolah">');
+    expect(html).toContain('href="/ppdb"');
+
+    const ldMatch = /<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html);
+    expect(ldMatch).not.toBeNull();
+    const jsonLd = JSON.parse(ldMatch![1]) as {
+      '@graph': Array<Record<string, unknown>>;
+    };
+    expect(jsonLd['@graph']).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          '@type': 'School',
+          name: 'SMA Dua Nusantara',
+          url: 'https://smadua.sch.id:443/',
+        }),
+        expect.objectContaining({
+          '@type': 'BreadcrumbList',
+        }),
+      ]),
+    );
   });
 
   it('falls back to the oldest active school when customDomain is not found', async () => {
@@ -157,13 +182,16 @@ describe('BlogPublicOgController', () => {
     expect(html).toContain('content="https://cdn.example.com/photo-1.jpg"');
   });
 
-  it('renders article OG metadata for /blog/:slug', async () => {
+  it('renders article OG metadata and NewsArticle JSON-LD for /blog/:slug', async () => {
     const school = {
       id: '11111111-1111-1111-1111-111111111111',
       name: 'SMK Hebat',
-      logoUrl: null,
+      logoUrl: 'https://cdn.example.com/logo.png',
       modules: [{ config: {} }],
     };
+
+    const publishedAt = new Date('2026-10-01T08:00:00.000Z');
+    const updatedAt = new Date('2026-10-02T09:30:00.000Z');
 
     const prisma = {
       school: { findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(school) },
@@ -171,7 +199,10 @@ describe('BlogPublicOgController', () => {
         findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue({
           title: 'Juara Lomba Sains',
           excerpt: 'Tim sekolah meraih medali emas nasional.',
+          content: '<p>Tim sekolah berhasil mengalahkan ratusan peserta dari seluruh Indonesia.</p>',
           coverImageUrl: 'https://cdn.example.com/cover.jpg',
+          publishedAt,
+          updatedAt,
         }),
       },
     } as unknown as PrismaService;
@@ -183,6 +214,37 @@ describe('BlogPublicOgController', () => {
     expect(html).toContain('<meta property="og:type" content="article">');
     expect(html).toContain('Tim sekolah meraih medali emas nasional.');
     expect(html).toContain('content="https://cdn.example.com/cover.jpg"');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://smkhebat.sch.id/blog/juara-lomba-sains">',
+    );
+    expect(html).toContain('<main><h1>Juara Lomba Sains</h1>');
+    expect(html).toContain('<article><p>Tim sekolah berhasil mengalahkan ratusan peserta');
+
+    const ldMatch = /<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html);
+    expect(ldMatch).not.toBeNull();
+    const jsonLd = JSON.parse(ldMatch![1]) as {
+      '@graph': Array<Record<string, unknown>>;
+    };
+    const article = jsonLd['@graph'].find((node) => node['@type'] === 'NewsArticle');
+    expect(article).toBeDefined();
+    expect(article?.headline).toBe('Juara Lomba Sains');
+    expect(article?.datePublished).toBe(publishedAt.toISOString());
+    expect(article?.dateModified).toBe(updatedAt.toISOString());
+    expect(article?.publisher).toEqual(
+      expect.objectContaining({
+        '@type': 'EducationalOrganization',
+        name: 'SMK Hebat',
+      }),
+    );
+
+    const breadcrumb = jsonLd['@graph'].find((node) => node['@type'] === 'BreadcrumbList');
+    expect(breadcrumb).toBeDefined();
+    const items = breadcrumb?.itemListElement as Array<{ position: number; name: string }>;
+    expect(items.map((item) => [item.position, item.name])).toEqual([
+      [1, 'SMK Hebat'],
+      [2, 'Berita'],
+      [3, 'Juara Lomba Sains'],
+    ]);
   });
 
   it('renders tailored OG metadata for /agenda, /guru, /ekskul, /prestasi, and /unduhan', async () => {

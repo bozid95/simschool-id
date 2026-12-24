@@ -7,11 +7,11 @@ import { ErrorView } from '@/components/error-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePageSeo } from '@/lib/seo';
-import { siteHome } from '@/lib/site-host';
+import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
+import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { normalizeImageUrl } from '../types';
 import { useSiteSlug } from '../use-site-slug';
@@ -36,9 +36,32 @@ export function Component() {
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
   });
 
+  const teachersDesc = data
+    ? `Daftar pendidik dan tenaga kependidikan ${data.school.name}.`
+    : undefined;
+  const teachersImage = data
+    ? data.website.heroImageUrl
+      ? normalizeImageUrl(data.website.heroImageUrl)
+      : data.school.logoUrl || null
+    : null;
+
   usePageSeo({
     title: data ? `Direktori PTK — ${data.school.name}` : 'Direktori PTK',
+    description: teachersDesc,
+    imageUrl: teachersImage,
     siteName: data?.school.name,
+    themeColor: data?.school.primaryColor,
+    jsonLd:
+      data && teachersDesc
+        ? buildPublicPageJsonLd({
+            pageType: 'CollectionPage',
+            name: 'Direktori PTK',
+            description: teachersDesc,
+            schoolName: data.school.name,
+            homePath: siteHome(data.school.slug),
+            pagePath: `${siteBase(data.school.slug)}/guru`,
+          })
+        : null,
   });
 
   const teachers = useMemo(() => {
@@ -56,11 +79,7 @@ export function Component() {
   }, [data?.website.showTeachersPublic, data?.publicTeachers, search]);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
-    );
+    return <PublicPageSkeleton variant="grid" />;
   }
 
   if (error || !data) {

@@ -11,6 +11,56 @@ function toAbsoluteUrl(urlOrPath: string): string {
   return `${origin}${urlOrPath.startsWith('/') ? '' : '/'}${urlOrPath}`;
 }
 
+export function buildPublicPageJsonLd(opts: {
+  pageType: 'CollectionPage' | 'WebPage';
+  name: string;
+  description: string;
+  schoolName: string;
+  homePath: string;
+  pagePath: string;
+}): Record<string, unknown> {
+  const homeUrl = toAbsoluteUrl(opts.homePath);
+  const pageUrl = toAbsoluteUrl(opts.pagePath);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': opts.pageType,
+        name: opts.name,
+        description: opts.description,
+        inLanguage: 'id-ID',
+        url: pageUrl,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: opts.schoolName,
+          url: homeUrl,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: opts.schoolName,
+            item: homeUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: opts.name,
+            item: pageUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function toAbsoluteSeoUrl(urlOrPath: string): string {
+  return toAbsoluteUrl(urlOrPath);
+}
+
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!el) {
