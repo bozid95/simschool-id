@@ -81,22 +81,22 @@ ask_npsn() {
   local value="${SCHOOL_NPSN:-}"
   if [ -n "$value" ]; then
     if [ "$value" = "-" ]; then SCHOOL_NPSN="-"; return 0; fi
-    [[ "$value" =~ ^[0-9]{8}$ ]] || fail "SCHOOL_NPSN harus 8 digit angka atau '-'"
+    [ "${#value}" -le 32 ] || fail "SCHOOL_NPSN maksimal 32 karakter atau '-'"
     SCHOOL_NPSN="$value"
     return 0
   fi
   while true; do
-    printf 'NPSN (8 digit, tekan Enter untuk lewati): '
+    printf 'NPSN (opsional, mis. 20101234 atau P2960123, Enter untuk lewati): '
     read -r value </dev/tty || true
     if [ -z "$value" ] || [ "$value" = "-" ]; then
       SCHOOL_NPSN="-"
       return 0
     fi
-    if [[ "$value" =~ ^[0-9]{8}$ ]]; then
+    if [ "${#value}" -le 32 ]; then
       SCHOOL_NPSN="$value"
       return 0
     fi
-    warn "NPSN harus 8 digit angka (atau tekan Enter untuk lewati)."
+    warn "NPSN maksimal 32 karakter (atau tekan Enter untuk lewati)."
   done
 }
 

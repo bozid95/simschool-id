@@ -207,8 +207,9 @@ export function CreateSchoolDialog({
                 <Input
                   id="new-school-npsn"
                   value={npsn}
+                  maxLength={32}
                   onChange={(e) => setNpsn(e.target.value)}
-                  placeholder="8 digit angka"
+                  placeholder="Contoh: 20101234 atau P2960123"
                 />
               </div>
             </div>

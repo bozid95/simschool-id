@@ -205,9 +205,10 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
               <Label htmlFor="brand-npsn">NPSN (opsional)</Label>
               <Input
                 id="brand-npsn"
+                maxLength={32}
                 value={npsn}
                 onChange={(e) => setNpsn(e.target.value)}
-                placeholder="Contoh: 20101234"
+                placeholder="Contoh: 20101234 atau P2960123"
               />
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">

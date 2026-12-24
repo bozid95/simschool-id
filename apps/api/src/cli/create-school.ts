@@ -3,7 +3,7 @@ import { parseCliArgs, runCli, UsageError } from './run.js';
 
 const USAGE = `Pemakaian: node dist/cli/create-school.js --name <nama> --slug <slug> --timezone <IANA>
   --modules core,finance[,blog] --admin-email <email> --admin-name <nama>
-  [--npsn <8 digit>] [--institution-type tk|sd|smp|sma|smk|ra|mi|mts|ma|mak]
+  [--npsn <kode>] [--institution-type tk|sd|smp|sma|smk|ra|mi|mts|ma|mak]
   [--starts-at YYYY-MM-DD] [--ends-at YYYY-MM-DD] [--custom-domain <domain>]
 
   --ends-at bersifat inklusif (langganan aktif sampai akhir hari itu, waktu sekolah).`;

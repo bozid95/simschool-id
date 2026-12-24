@@ -286,7 +286,7 @@ describe('bootstrap CLIs: sync-catalog, create-school, subscription (T9.5)', () 
         { slug: 'Bukan Slug' },
         { timezone: 'Asia/Bandung' },
         { modules: ['core', 'unknown'] },
-        { npsn: '123' },
+        { npsn: 'P'.repeat(33) },
         { adminEmail: 'bukan-email' },
         { startsAt: '2026-02-30' },
         { startsAt: ymd(10), endsAt: ymd(5) },

@@ -58,7 +58,7 @@ export class CreatePlatformSchoolDto {
   @IsOptional()
   @Trim()
   @IsString()
-  @Matches(/^\d{8}$/, { message: 'NPSN harus 8 digit angka' })
+  @MaxLength(32, { message: 'NPSN maksimal 32 karakter' })
   npsn?: string;
 
   @IsOptional()
@@ -114,7 +114,7 @@ export class UpdatePlatformSchoolDto {
   @IsOptional()
   @Trim()
   @IsString()
-  @Matches(/^(\d{8})?$/, { message: 'NPSN harus 8 digit angka' })
+  @MaxLength(32, { message: 'NPSN maksimal 32 karakter' })
   npsn?: string;
 
   @IsOptional()

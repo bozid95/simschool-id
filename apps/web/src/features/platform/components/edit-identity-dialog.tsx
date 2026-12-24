@@ -133,9 +133,8 @@ export function EditIdentityDialog({
               <Label htmlFor="identity-npsn">NPSN (opsional)</Label>
               <Input
                 id="identity-npsn"
-                inputMode="numeric"
-                pattern="\d{8}"
-                title="8 digit angka"
+                maxLength={32}
+                placeholder="Contoh: 20101234 atau P2960123"
                 value={form.npsn}
                 onChange={(e) => set('npsn', e.target.value)}
               />

@@ -12,13 +12,9 @@ import { buildStarterWebsiteConfig } from '../modules/blog/website/website-start
 import { seedSchoolStarterData } from './starter-data.js';
 import { endOfDayExclusive, isValidTimeZone, startOfDay } from './dates.js';
 import { BootstrapError } from './errors.js';
-import {
-  DEFAULT_INSTITUTION_TYPE,
-  INSTITUTION_TYPES,
-} from '../common/school/institution-type.js';
+import { DEFAULT_INSTITUTION_TYPE, INSTITUTION_TYPES } from '../common/school/institution-type.js';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const NPSN = /^\d{8}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HOSTNAME = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const MODULE_KEYS = new Set<string>(MODULES.map((m) => m.key));
@@ -103,7 +99,9 @@ function normalize(input: BootstrapSchoolInput) {
       `--timezone "${timezone}" bukan zona waktu IANA (contoh: Asia/Jakarta)`,
     );
   }
-  if (npsn !== null && !NPSN.test(npsn)) throw new BootstrapError('--npsn harus 8 digit angka');
+  if (npsn !== null && npsn.length > 32) {
+    throw new BootstrapError('--npsn maksimal 32 karakter');
+  }
   if (!EMAIL.test(adminEmail) || adminEmail.length > 150) {
     throw new BootstrapError('--admin-email tidak valid');
   }
