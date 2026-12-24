@@ -326,3 +326,128 @@
     order: -1;
   }
 }
+
+/* Public school theme subtle motion system */
+@keyframes sim-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sim-hero-editorial {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sim-hero-snap {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sim-hero-spring {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sim-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+.sim-hero-kenburns {
+  animation: sim-kenburns 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.sim-hero-enter {
+  opacity: 0;
+  animation-fill-mode: both;
+}
+
+.sim-hero-enter--classic {
+  animation: sim-hero-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sim-hero-enter--editorial {
+  animation: sim-hero-editorial 860ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.sim-hero-enter--snap {
+  animation: sim-hero-snap 560ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+.sim-hero-enter--spring {
+  animation: sim-hero-spring 780ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.sim-reveal {
+  opacity: 0;
+  transition-property: opacity, transform;
+}
+
+.sim-reveal--classic {
+  transform: translate3d(0, 32px, 0);
+  transition-duration: 720ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-reveal--editorial {
+  transform: translate3d(0, 24px, 0);
+  transition-duration: 840ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.sim-reveal--snap {
+  transform: translate3d(0, 26px, 0);
+  transition-duration: 520ms;
+  transition-timing-function: cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.sim-reveal--spring {
+  transform: translate3d(0, 36px, 0) scale(0.97);
+  transition-duration: 740ms;
+  transition-timing-function: cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.sim-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-hero-kenburns,
+  .sim-hero-enter,
+  .sim-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
