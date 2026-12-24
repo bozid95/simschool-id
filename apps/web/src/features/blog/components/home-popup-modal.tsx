@@ -43,11 +43,11 @@ export function HomePopupModal({
     if (!isActive || typeof window === 'undefined') return;
     try {
       if (window.sessionStorage.getItem(storageKey)) return;
-      const timer = window.setTimeout(() => setOpen(true), 350);
-      return () => window.clearTimeout(timer);
     } catch {
-      setOpen(true);
+      // sessionStorage may be unavailable; still show popup
     }
+    const timer = window.setTimeout(() => setOpen(true), 350);
+    return () => window.clearTimeout(timer);
   }, [isActive, storageKey]);
 
   const handleClose = () => {

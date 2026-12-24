@@ -15,7 +15,6 @@ import { BootstrapError } from './errors.js';
 import {
   DEFAULT_INSTITUTION_TYPE,
   INSTITUTION_TYPES,
-  type InstitutionType,
 } from '../common/school/institution-type.js';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -54,7 +53,7 @@ export interface BootstrapSchoolResult {
 
 export interface DefaultModuleConfigContext {
   schoolName?: string;
-  institutionType?: InstitutionType | string;
+  institutionType?: string;
 }
 
 const STARTER_BLOG_CATEGORIES = [
@@ -72,7 +71,7 @@ export function defaultModuleConfig(
     return buildStarterWebsiteConfig({
       schoolName: ctx?.schoolName ?? 'Sekolah',
       institutionType: ctx?.institutionType,
-    }) as unknown as Prisma.InputJsonObject;
+    });
   }
   return {};
 }

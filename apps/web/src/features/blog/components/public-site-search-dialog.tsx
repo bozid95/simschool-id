@@ -56,11 +56,15 @@ export function PublicSiteSearchDialog({
 
   useEffect(() => {
     if (open) {
-      setQuery('');
       const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
       return () => window.clearTimeout(timer);
     }
   }, [open]);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) setQuery('');
+    onOpenChange(next);
+  };
 
   const groups = useMemo<SearchGroup[]>(() => {
     if (!home) return [];
@@ -159,7 +163,7 @@ export function PublicSiteSearchDialog({
   }, [home, query, schoolSlug, base]);
 
   const handleSelect = (item: SearchResultItem) => {
-    onOpenChange(false);
+    handleOpenChange(false);
     if (item.external) {
       window.open(item.to, '_blank', 'noopener,noreferrer');
     } else {
@@ -168,7 +172,7 @@ export function PublicSiteSearchDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[82vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogHeader className="sr-only">
           <DialogTitle>Cari di website</DialogTitle>

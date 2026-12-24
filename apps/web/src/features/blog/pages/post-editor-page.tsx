@@ -80,6 +80,7 @@ function PostEditorForm({
   const [scheduledAt, setScheduledAt] = useState(() =>
     toDatetimeLocalValue(existing?.publishedAt),
   );
+  const [now, setNow] = useState(() => Date.now());
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
   const initialScheduledAt = toDatetimeLocalValue(existing?.publishedAt);
@@ -98,7 +99,7 @@ function PostEditorForm({
   const isFutureSchedule =
     !!scheduledDate &&
     !Number.isNaN(scheduledDate.getTime()) &&
-    scheduledDate.getTime() > Date.now();
+    scheduledDate.getTime() > now;
   const scheduledIso =
     scheduledDate && !Number.isNaN(scheduledDate.getTime()) ? scheduledDate.toISOString() : null;
 
@@ -251,7 +252,10 @@ function PostEditorForm({
                   id="post-scheduled-at"
                   type="datetime-local"
                   value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
+                  onChange={(e) => {
+                    setNow(Date.now());
+                    setScheduledAt(e.target.value);
+                  }}
                 />
                 <p className="text-xs text-muted-foreground">
                   {isFutureSchedule
