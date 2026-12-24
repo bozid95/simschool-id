@@ -7,25 +7,33 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [Belum Dirilis]
+
+### Perbaikan & Peningkatan
+
+- **Perapian Modul SPMB:** sidebar SPMB dipecah menjadi **Dashboard**, **Gelombang & Jalur** (halaman baru `/ppdb/periods`, gelombang aktif di atas dan riwayat dilipat), serta **Pendaftar SPMB**, dilengkapi banner status buka/tutup SPMB.
+- **SPMB di Beranda Mengikuti Status Gelombang:** tombol dan banner SPMB di landing page hanya tampil saat ada gelombang berstatus **Dibuka** dan tampil publik; menu navigasi tidak berubah.
+
 ## [0.1.0-beta.11] - 2026-12-24
 
 ### Fitur Baru
 
 - **Perombakan Total Modul Website Sekolah:**
   - **5 Halaman Publik Baru:** menambahkan halaman `/agenda` (tampilan **Kalender Interaktif** bulanan + toggle daftar), `/guru` (Direktori PTK dengan foto & filter), `/ekskul` (Ekstrakurikuler terintegrasi dari modul Akademik), `/prestasi` (Prestasi Siswa & Sekolah), dan `/unduhan` (Pusat Dokumen/Unduhan), ditambah halaman statis kustom, galeri foto, serta menu navigasi hierarki.
-  - **Admin Website 4 Kelompok & Pop-up Dialog:** penataan ulang sidebar admin Website menjadi 4 kelompok utama (*Konten & Publikasi*, *Direktori & Data Publik*, *Tampilan & Navigasi*, *Pengaturan & SEO*), alur tambah/edit berbasis pop-up dialog dengan simpan otomatis (*auto-save*), **Perpustakaan Media** (*Media Library*), pratinjau draf artikel & pratinjau Desktop/HP, serta **Backup & Restore konfigurasi Website (JSON)**.
+  - **Admin Website 4 Kelompok & Pop-up Dialog:** penataan ulang sidebar admin Website menjadi 4 kelompok utama (_Konten & Publikasi_, _Direktori & Data Publik_, _Tampilan & Navigasi_, _Pengaturan & SEO_), alur tambah/edit berbasis pop-up dialog dengan simpan otomatis (_auto-save_), **Perpustakaan Media** (_Media Library_), pratinjau draf artikel & pratinjau Desktop/HP, serta **Backup & Restore konfigurasi Website (JSON)**.
   - **Banner Pengumuman, Poster Popup Terjadwal, & Jadwal Terbit Berita:** dukungan bilah pengumuman aktif di bagian atas situs, popup poster beranda berjadwal (`startsAt`–`endsAt`) dengan batas tampil 1x per sesi, penjadwalan terbit artikel otomatis, dan **ShareBar WhatsApp/Salin Tautan** di seluruh halaman publik.
   - **Pencarian Global Publik (`Ctrl+K`):** pencarian cepat lintas berita, halaman statis, agenda, guru/PTK, ekstrakurikuler, prestasi, dan unduhan yang terpasang di semua 11 tema bawaan.
 - **Foto Master Guru (WebP) tersinkronisasi HRIS & Website:** unggah foto langsung pada Data Master Guru (otomatis dikonversi WebP via migrasi `20261224140000_add_teacher_photo_url`), tampil di modul HRIS dan otomatis muncul pada Direktori PTK di Website Sekolah.
-- **Data Contoh Awal (*Starter Data*) sesuai Jenjang:** installer dan pembuatan sekolah baru kini otomatis mengisi data contoh realistis (menu hierarki, halaman bawaan, sambutan, agenda, prestasi, unduhan, koordinat peta, media sosial, serta data modul default) sesuai jenjang (SD/SMP/SMA/SMK/Pesantren/PKBM) tanpa mengganggu data produksi saat `simschool update`.
+- **Data Contoh Awal (_Starter Data_) sesuai Jenjang:** installer dan pembuatan sekolah baru kini otomatis mengisi data contoh realistis (menu hierarki, halaman bawaan, sambutan, agenda, prestasi, unduhan, koordinat peta, media sosial, serta data modul default) sesuai jenjang (SD/SMP/SMA/SMK/Pesantren/PKBM) tanpa mengganggu data produksi saat `simschool update`.
 
 ### Peningkatan UI/UX, Performa, & SEO
 
-- **Penyempurnaan 11 Tema Bawaan:** navbar *sticky*, penempatan Sambutan Kepala Sekolah tepat di bawah Hero, pemisah antar-seksi (*alternating section bands*), proporsi kartu yang rapi, penghapusan ikon dekoratif berlebihan, tipografi halus (*smooth typography*), dan kontras warna otomatis standar **WCAG AA**.
-- **Performa & Loading Skeleton:** *lazy-loading* seluruh 11 tema (mengurangi ukuran bundle awal beranda publik secara signifikan) serta *layout-matched skeleton loader* saat memuat halaman publik.
-- **Audit & Optimasi SEO Teknis Penuh:** SSR meta tag & JSON-LD terstruktur untuk crawler di seluruh halaman publik (termasuk perbaikan Open Graph untuk *custom domain*), `sitemap.xml` & `robots.txt` dinamis, serta metadata SEO lengkap di tiap halaman.
+- **Penyempurnaan 11 Tema Bawaan:** navbar _sticky_, penempatan Sambutan Kepala Sekolah tepat di bawah Hero, pemisah antar-seksi (_alternating section bands_), proporsi kartu yang rapi, penghapusan ikon dekoratif berlebihan, tipografi halus (_smooth typography_), dan kontras warna otomatis standar **WCAG AA**.
+- **Performa & Loading Skeleton:** _lazy-loading_ seluruh 11 tema (mengurangi ukuran bundle awal beranda publik secara signifikan) serta _layout-matched skeleton loader_ saat memuat halaman publik.
+- **Audit & Optimasi SEO Teknis Penuh:** SSR meta tag & JSON-LD terstruktur untuk crawler di seluruh halaman publik (termasuk perbaikan Open Graph untuk _custom domain_), `sitemap.xml` & `robots.txt` dinamis, serta metadata SEO lengkap di tiap halaman.
 
 ### Perbaikan & Pengujian
+
 
 - **NPSN Free-Text Alfanumerik (Dukungan PKBM):** menghapus pembatasan 8 digit angka murni pada input NPSN di installer, API, dan UI agar NPSN berawalan huruf (mis. `P2960123` untuk PKBM) dapat disimpan dengan lancar.
 - **Pengujian E2E Playwright Modul Website:** menambahkan rangkaian tes E2E Playwright (`apps/web/e2e/website.spec.ts`) untuk beranda, pencarian global, kalender agenda interaktif, semua halaman publik, rute admin, dan dialog CRUD, serta peningkatan batas memori heap untuk suite E2E API.
