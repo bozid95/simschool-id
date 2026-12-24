@@ -122,8 +122,8 @@ const BASE_ARTICLES: DocArticle[] = [
       {
         title: '1. Buat Gelombang & Jalur Pendaftaran',
         detail:
-          'Di SPMB → Dashboard & Gelombang, buat gelombang SPMB terkait tahun ajaran target, atur jadwal buka/tutup & syarat berkas, lalu tambahkan jalur (Reguler, Prestasi, Afirmasi) beserta kuotanya.',
-        path: '/ppdb/overview',
+          'Di SPMB → Gelombang & Jalur, buat gelombang SPMB terkait tahun ajaran target, atur jadwal buka/tutup & syarat berkas, lalu tambahkan jalur (Reguler, Prestasi, Afirmasi) beserta kuotanya.',
+        path: '/ppdb/periods',
         pathLabel: 'Buka Gelombang SPMB',
       },
       {

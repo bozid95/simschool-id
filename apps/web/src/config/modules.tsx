@@ -362,14 +362,21 @@ export const MODULES: AppModule[] = [
     key: 'ppdb',
     name: 'SPMB',
     icon: UserPlus,
-    groupLabels: { transaction: 'Pendaftaran' },
+    groupLabels: { master: 'Gelombang & Jalur', transaction: 'Pendaftaran' },
     menus: [
       {
-        label: 'Dashboard & Gelombang',
+        label: 'Dashboard',
         path: '/ppdb/overview',
         group: 'dashboard',
         permission: 'ppdb.dashboard.read',
         icon: LayoutDashboard,
+      },
+      {
+        label: 'Gelombang & Jalur',
+        path: '/ppdb/periods',
+        group: 'master',
+        permission: 'ppdb.dashboard.read',
+        icon: CalendarDays,
       },
       {
         label: 'Pendaftar SPMB',

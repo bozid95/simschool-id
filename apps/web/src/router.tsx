@@ -95,6 +95,7 @@ const PAGE_MAP: Record<string, RouteObject['lazy']> = {
   '/savings/reports': () => import('@/features/savings/pages/reports-page'),
   '/savings/settings': () => import('@/features/savings/pages/settings-page'),
   '/ppdb/overview': () => import('@/features/ppdb/pages/dashboard-page'),
+  '/ppdb/periods': () => import('@/features/ppdb/pages/periods-page'),
   '/ppdb/applicants': () => import('@/features/ppdb/pages/applicants-page'),
   '/modules': () => import('@/features/system/pages/modules-page'),
   '/guide': () => import('@/features/system/pages/guide-page'),

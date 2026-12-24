@@ -141,7 +141,7 @@ export const PPDB_FLOW: FlowStep[] = [
     step: '1',
     title: 'Buka Gelombang & Jalur',
     subtitle: 'Atur jadwal, kuota jalur & syarat berkas',
-    path: '/ppdb/overview',
+    path: '/ppdb/periods',
     tone: 'border-rose-300 bg-rose-50/70 dark:border-rose-800 dark:bg-rose-950/30',
   },
   {
