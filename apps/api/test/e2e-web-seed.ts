@@ -1,4 +1,5 @@
 import { PERMISSIONS, type PermissionCode } from '../src/modules/access/permissions/permissions.js';
+import { buildStarterWebsiteConfig } from '../src/modules/blog/website/website-starter-config.js';
 import { disconnectTestPrisma, getTestPrisma, resetDatabase } from './db.js';
 import {
   createAcademicYear,
@@ -18,7 +19,21 @@ async function main(): Promise<void> {
   const all: PermissionCode[] = PERMISSIONS.map((p) => p.code);
   const password = 'password-123';
 
-  const school = await createSchool({ name: 'SMK E2E', modules: ['core', 'finance'] });
+  const school = await createSchool({ name: 'SMK E2E', modules: ['core', 'finance', 'blog'] });
+  const prisma = getTestPrisma();
+  await prisma.school.update({
+    where: { id: school.id },
+    data: { slug: 'smk-e2e', institutionType: 'SMK' },
+  });
+  await prisma.schoolModule.update({
+    where: { schoolId_moduleKey: { schoolId: school.id, moduleKey: 'blog' } },
+    data: {
+      config: buildStarterWebsiteConfig({
+        schoolName: 'SMK E2E',
+        institutionType: 'SMK',
+      }),
+    },
+  });
   await createUser({ school, permissions: all, email: 'admin@e2e.test', password });
   await createUser({
     school,
