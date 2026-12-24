@@ -23,7 +23,7 @@ export type WebsiteSectionContext = {
   settings: WebsiteSettingsFormState;
   canManage: boolean;
   majors: { code: string; name: string }[];
-  teachers: { id: string; name: string; employmentType: string | null }[];
+  teachers: { id: string; name: string; employmentType: string | null; photoUrl: string | null }[];
   extracurriculars: { id: string; name: string; coachName: string; isMandatory: boolean }[];
   schoolName: string;
   schoolSlug: string | null;
@@ -49,7 +49,7 @@ function WebsiteSectionForm({
 }: {
   initialConfig: WebsiteConfig;
   majors: { code: string; name: string }[];
-  teachers: { id: string; name: string; employmentType: string | null }[];
+  teachers: { id: string; name: string; employmentType: string | null; photoUrl: string | null }[];
   extracurriculars: { id: string; name: string; coachName: string; isMandatory: boolean }[];
   canManage: boolean;
   schoolName: string;

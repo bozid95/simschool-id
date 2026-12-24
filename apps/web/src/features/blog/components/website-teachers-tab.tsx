@@ -27,6 +27,7 @@ interface TeacherItem {
   id: string;
   name: string;
   employmentType: string | null;
+  photoUrl: string | null;
 }
 
 function getInitials(name: string) {
@@ -141,7 +142,8 @@ export function TeachersTab({
     }
   };
 
-  const draftPreview = normalizeImageUrl(draft.photoUrl);
+  const draftPreview = normalizeImageUrl(draft.photoUrl || editingTeacher?.photoUrl);
+  const draftUsingMaster = !draft.photoUrl && !!editingTeacher?.photoUrl;
 
   return (
     <TabsContent
@@ -215,7 +217,9 @@ export function TeachersTab({
                   roleTitle: '',
                   hidden: false,
                 };
-                const preview = normalizeImageUrl(prof.photoUrl);
+                const effectivePhoto = prof.photoUrl ?? t.photoUrl;
+                const usingMasterPhoto = !prof.photoUrl && !!t.photoUrl;
+                const preview = normalizeImageUrl(effectivePhoto);
                 const subtitle = prof.roleTitle.trim() || t.employmentType || 'Tenaga Pendidik';
                 return (
                   <div
@@ -242,6 +246,11 @@ export function TeachersTab({
                         </div>
                         <div className="truncate text-xs text-muted-foreground">{subtitle}</div>
                         <div className="mt-1.5 flex flex-wrap gap-1">
+                          {usingMasterPhoto && (
+                            <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground">
+                              Dari Master Guru
+                            </Badge>
+                          )}
                           {prof.hidden && (
                             <Badge variant="secondary" className="text-[11px]">
                               Disembunyikan
@@ -338,6 +347,12 @@ export function TeachersTab({
                     <Trash2 className="size-3.5" aria-hidden="true" />
                     Hapus Foto
                   </Button>
+                )}
+                {draftUsingMaster && (
+                  <p className="w-full text-center text-[11px] text-muted-foreground sm:text-left">
+                    Menampilkan pasfoto dari Master Guru. Unggah foto baru untuk mengganti khusus
+                    di website.
+                  </p>
                 )}
               </div>
             </div>

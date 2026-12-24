@@ -1,4 +1,4 @@
-import { api, type Paginated } from '@/lib/api';
+import { api, apiUpload, type Paginated } from '@/lib/api';
 
 import type {
   AcademicYear,
@@ -289,4 +289,52 @@ export function updateGuardian(
   body: { name?: string; phone?: string | null; email?: string | null },
 ) {
   return api.patch<Guardian>(`/core/guardians/${id}`, body);
+}
+
+async function compressTeacherPhotoToWebp(
+  file: File,
+  maxDimension = 400,
+  quality = 0.84,
+): Promise<Blob> {
+  if (typeof createImageBitmap !== 'function') return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    bitmap.close();
+    return file;
+  }
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/webp', quality),
+  );
+  return blob && blob.size > 0 ? blob : file;
+}
+
+export async function uploadTeacherPhoto(
+  teacherId: string,
+  file: File,
+): Promise<{ photoUrl: string }> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('File harus berupa gambar (JPG, PNG, atau WebP).');
+  }
+  const optimized = await compressTeacherPhotoToWebp(file);
+  if (optimized.size > 2 * 1024 * 1024) {
+    throw new Error('Ukuran gambar melebihi batas 2 MB.');
+  }
+  const ext =
+    optimized.type === 'image/webp' ? 'webp' : optimized.type === 'image/png' ? 'png' : 'jpg';
+  const fd = new FormData();
+  fd.append('file', optimized, `teacher-photo.${ext}`);
+  return apiUpload<{ photoUrl: string }>(`/core/teachers/${teacherId}/photo`, fd);
+}
+
+export function deleteTeacherPhoto(teacherId: string): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/core/teachers/${teacherId}/photo`);
 }

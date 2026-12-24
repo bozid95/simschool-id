@@ -74,11 +74,30 @@ export function Component() {
         hideable: false,
         className: 'min-w-60 whitespace-normal',
         cell: (t) => (
-          <div>
-            <div className="font-medium">{t.name}</div>
-            <div className="text-xs text-muted-foreground">
-              {t.nip ? `NIP ${t.nip}` : t.nuptk ? `NUPTK ${t.nuptk}` : 'Tanpa NIP/NUPTK'}
-              {t.subjectSpecialty ? ` · ${t.subjectSpecialty}` : ''}
+          <div className="flex items-center gap-3">
+            {t.photoUrl ? (
+              <img
+                src={t.photoUrl}
+                alt={t.name}
+                className="size-9 shrink-0 rounded-full border object-cover"
+              />
+            ) : (
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-xs font-semibold text-primary">
+                {t.name
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((p) => p[0] ?? '')
+                  .join('')
+                  .toUpperCase() || 'G'}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="truncate font-medium">{t.name}</div>
+              <div className="truncate text-xs text-muted-foreground">
+                {t.nip ? `NIP ${t.nip}` : t.nuptk ? `NUPTK ${t.nuptk}` : 'Tanpa NIP/NUPTK'}
+                {t.subjectSpecialty ? ` · ${t.subjectSpecialty}` : ''}
+              </div>
             </div>
           </div>
         ),

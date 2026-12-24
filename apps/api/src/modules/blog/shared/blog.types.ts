@@ -5,6 +5,7 @@ export interface WebsiteTeacherOption {
   name: string;
   subjectSpecialty: string | null;
   employmentType: string | null;
+  photoUrl: string | null;
 }
 
 export interface WebsiteExtracurricularOption {

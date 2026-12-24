@@ -178,6 +178,7 @@ export type TeacherRow = {
   email: string | null;
   employmentType: string | null;
   subjectSpecialty: string | null;
+  photoUrl: string | null;
   status: 'ACTIVE' | 'INACTIVE';
   userId: string | null;
   accountEmail: string | null;

@@ -32,6 +32,7 @@ export interface TeacherView {
   email: string | null;
   employmentType: string | null;
   subjectSpecialty: string | null;
+  photoUrl: string | null;
   status: 'ACTIVE' | 'INACTIVE';
   userId: string | null;
   accountEmail: string | null;
@@ -120,6 +121,7 @@ export class TeachersService {
           email: t.email,
           employmentType: t.employmentType,
           subjectSpecialty: t.subjectSpecialty,
+          photoUrl: t.photoUrl,
           status: t.status,
           userId: t.userId,
           accountEmail: t.user?.email ?? null,

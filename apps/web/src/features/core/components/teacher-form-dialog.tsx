@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { ImageUp, Loader2, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +21,20 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { api } from '@/lib/api';
+import { deleteTeacherPhoto, uploadTeacherPhoto } from '../api';
 import type { TeacherRow } from '../types';
+
+function getInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0] ?? '')
+      .join('')
+      .toUpperCase() || 'G'
+  );
+}
 
 export function TeacherFormDialog({
   editing,
@@ -33,39 +46,107 @@ export function TeacherFormDialog({
   setFormOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [fName, setFName] = useState(editing?.name ?? '');
-
   const [fGender, setFGender] = useState<'MALE' | 'FEMALE'>(editing?.gender ?? 'MALE');
-
   const [fNip, setFNip] = useState(editing?.nip ?? '');
-
   const [fNuptk, setFNuptk] = useState(editing?.nuptk ?? '');
-
   const [fPhone, setFPhone] = useState(editing?.phone ?? '');
-
   const [fEmail, setFEmail] = useState(editing?.email ?? '');
-
   const [fEmployment, setFEmployment] = useState(editing?.employmentType ?? '');
-
   const [fSubject, setFSubject] = useState(editing?.subjectSpecialty ?? '');
-
   const [fStatus, setFStatus] = useState<'ACTIVE' | 'INACTIVE'>(editing?.status ?? 'ACTIVE');
 
+  const [photoUrl, setPhotoUrl] = useState<string | null>(editing?.photoUrl ?? null);
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+    };
+  }, [pendingPreviewUrl]);
+
+  const handlePhotoSelect = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    if (editing) {
+      setPhotoBusy(true);
+      try {
+        const res = await uploadTeacherPhoto(editing.id, file);
+        setPhotoUrl(res.photoUrl);
+        toast.success('Pasfoto guru berhasil diperbarui');
+        void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
+        void qc.invalidateQueries({ queryKey: ['blog', 'settings'] });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Gagal mengunggah pasfoto');
+      } finally {
+        setPhotoBusy(false);
+      }
+    } else {
+      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+      setPendingPhotoFile(file);
+      setPendingPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
+  const handlePhotoDelete = async () => {
+    if (editing && photoUrl) {
+      setPhotoBusy(true);
+      try {
+        await deleteTeacherPhoto(editing.id);
+        setPhotoUrl(null);
+        toast.success('Pasfoto guru dihapus');
+        void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
+        void qc.invalidateQueries({ queryKey: ['blog', 'settings'] });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Gagal menghapus pasfoto');
+      } finally {
+        setPhotoBusy(false);
+      }
+    } else if (pendingPhotoFile || pendingPreviewUrl) {
+      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+      setPendingPhotoFile(null);
+      setPendingPreviewUrl(null);
+    }
+  };
+
   const saveMut = useMutation({
-    mutationFn: (payload: Record<string, unknown>) =>
-      editing
-        ? api.patch(`/core/teachers/${editing.id}`, payload)
-        : api.post('/core/teachers', payload),
+    mutationFn: async (payload: Record<string, unknown>) => {
+      if (editing) {
+        return api.patch<TeacherRow>(`/core/teachers/${editing.id}`, payload);
+      }
+      const created = await api.post<TeacherRow>('/core/teachers', payload);
+      if (pendingPhotoFile && created?.id) {
+        try {
+          await uploadTeacherPhoto(created.id, pendingPhotoFile);
+        } catch (err) {
+          toast.error(
+            err instanceof Error
+              ? `Guru tersimpan, namun pasfoto gagal diunggah: ${err.message}`
+              : 'Guru tersimpan, namun pasfoto gagal diunggah.',
+          );
+        }
+      }
+      return created;
+    },
     onSuccess: () => {
       toast.success(editing ? 'Data guru diperbarui' : 'Data guru ditambahkan');
       setFormOpen(false);
       void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
       void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
+      void qc.invalidateQueries({ queryKey: ['blog', 'settings'] });
     },
     onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Gagal menyimpan data guru');
     },
   });
+
+  const displayPhoto = pendingPreviewUrl ?? photoUrl;
 
   return (
     <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -93,6 +174,69 @@ export function TeacherFormDialog({
             });
           }}
         >
+          <div className="flex flex-col gap-2 rounded-xl border bg-muted/20 p-3.5 sm:flex-row sm:items-center">
+            {displayPhoto ? (
+              <img
+                src={displayPhoto}
+                alt={fName || 'Pasfoto guru'}
+                className="size-16 shrink-0 rounded-full border object-cover"
+              />
+            ) : (
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-base font-bold text-primary">
+                {getInitials(fName)}
+              </div>
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div>
+                <div className="text-sm font-medium">Pasfoto Guru</div>
+                <p className="text-xs text-muted-foreground">
+                  Otomatis diperkecil ke format WebP (maks. 400×400 px). Digunakan juga sebagai
+                  avatar default di direktori website sekolah.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    void handlePhotoSelect(f);
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={photoBusy}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  {photoBusy ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ImageUp className="size-3.5" aria-hidden="true" />
+                  )}
+                  Unggah Foto
+                </Button>
+                {displayPhoto && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    disabled={photoBusy}
+                    onClick={() => void handlePhotoDelete()}
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                    Hapus Foto
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="t-name">Nama Lengkap</Label>
@@ -179,7 +323,7 @@ export function TeacherFormDialog({
             <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" disabled={saveMut.isPending}>
+            <Button type="submit" disabled={saveMut.isPending || photoBusy}>
               {saveMut.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
               Simpan
             </Button>

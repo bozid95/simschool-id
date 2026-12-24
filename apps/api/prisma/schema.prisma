@@ -654,6 +654,7 @@ model Teacher {
   email            String?
   employmentType   String?       @map("employment_type")
   subjectSpecialty String?       @map("subject_specialty")
+  photoUrl         String?       @map("photo_url")
   status           TeacherStatus @default(ACTIVE)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
