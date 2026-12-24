@@ -73,6 +73,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               variant="framed"
               className="size-full"
               imageClassName={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+              controlsClassName="bottom-20 sm:bottom-24"
             />
           ) : (
             <div className="size-full bg-linear-to-r from-primary via-primary/90 to-amber-500" />
@@ -83,7 +84,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           />
         </div>
 
-        <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
+        <div className="relative z-30 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
             <Reveal variant="spring" immediate delay={0} className="flex flex-col items-center gap-4">
               <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-foreground">
