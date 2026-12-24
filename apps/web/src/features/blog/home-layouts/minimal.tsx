@@ -126,7 +126,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   <PrincipalPhoto
                     url={website.principalPhotoUrl}
                     name={website.principalName || leader}
-                    className="mt-6 aspect-square w-40 rounded-full"
+                    className="mt-6 aspect-4/5 w-36 rounded-xl border border-border/80"
                   />
                   <div className="mt-4 text-xs text-muted-foreground">
                     {leader} · {school.name}

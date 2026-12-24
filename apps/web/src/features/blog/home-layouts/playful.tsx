@@ -86,12 +86,22 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
         <div className="relative z-30 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
-            <Reveal variant="spring" immediate delay={0} className="flex flex-col items-center gap-4">
+            <Reveal
+              variant="spring"
+              immediate
+              delay={0}
+              className="flex flex-col items-center gap-4"
+            >
               <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-foreground">
                 {heroTitle}
               </h1>
             </Reveal>
-            <Reveal variant="spring" immediate delay={120} className="flex flex-col items-center gap-4">
+            <Reveal
+              variant="spring"
+              immediate
+              delay={120}
+              className="flex flex-col items-center gap-4"
+            >
               {website.heroSubtitle && (
                 <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {website.heroSubtitle}
@@ -158,7 +168,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       <PrincipalPhoto
                         url={website.principalPhotoUrl}
                         name={website.principalName || leader}
-                        className="size-28 rounded-full border-4 border-primary/15 sm:size-36"
+                        className="h-32 w-26 shrink-0 rounded-2xl border-4 border-primary/15 sm:h-40 sm:w-32"
                       />
                       <div>
                         <div className="font-extrabold text-foreground">
@@ -168,7 +178,10 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       </div>
                     </div>
                     <div className="flex flex-col gap-4 md:col-span-2">
-                      <Heading kicker={`Sambutan ${leader}`} title={`Selamat datang di ${school.name}`} />
+                      <Heading
+                        kicker={`Sambutan ${leader}`}
+                        title={`Selamat datang di ${school.name}`}
+                      />
                       {website.principalMessage && (
                         <Paragraphs
                           text={website.principalMessage}
@@ -289,7 +302,9 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                         }
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:p-4">
-                        <h3 className="text-sm font-extrabold text-foreground sm:text-base">{major.name}</h3>
+                        <h3 className="text-sm font-extrabold text-foreground sm:text-base">
+                          {major.name}
+                        </h3>
                         {major.summary && (
                           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-3 sm:text-sm">
                             {major.summary}
@@ -312,7 +327,11 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
                 <Heading kicker="Kabar Terbaru" title="Cerita & Kegiatan" />
-                <Button asChild variant="outline" className="h-11 rounded-xl border-border/75 bg-card font-bold">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-11 rounded-xl border-border/75 bg-card font-bold"
+                >
                   <Link to={blogHref(school.slug)}>
                     Lihat semua
                     <ArrowRight className="size-4" aria-hidden="true" />

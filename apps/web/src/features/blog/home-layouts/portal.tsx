@@ -112,7 +112,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <PrincipalPhoto
                   url={website.principalPhotoUrl}
                   name={website.principalName || leader}
-                  className="size-16 rounded-full"
+                  className="h-20 w-16 shrink-0 rounded-xl"
                   iconClassName="size-7"
                 />
                 <div>

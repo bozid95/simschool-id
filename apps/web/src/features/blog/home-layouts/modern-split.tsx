@@ -156,7 +156,7 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
                     <PrincipalPhoto
                       url={website.principalPhotoUrl}
                       name={website.principalName || leader}
-                      className="size-20 rounded-full ring-4 ring-primary/20 sm:size-28"
+                      className="h-28 w-24 shrink-0 rounded-2xl ring-4 ring-primary/20 sm:h-36 sm:w-28"
                       iconClassName="size-10"
                     />
                     <div className="sm:text-center">

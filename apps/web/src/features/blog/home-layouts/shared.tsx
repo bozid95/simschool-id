@@ -64,7 +64,7 @@ export function PrincipalPhoto({
         alt={name}
         loading="lazy"
         decoding="async"
-        className={cn('object-cover', className)}
+        className={cn('object-cover object-top', className)}
       />
     );
   }

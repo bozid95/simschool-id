@@ -233,10 +233,10 @@ export function TeachersTab({
                         <img
                           src={preview}
                           alt={t.name}
-                          className="size-12 shrink-0 rounded-full border object-cover"
+                          className="h-14 w-12 shrink-0 rounded-lg border object-cover object-top"
                         />
                       ) : (
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-xs font-bold text-primary">
+                        <div className="flex h-14 w-12 shrink-0 items-center justify-center rounded-lg border bg-primary/10 text-xs font-bold text-primary">
                           {getInitials(t.name) || 'PT'}
                         </div>
                       )}
@@ -296,10 +296,10 @@ export function TeachersTab({
                 <img
                   src={draftPreview}
                   alt={editingTeacher?.name ?? 'Foto PTK'}
-                  className="size-20 shrink-0 rounded-full border object-cover"
+                  className="h-24 w-20 shrink-0 rounded-xl border object-cover object-top"
                 />
               ) : (
-                <div className="flex size-20 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-lg font-bold text-primary">
+                <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-xl border bg-primary/10 text-lg font-bold text-primary">
                   {editingTeacher ? getInitials(editingTeacher.name) : 'PT'}
                 </div>
               )}
