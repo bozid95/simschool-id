@@ -8,6 +8,7 @@ import { seedCommunityExtra } from './demo-seed/seed-community-extra.js';
 import { seedSecondDemoSchool } from './demo-seed/seed-second-school.js';
 import { seedThirdDemoSchool } from './demo-seed/seed-third-school.js';
 import { seedServicesExtra } from './demo-seed/seed-services-extra.js';
+import { DEFAULT_OFFICIAL_PARTNERS } from '../src/modules/blog/website/website-starter-partner-logos.js';
 
 async function bumpSequences(
   tx: Prisma.TransactionClient,
@@ -60,12 +61,6 @@ const MAJORS = [
 const EXTRA_MAJORS = [
   { code: 'RPL', name: 'Rekayasa Perangkat Lunak' },
   { code: 'DKV', name: 'Desain Komunikasi Visual' },
-  { code: 'MPLB', name: 'Manajemen Perkantoran dan Layanan Bisnis' },
-  { code: 'BDP', name: 'Bisnis Daring dan Pemasaran' },
-  { code: 'TKR', name: 'Teknik Kendaraan Ringan Otomotif' },
-  { code: 'TSM', name: 'Teknik dan Bisnis Sepeda Motor' },
-  { code: 'TITL', name: 'Teknik Instalasi Tenaga Listrik' },
-  { code: 'KUL', name: 'Tata Boga dan Kuliner' },
 ];
 
 const DEMO_TEACHERS: {
@@ -328,6 +323,7 @@ async function main(): Promise<void> {
         }
 
         const majors = new Map<string, string>();
+        const activeMajorCodes = [...MAJORS, ...EXTRA_MAJORS].map((m) => m.code);
         for (const m of [...MAJORS, ...EXTRA_MAJORS]) {
           const row = await tx.major.upsert({
             where: { schoolId_code: { schoolId, code: m.code } },
@@ -336,6 +332,13 @@ async function main(): Promise<void> {
           });
           majors.set(m.code, row.id);
         }
+        await tx.major.deleteMany({
+          where: {
+            schoolId,
+            code: { notIn: activeMajorCodes },
+            classrooms: { none: {} },
+          },
+        });
 
         const STUDENTS_PER_CLASS = 100;
         const plannedStudents: {
@@ -1611,7 +1614,8 @@ async function main(): Promise<void> {
                 title: 'Brosur SPMB Tahun Ajaran 2027/2028',
                 category: 'SPMB',
                 url: 'https://smkcontoh.sch.id/dokumen/brosur-spmb-2027.pdf',
-                description: 'Informasi lengkap jurusan, alur pendaftaran, jadwal, dan persyaratan.',
+                description:
+                  'Informasi lengkap jurusan, alur pendaftaran, jadwal, dan persyaratan.',
                 publishedDate: '2026-11-01',
               },
               {
@@ -1631,14 +1635,26 @@ async function main(): Promise<void> {
                 publishedDate: '2026-07-15',
               },
             ],
+            partnersTitle: 'Mitra & Kerja Sama',
+            heroImages: [
+              'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1600&q=80&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1600&q=80&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1600&q=80&auto=format&fit=crop',
+            ],
+            partners: DEFAULT_OFFICIAL_PARTNERS,
           };
           const needsRichExtras =
+            !Array.isArray(curCfg.heroImages) ||
+            curCfg.heroImages.length === 0 ||
             !Array.isArray(curCfg.events) ||
             curCfg.events.length === 0 ||
             !Array.isArray(curCfg.achievements) ||
             curCfg.achievements.length === 0 ||
             !Array.isArray(curCfg.downloads) ||
             curCfg.downloads.length === 0 ||
+            !Array.isArray(curCfg.partners) ||
+            curCfg.partners.length === 0 ||
+            !curCfg.partners.some((p: { id?: unknown }) => p.id === 'prt-kemdikbud') ||
             !curCfg.teacherProfiles ||
             typeof curCfg.teacherProfiles !== 'object' ||
             Object.keys(curCfg.teacherProfiles).length === 0 ||
@@ -1810,29 +1826,60 @@ async function main(): Promise<void> {
     await seedSecondDemoSchool(prisma);
     await seedThirdDemoSchool(prisma);
 
-    await prisma.platformSetting.upsert({
+    const portalPartners = DEFAULT_OFFICIAL_PARTNERS;
+    const existingPortal = await prisma.platformSetting.findUnique({
       where: { key: 'institution_portal' },
-      create: {
-        key: 'institution_portal',
-        value: {
-          name: 'Lembaga Pendidikan Nusantara Contoh',
-          tagline: 'Mencetak generasi unggul, berkarakter, dan siap menghadapi masa depan.',
-          description:
-            'Lembaga Pendidikan Nusantara Contoh menaungi jenjang SMP hingga SMK terpadu dengan fasilitas modern, pembelajaran berbasis proyek, dan layanan digital terintegrasi bagi siswa serta orang tua.',
-          primaryColor: '#1e3a8a',
-          logoUrl: '',
-          heroImageUrl:
-            'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&q=80&fm=webp&fit=crop',
-          heroVideoUrl: 'https://assets.mixkit.co/videos/35954/35954-720.mp4',
-          address: 'Jl. Pendidikan Nusantara No. 45, Kota Contoh 40123',
-          phone: '(022) 7201234',
-          email: 'sekretariat@nusantaracontoh.sch.id',
-          customDomain: '',
-          useAsHomePage: false,
-        },
-      },
-      update: {},
+      select: { value: true },
     });
+    if (!existingPortal) {
+      await prisma.platformSetting.create({
+        data: {
+          key: 'institution_portal',
+          value: {
+            name: 'Lembaga Pendidikan Nusantara Contoh',
+            tagline: 'Mencetak generasi unggul, berkarakter, dan siap menghadapi masa depan.',
+            description:
+              'Lembaga Pendidikan Nusantara Contoh menaungi jenjang SMP hingga SMK terpadu dengan fasilitas modern, pembelajaran berbasis proyek, dan layanan digital terintegrasi bagi siswa serta orang tua.',
+            primaryColor: '#1e3a8a',
+            logoUrl: '',
+            heroImageUrl:
+              'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&q=80&fm=webp&fit=crop',
+            heroVideoUrl: 'https://assets.mixkit.co/videos/35954/35954-720.mp4',
+            address: 'Jl. Pendidikan Nusantara No. 45, Kota Contoh 40123',
+            phone: '(022) 7201234',
+            email: 'sekretariat@nusantaracontoh.sch.id',
+            customDomain: '',
+            useAsHomePage: false,
+            partnersTitle: 'Mitra & Jejaring Lembaga',
+            partners: portalPartners,
+          },
+        },
+      });
+    } else {
+      const portalVal =
+        existingPortal.value && typeof existingPortal.value === 'object'
+          ? (existingPortal.value as Record<string, unknown>)
+          : {};
+      if (
+        !Array.isArray(portalVal.partners) ||
+        portalVal.partners.length === 0 ||
+        !portalVal.partners.some((p: { id?: unknown }) => p.id === 'prt-kemdikbud')
+      ) {
+        await prisma.platformSetting.update({
+          where: { key: 'institution_portal' },
+          data: {
+            value: {
+              ...portalVal,
+              partnersTitle:
+                typeof portalVal.partnersTitle === 'string' && portalVal.partnersTitle.trim()
+                  ? portalVal.partnersTitle
+                  : 'Mitra & Jejaring Lembaga',
+              partners: portalPartners,
+            },
+          },
+        });
+      }
+    }
   } finally {
     await prisma.$disconnect();
   }

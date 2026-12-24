@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { DEFAULT_OFFICIAL_PARTNERS } from '../../src/modules/blog/website/website-starter-partner-logos.js';
 
 const THIRD_SCHOOL_SLUG = 'sd-harapan';
 
@@ -402,9 +403,7 @@ export async function seedThirdDemoSchool(prisma: PrismaClient): Promise<void> {
             'Edukasi perilaku hidup bersih dan sehat (PHBS) serta pertolongan pertama ringan.',
         },
       ];
-      const sdExtracurricularMetaByName = new Map(
-        sdExtracurricularDefs.map((e) => [e.name, e]),
-      );
+      const sdExtracurricularMetaByName = new Map(sdExtracurricularDefs.map((e) => [e.name, e]));
       for (const ex of sdExtracurricularDefs) {
         await tx.academicExtracurricular.upsert({
           where: { schoolId_name: { schoolId, name: ex.name } },
@@ -449,6 +448,11 @@ export async function seedThirdDemoSchool(prisma: PrismaClient): Promise<void> {
             heroTitle: 'Selamat Datang di SD Harapan Nusantara Contoh',
             heroSubtitle:
               'Lingkungan belajar dasar yang aman, menyenangkan, dan membangun karakter anak sejak dini.',
+            heroImages: [
+              'https://images.unsplash.com/photo-1588072432836-e10032774350?w=1600&q=80&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1600&q=80&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1544717305-2782549b5136?w=1600&q=80&auto=format&fit=crop',
+            ],
             address: 'Jl. Dharmawangsa No. 18, Gubeng, Surabaya 60286',
             phone: '(031) 5031234',
             email: 'info@sdharapan.sch.id',
@@ -729,6 +733,8 @@ export async function seedThirdDemoSchool(prisma: PrismaClient): Promise<void> {
                 publishedDate: '2026-07-15',
               },
             ],
+            partnersTitle: 'Mitra & Kerja Sama',
+            partners: DEFAULT_OFFICIAL_PARTNERS,
           },
         },
       });

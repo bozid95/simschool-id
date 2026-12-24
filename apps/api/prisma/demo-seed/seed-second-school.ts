@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../src/generated/prisma/client.js';
 import { seedAcademicExtra } from './seed-academic-extra.js';
 import { seedCommunityExtra } from './seed-community-extra.js';
 import { seedServicesExtra } from './seed-services-extra.js';
+import { DEFAULT_OFFICIAL_PARTNERS } from '../../src/modules/blog/website/website-starter-partner-logos.js';
 
 const SECOND_SCHOOL_SLUG = 'smp-nusantara';
 const YEAR = { name: '2026/2027', start: '2026-07-13', end: '2027-06-30' };
@@ -599,7 +600,8 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
           photoUrl:
             'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80',
           schedule: 'Jumat, 14.00 – 16.00 WIB',
-          description: 'Melatih kemandirian, kerja sama tim, dan jiwa kepemimpinan siswa penggalang.',
+          description:
+            'Melatih kemandirian, kerja sama tim, dan jiwa kepemimpinan siswa penggalang.',
         },
         {
           name: 'PMR (Palang Merah Remaja)',
@@ -628,13 +630,10 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
           photoUrl:
             'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80',
           schedule: 'Sabtu, 09.00 – 11.00 WIB',
-          description:
-            'Melestarikan seni budaya daerah dan mengasah kreativitas musik serta tari.',
+          description: 'Melestarikan seni budaya daerah dan mengasah kreativitas musik serta tari.',
         },
       ];
-      const smpExtracurricularMetaByName = new Map(
-        smpExtracurricularDefs.map((e) => [e.name, e]),
-      );
+      const smpExtracurricularMetaByName = new Map(smpExtracurricularDefs.map((e) => [e.name, e]));
       for (const ex of smpExtracurricularDefs) {
         await tx.academicExtracurricular.upsert({
           where: { schoolId_name: { schoolId, name: ex.name } },
@@ -830,7 +829,8 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
             time: '08.00 – 11.30 WIB',
             location: 'Ruang Lab IPA & Komputer',
             category: 'akademik',
-            description: 'Seleksi internal siswa bidang Matematika, IPA, dan IPS menuju tingkat kabupaten.',
+            description:
+              'Seleksi internal siswa bidang Matematika, IPA, dan IPS menuju tingkat kabupaten.',
           },
           {
             id: 'smp-evt-2',
@@ -860,7 +860,8 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
             time: '08.00 – 12.00 WIB',
             location: 'Halaman Sekolah',
             category: 'umum',
-            description: 'Pameran proyek penguatan profil pelajar Pancasila bersama orang tua siswa.',
+            description:
+              'Pameran proyek penguatan profil pelajar Pancasila bersama orang tua siswa.',
           },
         ],
         showTeachersPublic: true,
@@ -936,22 +937,33 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
             publishedDate: '2026-07-15',
           },
         ],
+        partnersTitle: 'Mitra & Kerja Sama',
+        heroImages: [
+          'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&q=80&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1600&q=80&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1600&q=80&auto=format&fit=crop',
+        ],
+        partners: DEFAULT_OFFICIAL_PARTNERS,
       };
       const smpNeedsRichExtras =
+        !Array.isArray(curCfg.heroImages) ||
+        curCfg.heroImages.length === 0 ||
         !Array.isArray(curCfg.events) ||
         curCfg.events.length === 0 ||
         !Array.isArray(curCfg.achievements) ||
         curCfg.achievements.length === 0 ||
         !Array.isArray(curCfg.downloads) ||
         curCfg.downloads.length === 0 ||
+        !Array.isArray(curCfg.partners) ||
+        curCfg.partners.length === 0 ||
+        !curCfg.partners.some((p: { id?: unknown }) => p.id === 'prt-kemdikbud') ||
         !curCfg.teacherProfiles ||
         typeof curCfg.teacherProfiles !== 'object' ||
         Object.keys(curCfg.teacherProfiles).length === 0 ||
         !curCfg.extracurricularExtras ||
         typeof curCfg.extracurricularExtras !== 'object' ||
         Object.keys(curCfg.extracurricularExtras).length === 0 ||
-        (Array.isArray(curCfg.customExtracurriculars) &&
-          curCfg.customExtracurriculars.length > 0);
+        (Array.isArray(curCfg.customExtracurriculars) && curCfg.customExtracurriculars.length > 0);
       if (!curCfg.principalName) {
         await tx.schoolModule.update({
           where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },

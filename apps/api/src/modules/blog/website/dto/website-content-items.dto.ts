@@ -398,3 +398,40 @@ export class WebsiteDownloadItemDto {
   @MaxLength(20)
   publishedDate?: string;
 }
+
+export class WebsitePartnerItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  name!: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_o, v) => v !== null && v !== undefined)
+  @IsString()
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    message: 'Logo mitra harus berupa URL http(s):// atau hasil unggahan',
+  })
+  @MaxLength(250_000)
+  logoUrl?: string | null;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^https?:\/\/.+/i, { message: 'URL mitra harus diawali http:// atau https://' })
+  @MaxLength(300)
+  websiteUrl?: string;
+}

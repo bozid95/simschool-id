@@ -5,10 +5,11 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ContactTab } from '../components/website-contact-tab';
 import { HeroTab } from '../components/website-hero-tab';
 import { MajorsTab } from '../components/website-majors-tab';
+import { PartnersTab } from '../components/website-partners-tab';
 import { ProfileTab } from '../components/website-profile-tab';
 import { WebsiteSectionShell } from '../components/website-section-shell';
 
-const VALID_TABS = new Set(['hero', 'profile', 'majors', 'contact']);
+const VALID_TABS = new Set(['hero', 'profile', 'majors', 'partners', 'contact']);
 const APPEARANCE_TABS = new Set(['theme', 'menu', 'domain']);
 
 export function Component() {
@@ -56,6 +57,7 @@ export function Component() {
           <TabsTrigger value="majors">
             {settings.programLabel} ({majors.length > 0 ? majors.length : settings.programs.length})
           </TabsTrigger>
+          <TabsTrigger value="partners">Mitra ({settings.partners.length})</TabsTrigger>
           <TabsTrigger value="contact">Kontak &amp; Peta</TabsTrigger>
         </TabsList>
       )}
@@ -65,6 +67,7 @@ export function Component() {
           <HeroTab settings={settings} canManage={canManage} />
           <ProfileTab settings={settings} canManage={canManage} />
           <MajorsTab settings={settings} canManage={canManage} majors={majors} />
+          <PartnersTab settings={settings} canManage={canManage} />
           <ContactTab settings={settings} canManage={canManage} />
         </>
       )}

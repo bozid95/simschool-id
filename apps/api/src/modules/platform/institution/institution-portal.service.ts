@@ -5,6 +5,7 @@ import { PrismaService } from '../../../prisma/prisma.service.js';
 import { resolveAppDomainIps } from '../../domains/shared/domain-dns.js';
 import { effectiveLocation } from '../shared/school-location.js';
 import type {
+  InstitutionPartnerItem,
   InstitutionPortalAdminView,
   InstitutionPortalSettings,
   PublicInstitutionPortal,
@@ -27,6 +28,8 @@ const DEFAULT_SETTINGS: InstitutionPortalSettings = {
   email: '',
   customDomain: '',
   useAsHomePage: false,
+  partnersTitle: '',
+  partners: [],
 };
 
 function normalizeWebpOrUrl(raw: string, maxLen: number): string {
@@ -59,6 +62,33 @@ function normalizeDomain(raw: string): string {
     .replace(/\.$/, '');
 }
 
+function normalizePartners(raw: unknown): InstitutionPartnerItem[] {
+  if (!Array.isArray(raw)) return [];
+  const items: InstitutionPartnerItem[] = [];
+  for (const entry of raw) {
+    if (items.length >= 24) break;
+    if (!entry || typeof entry !== 'object') continue;
+    const item = entry as Record<string, unknown>;
+    const name = typeof item.name === 'string' ? item.name.trim().slice(0, 100) : '';
+    if (!name) continue;
+    const id =
+      typeof item.id === 'string' && item.id.trim()
+        ? item.id.trim().slice(0, 60)
+        : `partner-${items.length + 1}`;
+    const rawLogo = typeof item.logoUrl === 'string' ? item.logoUrl : '';
+    const rawUrl = typeof item.websiteUrl === 'string' ? item.websiteUrl.trim().slice(0, 300) : '';
+    const websiteUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+    items.push({
+      id,
+      name,
+      logoUrl: normalizeWebpOrUrl(rawLogo, 250_000),
+      category: typeof item.category === 'string' ? item.category.trim().slice(0, 60) : '',
+      websiteUrl,
+    });
+  }
+  return items;
+}
+
 function normalizeSettings(raw: unknown): InstitutionPortalSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
   const obj = raw as Record<string, unknown>;
@@ -78,6 +108,8 @@ function normalizeSettings(raw: unknown): InstitutionPortalSettings {
     email: str('email', 120),
     customDomain: normalizeDomain(str('customDomain', 253)),
     useAsHomePage: obj.useAsHomePage === true,
+    partnersTitle: str('partnersTitle', 80),
+    partners: normalizePartners(obj.partners),
   };
 }
 

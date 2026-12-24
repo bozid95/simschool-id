@@ -129,6 +129,7 @@ export class WebsiteSettingsService {
       ...(dto.heroTitle !== undefined ? { heroTitle: dto.heroTitle } : {}),
       ...(dto.heroSubtitle !== undefined ? { heroSubtitle: dto.heroSubtitle } : {}),
       ...(dto.heroImageUrl !== undefined ? { heroImageUrl: dto.heroImageUrl } : {}),
+      ...(dto.heroImages !== undefined ? { heroImages: dto.heroImages } : {}),
       ...(dto.principalName !== undefined ? { principalName: dto.principalName } : {}),
       ...(dto.principalTitle !== undefined ? { principalTitle: dto.principalTitle } : {}),
       ...(dto.principalPhotoUrl !== undefined ? { principalPhotoUrl: dto.principalPhotoUrl } : {}),
@@ -169,6 +170,8 @@ export class WebsiteSettingsService {
         ? { customExtracurriculars: dto.customExtracurriculars }
         : {}),
       ...(dto.achievements !== undefined ? { achievements: dto.achievements } : {}),
+      ...(dto.partnersTitle !== undefined ? { partnersTitle: dto.partnersTitle } : {}),
+      ...(dto.partners !== undefined ? { partners: dto.partners } : {}),
       ...(dto.downloads !== undefined ? { downloads: dto.downloads } : {}),
       ...(dto.customHtml !== undefined ? { customHtml: dto.customHtml } : {}),
       ...(dto.customCss !== undefined ? { customCss: dto.customCss } : {}),

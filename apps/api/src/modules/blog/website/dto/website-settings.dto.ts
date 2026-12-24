@@ -29,6 +29,7 @@ import {
   WebsiteEventItemDto,
   WebsiteGalleryAlbumDto,
   WebsiteNavItemDto,
+  WebsitePartnerItemDto,
   WebsitePopupDto,
   WebsiteStaticPageDto,
 } from './website-content-items.dto.js';
@@ -42,9 +43,13 @@ export {
   WebsiteGalleryAlbumDto,
   WebsiteGalleryPhotoDto,
   WebsiteNavItemDto,
+  WebsitePartnerItemDto,
   WebsitePopupDto,
   WebsiteStaticPageDto,
 } from './website-content-items.dto.js';
+
+const IMAGE_URL_OR_WEBP_RE =
+  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
 
 export class WebsiteHighlightItemDto {
   @Trim()
@@ -122,14 +127,22 @@ export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @BlankToNull()
   @IsString()
-  @Matches(
-    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i,
-    {
-      message: 'Gambar hero harus berupa URL http(s):// atau hasil unggahan',
-    },
-  )
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    message: 'Gambar hero harus berupa URL http(s):// atau hasil unggahan',
+  })
   @MaxLength(700_000)
   heroImageUrl?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5)
+  @IsString({ each: true })
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    each: true,
+    message: 'Setiap gambar hero harus berupa URL http(s):// atau hasil unggahan',
+  })
+  @MaxLength(700_000, { each: true })
+  heroImages?: string[];
 
   @IsOptional()
   @Trim()
@@ -343,6 +356,19 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteAchievementItemDto)
   achievements?: WebsiteAchievementItemDto[];
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(80)
+  partnersTitle?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(24)
+  @ValidateNested({ each: true })
+  @Type(() => WebsitePartnerItemDto)
+  partners?: WebsitePartnerItemDto[];
 
   @IsOptional()
   @IsArray()

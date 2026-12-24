@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
 
 import { ErrorView } from '@/components/error-view';
+import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
 import { getPublicInstitutionPortal } from '@/features/platform/institution-api';
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
@@ -117,8 +118,17 @@ export function Component() {
   const base = siteBase(school.slug);
   const homeData = { ...data, ppdbOpen: data.ppdbHomeOpen ?? data.ppdbOpen };
   const showcaseBandCount = hasCustomTemplate ? 0 : countShowcaseBands(homeData);
+  const partners = website.partners ?? [];
+  const hasPartners = !hasCustomTemplate && partners.length > 0;
   const locationTheme = THEME_STYLES[presetKey] ?? THEME_STYLES.classic;
-  const locationSurface = showcaseBandCount % 2 === 1 ? locationTheme.bandA : locationTheme.bandB;
+  const partnersSurface = showcaseBandCount % 2 === 1 ? locationTheme.bandA : locationTheme.bandB;
+  const locationSurface =
+    (showcaseBandCount + (hasPartners ? 1 : 0)) % 2 === 1
+      ? locationTheme.bandA
+      : locationTheme.bandB;
+  const partnersTitle =
+    website.partnersTitle?.trim() ||
+    (website.institutionType === 'smk' ? 'Mitra Industri & DUDI' : 'Mitra & Kerja Sama');
 
   return (
     <PublicSiteShell
@@ -148,6 +158,15 @@ export function Component() {
       </Suspense>
       {!hasCustomTemplate && (
         <HomeCommunityShowcase data={homeData} base={base} preset={presetKey} />
+      )}
+      {hasPartners && (
+        <PartnerLogoMarquee
+          id="mitra"
+          partners={partners}
+          title={partnersTitle}
+          surfaceClass={partnersSurface}
+          accentColor={school.primaryColor ?? undefined}
+        />
       )}
       <SchoolLocationSection
         schoolName={school.name}

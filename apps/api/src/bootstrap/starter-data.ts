@@ -71,6 +71,7 @@ function majorsFor(institutionType: string): { code: string; name: string }[] {
       { code: 'RPL', name: 'Rekayasa Perangkat Lunak' },
       { code: 'TKJ', name: 'Teknik Komputer dan Jaringan' },
       { code: 'AKL', name: 'Akuntansi dan Keuangan Lembaga' },
+      { code: 'DKV', name: 'Desain Komunikasi Visual' },
     ];
   }
   if (institutionType === 'sma' || institutionType === 'ma') {

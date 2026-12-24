@@ -1,13 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ExternalLink,
-  Film,
-  Globe,
-  ImagePlus,
-  Loader2,
-  Palette,
-  Save,
-  Trash2,
+  ExternalLink, Film, Globe, ImagePlus, Loader2, Palette, Save, Trash2,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -27,6 +20,7 @@ import { errorText } from '@/lib/error-text';
 import { COLOR_PRESETS } from '@/lib/theme';
 
 import { InstitutionDomainGuide } from '../components/institution-domain-guide';
+import { InstitutionPartnersCard } from '../components/institution-partners-card';
 import {
   convertFileToWebpDataUrl,
   type InstitutionPortalAdminView,
@@ -52,6 +46,8 @@ function InstitutionForm({ initial }: { initial: InstitutionPortalAdminView }) {
     email: initial.email,
     customDomain: initial.customDomain,
     useAsHomePage: initial.useAsHomePage,
+    partnersTitle: initial.partnersTitle ?? '',
+    partners: initial.partners ?? [],
   });
 
   const saveMut = useMutation({
@@ -376,13 +372,16 @@ function InstitutionForm({ initial }: { initial: InstitutionPortalAdminView }) {
             </CardContent>
           </Card>
 
+          <InstitutionPartnersCard
+            partnersTitle={form.partnersTitle ?? ''}
+            partners={form.partners ?? []}
+            onChangeTitle={(partnersTitle) => setForm((prev) => ({ ...prev, partnersTitle }))}
+            onChangePartners={(partners) => setForm((prev) => ({ ...prev, partners }))}
+          />
+
           <div className="flex justify-end">
             <Button type="submit" disabled={saveMut.isPending}>
-              {saveMut.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Save className="size-4" aria-hidden="true" />
-              )}
+              {saveMut.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
               Simpan Pengaturan
             </Button>
           </div>

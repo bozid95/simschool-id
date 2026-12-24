@@ -3,6 +3,7 @@ import { ArrowRight, Building2, GraduationCap, LogIn, Mail, Phone } from 'lucide
 import { useState } from 'react';
 import { Link } from 'react-router';
 
+import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInstitutionOption } from '@/lib/institution';
@@ -31,6 +32,8 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
   const hasMedia = Boolean(settings.heroVideoUrl || settings.heroImageUrl);
   const hasTopContact = Boolean(settings.phone || settings.email);
   const hasMap = schools.some((s) => s.latitude !== null && s.longitude !== null);
+  const partners = settings.partners ?? [];
+  const hasPartners = partners.length > 0;
 
   const filteredSchools =
     selectedLevel === 'ALL'
@@ -118,6 +121,14 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
             >
               Unit Sekolah
             </a>
+            {hasPartners && (
+              <a
+                href="#mitra"
+                className="font-medium text-slate-600 transition-colors hover:text-slate-950"
+              >
+                Mitra
+              </a>
+            )}
             {hasMap && (
               <a
                 href="#lokasi"
@@ -342,6 +353,16 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
           )}
         </div>
       </main>
+
+      {hasPartners && (
+        <PartnerLogoMarquee
+          id="mitra"
+          partners={partners}
+          title={settings.partnersTitle}
+          surfaceClass="bg-white"
+          accentColor={primaryColor}
+        />
+      )}
 
       <InstitutionMapSection schools={schools} primaryColor={primaryColor} />
 

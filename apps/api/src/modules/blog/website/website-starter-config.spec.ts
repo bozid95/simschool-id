@@ -78,7 +78,7 @@ describe('buildStarterWebsiteConfig', () => {
       expect(cfg.showExtracurricularsPublic).toBe(true);
 
       if (institutionType === 'smk') {
-        expect(Object.keys(cfg.majorMedia).sort()).toEqual(['AKL', 'RPL', 'TKJ']);
+        expect(Object.keys(cfg.majorMedia).sort()).toEqual(['AKL', 'DKV', 'RPL', 'TKJ']);
         expect(cfg.programs).toHaveLength(0);
       } else if (institutionType === 'pkbm') {
         expect(Object.keys(cfg.majorMedia).sort()).toEqual(['PAKET-A', 'PAKET-B', 'PAKET-C']);

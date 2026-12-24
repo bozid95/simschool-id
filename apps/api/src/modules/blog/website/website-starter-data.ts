@@ -1,4 +1,5 @@
 import type { WebsiteConfig } from './website-config.js';
+export { buildStarterPartners } from './website-starter-partner-logos.js';
 
 export const UNSPLASH = {
   classroom:
@@ -41,6 +42,11 @@ export function buildStarterMajorMedia(rawType: string): WebsiteConfig['majorMed
         imageUrl: UNSPLASH.accounting,
         summary:
           'Menguasai pencatatan akuntansi keuangan, perpajakan, spreadsheet bisnis, dan tata kelola administrasi lembaga.',
+      },
+      DKV: {
+        imageUrl: UNSPLASH.kidsArt,
+        summary:
+          'Mengembangkan desain grafis, ilustrasi digital, fotografi, videografi, serta produksi konten kreatif industri.',
       },
     };
   }

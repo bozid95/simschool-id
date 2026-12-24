@@ -1,5 +1,13 @@
 import { api } from '@/lib/api';
 
+export interface InstitutionPartnerItem {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  category: string;
+  websiteUrl: string;
+}
+
 export interface InstitutionPortalSettings {
   name: string;
   tagline: string;
@@ -13,6 +21,8 @@ export interface InstitutionPortalSettings {
   email: string;
   customDomain: string;
   useAsHomePage: boolean;
+  partnersTitle?: string;
+  partners?: InstitutionPartnerItem[];
 }
 
 export interface InstitutionPortalAdminView extends InstitutionPortalSettings {

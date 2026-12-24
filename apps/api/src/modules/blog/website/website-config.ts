@@ -40,6 +40,18 @@ const imageUrlOrWebp = (maxLen: number) =>
     .transform((v) => (v === '' ? null : v))
     .nullable();
 
+const heroSlideUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (v) =>
+      BLOG_MEDIA_PATH_RE.test(v) ||
+      (/^https?:\/\//i.test(v) && v.length <= 500) ||
+      (v.startsWith('data:image/webp;base64,') && v.length <= 700_000),
+    'Harus berupa URL http(s):// atau gambar hasil unggahan yang valid',
+  );
+
 export const majorMediaItemSchema = z.object({
   imageUrl: httpUrlOrNull.default(null),
   summary: z.string().trim().max(240).default(''),
@@ -251,6 +263,19 @@ export const websiteAchievementItemSchema = z.object({
   photoUrl: imageUrlOrWebp(350_000).default(null),
 });
 
+export const websitePartnerItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(100),
+  logoUrl: imageUrlOrWebp(250_000).default(null),
+  category: z.string().trim().max(60).default(''),
+  websiteUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => v === '' || /^https?:\/\//i.test(v), 'URL harus diawali http:// atau https://')
+    .default(''),
+});
+
 export const websiteDownloadItemSchema = z.object({
   id: z.string().trim().min(1).max(60),
   title: z.string().trim().min(1).max(140),
@@ -305,6 +330,7 @@ export const websiteConfigSchema = z.object({
     .max(500)
     .default('Selamat datang di portal resmi informasi, berita, dan pengumuman sekolah.'),
   heroImageUrl: imageUrlOrWebp(700_000).default(null),
+  heroImages: z.array(heroSlideUrlSchema).max(5).default([]),
   principalName: z.string().trim().max(120).default(''),
   principalTitle: z.string().trim().max(80).default('Kepala Sekolah'),
   principalPhotoUrl: imageUrlOrWebp(350_000).default(null),
@@ -354,6 +380,8 @@ export const websiteConfigSchema = z.object({
     .default({}),
   customExtracurriculars: z.array(websiteCustomExtracurricularSchema).max(20).default([]),
   achievements: z.array(websiteAchievementItemSchema).max(30).default([]),
+  partnersTitle: z.string().trim().max(80).default(''),
+  partners: z.array(websitePartnerItemSchema).max(24).default([]),
   downloads: z.array(websiteDownloadItemSchema).max(30).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),

@@ -245,4 +245,50 @@ describe('website config', () => {
     });
     expect(invalidDate.popup.enabled).toBe(false);
   });
+
+  it('parses partners and partnersTitle and defaults partners to empty array', () => {
+    const empty = parseWebsiteConfig({});
+    expect(empty.partnersTitle).toBe('');
+    expect(empty.partners).toEqual([]);
+
+    const cfg = parseWebsiteConfig({
+      partnersTitle: 'Mitra & Kerja Sama',
+      partners: [
+        {
+          id: 'p-1',
+          name: 'PT Telkom Indonesia',
+          logoUrl: 'https://cdn.example.com/telkom.png',
+          category: 'DUDI',
+          websiteUrl: 'https://telkom.co.id',
+        },
+      ],
+    });
+    expect(cfg.partnersTitle).toBe('Mitra & Kerja Sama');
+    expect(cfg.partners).toEqual([
+      {
+        id: 'p-1',
+        name: 'PT Telkom Indonesia',
+        logoUrl: 'https://cdn.example.com/telkom.png',
+        category: 'DUDI',
+        websiteUrl: 'https://telkom.co.id',
+      },
+    ]);
+  });
+
+  it('parses heroImages URLs and defaults to empty array', () => {
+    expect(parseWebsiteConfig({}).heroImages).toEqual([]);
+
+    const urls = [
+      'https://cdn.example.com/hero-1.jpg',
+      '/api/public/blog/media/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.webp',
+      'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=',
+    ];
+    expect(parseWebsiteConfig({ heroImages: urls }).heroImages).toEqual(urls);
+
+    const tooMany = Array.from({ length: 6 }, (_, i) => `https://cdn.example.com/h-${i}.jpg`);
+    expect(parseWebsiteConfig({ heroImages: tooMany }).heroImages).toEqual([]);
+
+    const invalid = ['javascript:alert(1)'];
+    expect(parseWebsiteConfig({ heroImages: invalid }).heroImages).toEqual([]);
+  });
 });

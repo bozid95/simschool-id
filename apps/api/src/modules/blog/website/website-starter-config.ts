@@ -9,6 +9,7 @@ import {
   buildStarterAchievements,
   buildStarterMajorMedia,
   buildStarterNavItems,
+  buildStarterPartners,
   buildStarterPrograms,
 } from './website-starter-data.js';
 
@@ -155,6 +156,7 @@ export function buildStarterWebsiteConfig(input: StarterWebsiteConfigInput): Web
     tagline: 'Mencetak Generasi Unggul, Berkarakter, dan Berdaya Saing',
     heroSubtitle: `Selamat datang di portal resmi ${schoolName}. Pusat informasi akademik, kegiatan, pengumuman, dan layanan ${unitLower}.`,
     heroImageUrl: UNSPLASH.classroom,
+    heroImages: [UNSPLASH.classroom, UNSPLASH.library, UNSPLASH.social],
     principalTitle,
     principalName,
     principalPhotoUrl:
@@ -212,6 +214,8 @@ export function buildStarterWebsiteConfig(input: StarterWebsiteConfigInput): Web
       },
     ],
     achievements: buildStarterAchievements(rawType, currentYear),
+    partnersTitle: institutionType === 'smk' ? 'Mitra Industri & DUDI' : 'Mitra & Kerja Sama',
+    partners: buildStarterPartners(),
     albums: [
       {
         id: 'alb-starter-1',
