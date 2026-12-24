@@ -97,6 +97,9 @@ export class BlogPostsService {
             content: dto.content,
             coverImageUrl: dto.coverImageUrl ?? null,
             isPinned: dto.isPinned ?? false,
+            ...(dto.publishedAt !== undefined
+              ? { publishedAt: dto.publishedAt ? new Date(dto.publishedAt) : null }
+              : {}),
             status: 'DRAFT',
           },
           include: postInclude,
@@ -143,6 +146,9 @@ export class BlogPostsService {
             ...(dto.content !== undefined ? { content: dto.content } : {}),
             ...(dto.coverImageUrl !== undefined ? { coverImageUrl: dto.coverImageUrl } : {}),
             ...(dto.isPinned !== undefined ? { isPinned: dto.isPinned } : {}),
+            ...(dto.publishedAt !== undefined
+              ? { publishedAt: dto.publishedAt ? new Date(dto.publishedAt) : null }
+              : {}),
           },
           include: postInclude,
         });
@@ -167,7 +173,11 @@ export class BlogPostsService {
     }
   }
 
-  async publishPost(access: Access, id: string): Promise<BlogPostDetail> {
+  async publishPost(
+    access: Access,
+    id: string,
+    publishedAt?: string | null,
+  ): Promise<BlogPostDetail> {
     const existing = await this.prisma.blogPost.findFirst({
       where: { id, schoolId: access.schoolId },
       include: postInclude,
@@ -179,7 +189,7 @@ export class BlogPostsService {
         where: { id },
         data: {
           status: 'PUBLISHED',
-          publishedAt: existing.publishedAt ?? new Date(),
+          publishedAt: publishedAt ? new Date(publishedAt) : (existing.publishedAt ?? new Date()),
         },
         include: postInclude,
       });

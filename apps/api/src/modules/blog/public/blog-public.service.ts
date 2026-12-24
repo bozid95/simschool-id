@@ -172,13 +172,22 @@ export class BlogPublicService {
       extracurricularRows,
     ] = await Promise.all([
       this.prisma.blogPost.findMany({
-        where: { schoolId, status: 'PUBLISHED', isPinned: true },
+        where: {
+          schoolId,
+          status: 'PUBLISHED',
+          isPinned: true,
+          OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+        },
         select: postListSelect,
         orderBy: { publishedAt: 'desc' },
         take: 3,
       }),
       this.prisma.blogPost.findMany({
-        where: { schoolId, status: 'PUBLISHED' },
+        where: {
+          schoolId,
+          status: 'PUBLISHED',
+          OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+        },
         select: postListSelect,
         orderBy: [{ publishedAt: 'desc' }],
         take: 7,
@@ -195,7 +204,13 @@ export class BlogPublicService {
         select: { code: true, name: true },
         orderBy: { code: 'asc' },
       }),
-      this.prisma.blogPost.count({ where: { schoolId, status: 'PUBLISHED' } }),
+      this.prisma.blogPost.count({
+        where: {
+          schoolId,
+          status: 'PUBLISHED',
+          OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+        },
+      }),
       this.prisma.academicYear.findFirst({
         where: { schoolId, isActive: true },
         select: { name: true },
@@ -217,7 +232,13 @@ export class BlogPublicService {
       website.showTeachersPublic
         ? this.prisma.teacher.findMany({
             where: { schoolId, status: 'ACTIVE' },
-            select: { id: true, name: true, subjectSpecialty: true, employmentType: true },
+            select: {
+              id: true,
+              name: true,
+              subjectSpecialty: true,
+              employmentType: true,
+              photoUrl: true,
+            },
             orderBy: { name: 'asc' },
           })
         : Promise.resolve([]),
@@ -240,7 +261,7 @@ export class BlogPublicService {
               name: t.name,
               roleTitle: profile?.roleTitle || t.subjectSpecialty || 'Guru',
               employmentType: t.employmentType,
-              photoUrl: profile?.photoUrl ?? null,
+              photoUrl: profile?.photoUrl ?? t.photoUrl ?? null,
             };
           })
       : [];
@@ -302,18 +323,27 @@ export class BlogPublicService {
   }> {
     const { id: schoolId, school } = await this.resolveActiveBlogSchool(schoolSlug);
     this.analytics.recordVisit(schoolId, visitorHash);
+    const now = new Date();
+    const publishedFilter: Prisma.BlogPostWhereInput = {
+      status: 'PUBLISHED',
+      OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+    };
     const where: Prisma.BlogPostWhereInput = {
       schoolId,
-      status: 'PUBLISHED',
-      ...(q.categorySlug ? { category: { slug: q.categorySlug } } : {}),
-      ...(q.search
-        ? {
-            OR: [
-              { title: { contains: q.search, mode: 'insensitive' } },
-              { excerpt: { contains: q.search, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
+      AND: [
+        publishedFilter,
+        ...(q.categorySlug ? [{ category: { slug: q.categorySlug } }] : []),
+        ...(q.search
+          ? [
+              {
+                OR: [
+                  { title: { contains: q.search, mode: 'insensitive' as const } },
+                  { excerpt: { contains: q.search, mode: 'insensitive' as const } },
+                ],
+              },
+            ]
+          : []),
+      ],
     };
 
     const [rows, total, categories] = await Promise.all([
@@ -345,8 +375,12 @@ export class BlogPublicService {
     relatedPosts: BlogPostListItem[];
   }> {
     const { id: schoolId, school } = await this.resolveActiveBlogSchool(schoolSlug);
+    const now = new Date();
+    const publishedOrFilter: Prisma.BlogPostWhereInput = {
+      OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+    };
     const post = await this.prisma.blogPost.findFirst({
-      where: { schoolId, slug: postSlug, status: 'PUBLISHED' },
+      where: { schoolId, slug: postSlug, status: 'PUBLISHED', AND: [publishedOrFilter] },
       include: postInclude,
     });
     if (!post) throw new NotFoundException('Berita tidak ditemukan');
@@ -358,6 +392,7 @@ export class BlogPublicService {
           where: {
             schoolId,
             status: 'PUBLISHED',
+            AND: [publishedOrFilter],
             categoryId: post.categoryId,
             id: { not: post.id },
           },
@@ -374,6 +409,7 @@ export class BlogPublicService {
         where: {
           schoolId,
           status: 'PUBLISHED',
+          AND: [publishedOrFilter],
           id: { notIn: excludeIds },
         },
         select: postListSelect,

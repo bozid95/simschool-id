@@ -11,6 +11,7 @@ import { BlogPostsService } from './blog-posts.service.js';
 import {
   ListBlogPostsQueryDto,
   CreateBlogPostDto,
+  PublishBlogPostDto,
   UpdateBlogPostDto,
 } from './dto/blog-post.dto.js';
 
@@ -65,8 +66,12 @@ export class BlogPostsController {
   @RequirePermission('blog.post.publish')
   @HttpCode(200)
   @Post('posts/:id/publish')
-  publishPost(@UuidParam() id: string, @CurrentAccess() access: Access): Promise<BlogPostDetail> {
-    return this.posts.publishPost(access, id);
+  publishPost(
+    @UuidParam() id: string,
+    @CurrentAccess() access: Access,
+    @Body() dto?: PublishBlogPostDto,
+  ): Promise<BlogPostDetail> {
+    return this.posts.publishPost(access, id, dto?.publishedAt);
   }
 
   @RequirePermission('blog.post.publish')

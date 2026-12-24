@@ -60,6 +60,7 @@ export function createBlogPost(body: {
   content: string;
   coverImageUrl?: string | null;
   isPinned?: boolean;
+  publishedAt?: string | null;
 }) {
   return api.post<BlogPostDetail>('/blog/posts', body);
 }
@@ -74,13 +75,14 @@ export function updateBlogPost(
     content?: string;
     coverImageUrl?: string | null;
     isPinned?: boolean;
+    publishedAt?: string | null;
   },
 ) {
   return api.patch<BlogPostDetail>(`/blog/posts/${id}`, body);
 }
 
-export function publishBlogPost(id: string) {
-  return api.post<BlogPostDetail>(`/blog/posts/${id}/publish`);
+export function publishBlogPost(id: string, body?: { publishedAt?: string | null }) {
+  return api.post<BlogPostDetail>(`/blog/posts/${id}/publish`, body);
 }
 
 export function archiveBlogPost(id: string) {

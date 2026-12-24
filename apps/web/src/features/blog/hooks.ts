@@ -75,8 +75,15 @@ export function useUpdateBlogPost() {
 export function usePublishBlogPost() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: blogApi.publishBlogPost,
-    onSuccess: (_data, id) => {
+    mutationFn: (input: string | { id: string; publishedAt?: string | null }) =>
+      typeof input === 'string'
+        ? blogApi.publishBlogPost(input)
+        : blogApi.publishBlogPost(
+            input.id,
+            input.publishedAt !== undefined ? { publishedAt: input.publishedAt } : undefined,
+          ),
+    onSuccess: (_data, input) => {
+      const id = typeof input === 'string' ? input : input.id;
       void qc.invalidateQueries({ queryKey: ['blog', 'posts'] });
       void qc.invalidateQueries({ queryKey: ['blog', 'post', id] });
     },

@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   ArrowLeft,
+  CalendarClock,
   Eye,
   Loader2,
   Monitor,
@@ -46,6 +47,14 @@ import { NONE } from '@/lib/select-values';
 import { PostCoverCard } from '../components/post-cover-card';
 import { PostDetailsCard } from '../components/post-details-card';
 
+function toDatetimeLocalValue(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function PostEditorForm({
   existing,
   categories,
@@ -68,8 +77,12 @@ function PostEditorForm({
   const [coverImageUrl, setCoverImageUrl] = useState(existing?.coverImageUrl ?? '');
   const [content, setContent] = useState(existing?.content ?? '');
   const [isPinned, setIsPinned] = useState(existing?.isPinned ?? false);
+  const [scheduledAt, setScheduledAt] = useState(() =>
+    toDatetimeLocalValue(existing?.publishedAt),
+  );
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const initialScheduledAt = toDatetimeLocalValue(existing?.publishedAt);
   const dirty =
     title !== (existing?.title ?? '') ||
     slug !== (existing?.slug ?? '') ||
@@ -77,8 +90,17 @@ function PostEditorForm({
     excerpt !== (existing?.excerpt ?? '') ||
     coverImageUrl !== (existing?.coverImageUrl ?? '') ||
     content !== (existing?.content ?? '') ||
-    isPinned !== (existing?.isPinned ?? false);
+    isPinned !== (existing?.isPinned ?? false) ||
+    scheduledAt !== initialScheduledAt;
   const { allowNavigation } = useUnsavedChanges(dirty);
+
+  const scheduledDate = scheduledAt ? new Date(scheduledAt) : null;
+  const isFutureSchedule =
+    !!scheduledDate &&
+    !Number.isNaN(scheduledDate.getTime()) &&
+    scheduledDate.getTime() > Date.now();
+  const scheduledIso =
+    scheduledDate && !Number.isNaN(scheduledDate.getTime()) ? scheduledDate.toISOString() : null;
 
   const busy = createMut.isPending || updateMut.isPending || publishMut.isPending;
   const mutError = createMut.error ?? updateMut.error ?? publishMut.error;
@@ -92,6 +114,7 @@ function PostEditorForm({
       coverImageUrl: coverImageUrl.trim() || null,
       content: content.trim(),
       isPinned,
+      ...(scheduledIso ? { publishedAt: scheduledIso } : {}),
     };
 
     try {
@@ -101,8 +124,15 @@ function PostEditorForm({
           : await createMut.mutateAsync(payload);
 
       if (andPublish && canPublish && saved.status !== 'PUBLISHED') {
-        await publishMut.mutateAsync(saved.id);
-        toast.success('Berita disimpan dan dipublikasikan');
+        await publishMut.mutateAsync({
+          id: saved.id,
+          publishedAt: isFutureSchedule ? scheduledIso : undefined,
+        });
+        toast.success(
+          isFutureSchedule ? 'Berita dijadwalkan untuk terbit' : 'Berita disimpan dan dipublikasikan',
+        );
+      } else if (andPublish && canPublish && saved.status === 'PUBLISHED' && isFutureSchedule) {
+        toast.success('Jadwal terbit berita diperbarui');
       } else {
         toast.success(isEdit ? 'Berita berhasil diperbarui' : 'Draft berita berhasil disimpan');
       }
@@ -215,6 +245,21 @@ function PostEditorForm({
                 </span>
               </label>
 
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="post-scheduled-at">Jadwalkan Terbit (Opsional)</Label>
+                <Input
+                  id="post-scheduled-at"
+                  type="datetime-local"
+                  value={scheduledAt}
+                  onChange={(e) => setScheduledAt(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {isFutureSchedule
+                    ? 'Berita akan tampil ke publik otomatis pada waktu tersebut.'
+                    : 'Kosongkan untuk langsung terbit saat dipublikasikan.'}
+                </p>
+              </div>
+
               <div className="flex flex-col gap-2 border-t pt-4 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:flex-row max-md:border-t max-md:bg-background/95 max-md:p-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur max-md:[&>*]:flex-1">
                 {canPublish && (
                   <Button
@@ -225,10 +270,12 @@ function PostEditorForm({
                   >
                     {busy ? (
                       <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : isFutureSchedule ? (
+                      <CalendarClock className="size-4" aria-hidden="true" />
                     ) : (
                       <Send className="size-4" aria-hidden="true" />
                     )}
-                    Simpan &amp; Terbitkan
+                    {isFutureSchedule ? 'Jadwalkan Terbit' : 'Simpan & Terbitkan'}
                   </Button>
                 )}
                 <Button

@@ -12,6 +12,7 @@ import { siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { PublicSiteShell } from '../components/public-site-shell';
+import { ShareBar } from '../components/share-bar';
 import { normalizeImageUrl } from '../types';
 import { useSiteSlug } from '../use-site-slug';
 
@@ -201,6 +202,12 @@ export function Component() {
             })}
           </div>
         )}
+
+        <ShareBar
+          title={`Ekstrakurikuler — ${data.school.name}`}
+          label="Bagikan halaman ini:"
+          className="border-t pt-5"
+        />
       </main>
     </PublicSiteShell>
   );

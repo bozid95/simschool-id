@@ -30,6 +30,24 @@ import { useSchoolWebsiteHref } from '../use-website-domain';
 import { ALL } from '@/lib/select-values';
 import { CategoriesPanel } from './categories-page';
 
+function isScheduledPost(p: BlogPostListItem): boolean {
+  if (p.status !== 'PUBLISHED' || !p.publishedAt) return false;
+  const t = new Date(p.publishedAt).getTime();
+  return !Number.isNaN(t) && t > Date.now();
+}
+
+function formatScheduledDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function statusVariant(status: PostStatus): 'default' | 'secondary' | 'outline' {
   if (status === 'PUBLISHED') return 'default';
   if (status === 'DRAFT') return 'secondary';
@@ -112,10 +130,23 @@ export function Component() {
       {
         id: 'status',
         header: 'Status',
-        sortValue: (p) => POST_STATUS_LABELS[p.status],
-        cell: (p) => (
-          <Badge variant={statusVariant(p.status)}>{POST_STATUS_LABELS[p.status]}</Badge>
-        ),
+        sortValue: (p) => (isScheduledPost(p) ? 'Terjadwal' : POST_STATUS_LABELS[p.status]),
+        cell: (p) =>
+          isScheduledPost(p) && p.publishedAt ? (
+            <div className="flex flex-col items-start gap-0.5">
+              <Badge
+                variant="outline"
+                className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+              >
+                Terjadwal
+              </Badge>
+              <span className="text-[11px] text-muted-foreground">
+                {formatScheduledDateTime(p.publishedAt)}
+              </span>
+            </div>
+          ) : (
+            <Badge variant={statusVariant(p.status)}>{POST_STATUS_LABELS[p.status]}</Badge>
+          ),
       },
       {
         id: 'author',
@@ -337,7 +368,16 @@ export function Component() {
               <div className="flex flex-col gap-2 rounded-lg border p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-semibold">{p.title}</div>
-                  <Badge variant={statusVariant(p.status)}>{POST_STATUS_LABELS[p.status]}</Badge>
+                  {isScheduledPost(p) ? (
+                    <Badge
+                      variant="outline"
+                      className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                    >
+                      Terjadwal
+                    </Badge>
+                  ) : (
+                    <Badge variant={statusVariant(p.status)}>{POST_STATUS_LABELS[p.status]}</Badge>
+                  )}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {p.category?.name ?? 'Umum'} · {p.author.name}
