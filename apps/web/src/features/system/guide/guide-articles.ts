@@ -296,46 +296,59 @@ const BASE_ARTICLES: DocArticle[] = [
     group: 'public',
     title: 'Website Sekolah',
     summary:
-      'Kelola profil halaman depan sekolah, 10 tema bawaan, program unggulan, peta lokasi, berita berkategori, domain sendiri, dan integrasi SPMB publik.',
+      'CMS website sekolah lengkap dengan 11 tema bawaan, 4 grup menu sidebar (Dashboard, Publikasi, Profil Sekolah, Pengaturan), Pustaka Media, Banner & Popup Poster Beranda, Terbit Terjadwal, Agenda, Direktori PTK, Ekskul, Prestasi, Dokumen Unduhan, dan Pencarian Global.',
     icon: Globe,
     badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
     openPath: '/blog/overview',
     openLabel: 'Buka Website Sekolah',
     steps: [
       {
-        title: '1. Pilih Tema, Profil, Program & Peta Lokasi',
+        title: '1. Kenali 4 Grup Menu Sidebar & Pilih 11 Tema Bawaan',
         detail:
-          'Di Pengaturan website, pilih salah satu dari 10 tema bawaan (Editorial Hero, Modern Split, Surat Kabar, Vokasi, Madrasah, Minimalis, Ceria, Prestisius, Hijau Asri, Gradien) yang mengikuti warna sekolah, lalu lengkapi sambutan, visi misi, program unggulan sesuai jenjang, dan titik peta lokasi.',
-        path: '/blog/settings',
-        pathLabel: 'Buka Pengaturan Website',
+          'Menu Website Sekolah terbagi dalam 4 grup: Dashboard, Publikasi (Berita & Info, Agenda Kegiatan, Galeri & Media, Dokumen Unduhan), Profil Sekolah (Profil Beranda, Halaman Statis, Direktori PTK, Ekskul & Prestasi), dan Pengaturan (Tampilan & Domain). Pilih salah satu dari 11 tema bawaan (Editorial Hero, Modern Split, Surat Kabar, Vokasi & Industri, Madrasah & Kemenag, Minimalis, Ceria Warna-warni, Akademi Prestisius, Hijau Asri, Kampus Modern, PKBM & Kesetaraan) atau tema komunitas.',
+        path: '/blog/appearance',
+        pathLabel: 'Buka Tampilan & Domain',
       },
       {
-        title: '2. Tulis & Terbitkan Berita / Pengumuman',
+        title: '2. Lengkapi Profil Beranda, Banner, Popup Poster & Pustaka Media',
         detail:
-          'Buat kategori berita, lalu tulis artikel. Ubah status dari Draf ke Terbit agar tampil di website publik dan Portal Siswa.',
+          'Atur sambutan kepala sekolah, visi misi, program unggulan sesuai jenjang, peta lokasi, banner pengumuman, serta popup poster beranda berjadwal. Unggah foto dan aset visual melalui Galeri & Media (Pustaka Media) agar bisa dipakai ulang di berbagai halaman.',
+        path: '/blog/settings',
+        pathLabel: 'Buka Profil Beranda',
+      },
+      {
+        title: '3. Terbitkan Berita Terjadwal, Agenda & Dokumen Unduhan',
+        detail:
+          'Tulis berita berkategori dengan dukungan Terbit Terjadwal agar artikel tayang otomatis pada waktu yang ditentukan. Kelola juga jadwal Agenda Kegiatan, Direktori PTK, Ekstrakurikuler, Prestasi siswa, serta Dokumen Unduhan yang seluruhnya dapat dicari lewat Pencarian Global di website publik.',
         path: '/blog/posts',
         pathLabel: 'Buka Berita & Info',
       },
       {
-        title: '3. Domain Sendiri & Tautan Otomatis ke SPMB / Login',
+        title: '4. Menu Navigasi, Cadangan JSON & Domain Sendiri',
         detail:
-          'Jika modul SPMB aktif, menu SPMB otomatis tampil di navbar website sekolah. Bila sekolah memakai domain kustom sendiri (mis. smkn1contoh.sch.id), website (/), login staf (/login), dan portal siswa (/portal/login) seluruhnya berjalan langsung di domain sekolah tersebut.',
-        path: '/blog/settings',
-        pathLabel: 'Atur Domain Website',
+          'Susun menu navigasi, cadangkan atau pulihkan pengaturan website lewat fitur Ekspor/Impor JSON, dan sambungkan domain kustom sekolah (mis. smkn1contoh.sch.id) sehingga website publik (/), login staf (/login), dan portal siswa (/portal/login) berjalan langsung di domain sekolah tersebut.',
+        path: '/blog/appearance',
+        pathLabel: 'Atur Menu & Domain',
       },
     ],
     faqs: [
       {
         question: 'Artikel sudah dibuat tapi belum tampil di beranda atau Portal Siswa?',
-        cause: 'Status artikel masih "Draf".',
+        cause: 'Status artikel masih "Draf" atau jadwal Terbit Terjadwal belum tiba.',
         solution:
-          'Buka menu Berita & Info lalu terbitkan artikel tersebut (gunakan Sematkan/Pin untuk prioritas utama).',
+          'Buka menu Berita & Info lalu ubah status ke Terbit (atau sesuaikan tanggal/jam Terbit Terjadwal). Gunakan Sematkan/Pin agar tampil sebagai prioritas utama.',
+      },
+      {
+        question: 'Di mana mengatur Agenda, Direktori PTK, Ekskul, Prestasi, dan Unduhan?',
+        cause: 'Fitur Website Sekolah kini dipisahkan ke 4 grup menu sidebar agar lebih rapi.',
+        solution:
+          'Agenda Kegiatan dan Dokumen Unduhan berada di grup Publikasi, sedangkan Direktori PTK serta Ekskul & Prestasi berada di grup Profil Sekolah.',
       },
       {
         question: 'Bagaimana menyembunyikan menu SPMB dari navbar website sekolah?',
         cause: 'Menu SPMB tampil selama modul SPMB aktif pada sekolah.',
         solution:
-          'Buka Pengaturan sistem → Modul lalu klik Nonaktifkan pada modul SPMB (atau tutup gelombangnya di SPMB agar formulir tidak menerima pendaftar baru).',
+          'Buka Pengaturan sistem → Modul lalu klik Nonaktifkan pada modul SPMB (atau atur visibilitasnya di Tampilan & Domain → Menu Navigasi).',
       },
     ],
   },

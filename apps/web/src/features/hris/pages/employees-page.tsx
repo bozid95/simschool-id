@@ -89,14 +89,40 @@ export function Component() {
         mobile: 'title',
         hideable: false,
         sortValue: (r) => r.name,
-        cell: (r) => (
-          <div>
-            <div className="font-medium">{r.name}</div>
-            <div className="font-mono text-xs text-muted-foreground">
-              {r.nip ? `NIP ${r.nip}` : (r.nuptk ?? '—')}
+        cell: (r) => {
+          const initials =
+            r.name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((p) => p[0] ?? '')
+              .join('')
+              .toUpperCase() || 'P';
+          return (
+            <div className="flex items-center gap-3">
+              {r.photoUrl ? (
+                <img
+                  src={r.photoUrl}
+                  alt={r.name}
+                  className="size-8 shrink-0 rounded-full border object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-xs font-semibold text-primary"
+                >
+                  {initials}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="truncate font-medium">{r.name}</div>
+                <div className="truncate font-mono text-xs text-muted-foreground">
+                  {r.nip ? `NIP ${r.nip}` : (r.nuptk ?? '—')}
+                </div>
+              </div>
             </div>
-          </div>
-        ),
+          );
+        },
       },
       {
         id: 'category',

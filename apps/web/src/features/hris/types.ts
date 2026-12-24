@@ -14,6 +14,7 @@ export type EmployeeProfile = {
 export type Employee = {
   id: string;
   name: string;
+  photoUrl: string | null;
   nip: string | null;
   nuptk: string | null;
   gender: 'MALE' | 'FEMALE';

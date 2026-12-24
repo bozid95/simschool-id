@@ -13,6 +13,7 @@ import type { ListEmployeesQueryDto, UpdateEmployeeProfileDto } from './dto/hris
 export interface EmployeeView {
   id: string;
   name: string;
+  photoUrl: string | null;
   nip: string | null;
   nuptk: string | null;
   gender: 'MALE' | 'FEMALE';
@@ -50,6 +51,7 @@ function toView(t: EmployeeRow): EmployeeView {
   return {
     id: t.id,
     name: t.name,
+    photoUrl: t.photoUrl,
     nip: t.nip,
     nuptk: t.nuptk,
     gender: t.gender,
