@@ -14,6 +14,10 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - **Perapian Modul SPMB:** sidebar SPMB dipecah menjadi **Dashboard**, **Gelombang & Jalur** (halaman baru `/ppdb/periods`, gelombang aktif di atas dan riwayat dilipat), serta **Pendaftar SPMB**, dilengkapi banner status buka/tutup SPMB.
 - **SPMB di Beranda Mengikuti Status Gelombang:** tombol dan banner SPMB di landing page hanya tampil saat ada gelombang berstatus **Dibuka** dan tampil publik; menu navigasi tidak berubah.
 - **Scroll Otomatis ke Atas di Website Publik:** berpindah halaman lewat menu atau footer (demo, self-host, maupun domain kustom) kini selalu membuka halaman dari bagian atas, bukan terbawa ke posisi scroll halaman sebelumnya.
+- **Tema Baru Bento Modular (`bento`):** tema bawaan ke-12 bergaya grid Bento asimetris modern (Apple/Linear-inspired) dengan navbar pill kaca, footer gelap 5 kolom murni, dan pratinjau wireframe katalog tema.
+- **Evaluasi & Penyempurnaan 12 Tema Website:** alternasi warna permukaan dinamis per seksi (tidak lagi menyatu saat seksi kosong/SPMB tutup), penegasan kartu (`border`, `shadow-xs`, hover), penghapusan total *icon slop* (`PILLAR_ICONS`/`NATURE_ICONS`/ikon dekoratif), urutan konsisten **Visi & Misi tepat di bawah Sambutan**, serta layout **Mobile-First Card UX** (kartu horizontal ringkas di HP).
+- **Navigasi & Footer 3 Kolom Murni:** pemisahan tautan footer di semua 12 tema menjadi **Profil**, **Direktori**, dan **Layanan** (plus WhatsApp, `LogoMark`, dan kontras WCAG AA), dropdown klik + anti-overflow `"Lainnya"` pada navbar, serta tombol Search di tablet.
+- **Animasi Tema & Galeri Interaktif:** tambahan *counting* angka statistik (`AnimatedCounter`), animasi Hero + *Ken Burns* halus, *scroll-reveal* sesuai karakter tema (ramah `prefers-reduced-motion`), **kolase Galeri Foto ala Telegram** di beranda, serta popup **GalleryLightbox** geser (*swipe*, tombol panah, keyboard, dan strip thumbnail).
 
 ## [0.1.0-beta.11] - 2026-12-24
 
