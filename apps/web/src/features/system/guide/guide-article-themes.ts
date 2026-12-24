@@ -97,7 +97,19 @@ const DATA_MAPPING_LIST = `1. IDENTITAS & HERO
    {{#latestPosts}} {{title}} {{excerpt}} {{coverImageUrl}} {{url}} {{publishedDate}} {{categoryName}} {{/latestPosts}}
    {{#categories}} {{name}} {{slug}} {{url}} {{/categories}}
    {{#ppdbOpen}} <a href="{{ppdbUrl}}">Daftar</a> {{/ppdbOpen}}
-   {{terms.unit}} / {{terms.program}}  Istilah otomatis sesuai jenjang`;
+   {{terms.unit}} / {{terms.program}}  Istilah otomatis sesuai jenjang
+
+5. AGENDA, PRESTASI, EKSKUL, PTK, GALERI, UNDUHAN & MEDSOS
+   Tautan publik: {{agendaUrl}} | {{teachersUrl}} | {{extracurricularsUrl}}
+                  {{achievementsUrl}} | {{downloadsUrl}} | {{galleryUrl}}
+   {{#hasAnnouncement}} {{announcement.text}} {{announcement.linkLabel}} {{announcement.linkUrl}} {{/hasAnnouncement}}
+   {{#hasEvents}} {{#events}} {{title}} {{startDate}} {{endDate}} {{time}} {{location}} {{category}} {{description}} {{/events}} {{/hasEvents}}
+   {{#hasAchievements}} {{#achievements}} {{title}} {{studentOrTeam}} {{level}} {{year}} {{category}} {{description}} {{photoUrl}} {{/achievements}} {{/hasAchievements}}
+   {{#hasExtracurriculars}} {{#extracurriculars}} {{name}} {{coachName}} {{schedule}} {{isMandatory}} {{description}} {{photoUrl}} {{/extracurriculars}} {{/hasExtracurriculars}}
+   {{#hasTeachers}} {{#teachers}} {{name}} {{roleTitle}} {{photoUrl}} {{/teachers}} {{/hasTeachers}}
+   {{#hasAlbums}} {{#albums}} {{title}} {{date}} {{description}} {{coverUrl}} {{photoCount}} {{/albums}} {{/hasAlbums}}
+   {{#hasDownloads}} {{#downloads}} {{title}} {{category}} {{url}} {{description}} {{publishedDate}} {{/downloads}} {{/hasDownloads}}
+   Medsos & WA: {{website.socialInstagram}} | {{website.socialYoutube}} | {{website.socialTiktok}} | {{website.socialFacebook}} | {{website.whatsappNumber}}`;
 
 export const COMMUNITY_THEMES_ARTICLE: DocArticle = {
   key: 'tema-komunitas',
@@ -112,15 +124,16 @@ export const COMMUNITY_THEMES_ARTICLE: DocArticle = {
   openLabel: 'Buka Galeri Tema',
   concepts: [
     'Berkas tema komunitas berbentuk 1 file ringan berakhiran .simschool-theme.json (bukan .zip dan tidak menjalankan JavaScript demi keamanan sekolah).',
-    'Ada 2 cara membuat tema: (A) Tanpa Menulis Kode — atur tampilan di Website Sekolah → Pengaturan lalu klik Ekspor Tema Ini, atau (B) Tata Letak Bebas — tulis kode HTML & CSS sendiri lalu tempel langsung saat mengunggah di /tema (atau simpan jadi file .simschool-theme.json).',
+    'Ada 2 cara membuat tema: (A) Tanpa Menulis Kode — atur tampilan di Website Sekolah → Tampilan & Domain → tab Tema Website lalu klik Ekspor Tema Ini, atau (B) Tata Letak Bebas — tulis kode HTML & CSS sendiri lalu tempel langsung saat mengunggah di /tema (atau simpan jadi file .simschool-theme.json).',
     'Aturan wajib agar tema rapi di semua sekolah: beri ID #beranda, #sambutan, #visi-misi, #program, dan #berita pada bagian utama supaya menu navigasi bekerja; serta pastikan nyaman dibuka di HP maupun komputer.',
-    'Sekolah lain tidak perlu bongkar pasang server untuk memakai tema Anda—cukup buka Website Sekolah → Pengaturan → Tema Komunitas → klik Pasang Tema, dan hasilnya langsung aktif permanen.',
+    'Praktik terbaik UX agar tampilan terasa rapi dan profesional: gunakan urutan ideal Hero → Sambutan → Program → Berita → Prestasi & Agenda → Ekskul & PTK; jaga tinggi gambar kartu jurusan tetap ringkas (112–144px / 4 kolom); serta hindari badge warna-warni berlebih dan ikon dekoratif bergaya AI.',
+    'Sekolah lain tidak perlu bongkar pasang server untuk memakai tema Anda—cukup buka Website Sekolah → Tampilan & Domain → tab Tema Website → Tema Komunitas → klik Pasang Tema, dan hasilnya langsung aktif permanen.',
   ],
   steps: [
     {
       title: '1. Cara Paling Mudah (Tanpa Menulis Kode)',
       detail:
-        'Jika Anda hanya ingin membagikan kombinasi tata letak dasar dan warna sekolah: buka Website Sekolah → Pengaturan → tab Tema, pilih gaya dan warna yang diinginkan, lalu klik "Ekspor Tema Ini". Browser akan otomatis mengunduh 1 file .simschool-theme.json yang langsung siap diunggah ke /tema.',
+        'Jika Anda hanya ingin membagikan kombinasi tata letak dasar dan warna sekolah: buka Website Sekolah → Tampilan & Domain → tab Tema Website, pilih gaya dan warna yang diinginkan, lalu klik "Ekspor Tema Ini". Browser akan otomatis mengunduh 1 file .simschool-theme.json yang langsung siap diunggah ke /tema.',
     },
     {
       title: '2. Cara Tata Letak Bebas: Siapkan Kode HTML & CSS',
@@ -132,7 +145,7 @@ export const COMMUNITY_THEMES_ARTICLE: DocArticle = {
     {
       title: '3. Tambahkan Gaya Tampilan (CSS) & Daftar Penanda Data',
       detail:
-        'Tulis CSS untuk mengatur warna, jarak, font, dan tampilan responsif. Gaya CSS otomatis berlaku di seluruh halaman website sekolah (Beranda, Berita, Detail Berita, dan SPMB), dan Anda juga bisa menambahkan customHeaderHtml serta customFooterHtml (opsional) di file JSON untuk mengganti header & footer seluruh halaman. Di bawah ini juga tersedia daftar lengkap penanda data sekolah.',
+        'Tulis CSS untuk mengatur warna, jarak, font, dan tampilan responsif. Gaya CSS otomatis berlaku di seluruh halaman website sekolah (Beranda, Berita, Detail Berita, Agenda, PTK, Ekskul, Prestasi, Galeri, Unduhan, dan SPMB), dan Anda juga bisa menambahkan customHeaderHtml serta customFooterHtml (opsional) di file JSON untuk mengganti header & footer seluruh halaman. Di bawah ini juga tersedia daftar lengkap penanda data sekolah.',
       codeLabel: 'Contoh CSS & Daftar Data Sekolah',
       code: `${CSS_TEMPLATE_EXAMPLE}\n\n/* === DAFTAR PENANDA DATA YANG TERSEDIA === */\n${DATA_MAPPING_LIST}`,
     },
@@ -146,7 +159,7 @@ export const COMMUNITY_THEMES_ARTICLE: DocArticle = {
     {
       title: '5. Unggah di /tema & Dipasang Sekolah Lain dalam 1 Klik',
       detail:
-        'Buka halaman /tema → klik "Bagikan Tema". Jika sudah punya file .json, klik "Muat Berkas" di pojok kanan atas agar seluruh kolom terisi otomatis (atau isi manual lalu tempel HTML & CSS di bagian "Opsi Lanjutan"). Unggah hingga 5 gambar pratinjau agar bisa digeser, lalu klik "Terbitkan Tema". Sekolah lain cukup masuk ke Website Sekolah → Pengaturan → klik "Pasang Tema".',
+        'Buka halaman /tema → klik "Bagikan Tema". Jika sudah punya file .json, klik "Muat Berkas" di pojok kanan atas agar seluruh kolom terisi otomatis (atau isi manual lalu tempel HTML & CSS di bagian "Opsi Lanjutan"). Unggah hingga 5 gambar pratinjau agar bisa digeser, lalu klik "Terbitkan Tema". Sekolah lain cukup masuk ke Website Sekolah → Tampilan & Domain → tab Tema Website → klik "Pasang Tema".',
     },
   ],
   faqs: [
@@ -166,7 +179,7 @@ export const COMMUNITY_THEMES_ARTICLE: DocArticle = {
       question: 'Bisakah tema dibagikan langsung ke sekolah lain tanpa lewat halaman /tema?',
       cause: 'Ingin mengirim tema secara internal di grup yayasan atau MGMP.',
       solution:
-        'Bisa. Kirimkan file .simschool-theme.json lewat WhatsApp/Telegram, lalu sekolah penerima cukup klik "Impor .json" di menu Website Sekolah → Pengaturan.',
+        'Bisa. Kirimkan file .simschool-theme.json lewat WhatsApp/Telegram, lalu sekolah penerima cukup klik "Impor .json" di menu Website Sekolah → Tampilan & Domain → tab Tema Website.',
     },
   ],
 };

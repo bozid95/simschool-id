@@ -294,6 +294,11 @@ export function PublicSiteShell({
       address: website?.address ?? '',
       phone: website?.phone ?? '',
       email: website?.email ?? '',
+      socialInstagram: website?.socialInstagram ?? '',
+      socialYoutube: website?.socialYoutube ?? '',
+      socialTiktok: website?.socialTiktok ?? '',
+      socialFacebook: website?.socialFacebook ?? '',
+      whatsappNumber: website?.whatsappNumber ?? '',
     },
     terms: {
       unit: terms.unit,
@@ -302,6 +307,12 @@ export function PublicSiteShell({
     homeUrl: home,
     blogUrl: `${base}/blog`,
     ppdbUrl: `${base}/ppdb`,
+    agendaUrl: `${base}/agenda`,
+    teachersUrl: `${base}/guru`,
+    extracurricularsUrl: `${base}/ekskul`,
+    achievementsUrl: `${base}/prestasi`,
+    downloadsUrl: `${base}/unduhan`,
+    galleryUrl: `${base}/galeri`,
     ppdbOpen,
   };
   const customHeaderHtml = website?.customHeaderHtml?.trim()

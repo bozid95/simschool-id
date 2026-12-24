@@ -7,11 +7,11 @@ Dokumen ini menjelaskan cara membuat, menguji, dan membagikan tema website sekol
 ## 1. Dua Jalur Kontribusi Tema
 
 ### Jalur A — Template HTML & CSS Kustom (Instan, Tanpa Rebuild)
-Cocok untuk desainer web atau operator sekolah yang ingin mengatur tata letak dan komponen sendiri agar langsung bisa dipasang 1-klik oleh sekolah lain lewat `/tema` dan `/blog/settings`:
+Cocok untuk desainer web atau operator sekolah yang ingin mengatur tata letak dan komponen sendiri agar langsung bisa dipasang 1-klik oleh sekolah lain lewat `/tema` dan **Website Sekolah → Tampilan & Domain → tab Tema Website**:
 
 1. Buat struktur **HTML + CSS** menggunakan placeholder data sekolah (`{{...}}`, `{{#section}}...{{/section}}`, `{{^section}}...{{/section}}`).
 2. Unggah langsung melalui tombol **Bagikan Tema** di `/tema` (buka bagian *"Punya tata letak kustom (HTML & CSS) sendiri?"*) atau simpan di berkas `.simschool-theme.json`.
-   - **`customCss`** otomatis diterapkan ke **seluruh halaman website sekolah** (`/`, `/blog`, `/blog/:postSlug`, dan `/ppdb`) melalui pembungkus `.simschool-custom-site` (`.simschool-site-header`, `.simschool-site-main`, `.simschool-site-footer`).
+   - **`customCss`** otomatis diterapkan ke **seluruh halaman website sekolah** (`/`, `/blog`, `/blog/:postSlug`, `/agenda`, `/guru`, `/ekskul`, `/prestasi`, `/galeri`, `/unduhan`, dan `/ppdb`) melalui pembungkus `.simschool-custom-site` (`.simschool-site-header`, `.simschool-site-main`, `.simschool-site-footer`).
    - Tersedia juga bidang opsional **`customHeaderHtml`** (maks. `15.000` karakter) dan **`customFooterHtml`** (maks. `15.000` karakter) bila Anda ingin mengganti header dan footer di seluruh halaman website sekolah.
 3. **Keamanan & Isolasi**:
    - Seluruh tag `<script>`, `<iframe>`, `<form>`, `<style>`, atribut `on*`, dan tautan `javascript:` otomatis disanitasi oleh browser sebelum dirender.
@@ -69,7 +69,11 @@ Cocok untuk developer yang ingin kekuatan penuh React 19, Tailwind CSS, dan Luci
    Sekolah baru mungkin belum mengisi foto hero, foto kepala sekolah, jurusan, atau berita. Pastikan seksi terkait tetap rapi atau disembunyikan jika datanya kosong.
 5. **Istilah Jenjang Dinamis**:
    Gunakan variabel `terms` (`terms.unit`, `terms.program`, `terms.student`, `terms.classGroup`) alih-alih menulis kata "SMK" atau "Jurusan" secara kaku.
-6. **Standar Kode PR (Jalur React)**:
+6. **Proporsi & Praktik Terbaik UX**:
+   - Urutan seksi ideal: **Hero → Sambutan → Program → Berita → Prestasi & Agenda → Ekskul & PTK**.
+   - Jaga tinggi gambar kartu jurusan tetap ringkas (**112–144px**, idealnya **4 kolom** di layar desktop).
+   - Hindari badge warna-warni berlebihan dan ikon dekoratif bergaya AI; gunakan tipografi dan spasi yang bersih.
+7. **Standar Kode PR (Jalur React)**:
    - Maksimal **500 baris** per berkas (`eslint max-lines`).
    - Wajib lulus `pnpm --filter web lint`, `pnpm --filter web typecheck`, dan `pnpm --filter web build`.
 
@@ -123,6 +127,20 @@ Seluruh data berikut otomatis tersedia baik sebagai **placeholder template HTML 
 | `{{#ppdbOpen}}...{{/ppdbOpen}}` | `data.ppdbOpen` | Status apakah SPMB/PPDB sedang dibuka |
 | `{{ppdbUrl}}` / `{{blogUrl}}` | `ppdbHref(...)` / `blogHref(...)` | Tautan ke halaman SPMB & arsip berita |
 | `{{terms.unit}}` / `{{terms.program}}` | `terms` (`InstitutionTerms`) | Istilah otomatis sesuai jenjang (TK/SD/SMP/SMA/SMK/Madrasah) |
+
+### D. Agenda, Prestasi, Ekskul, PTK, Galeri, Unduhan, Pengumuman & Medsos
+| Variabel HTML (`{{...}}`) | Prop React (`HomeLayoutProps`) | Keterangan |
+|---|---|---|
+| `{{agendaUrl}}` / `{{teachersUrl}}` / `{{extracurricularsUrl}}` | `siteBase(slug)/...` | Tautan publik ke Agenda, PTK, dan Ekskul (juga tersedia di header/footer kustom) |
+| `{{achievementsUrl}}` / `{{downloadsUrl}}` / `{{galleryUrl}}` | `siteBase(slug)/...` | Tautan publik ke Prestasi, Unduhan, dan Galeri (juga tersedia di header/footer kustom) |
+| `{{#hasAnnouncement}}...{{/hasAnnouncement}}` | `data.website.announcement` | Bilah pengumuman aktif (`announcement.text`, `announcement.linkLabel`, `announcement.linkUrl`) |
+| `{{#hasEvents}}{{#events}}...{{/events}}{{/hasEvents}}` | `data.website.events` | Hingga 6 agenda terdekat/terbaru (`title`, `startDate`, `endDate`, `time`, `location`, `category`, `description`) |
+| `{{#hasAchievements}}{{#achievements}}...{{/achievements}}{{/hasAchievements}}` | `data.website.achievements` | Hingga 6 prestasi (`title`, `studentOrTeam`, `level`, `year`, `category`, `description`, `photoUrl`) |
+| `{{#hasExtracurriculars}}{{#extracurriculars}}...{{/extracurriculars}}{{/hasExtracurriculars}}` | `data.publicExtracurriculars` | Daftar ekskul publik bila `showExtracurricularsPublic !== false` (`name`, `coachName`, `schedule`, `isMandatory`, `description`, `photoUrl`) |
+| `{{#hasTeachers}}{{#teachers}}...{{/teachers}}{{/hasTeachers}}` | `data.publicTeachers` | Daftar PTK publik bila `showTeachersPublic !== false` (`name`, `roleTitle`, `photoUrl`) |
+| `{{#hasAlbums}}{{#albums}}...{{/albums}}{{/hasAlbums}}` | `data.website.albums` | Daftar album galeri (`title`, `date`, `description`, `coverUrl`, `photoCount`) |
+| `{{#hasDownloads}}{{#downloads}}...{{/downloads}}{{/hasDownloads}}` | `data.website.downloads` | Daftar berkas unduhan (`title`, `category`, `url`, `description`, `publishedDate`) |
+| `{{website.socialInstagram}}` / `{{website.socialYoutube}}` | `data.website.social*` | Tautan media sosial (juga tersedia `socialTiktok`, `socialFacebook`, `whatsappNumber`, termasuk di header/footer kustom) |
 
 ---
 
