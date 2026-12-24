@@ -88,7 +88,7 @@ export function PublicSiteShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [dismissedAnnouncementKey, setDismissedAnnouncementKey] = useState<string | null>(null);
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -134,6 +134,11 @@ export function PublicSiteShell({
     applySchoolTheme(primaryColor, accentColor);
     applySchoolFavicon(logoUrl);
   }, [primaryColor, accentColor, logoUrl]);
+
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash]);
 
   useEffect(() => {
     if (!hash) return;

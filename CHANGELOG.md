@@ -13,6 +13,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 - **Perapian Modul SPMB:** sidebar SPMB dipecah menjadi **Dashboard**, **Gelombang & Jalur** (halaman baru `/ppdb/periods`, gelombang aktif di atas dan riwayat dilipat), serta **Pendaftar SPMB**, dilengkapi banner status buka/tutup SPMB.
 - **SPMB di Beranda Mengikuti Status Gelombang:** tombol dan banner SPMB di landing page hanya tampil saat ada gelombang berstatus **Dibuka** dan tampil publik; menu navigasi tidak berubah.
+- **Scroll Otomatis ke Atas di Website Publik:** berpindah halaman lewat menu atau footer (demo, self-host, maupun domain kustom) kini selalu membuka halaman dari bagian atas, bukan terbawa ke posisi scroll halaman sebelumnya.
 
 ## [0.1.0-beta.11] - 2026-12-24
 
@@ -33,7 +34,6 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - **Audit & Optimasi SEO Teknis Penuh:** SSR meta tag & JSON-LD terstruktur untuk crawler di seluruh halaman publik (termasuk perbaikan Open Graph untuk _custom domain_), `sitemap.xml` & `robots.txt` dinamis, serta metadata SEO lengkap di tiap halaman.
 
 ### Perbaikan & Pengujian
-
 
 - **NPSN Free-Text Alfanumerik (Dukungan PKBM):** menghapus pembatasan 8 digit angka murni pada input NPSN di installer, API, dan UI agar NPSN berawalan huruf (mis. `P2960123` untuk PKBM) dapat disimpan dengan lancar.
 - **Pengujian E2E Playwright Modul Website:** menambahkan rangkaian tes E2E Playwright (`apps/web/e2e/website.spec.ts`) untuk beranda, pencarian global, kalender agenda interaktif, semua halaman publik, rute admin, dan dialog CRUD, serta peningkatan batas memori heap untuk suite E2E API.
