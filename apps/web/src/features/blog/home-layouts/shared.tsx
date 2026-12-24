@@ -151,14 +151,15 @@ const TICKER_STYLES: Record<
     fade: 'from-zinc-900',
   },
   madrasah: {
-    section: 'border-b border-sidebar-primary/30 bg-sidebar-primary/10',
+    section:
+      'border-b border-sidebar-primary/30 bg-[color-mix(in_srgb,var(--sidebar-primary)_10%,var(--background))]',
     inner: '',
     label: 'rounded-r-full bg-sidebar text-white pr-5 font-serif normal-case tracking-normal',
     labelText: 'Pengumuman',
     item: 'text-foreground hover:text-primary',
     date: 'text-muted-foreground',
     sep: 'text-sidebar-primary',
-    fade: 'from-[#fbfaf6]',
+    fade: 'from-[color-mix(in_srgb,var(--sidebar-primary)_10%,var(--background))]',
   },
   minimal: {
     section: 'border-b border-foreground/10 bg-white',
@@ -219,6 +220,16 @@ const TICKER_STYLES: Record<
     date: 'text-white/60',
     sep: 'text-sidebar-primary',
     fade: 'from-sidebar',
+  },
+  bento: {
+    section: 'border-b border-white/10 bg-zinc-950 text-white',
+    inner: '',
+    label: 'm-1 rounded-full bg-primary px-3.5 text-primary-foreground normal-case tracking-normal',
+    labelText: 'Info',
+    item: 'text-white/85 hover:text-white',
+    date: 'text-white/50',
+    sep: 'text-primary',
+    fade: 'from-zinc-950',
   },
 };
 

@@ -1,7 +1,9 @@
-import type {
-  WebsiteAchievementItem,
-  WebsiteEventItem,
-  WebsiteLayoutPreset,
+import {
+  normalizeImageUrl,
+  type PublicWebsiteHome,
+  type WebsiteAchievementItem,
+  type WebsiteEventItem,
+  type WebsiteLayoutPreset,
 } from '../types';
 
 export type ThemeTokens = {
@@ -16,89 +18,97 @@ export type ThemeTokens = {
 export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   classic: {
     bandA: 'bg-background',
-    bandB: 'bg-muted/50',
-    card: 'rounded-lg border border-border/75 bg-card',
+    bandB: 'bg-primary/[0.06]',
+    card: 'rounded-lg border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-md',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   vocational: {
     bandA: 'bg-background',
-    bandB: 'bg-zinc-100/80',
-    card: 'rounded-none border border-border/75 bg-card',
+    bandB: 'bg-zinc-100',
+    card: 'rounded-none border border-foreground/15 bg-card shadow-none transition-all duration-200 hover:border-primary/50',
     radius: 'rounded-none',
     heading: 'font-bold uppercase tracking-tight',
     eyebrow: 'text-primary',
   },
   prestige: {
     bandA: 'bg-background',
-    bandB: 'bg-stone-100/75',
-    card: 'rounded-none border border-border/75 bg-background',
+    bandB: 'bg-[#f5f1e8]',
+    card: 'rounded-none border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/45 hover:shadow-md',
     radius: 'rounded-none',
     heading: 'font-serif font-semibold tracking-tight',
     eyebrow: 'text-primary',
   },
   madrasah: {
     bandA: 'bg-background',
-    bandB: 'bg-stone-100/75',
-    card: 'rounded-xl border border-border/75 bg-background',
+    bandB: 'bg-[#f5efe4]',
+    card: 'rounded-xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/45 hover:shadow-md',
     radius: 'rounded-lg',
     heading: 'font-serif font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   portal: {
     bandA: 'bg-background',
-    bandB: 'bg-muted/50',
-    card: 'rounded-none border border-border/75 bg-background',
+    bandB: 'bg-[#f6f3ec]',
+    card: 'rounded-none border border-foreground/15 bg-card shadow-none transition-all duration-200 hover:border-primary/50',
     radius: 'rounded-none',
     heading: 'font-serif font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   minimal: {
     bandA: 'bg-background',
-    bandB: 'bg-background',
-    card: 'rounded-none border-0 border-t border-border/75 bg-transparent shadow-none',
+    bandB: 'bg-stone-100/80',
+    card: 'rounded-none border border-border/90 bg-card shadow-2xs transition-colors hover:border-foreground/35',
     radius: 'rounded-none',
     heading: 'font-semibold tracking-tight',
     eyebrow: 'text-muted-foreground',
   },
   'modern-split': {
     bandA: 'bg-background',
-    bandB: 'bg-muted/50',
-    card: 'rounded-2xl border border-border/75 bg-card',
+    bandB: 'bg-primary/[0.06]',
+    card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   nature: {
-    bandA: 'bg-muted/50',
-    bandB: 'bg-background',
-    card: 'rounded-2xl border border-border/75 bg-card',
+    bandA: 'bg-background',
+    bandB: 'bg-[#edf5f0]',
+    card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   playful: {
-    bandA: 'bg-muted/50',
-    bandB: 'bg-background',
-    card: 'rounded-2xl border border-border/75 bg-card',
+    bandA: 'bg-background',
+    bandB: 'bg-amber-50/75',
+    card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   gradient: {
-    bandA: 'bg-muted/50',
-    bandB: 'bg-background',
-    card: 'rounded-2xl border border-border/75 bg-card',
+    bandA: 'bg-background',
+    bandB: 'bg-primary/[0.07]',
+    card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
   pkbm: {
-    bandA: 'bg-muted/50',
-    bandB: 'bg-background',
-    card: 'rounded-xl border border-border/75 bg-card',
+    bandA: 'bg-background',
+    bandB: 'bg-[#eaf3f6]',
+    card: 'rounded-xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-lg',
+    heading: 'font-bold tracking-tight',
+    eyebrow: 'text-primary',
+  },
+  bento: {
+    bandA: 'bg-background',
+    bandB: 'bg-slate-100/80',
+    card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
+    radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
@@ -161,4 +171,29 @@ export function pickUpcomingEvents(events: WebsiteEventItem[]): WebsiteEventItem
   return [...events]
     .sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''))
     .slice(0, 4);
+}
+
+export function getShowcaseBandFlags(data: PublicWebsiteHome) {
+  const { website } = data;
+  const hasAchievements = (website.achievements ?? []).length > 0;
+  const hasEvents = (website.events ?? []).length > 0;
+  const hasExtracurriculars =
+    website.showExtracurricularsPublic !== false && (data.publicExtracurriculars ?? []).length > 0;
+  const hasTeachers =
+    website.showTeachersPublic !== false && (data.publicTeachers ?? []).length > 0;
+  const hasGallery = (website.albums ?? []).some((album) =>
+    (album.photos ?? []).some((photo) => normalizeImageUrl(photo.url).length > 0),
+  );
+  const hasDownloads = (website.downloads ?? []).some((d) => !!d.url?.trim());
+
+  const hasBand1 = hasAchievements || hasEvents;
+  const hasBand2 = hasExtracurriculars || hasTeachers;
+  const hasBand3 = hasGallery || hasDownloads;
+
+  return { hasBand1, hasBand2, hasBand3 };
+}
+
+export function countShowcaseBands(data: PublicWebsiteHome): number {
+  const { hasBand1, hasBand2, hasBand3 } = getShowcaseBandFlags(data);
+  return Number(hasBand1) + Number(hasBand2) + Number(hasBand3);
 }

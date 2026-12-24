@@ -10,6 +10,7 @@ import { siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
+import { countShowcaseBands, THEME_STYLES } from '../components/home-community-showcase-utils';
 import { HomePopupModal } from '../components/home-popup-modal';
 import { HomeContentSkeleton, PublicPageSkeleton } from '../components/public-page-skeleton';
 import {
@@ -115,6 +116,9 @@ export function Component() {
   const terms = programs.terms;
   const base = siteBase(school.slug);
   const homeData = { ...data, ppdbOpen: data.ppdbHomeOpen ?? data.ppdbOpen };
+  const showcaseBandCount = hasCustomTemplate ? 0 : countShowcaseBands(homeData);
+  const locationTheme = THEME_STYLES[presetKey] ?? THEME_STYLES.classic;
+  const locationSurface = showcaseBandCount % 2 === 1 ? locationTheme.bandA : locationTheme.bandB;
 
   return (
     <PublicSiteShell
@@ -136,6 +140,7 @@ export function Component() {
       />
       <Suspense fallback={<HomeContentSkeleton />}>
         <Layout
+          key={presetKey}
           data={{ ...homeData, majors: programs.items }}
           heroTitle={heroTitle}
           terms={terms}
@@ -149,6 +154,8 @@ export function Component() {
         address={website.address}
         latitude={website.latitude}
         longitude={website.longitude}
+        preset={presetKey}
+        surfaceClass={locationSurface}
       />
       <HomePopupModal schoolId={school.slug} base={base} popup={website.popup} />
     </PublicSiteShell>

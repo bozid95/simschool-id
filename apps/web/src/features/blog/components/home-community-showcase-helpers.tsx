@@ -25,7 +25,7 @@ export function SectionHeader({
       <div className="flex flex-col gap-0.5">
         <span
           className={cn(
-            'text-[11px] font-semibold tracking-[0.14em] uppercase',
+            'text-xs font-semibold tracking-[0.14em] uppercase',
             theme.eyebrow,
           )}
         >
@@ -34,7 +34,7 @@ export function SectionHeader({
         <h2
           className={cn(
             'text-foreground',
-            compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl',
+            compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
             theme.heading,
           )}
         >
