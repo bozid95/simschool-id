@@ -7,17 +7,24 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
-## [Belum Dirilis]
+## [0.1.0-beta.12] - 2026-12-25
+
+### Fitur Baru
+
+- **Mitra & Kerja Sama (Running Logo Marquee):** dukungan daftar mitra (hingga 24 instansi/perusahaan) dengan animasi *running logo* mulus (pause saat hover, kartu vertikal logo di atas & nama di bawah, tautan opsional) di semua 12 tema Website Sekolah serta **Portal Lembaga / Yayasan**, lengkap dengan modal **Dialog popup** tambah/edit di Admin dan 8 lambang resmi instansi Indonesia (WebP offline-safe) pada starter installer & seed demo.
+- **Hero Image Slideshow di 12 Tema:** dukungan hingga 5 foto hero dengan transisi *crossfade blend* 1,4 detik yang halus, auto-play, pause saat hover, swipe sentuh mobile, dan modal **Dialog popup** pengelolaan slide di **Admin → Profil Beranda → Hero & Banner** (100% *backward-compatible* untuk sekolah dengan 1 foto hero).
+- **Tema Baru Bento Modular (`bento`):** tema bawaan ke-12 bergaya grid Bento asimetris modern (Apple/Linear-inspired) dengan navbar pill kaca, footer gelap 5 kolom murni, dan pratinjau wireframe katalog tema.
+- **Animasi Tema & Galeri Interaktif:** tambahan *counting* angka statistik (`AnimatedCounter`), animasi Hero + *Ken Burns* halus, *scroll-reveal* sesuai karakter tema (ramah `prefers-reduced-motion`), **kolase Galeri Foto ala Telegram** di beranda, serta popup **GalleryLightbox** geser (*swipe*, tombol panah, keyboard, dan strip thumbnail).
 
 ### Perbaikan & Peningkatan
 
 - **Perapian Modul SPMB:** sidebar SPMB dipecah menjadi **Dashboard**, **Gelombang & Jalur** (halaman baru `/ppdb/periods`, gelombang aktif di atas dan riwayat dilipat), serta **Pendaftar SPMB**, dilengkapi banner status buka/tutup SPMB.
 - **SPMB di Beranda Mengikuti Status Gelombang:** tombol dan banner SPMB di landing page hanya tampil saat ada gelombang berstatus **Dibuka** dan tampil publik; menu navigasi tidak berubah.
 - **Scroll Otomatis ke Atas di Website Publik:** berpindah halaman lewat menu atau footer (demo, self-host, maupun domain kustom) kini selalu membuka halaman dari bagian atas, bukan terbawa ke posisi scroll halaman sebelumnya.
-- **Tema Baru Bento Modular (`bento`):** tema bawaan ke-12 bergaya grid Bento asimetris modern (Apple/Linear-inspired) dengan navbar pill kaca, footer gelap 5 kolom murni, dan pratinjau wireframe katalog tema.
-- **Evaluasi & Penyempurnaan 12 Tema Website:** alternasi warna permukaan dinamis per seksi (tidak lagi menyatu saat seksi kosong/SPMB tutup), penegasan kartu (`border`, `shadow-xs`, hover), penghapusan total *icon slop* (`PILLAR_ICONS`/`NATURE_ICONS`/ikon dekoratif), urutan konsisten **Visi & Misi tepat di bawah Sambutan**, serta layout **Mobile-First Card UX** (kartu horizontal ringkas di HP).
+- **Evaluasi & Penyempurnaan 12 Tema Website:** alternasi warna permukaan dinamis per seksi (tidak lagi menyatu saat seksi kosong/SPMB tutup), penegasan kartu (`border`, `shadow-xs`, hover), penghapusan total *icon slop* (`PILLAR_ICONS`/`NATURE_ICONS`/ikon dekoratif), urutan konsisten **Visi & Misi tepat di bawah Sambutan**, hero lebih lega & ringkas (maks. 2 tombol CTA & overlay lebih cerah), serta layout **Mobile-First Card UX** (termasuk perbaikan overlap kontrol hero & kartu Direktori PTK di layar HP).
+- **Foto Guru & Tendik Pas-Foto 3×4:** mengubah avatar lingkaran menjadi bingkai potret 3×4 (`object-top`) di beranda dan halaman Direktori PTK (`/guru`) agar foto formal guru/tendik lebih rapi dan proporsional.
 - **Navigasi & Footer 3 Kolom Murni:** pemisahan tautan footer di semua 12 tema menjadi **Profil**, **Direktori**, dan **Layanan** (plus WhatsApp, `LogoMark`, dan kontras WCAG AA), dropdown klik + anti-overflow `"Lainnya"` pada navbar, serta tombol Search di tablet.
-- **Animasi Tema & Galeri Interaktif:** tambahan *counting* angka statistik (`AnimatedCounter`), animasi Hero + *Ken Burns* halus, *scroll-reveal* sesuai karakter tema (ramah `prefers-reduced-motion`), **kolase Galeri Foto ala Telegram** di beranda, serta popup **GalleryLightbox** geser (*swipe*, tombol panah, keyboard, dan strip thumbnail).
+- **Starter & Seed Demo 4 Program Keahlian:** menyeragamkan starter installer dan seed demo SMK ke 4 program keahlian inti (`TKJ`, `AKL`, `RPL`, `DKV`).
 
 ## [0.1.0-beta.11] - 2026-12-24
 
