@@ -1,4 +1,4 @@
-import { ArrowRight, Award, GraduationCap, Newspaper } from 'lucide-react';
+import { ArrowRight, GraduationCap, Newspaper } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
@@ -60,7 +60,7 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
         id="beranda"
         className="relative overflow-x-clip border-b border-slate-200/80 bg-slate-50/70"
       >
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-10 pb-14 md:grid-cols-12 md:pt-16 md:pb-20">
+        <div className="relative mx-auto grid min-h-[360px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[430px] md:grid-cols-12 md:py-14">
           <div className="flex flex-col gap-6 md:col-span-6">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-sm font-medium shadow-xs">
               <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
@@ -122,205 +122,232 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
       {statItems.length > 0 && (
         <section
           aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className="mx-auto w-full max-w-6xl px-4"
+          className="w-full bg-background py-8"
         >
-          <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
-            {statItems.map((s, idx) => (
-              <div
-                key={s.key}
-                className={`flex flex-col-reverse gap-1 rounded-[2rem] p-5 sm:p-6 ${TILE_TONES[idx % TILE_TONES.length]}`}
-              >
-                <dt className="text-sm font-medium opacity-80">{s.label}</dt>
-                <dd className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                  {formatNumber(s.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mx-auto max-w-6xl px-4">
+            <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
+              {statItems.map((s, idx) => (
+                <div
+                  key={s.key}
+                  className={`flex flex-col-reverse gap-1 rounded-[2rem] p-5 sm:p-6 ${TILE_TONES[idx % TILE_TONES.length]}`}
+                >
+                  <dt className="text-sm font-medium opacity-80">{s.label}</dt>
+                  <dd className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                    {formatNumber(s.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
       )}
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-12 md:gap-28 md:py-16">
-        {highlights.length > 0 && (
-          <section className="flex flex-col gap-8">
-            <SectionHeading center eyebrow="Sekilas" title={`Kenapa ${school.name}?`} />
-            <div className="grid auto-rows-[minmax(9rem,auto)] grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="col-span-2 row-span-2 flex flex-col justify-between gap-6 rounded-2xl bg-primary p-7 text-primary-foreground">
-                <Award className="size-8 opacity-85" aria-hidden="true" />
-                <div>
-                  <p className="text-2xl leading-snug font-bold text-balance sm:text-3xl">
-                    {website.tagline || `Belajar nyaman di ${school.name}`}
-                  </p>
+      <main className="flex w-full flex-1 flex-col">
+        {hasPrincipal(data) && (
+          <section
+            id="sambutan"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-muted/45 py-10 md:py-12"
+          >
+            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+              <SectionHeading eyebrow={`Pesan ${leader}`} title="Kata Sambutan" />
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
+                <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-center">
+                  <PrincipalPhoto
+                    url={website.principalPhotoUrl}
+                    name={website.principalName || leader}
+                    className="size-20 rounded-full ring-4 ring-primary/20 sm:size-28"
+                    iconClassName="size-10"
+                  />
+                  <div className="sm:text-center">
+                    <div className="text-sm font-bold">{website.principalName || leader}</div>
+                    <div className="text-xs text-muted-foreground">{leader}</div>
+                  </div>
+                </div>
+                <div className="relative rounded-2xl border bg-background p-6 sm:p-8">
+                  {website.principalMessage ? (
+                    <Paragraphs
+                      text={website.principalMessage}
+                      className="text-base leading-relaxed text-foreground/85"
+                    />
+                  ) : (
+                    <p className="text-muted-foreground">Selamat datang di {school.name}.</p>
+                  )}
                 </div>
               </div>
-              {highlights.map((pillar, idx) => {
-                const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-                return (
-                  <div
-                    key={`${pillar.title}-${idx}`}
-                    className={`flex flex-col gap-3 rounded-2xl p-6 ${TILE_TONES[idx % TILE_TONES.length]} ${
-                      idx === 0 && highlights.length % 2 === 1
-                        ? 'col-span-2'
-                        : 'col-span-2 sm:col-span-1'
-                    }`}
-                  >
-                    <Icon className="size-6" aria-hidden="true" />
-                    <h3 className="text-base font-bold">{pillar.title}</h3>
-                    {pillar.description && (
-                      <p className="text-sm leading-relaxed opacity-80">{pillar.description}</p>
-                    )}
+            </div>
+          </section>
+        )}
+
+        {highlights.length > 0 && (
+          <section className="w-full border-t border-border/75 bg-background py-10 md:py-12">
+            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+              <SectionHeading center eyebrow="Sekilas" title={`Kenapa ${school.name}?`} />
+              <div className="grid auto-rows-[minmax(9rem,auto)] grid-cols-2 gap-4 lg:grid-cols-4">
+                <div className="col-span-2 row-span-2 flex flex-col justify-end gap-6 rounded-2xl bg-primary p-7 text-primary-foreground">
+                  <div>
+                    <p className="text-2xl leading-snug font-bold text-balance sm:text-3xl">
+                      {website.tagline || `Belajar nyaman di ${school.name}`}
+                    </p>
                   </div>
-                );
-              })}
+                </div>
+                {highlights.map((pillar, idx) => {
+                  const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+                  return (
+                    <div
+                      key={`${pillar.title}-${idx}`}
+                      className={`flex flex-col gap-3 rounded-2xl p-6 ${TILE_TONES[idx % TILE_TONES.length]} ${
+                        idx === 0 && highlights.length % 2 === 1
+                          ? 'col-span-2'
+                          : 'col-span-2 sm:col-span-1'
+                      }`}
+                    >
+                      <Icon className="size-6" aria-hidden="true" />
+                      <h3 className="text-base font-bold">{pillar.title}</h3>
+                      {pillar.description && (
+                        <p className="text-sm leading-relaxed opacity-80">{pillar.description}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         )}
 
         {majors.length > 0 && (
-          <section id="program" className="scroll-mt-24 flex flex-col gap-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <SectionHeading eyebrow={`${majors.length} pilihan`} title={terms.program} />
-              <p className="max-w-sm text-sm text-muted-foreground">
-                {terms.programDescription} Geser untuk melihat semua.
-              </p>
-            </div>
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
-              {majors.map((major) => (
-                <li
-                  key={major.code}
-                  className="group relative w-72 shrink-0 snap-start overflow-hidden rounded-2xl sm:w-80"
-                >
-                  <CoverImage
-                    src={major.imageUrl}
-                    alt={major.name}
-                    className="aspect-[3/4]"
-                    imgClassName="transition-transform duration-700 motion-safe:group-hover:scale-110"
-                    fallback={
-                      <div className="size-full bg-linear-to-br from-primary to-sidebar-primary/80" />
-                    }
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent"
-                  />
-                  <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-mono text-xs font-bold text-slate-900">
-                    {major.code}
-                  </span>
-                  <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-5 text-white">
-                    <h3 className="text-xl leading-snug font-bold">{major.name}</h3>
-                    {major.summary && (
-                      <p className="line-clamp-3 text-sm text-white/80">{major.summary}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section id="berita" className="scroll-mt-24 flex flex-col gap-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <SectionHeading eyebrow={`Kabar ${terms.unit}`} title="Cerita Terbaru" />
-            <Button asChild variant="outline" className="h-11 rounded-full px-5">
-              <Link to={blogHref(school.slug)}>
-                Semua cerita
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          {!firstPost ? (
-            <p className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-              Belum ada berita yang dipublikasikan.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {[firstPost, ...morePosts.slice(0, 2)].map((post, idx) => (
-                <article
-                  key={post.id}
-                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-xl ${
-                    idx === 0 ? 'md:col-span-2 md:row-span-2' : ''
-                  }`}
-                >
-                  <CoverImage
-                    src={post.coverImageUrl}
-                    alt={post.title}
-                    className={idx === 0 ? 'aspect-video md:aspect-auto md:flex-1' : 'aspect-[2/1]'}
-                    imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
-                  />
-                  <div className="flex flex-col gap-1.5 p-5">
-                    <PostMeta
-                      post={post}
-                      className="text-muted-foreground [&>span:first-child]:text-primary"
-                    />
-                    <h3
-                      className={`leading-snug font-bold ${idx === 0 ? 'text-xl sm:text-2xl' : 'line-clamp-2 text-base'}`}
-                    >
-                      <Link to={postHref(school.slug, post.slug)} className="hover:text-primary">
-                        {post.title}
-                      </Link>
-                    </h3>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {hasPrincipal(data) && (
-          <section id="sambutan" className="scroll-mt-24 flex flex-col gap-8">
-            <SectionHeading eyebrow={`Pesan ${leader}`} title="Kata Sambutan" />
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-              <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-center">
-                <PrincipalPhoto
-                  url={website.principalPhotoUrl}
-                  name={website.principalName || leader}
-                  className="size-20 rounded-full ring-4 ring-primary/20 sm:size-28"
-                  iconClassName="size-10"
-                />
-                <div className="sm:text-center">
-                  <div className="text-sm font-bold">{website.principalName || leader}</div>
-                  <div className="text-xs text-muted-foreground">{leader}</div>
-                </div>
-              </div>
-              <div className="relative rounded-2xl bg-secondary p-6 sm:p-8">
-                {website.principalMessage ? (
-                  <Paragraphs
-                    text={website.principalMessage}
-                    className="text-base leading-relaxed text-foreground/85"
-                  />
-                ) : (
-                  <p className="text-muted-foreground">Selamat datang di {school.name}.</p>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {hasVisionMission(data) && (
-          <section id="visi-misi" className="scroll-mt-24 flex flex-col gap-8">
-            <SectionHeading center eyebrow="Komitmen kami" title={`Visi & Misi ${terms.unit}`} />
-            {website.vision && (
-              <div className="rounded-2xl bg-primary p-8 text-center text-primary-foreground sm:p-10">
-                <div className="text-xs font-semibold tracking-widest uppercase opacity-80">
-                  Visi
-                </div>
-                <p className="mx-auto mt-3 max-w-3xl text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
-                  “{website.vision}”
+          <section
+            id="program"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-muted/45 py-10 md:py-12"
+          >
+            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <SectionHeading eyebrow={`${majors.length} pilihan`} title={terms.program} />
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  {terms.programDescription} Geser untuk melihat semua.
                 </p>
               </div>
-            )}
-            {website.missions.length > 0 && (
-              <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {website.missions.map((m, idx) => (
-                  <li key={idx} className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
-                    <span className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                      {idx + 1}
+              <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
+                {majors.map((major) => (
+                  <li
+                    key={major.code}
+                    className="group relative w-56 shrink-0 snap-start overflow-hidden rounded-2xl sm:w-64"
+                  >
+                    <CoverImage
+                      src={major.imageUrl}
+                      alt={major.name}
+                      className="h-32 w-full"
+                      imgClassName="transition-transform duration-700 motion-safe:group-hover:scale-110"
+                      fallback={
+                        <div className="size-full bg-linear-to-br from-primary to-sidebar-primary/80" />
+                      }
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent"
+                    />
+                    <span className="absolute top-2.5 left-2.5 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-900">
+                      {major.code}
                     </span>
-                    <span className="leading-relaxed text-foreground/85">{m}</span>
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3 text-white">
+                      <h3 className="text-sm leading-snug font-bold">{major.name}</h3>
+                      {major.summary && (
+                        <p className="line-clamp-1 text-xs text-white/85">{major.summary}</p>
+                      )}
+                    </div>
                   </li>
                 ))}
-              </ol>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section
+          id="berita"
+          className="w-full scroll-mt-24 border-t border-border/75 bg-background py-10 md:py-12"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <SectionHeading eyebrow={`Kabar ${terms.unit}`} title="Cerita Terbaru" />
+              <Button asChild variant="outline" className="h-11 rounded-full px-5">
+                <Link to={blogHref(school.slug)}>
+                  Semua cerita
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+            {!firstPost ? (
+              <p className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
+                Belum ada berita yang dipublikasikan.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {[firstPost, ...morePosts.slice(0, 2)].map((post, idx) => (
+                  <article
+                    key={post.id}
+                    className={`group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-xl ${
+                      idx === 0 ? 'md:col-span-2 md:row-span-2' : ''
+                    }`}
+                  >
+                    <CoverImage
+                      src={post.coverImageUrl}
+                      alt={post.title}
+                      className={
+                        idx === 0
+                          ? 'aspect-16/10 max-h-48 w-full md:aspect-auto md:max-h-none md:flex-1'
+                          : 'h-36 w-full sm:h-40'
+                      }
+                      imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
+                    />
+                    <div className="flex flex-col gap-1.5 p-5">
+                      <PostMeta
+                        post={post}
+                        className="text-muted-foreground [&>span:first-child]:text-primary"
+                      />
+                      <h3
+                        className={`leading-snug font-bold ${idx === 0 ? 'text-xl sm:text-2xl' : 'line-clamp-2 text-base'}`}
+                      >
+                        <Link to={postHref(school.slug, post.slug)} className="hover:text-primary">
+                          {post.title}
+                        </Link>
+                      </h3>
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
+          </div>
+        </section>
+
+        {hasVisionMission(data) && (
+          <section
+            id="visi-misi"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-muted/45 py-10 md:py-12"
+          >
+            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+              <SectionHeading center eyebrow="Komitmen kami" title={`Visi & Misi ${terms.unit}`} />
+              {website.vision && (
+                <div className="rounded-2xl bg-primary p-8 text-center text-primary-foreground sm:p-10">
+                  <div className="text-xs font-semibold tracking-widest uppercase opacity-80">
+                    Visi
+                  </div>
+                  <p className="mx-auto mt-3 max-w-3xl text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
+                    “{website.vision}”
+                  </p>
+                </div>
+              )}
+              {website.missions.length > 0 && (
+                <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {website.missions.map((m, idx) => (
+                    <li key={idx} className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
+                      <span className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                        {idx + 1}
+                      </span>
+                      <span className="leading-relaxed text-foreground/85">{m}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </section>
         )}
       </main>

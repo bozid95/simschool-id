@@ -52,10 +52,10 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   const [featured, ...rest] = latestPosts;
 
   return (
-    <div className="bg-[#faf8f3]">
+    <div className="bg-white">
       <section
         id="beranda"
-        className="relative flex min-h-130 items-center overflow-hidden bg-slate-950 text-white md:min-h-150"
+        className="relative flex min-h-[360px] items-center overflow-hidden bg-slate-950 text-white md:min-h-[430px]"
       >
         {website.heroImageUrl && (
           <>
@@ -76,7 +76,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           aria-hidden="true"
           className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
         />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-20 text-center">
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
           <div className="text-xs tracking-[0.35em] text-sidebar-primary uppercase">
             {website.tagline || school.name}
           </div>
@@ -119,7 +119,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
             {statItems.map((item) => (
               <div
                 key={item.key}
-                className="flex flex-col-reverse items-center gap-1 px-4 py-8 text-center"
+                className="flex flex-col-reverse items-center gap-1 px-4 py-6 text-center"
               >
                 <dt className="text-2xs tracking-[0.25em] text-white/60 uppercase">{item.label}</dt>
                 <dd className="font-serif text-4xl text-sidebar-primary tabular-nums">
@@ -133,42 +133,50 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
       <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (
-          <section id="sambutan" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20">
-            <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
-              <div className="mx-auto p-3 md:col-span-5">
-                <div className="relative">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-2.5 border border-sidebar-primary/60"
-                  />
-                  <PrincipalPhoto
-                    url={website.principalPhotoUrl}
-                    name={website.principalName || leader}
-                    className="relative aspect-3/4 w-60 sm:w-72"
-                  />
+          <section
+            id="sambutan"
+            className="scroll-mt-24 border-t border-stone-200/90 bg-white"
+          >
+            <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+              <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
+                <div className="mx-auto p-3 md:col-span-5">
+                  <div className="relative">
+                    <div
+                      aria-hidden="true"
+                      className="absolute -inset-2.5 border border-sidebar-primary/60"
+                    />
+                    <PrincipalPhoto
+                      url={website.principalPhotoUrl}
+                      name={website.principalName || leader}
+                      className="relative aspect-4/5 w-40 sm:w-48"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-col gap-5 md:col-span-7">
-                <div className="text-xs tracking-[0.3em] text-sidebar-primary uppercase">
-                  Sambutan {leader}
+                <div className="flex flex-col gap-5 md:col-span-7">
+                  <div className="text-xs tracking-[0.3em] text-sidebar-primary uppercase">
+                    Sambutan {leader}
+                  </div>
+                  <h2 className="font-serif text-3xl text-slate-900 sm:text-4xl">
+                    {website.principalName || leader}
+                  </h2>
+                  {website.principalMessage && (
+                    <Paragraphs
+                      text={website.principalMessage}
+                      className="font-serif text-lg leading-relaxed text-slate-600"
+                    />
+                  )}
                 </div>
-                <h2 className="font-serif text-3xl text-slate-900 sm:text-4xl">
-                  {website.principalName || leader}
-                </h2>
-                {website.principalMessage && (
-                  <Paragraphs
-                    text={website.principalMessage}
-                    className="font-serif text-lg leading-relaxed text-slate-600"
-                  />
-                )}
               </div>
             </div>
           </section>
         )}
 
         {hasVisionMission(data) && (
-          <section id="visi-misi" className="scroll-mt-24 bg-slate-950 px-4 py-20 text-white">
-            <div className="mx-auto flex max-w-5xl flex-col gap-12">
+          <section
+            id="visi-misi"
+            className="scroll-mt-24 border-t border-stone-200/90 bg-slate-950 px-4 py-10 text-white md:py-14"
+          >
+            <div className="mx-auto flex max-w-5xl flex-col gap-8">
               <Heading kicker="Arah & Tujuan" title={`Visi & Misi ${terms.unit}`} dark />
               {website.vision && (
                 <blockquote className="mx-auto max-w-3xl text-center font-serif text-2xl leading-relaxed text-pretty italic sm:text-3xl">
@@ -194,46 +202,53 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         )}
 
         {majors.length > 0 && (
-          <section id="program" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20">
-            <Heading kicker={`${majors.length} Pilihan`} title={terms.program} />
-            <p className="mx-auto mt-4 max-w-xl text-center text-slate-600">
-              {terms.programDescription}
-            </p>
-            <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {majors.map((major) => (
-                <article key={major.code} className="group border border-slate-200 bg-white">
-                  <CoverImage
-                    src={major.imageUrl}
-                    alt={major.name}
-                    className="aspect-4/3"
-                    imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
-                    fallback={
-                      <div className="flex size-full items-center justify-center bg-slate-900">
-                        <span className="font-serif text-3xl text-sidebar-primary">
-                          {major.code}
-                        </span>
-                      </div>
-                    }
-                  />
-                  <div className="flex flex-col gap-2 border-t-2 border-sidebar-primary p-6">
-                    <h3 className="font-serif text-xl text-slate-900">{major.name}</h3>
-                    {major.summary && (
-                      <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">
-                        {major.summary}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
+          <section
+            id="program"
+            className="scroll-mt-24 border-t border-stone-200/90 bg-[#f7f4ee]"
+          >
+            <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+              <Heading kicker={`${majors.length} Pilihan`} title={terms.program} />
+              <p className="mx-auto mt-4 max-w-xl text-center text-slate-600">
+                {terms.programDescription}
+              </p>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {majors.map((major) => (
+                  <article key={major.code} className="group border border-stone-200/90 bg-white">
+                    <CoverImage
+                      src={major.imageUrl}
+                      alt={major.name}
+                      className="h-28 sm:h-32 w-full"
+                      imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
+                      fallback={
+                        <div className="flex size-full items-center justify-center bg-slate-900">
+                          <span className="font-serif text-2xl text-sidebar-primary">
+                            {major.code}
+                          </span>
+                        </div>
+                      }
+                    />
+                    <div className="flex flex-col gap-1 border-t-2 border-sidebar-primary p-3.5 sm:p-4">
+                      <h3 className="font-serif text-base leading-snug text-slate-900">
+                        {major.name}
+                      </h3>
+                      {major.summary && (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-slate-600">
+                          {major.summary}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {highlights.length > 0 && (
-          <section className="border-y border-sidebar-primary/30 bg-white px-4 py-20">
+          <section className="border-t border-stone-200/90 bg-white px-4 py-10 md:py-14">
             <div className="mx-auto max-w-6xl">
               <Heading kicker="Keunggulan" title={`Tradisi ${school.name}`} />
-              <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {highlights.map((h, idx) => (
                   <div
                     key={`${h.title}-${idx}`}
@@ -253,61 +268,68 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           </section>
         )}
 
-        <section id="berita" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20">
-          <Heading kicker="Warta" title="Berita & Kegiatan" />
-          {latestPosts.length === 0 ? (
-            <p className="mt-10 text-center text-sm text-slate-500">
-              Belum ada berita yang dipublikasikan.
-            </p>
-          ) : (
-            <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
-              {featured && (
-                <article className="group lg:col-span-7">
-                  <CoverImage
-                    src={featured.coverImageUrl}
-                    alt={featured.title}
-                    className="aspect-video"
-                    imgClassName="transition-transform duration-700 motion-safe:group-hover:scale-105"
-                  />
-                  <PostMeta
-                    post={featured}
-                    className="mt-5 tracking-widest text-sidebar-primary uppercase"
-                  />
-                  <h3 className="mt-2 font-serif text-2xl leading-snug text-slate-900 sm:text-3xl">
-                    <Link to={postHref(school.slug, featured.slug)} className="hover:underline">
-                      {featured.title}
-                    </Link>
-                  </h3>
-                  {featured.excerpt && (
-                    <p className="mt-2 line-clamp-3 text-slate-600">{featured.excerpt}</p>
-                  )}
-                </article>
-              )}
-              <div className="flex flex-col divide-y divide-slate-200 lg:col-span-5">
-                {rest.slice(0, 4).map((post) => (
-                  <article key={post.id} className="py-5 first:pt-0">
-                    <PostMeta post={post} className="tracking-wider text-slate-500 uppercase" />
-                    <h3 className="mt-1.5 font-serif text-lg leading-snug text-slate-900">
-                      <Link to={postHref(school.slug, post.slug)} className="hover:underline">
-                        {post.title}
+        <section
+          id="berita"
+          className={`scroll-mt-24 border-t border-stone-200/90 ${
+            highlights.length > 0 ? 'bg-[#f7f4ee]' : majors.length > 0 ? 'bg-white' : 'bg-[#f7f4ee]'
+          }`}
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+            <Heading kicker="Warta" title="Berita & Kegiatan" />
+            {latestPosts.length === 0 ? (
+              <p className="mt-10 text-center text-sm text-slate-500">
+                Belum ada berita yang dipublikasikan.
+              </p>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+                {featured && (
+                  <article className="group lg:col-span-7">
+                    <CoverImage
+                      src={featured.coverImageUrl}
+                      alt={featured.title}
+                      className="aspect-16/10 max-h-48 w-full"
+                      imgClassName="transition-transform duration-700 motion-safe:group-hover:scale-105"
+                    />
+                    <PostMeta
+                      post={featured}
+                      className="mt-5 tracking-widest text-sidebar-primary uppercase"
+                    />
+                    <h3 className="mt-2 font-serif text-2xl leading-snug text-slate-900 sm:text-3xl">
+                      <Link to={postHref(school.slug, featured.slug)} className="hover:underline">
+                        {featured.title}
                       </Link>
                     </h3>
+                    {featured.excerpt && (
+                      <p className="mt-2 line-clamp-3 text-slate-600">{featured.excerpt}</p>
+                    )}
                   </article>
-                ))}
-                <Link
-                  to={blogHref(school.slug)}
-                  className="inline-flex min-h-11 items-center gap-2 pt-5 text-xs tracking-[0.2em] text-slate-900 uppercase hover:text-sidebar-primary"
-                >
-                  Seluruh warta
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
+                )}
+                <div className="flex flex-col divide-y divide-stone-200/90 lg:col-span-5">
+                  {rest.slice(0, 4).map((post) => (
+                    <article key={post.id} className="py-5 first:pt-0">
+                      <PostMeta post={post} className="tracking-wider text-slate-500 uppercase" />
+                      <h3 className="mt-1.5 font-serif text-lg leading-snug text-slate-900">
+                        <Link to={postHref(school.slug, post.slug)} className="hover:underline">
+                          {post.title}
+                        </Link>
+                      </h3>
+                    </article>
+                  ))}
+                  <Link
+                    to={blogHref(school.slug)}
+                    className="inline-flex min-h-11 items-center gap-2 pt-5 text-xs tracking-[0.2em] text-slate-900 uppercase hover:text-sidebar-primary"
+                  >
+                    Seluruh warta
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         {data.ppdbOpen && (
-          <section className="bg-slate-950 px-4 py-16 text-center text-white">
+          <section className="border-t border-stone-200/90 bg-slate-950 px-4 py-10 text-center text-white md:py-14">
             <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
               <GoldRule />
               <h2 className="font-serif text-3xl text-balance">

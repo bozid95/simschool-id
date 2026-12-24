@@ -23,7 +23,10 @@ export function SchoolLocationSection({
   const coords = `${latitude},${longitude}`;
 
   return (
-    <section aria-labelledby="school-location-title" className="bg-background py-14">
+    <section
+      aria-labelledby="school-location-title"
+      className="border-t border-border/80 bg-muted/45 py-14"
+    >
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
         <div className="flex flex-col gap-2 text-center">
           <h2

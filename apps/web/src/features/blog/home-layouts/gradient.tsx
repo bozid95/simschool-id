@@ -41,7 +41,7 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <div className="bg-white text-slate-900">
       <section
         id="beranda"
-        className="relative flex min-h-[520px] items-end overflow-hidden bg-sidebar text-white lg:min-h-[600px]"
+        className="relative flex min-h-[340px] items-end overflow-hidden bg-sidebar text-white md:min-h-[410px]"
       >
         {website.heroImageUrl && (
           <img
@@ -59,7 +59,7 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
           }
         />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 pb-12 lg:pb-16">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
           <div className="flex max-w-3xl flex-col gap-4">
             <div className="inline-flex w-fit items-center gap-2 border-l-4 border-sidebar-primary pl-3 text-xs font-semibold tracking-[0.16em] text-sidebar-primary uppercase">
               {stats.activeAcademicYear
@@ -161,219 +161,253 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         </section>
       )}
 
-      <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 md:py-20">
-        <section id="berita" className="scroll-mt-24 space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading kicker="Publikasi" title="Berita & Pengumuman Terbaru" />
-            <Link
-              to={blogHref(school.slug)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-            >
-              Semua berita
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          {latestPosts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
-              Belum ada berita yang dipublikasikan.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {featuredPost && (
-                <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-7">
-                  <Link to={postHref(school.slug, featuredPost.slug)} className="block">
-                    <CoverImage
-                      src={featuredPost.coverImageUrl}
-                      alt={featuredPost.title}
-                      className="aspect-16/10"
-                      fallback={
-                        <div className="flex size-full items-center justify-center bg-slate-100">
-                          <Newspaper className="size-10 text-slate-400" aria-hidden="true" />
-                        </div>
-                      }
-                    />
-                  </Link>
-                  <div className="flex flex-1 flex-col gap-2.5 p-6">
-                    <PostMeta post={featuredPost} />
-                    <h3 className="text-xl leading-snug font-bold text-slate-900">
-                      <Link
-                        to={postHref(school.slug, featuredPost.slug)}
-                        className="hover:text-primary hover:underline"
-                      >
-                        {featuredPost.title}
-                      </Link>
-                    </h3>
-                    {featuredPost.excerpt && (
-                      <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">
-                        {featuredPost.excerpt}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              )}
-
-              <div className="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white lg:col-span-5">
-                {otherPosts.slice(0, 4).map((post) => (
-                  <article key={post.id} className="p-5 transition-colors hover:bg-slate-50">
-                    <PostMeta post={post} />
-                    <h3 className="mt-1.5 line-clamp-2 text-base leading-snug font-bold text-slate-900">
-                      <Link
-                        to={postHref(school.slug, post.slug)}
-                        className="hover:text-primary hover:underline"
-                      >
-                        {post.title}
-                      </Link>
-                    </h3>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {majors.length > 0 && (
-          <section id="program" className="scroll-mt-24 space-y-8">
-            <SectionHeading kicker="Akademik" title="Program & Kompetensi Keahlian" />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {majors.map((major) => (
-                <div
-                  key={major.code}
-                  className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-md"
-                >
-                  {major.imageUrl && (
-                    <CoverImage src={major.imageUrl} alt={major.name} className="aspect-16/10" />
-                  )}
-                  <div className="flex flex-1 flex-col p-5">
-                    <span className="w-fit rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
-                      {major.code}
-                    </span>
-                    <h3 className="mt-2.5 text-lg font-bold text-slate-900">{major.name}</h3>
-                    {major.summary && (
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                        {major.summary}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
+      <div className="flex w-full flex-col">
         {hasPrincipal(data) && (
           <section
             id="profil"
-            className="grid scroll-mt-24 grid-cols-1 items-center gap-10 md:grid-cols-12"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-background py-10 md:py-12"
           >
-            <div className="md:col-span-4">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                <PrincipalPhoto
-                  url={website.principalPhotoUrl}
-                  name={website.principalName}
-                  className="aspect-4/5 w-full"
-                />
-              </div>
-            </div>
-            <div className="space-y-4 md:col-span-8">
-              <SectionHeading kicker="Sambutan Pimpinan" title={leader} />
-              <div className="space-y-3 text-base leading-relaxed text-slate-600">
-                <Paragraphs text={website.principalMessage} />
-              </div>
-              {website.principalName && (
-                <div className="border-t border-slate-200 pt-4">
-                  <div className="font-bold text-slate-900">{website.principalName}</div>
-                  <div className="text-sm text-slate-500">
-                    {leader} · {school.name}
+            <div className="mx-auto max-w-6xl px-4">
+              <div
+                id="sambutan"
+                className="grid scroll-mt-24 grid-cols-1 items-center gap-8 md:grid-cols-12"
+              >
+                <div className="md:col-span-3">
+                  <div className="mx-auto w-40 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:w-48 md:mx-0">
+                    <PrincipalPhoto
+                      url={website.principalPhotoUrl}
+                      name={website.principalName}
+                      className="aspect-4/5 w-full"
+                    />
                   </div>
                 </div>
-              )}
+                <div className="space-y-4 md:col-span-9">
+                  <SectionHeading kicker="Sambutan Pimpinan" title={leader} />
+                  <div className="space-y-3 text-base leading-relaxed text-slate-600">
+                    <Paragraphs text={website.principalMessage} />
+                  </div>
+                  {website.principalName && (
+                    <div className="border-t border-slate-200 pt-4">
+                      <div className="font-bold text-slate-900">{website.principalName}</div>
+                      <div className="text-sm text-slate-500">
+                        {leader} · {school.name}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </section>
         )}
 
         {hasVisionMission(data) && (
-          <section className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-slate-50 p-6 md:grid-cols-12 md:p-10">
-            <div className="space-y-3 md:col-span-5">
-              <SectionHeading kicker="Visi Institusi" title="Arah & Tujuan" />
-              <p className="text-base leading-relaxed font-medium text-slate-800">
-                {website.vision}
-              </p>
-            </div>
-            <div className="md:col-span-7">
-              <div className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
-                Misi {terms.unit}
+          <section
+            id="visi-misi"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-muted/45 py-10 md:py-12"
+          >
+            <div className="mx-auto max-w-6xl px-4">
+              <div className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-6 md:grid-cols-12 md:p-8">
+                <div className="space-y-3 md:col-span-5">
+                  <SectionHeading kicker="Visi Institusi" title="Arah & Tujuan" />
+                  <p className="text-base leading-relaxed font-medium text-slate-800">
+                    {website.vision}
+                  </p>
+                </div>
+                <div className="md:col-span-7">
+                  <div className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
+                    Misi {terms.unit}
+                  </div>
+                  <ol className="mt-4 space-y-3">
+                    {website.missions.map((m, idx) => (
+                      <li
+                        key={m}
+                        className="flex gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
+                      >
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-sidebar text-xs font-bold text-white">
+                          {idx + 1}
+                        </span>
+                        <span>{m}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
-              <ol className="mt-4 space-y-3">
-                {website.missions.map((m, idx) => (
-                  <li
-                    key={m}
-                    className="flex gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
+            </div>
+          </section>
+        )}
+
+        <section
+          id="berita"
+          className="w-full scroll-mt-24 border-t border-border/75 bg-background py-10 md:py-12"
+        >
+          <div className="mx-auto max-w-6xl space-y-6 px-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading kicker="Publikasi" title="Berita & Pengumuman Terbaru" />
+              <Link
+                to={blogHref(school.slug)}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              >
+                Semua berita
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {latestPosts.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+                Belum ada berita yang dipublikasikan.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                {featuredPost && (
+                  <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-7">
+                    <Link to={postHref(school.slug, featuredPost.slug)} className="block">
+                      <CoverImage
+                        src={featuredPost.coverImageUrl}
+                        alt={featuredPost.title}
+                        className="h-48 w-full sm:h-56"
+                        fallback={
+                          <div className="flex size-full items-center justify-center bg-slate-100">
+                            <Newspaper className="size-10 text-slate-400" aria-hidden="true" />
+                          </div>
+                        }
+                      />
+                    </Link>
+                    <div className="flex flex-1 flex-col gap-2 p-5">
+                      <PostMeta post={featuredPost} />
+                      <h3 className="text-xl leading-snug font-bold text-slate-900">
+                        <Link
+                          to={postHref(school.slug, featuredPost.slug)}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {featuredPost.title}
+                        </Link>
+                      </h3>
+                      {featuredPost.excerpt && (
+                        <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">
+                          {featuredPost.excerpt}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                )}
+
+                <div className="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white lg:col-span-5">
+                  {otherPosts.slice(0, 4).map((post) => (
+                    <article key={post.id} className="p-4 transition-colors hover:bg-slate-50">
+                      <PostMeta post={post} />
+                      <h3 className="mt-1.5 line-clamp-2 text-base leading-snug font-bold text-slate-900">
+                        <Link
+                          to={postHref(school.slug, post.slug)}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {post.title}
+                        </Link>
+                      </h3>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {majors.length > 0 && (
+          <section
+            id="program"
+            className="w-full scroll-mt-24 border-t border-border/75 bg-muted/45 py-10 md:py-12"
+          >
+            <div className="mx-auto max-w-6xl space-y-6 px-4">
+              <SectionHeading kicker="Akademik" title="Program & Kompetensi Keahlian" />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {majors.map((major) => (
+                  <div
+                    key={major.code}
+                    className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-md"
                   >
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-sidebar text-xs font-bold text-white">
-                      {idx + 1}
-                    </span>
-                    <span>{m}</span>
-                  </li>
+                    {major.imageUrl && (
+                      <CoverImage
+                        src={major.imageUrl}
+                        alt={major.name}
+                        className="h-28 w-full sm:h-32"
+                      />
+                    )}
+                    <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                      <span className="w-fit rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+                        {major.code}
+                      </span>
+                      <h3 className="mt-2 text-base font-bold text-slate-900">{major.name}</h3>
+                      {major.summary && (
+                        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                          {major.summary}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 ))}
-              </ol>
+              </div>
             </div>
           </section>
         )}
 
         {highlights.length > 0 && (
-          <section className="space-y-8">
-            <SectionHeading kicker="Keunggulan" title={`Mengapa Memilih ${school.name}`} />
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {highlights.map((item, idx) => {
-                const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-primary/40"
-                  >
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-                    {item.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+          <section className="w-full border-t border-border/75 bg-background py-10 md:py-12">
+            <div className="mx-auto max-w-6xl space-y-6 px-4">
+              <SectionHeading kicker="Keunggulan" title={`Mengapa Memilih ${school.name}`} />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {highlights.map((item, idx) => {
+                  const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+                  return (
+                    <div
+                      key={item.title}
+                      className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-primary/40"
+                    >
+                      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
+                      {item.description && (
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         )}
 
         {data.ppdbOpen && (
-          <section className="rounded-xl bg-sidebar px-6 py-10 text-white sm:px-10 md:py-12">
-            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-              <div className="max-w-xl">
-                <div className="text-xs font-bold tracking-[0.16em] text-sidebar-primary uppercase">
-                  Penerimaan Murid Baru
+          <section className="w-full border-t border-border/75 bg-muted/45 py-10 md:py-12">
+            <div className="mx-auto max-w-6xl px-4">
+              <div className="rounded-xl bg-sidebar px-6 py-10 text-white sm:px-10 md:py-12">
+                <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                  <div className="max-w-xl">
+                    <div className="text-xs font-bold tracking-[0.16em] text-sidebar-primary uppercase">
+                      Penerimaan Murid Baru
+                    </div>
+                    <h2 className="mt-1.5 text-2xl font-bold sm:text-3xl">
+                      SPMB {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : ''}{' '}
+                      Telah Dibuka
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+                      Daftar secara online, lengkapi berkas, dan pantau hasil seleksi langsung melalui
+                      portal resmi {school.name}.
+                    </p>
+                  </div>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-11 rounded-lg bg-sidebar-primary px-6 font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                  >
+                    <Link to={ppdbHref(school.slug)}>
+                      Daftar Sekarang
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
                 </div>
-                <h2 className="mt-1.5 text-2xl font-bold sm:text-3xl">
-                  SPMB {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : ''}{' '}
-                  Telah Dibuka
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Daftar secara online, lengkapi berkas, dan pantau hasil seleksi langsung melalui
-                  portal resmi {school.name}.
-                </p>
               </div>
-              <Button
-                asChild
-                size="lg"
-                className="h-11 rounded-lg bg-sidebar-primary px-6 font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
-              >
-                <Link to={ppdbHref(school.slug)}>
-                  Daftar Sekarang
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
             </div>
           </section>
         )}

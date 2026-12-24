@@ -55,11 +55,11 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
   const leader = leaderTitle(website, terms);
   const learningPath = getLearningPath(terms);
   const sectionOrder = [
+    hasPrincipal(data) && 'principal',
     majors.length > 0 && 'program',
     'path',
     highlights.length > 0 && 'highlights',
     'news',
-    hasPrincipal(data) && 'principal',
     hasVisionMission(data) && 'vision',
   ].filter(Boolean);
   const no = (key: string) => String(sectionOrder.indexOf(key) + 1).padStart(2, '0');
@@ -84,7 +84,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
           }
         />
         <GridPattern className="text-white/[0.05]" />
-        <div className="relative mx-auto grid min-h-[500px] max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 lg:grid-cols-12 lg:py-20">
+        <div className="relative mx-auto grid min-h-[360px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[430px] md:py-14 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-7">
             <div className="w-fit border border-sidebar-primary/60 bg-zinc-950/60 px-2.5 py-1 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
               {website.tagline || school.name}
@@ -182,70 +182,113 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
       </section>
 
       <main className="flex flex-1 flex-col">
-        {majors.length > 0 && (
+        {hasPrincipal(data) && (
           <section
-            id="program"
-            className="scroll-mt-24 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14 md:py-20"
+            id="sambutan"
+            className="scroll-mt-24 border-t border-zinc-200 bg-white"
           >
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <SectionHeading
-                index={no('program')}
-                eyebrow={terms.isVocational ? 'Kompetensi' : 'Program'}
-                title={terms.program}
-              />
-              <p className="max-w-md text-sm text-muted-foreground">{terms.programDescription}</p>
-            </div>
-            <div className="grid grid-cols-1 gap-px border bg-border sm:grid-cols-2 lg:grid-cols-3">
-              {majors.map((major, idx) => (
-                <article key={major.code} className="group relative flex flex-col bg-card">
-                  <CoverImage
-                    src={major.imageUrl}
-                    alt={major.name}
-                    className="aspect-16/10"
-                    imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
-                    fallback={
-                      <div className="relative flex size-full items-center justify-center bg-zinc-950 text-white">
-                        <GridPattern className="text-white/[0.07]" />
-                        <span className="relative font-mono text-3xl font-extrabold">
-                          {major.code}
-                        </span>
-                      </div>
-                    }
-                  />
-                  <div className="flex flex-1 flex-col gap-2 p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
-                        {major.code}
-                      </span>
-                      <span className="font-mono text-2xl font-extrabold text-muted-foreground/30">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <h3 className="text-lg leading-snug font-bold">{major.name}</h3>
-                    {major.summary && (
-                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                        {major.summary}
-                      </p>
-                    )}
-                  </div>
-                  <span
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-12 md:py-12">
+              <div className="md:col-span-4">
+                <div className="relative mx-auto w-40 sm:w-48">
+                  <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-sidebar-primary transition-transform duration-300 group-hover:scale-x-100"
+                    className="absolute -right-3 -bottom-3 size-full border-2 border-primary"
                   />
-                </article>
-              ))}
+                  <PrincipalPhoto
+                    url={website.principalPhotoUrl}
+                    name={website.principalName || leader}
+                    className="relative aspect-4/5 w-full"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-5 md:col-span-8">
+                <SectionHeading
+                  index={no('principal')}
+                  eyebrow={`Sambutan ${leader}`}
+                  title={school.name}
+                />
+                <Quote className="size-8 text-sidebar-primary" aria-hidden="true" />
+                {website.principalMessage && (
+                  <Paragraphs
+                    text={website.principalMessage}
+                    className="max-w-prose text-base leading-relaxed text-muted-foreground"
+                  />
+                )}
+                <div className="border-l-4 border-primary pl-3">
+                  <div className="font-bold">{website.principalName || leader}</div>
+                  <div className="text-sm text-muted-foreground">{leader}</div>
+                </div>
+              </div>
             </div>
           </section>
         )}
 
-        <section className="border-y bg-muted/40">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-14 md:py-20">
+        {majors.length > 0 && (
+          <section
+            id="program"
+            className="scroll-mt-24 border-t border-zinc-200 bg-zinc-100/80"
+          >
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 md:py-14">
+              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <SectionHeading
+                  index={no('program')}
+                  eyebrow={terms.isVocational ? 'Kompetensi' : 'Program'}
+                  title={terms.program}
+                />
+                <p className="max-w-md text-sm text-muted-foreground">{terms.programDescription}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4">
+                {majors.map((major, idx) => (
+                  <article key={major.code} className="group relative flex flex-col bg-card">
+                    <CoverImage
+                      src={major.imageUrl}
+                      alt={major.name}
+                      className="h-28 sm:h-32 w-full"
+                      imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
+                      fallback={
+                        <div className="relative flex size-full items-center justify-center bg-zinc-950 text-white">
+                          <GridPattern className="text-white/[0.07]" />
+                          <span className="relative font-mono text-2xl font-extrabold">
+                            {major.code}
+                          </span>
+                        </div>
+                      }
+                    />
+                    <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
+                          {major.code}
+                        </span>
+                        <span className="font-mono text-xl font-extrabold text-muted-foreground/30">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h3 className="text-sm leading-snug font-bold sm:text-base">{major.name}</h3>
+                      {major.summary && (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                          {major.summary}
+                        </p>
+                      )}
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-sidebar-primary transition-transform duration-300 group-hover:scale-x-100"
+                    />
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="border-t border-zinc-200 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:py-14">
             <SectionHeading index={no('path')} eyebrow="Alur Belajar" title={learningPath.title} />
             <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {learningPath.steps.map((step, idx) => (
                 <li
                   key={step.stage}
-                  className="relative flex flex-col gap-2 border-t-4 border-primary bg-card p-5"
+                  className="relative flex flex-col gap-2 border border-zinc-200 border-t-4 border-t-primary bg-zinc-50/70 p-5"
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold text-primary uppercase">
                     <span>{step.stage}</span>
@@ -264,9 +307,9 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
         </section>
 
         {highlights.length > 0 && (
-          <section className="relative overflow-hidden bg-zinc-950 text-white">
+          <section className="relative overflow-hidden border-t border-zinc-200 bg-zinc-950 text-white">
             <GridPattern className="text-white/[0.05]" />
-            <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-14 md:py-20">
+            <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:py-14">
               <SectionHeading
                 dark
                 index={no('highlights')}
@@ -296,8 +339,13 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
           </section>
         )}
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-14 md:gap-20 md:py-20">
-          <section id="berita" className="scroll-mt-24 flex flex-col gap-8">
+        <section
+          id="berita"
+          className={`scroll-mt-24 border-t border-zinc-200 ${
+            highlights.length > 0 ? 'bg-white' : 'bg-zinc-100/80'
+          }`}
+        >
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 md:py-14">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 index={no('news')}
@@ -307,7 +355,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
               <Button
                 asChild
                 variant="outline"
-                className="h-11 rounded-none font-semibold uppercase"
+                className="h-11 rounded-none bg-white font-semibold uppercase"
               >
                 <Link to={blogHref(school.slug)}>
                   Semua berita
@@ -316,7 +364,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
               </Button>
             </div>
             {latestPosts.length === 0 ? (
-              <p className="border border-dashed py-12 text-center text-sm text-muted-foreground">
+              <p className="border border-dashed bg-white py-12 text-center text-sm text-muted-foreground">
                 Belum ada berita yang dipublikasikan.
               </p>
             ) : (
@@ -324,7 +372,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                 {featuredPost && (
                   <Link
                     to={postHref(school.slug, featuredPost.slug)}
-                    className="group relative flex min-h-80 flex-col justify-end overflow-hidden bg-zinc-950 text-white"
+                    className="group relative flex min-h-56 flex-col justify-end overflow-hidden bg-zinc-950 text-white"
                   >
                     <CoverImage
                       src={featuredPost.coverImageUrl}
@@ -348,7 +396,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                     </div>
                   </Link>
                 )}
-                <ul className="flex flex-col divide-y border-y">
+                <ul className="flex flex-col divide-y border-y border-zinc-200">
                   {otherPosts.slice(0, 4).map((post) => (
                     <li key={post.id}>
                       <Link
@@ -379,46 +427,17 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                 </ul>
               </div>
             )}
-          </section>
+          </div>
+        </section>
 
-          {hasPrincipal(data) && (
-            <section id="sambutan" className="scroll-mt-24 grid grid-cols-1 gap-8 md:grid-cols-12">
-              <div className="md:col-span-4">
-                <div className="relative mx-auto w-56 sm:w-64 md:w-full">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-3 -bottom-3 size-full border-2 border-primary"
-                  />
-                  <PrincipalPhoto
-                    url={website.principalPhotoUrl}
-                    name={website.principalName || leader}
-                    className="relative aspect-4/5 w-full"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col gap-5 md:col-span-8">
-                <SectionHeading
-                  index={no('principal')}
-                  eyebrow={`Sambutan ${leader}`}
-                  title={school.name}
-                />
-                <Quote className="size-8 text-sidebar-primary" aria-hidden="true" />
-                {website.principalMessage && (
-                  <Paragraphs
-                    text={website.principalMessage}
-                    className="max-w-prose text-base leading-relaxed text-muted-foreground"
-                  />
-                )}
-                <div className="border-l-4 border-primary pl-3">
-                  <div className="font-bold">{website.principalName || leader}</div>
-                  <div className="text-sm text-muted-foreground">{leader}</div>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {hasVisionMission(data) && (
-            <section id="visi-misi" className="scroll-mt-24 flex flex-col gap-8">
+        {hasVisionMission(data) && (
+          <section
+            id="visi-misi"
+            className={`scroll-mt-24 border-t border-zinc-200 ${
+              highlights.length > 0 ? 'bg-zinc-100/80' : 'bg-white'
+            }`}
+          >
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 md:py-14">
               <SectionHeading index={no('vision')} eyebrow="Arah" title="Visi & Misi" />
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {website.vision && (
@@ -437,7 +456,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                 )}
                 {website.missions.length > 0 && (
                   <ol
-                    className={`flex flex-col divide-y border ${
+                    className={`flex flex-col divide-y divide-zinc-200 border border-zinc-200 bg-white ${
                       website.vision ? 'lg:col-span-7' : 'lg:col-span-12'
                     }`}
                   >
@@ -454,12 +473,12 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                   </ol>
                 )}
               </div>
-            </section>
-          )}
-        </div>
+            </div>
+          </section>
+        )}
 
         {data.ppdbOpen && (
-          <section className="bg-sidebar-primary text-sidebar-primary-foreground">
+          <section className="border-t border-zinc-200 bg-sidebar-primary text-sidebar-primary-foreground">
             <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-4 py-10 md:flex-row md:items-center">
               <div>
                 <h2 className="text-2xl font-extrabold uppercase sm:text-3xl">SPMB Telah Dibuka</h2>

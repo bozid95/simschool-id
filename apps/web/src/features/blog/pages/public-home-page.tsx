@@ -6,8 +6,10 @@ import { getPublicInstitutionPortal } from '@/features/platform/institution-api'
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
+import { siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { HomeCommunityShowcase } from '../components/home-community-showcase';
 import {
   AnnouncementTicker,
   COMMUNITY_REACT_LAYOUTS,
@@ -123,6 +125,7 @@ export function Component() {
     : (COMMUNITY_REACT_LAYOUTS[presetKey] ?? HOME_LAYOUTS[presetKey] ?? HOME_LAYOUTS.classic);
   const programs = resolvePrograms(website, majors, getInstitutionTerms(website.institutionType));
   const terms = programs.terms;
+  const base = siteBase(school.slug);
 
   return (
     <PublicSiteShell
@@ -143,6 +146,9 @@ export function Component() {
         variant={website.layoutPreset}
       />
       <Layout data={{ ...data, majors: programs.items }} heroTitle={heroTitle} terms={terms} />
+      {!hasCustomTemplate && (
+        <HomeCommunityShowcase data={data} base={base} preset={presetKey} />
+      )}
       <SchoolLocationSection
         schoolName={school.name}
         address={website.address}

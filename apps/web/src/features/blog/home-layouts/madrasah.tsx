@@ -65,7 +65,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <>
       <section
         id="beranda"
-        className="relative flex min-h-[500px] items-center overflow-hidden bg-sidebar text-white md:min-h-[580px]"
+        className="relative flex min-h-[340px] items-center overflow-hidden bg-sidebar text-white md:min-h-[410px]"
       >
         {website.heroImageUrl && (
           <img
@@ -88,7 +88,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           aria-hidden="true"
           className="pointer-events-none absolute inset-4 rounded-2xl border border-sidebar-primary/35 md:inset-8"
         />
-        <div className="relative mx-auto w-full max-w-4xl px-6 pt-16 pb-28 text-center md:pt-24 md:pb-32">
+        <div className="relative mx-auto w-full max-w-4xl px-6 pt-12 pb-20 text-center md:pt-14 md:pb-24">
           <div className="mx-auto flex flex-col items-center gap-5">
             <p
               lang="ar"
@@ -140,37 +140,42 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
       <main className="flex flex-1 flex-col">
         {statItems.length > 0 && (
-          <div className="relative z-10 mx-auto -mt-12 w-full max-w-5xl px-4">
-            <dl
-              className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-lg ${STAT_COLS[statItems.length]}`}
-            >
-              {statItems.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex flex-col-reverse items-center gap-1 bg-card px-4 py-5 text-center"
-                >
-                  <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
-                    {item.label}
-                  </dt>
-                  <dd className="font-serif text-3xl font-bold text-primary tabular-nums">
-                    {formatNumber(item.value)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <div className="bg-white pb-6">
+            <div className="relative z-10 mx-auto -mt-12 w-full max-w-5xl px-4">
+              <dl
+                className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-lg ${STAT_COLS[statItems.length]}`}
+              >
+                {statItems.map((item) => (
+                  <div
+                    key={item.key}
+                    className="flex flex-col-reverse items-center gap-1 bg-card px-4 py-5 text-center"
+                  >
+                    <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
+                      {item.label}
+                    </dt>
+                    <dd className="font-serif text-3xl font-bold text-primary tabular-nums">
+                      {formatNumber(item.value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         )}
 
         {hasPrincipal(data) && (
-          <div className="mx-auto w-full max-w-6xl px-4 py-16 md:py-20">
-            <section id="sambutan" className="scroll-mt-24 flex flex-col gap-10">
+          <section
+            id="sambutan"
+            className="scroll-mt-24 border-t border-emerald-900/10 bg-white"
+          >
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 md:py-12">
               <SectionHeading
                 eyebrow={`Sambutan ${leader}`}
                 title={`Ahlan wa Sahlan di ${school.name}`}
               />
-              <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-12">
-                <div className="flex flex-col items-center gap-4 md:col-span-4">
-                  <div className="relative w-56 sm:w-64">
+              <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
+                <div className="flex flex-col items-center gap-4 md:col-span-3">
+                  <div className="relative w-40 sm:w-48">
                     <div
                       aria-hidden="true"
                       className={`absolute -inset-2 border border-primary/40 ${ARCH}`}
@@ -178,7 +183,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                     <PrincipalPhoto
                       url={website.principalPhotoUrl}
                       name={website.principalName || leader}
-                      className={`relative aspect-3/4 w-full ${ARCH}`}
+                      className={`relative aspect-4/5 w-full ${ARCH}`}
                     />
                   </div>
                   <div className="text-center">
@@ -188,7 +193,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                     <div className="text-sm text-muted-foreground">{leader}</div>
                   </div>
                 </div>
-                <div className="flex flex-col gap-4 md:col-span-8">
+                <div className="flex flex-col gap-4 md:col-span-9">
                   {!startsWithSalam && (
                     <p className="font-serif text-lg text-primary italic">
                       Assalamu&rsquo;alaikum warahmatullahi wabarakatuh,
@@ -202,17 +207,17 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                   )}
                 </div>
               </div>
-            </section>
-          </div>
+            </div>
+          </section>
         )}
 
         {hasVisionMission(data) && (
           <section
             id="visi-misi"
-            className="relative scroll-mt-24 overflow-hidden bg-sidebar text-white"
+            className="relative scroll-mt-24 overflow-hidden border-t border-emerald-900/10 bg-sidebar text-white"
           >
             <IslamicPattern className="text-white/[0.05]" />
-            <div className="relative mx-auto flex max-w-5xl flex-col gap-10 px-4 py-16 md:py-20">
+            <div className="relative mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10 md:py-12">
               <SectionHeading dark eyebrow="Arah & Cita-cita" title={`Visi & Misi ${terms.unit}`} />
               {website.vision && (
                 <blockquote className="mx-auto max-w-3xl text-center font-serif text-xl leading-relaxed text-pretty sm:text-2xl">
@@ -241,40 +246,43 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           </section>
         )}
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 py-16 md:gap-24 md:py-20">
-          {majors.length > 0 && (
-            <section id="program" className="scroll-mt-24 flex flex-col gap-10">
+        {majors.length > 0 && (
+          <section
+            id="program"
+            className="scroll-mt-24 border-t border-emerald-900/10 bg-[#f6f1e7]"
+          >
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 md:py-12">
               <SectionHeading eyebrow={`${majors.length} Pilihan Program`} title={terms.program} />
-              <p className="-mt-6 text-center text-sm text-muted-foreground">
+              <p className="-mt-3 text-center text-sm text-muted-foreground">
                 {terms.programDescription}
               </p>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {majors.map((major) => (
                   <article
                     key={major.code}
-                    className="group flex flex-col items-center gap-4 text-center"
+                    className="group flex flex-col items-center rounded-2xl border border-emerald-900/10 bg-white text-center shadow-xs"
                   >
                     <CoverImage
                       src={major.imageUrl}
                       alt={major.name}
-                      className={`aspect-4/5 w-full max-w-xs border ${ARCH}`}
+                      className={`h-32 w-full border ${ARCH}`}
                       imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                       fallback={
                         <div className="relative flex size-full items-center justify-center bg-secondary">
                           <IslamicPattern className="text-primary/15" />
-                          <span className="relative font-serif text-3xl font-bold text-primary">
+                          <span className="relative font-serif text-2xl font-bold text-primary">
                             {major.code}
                           </span>
                         </div>
                       }
                     />
-                    <div className="flex flex-col items-center gap-1.5 px-2">
-                      <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
+                    <div className="flex flex-col items-center gap-1 p-3.5 sm:p-4">
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                         {major.code}
                       </span>
-                      <h3 className="font-serif text-xl font-bold">{major.name}</h3>
+                      <h3 className="font-serif text-base font-bold">{major.name}</h3>
                       {major.summary && (
-                        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                           {major.summary}
                         </p>
                       )}
@@ -282,18 +290,21 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                   </article>
                 ))}
               </div>
-            </section>
-          )}
-          {highlights.length > 0 && (
-            <section className="flex flex-col gap-10">
+            </div>
+          </section>
+        )}
+
+        {highlights.length > 0 && (
+          <section className="border-t border-emerald-900/10 bg-white">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 md:py-12">
               <SectionHeading eyebrow="Keunggulan" title={`Mengapa Memilih ${school.name}?`} />
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {highlights.map((pillar, idx) => {
                   const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
                   return (
                     <div
                       key={`${pillar.title}-${idx}`}
-                      className="flex flex-col items-center gap-3 rounded-2xl border bg-card p-6 text-center"
+                      className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-900/10 bg-[#f6f1e7]/45 p-5 text-center"
                     >
                       <div className="relative flex size-14 items-center justify-center">
                         <StarOrnament className="absolute size-14 text-primary/10" />
@@ -309,29 +320,36 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                   );
                 })}
               </div>
-            </section>
-          )}
+            </div>
+          </section>
+        )}
 
-          <section id="berita" className="scroll-mt-24 flex flex-col gap-10">
+        <section
+          id="berita"
+          className={`scroll-mt-24 border-t border-emerald-900/10 ${
+            highlights.length > 0 ? 'bg-[#f6f1e7]' : majors.length > 0 ? 'bg-white' : 'bg-[#f6f1e7]'
+          }`}
+        >
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 md:py-12">
             <SectionHeading eyebrow={`Kabar ${terms.unit}`} title="Berita & Kegiatan" />
             {latestPosts.length === 0 ? (
-              <p className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
+              <p className="rounded-2xl border border-dashed border-emerald-900/20 bg-white/70 py-10 text-center text-sm text-muted-foreground">
                 Belum ada berita yang dipublikasikan.
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 {latestPosts.slice(0, 3).map((post) => (
                   <article
                     key={post.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-emerald-900/10 bg-white transition-shadow hover:shadow-lg"
                   >
                     <CoverImage
                       src={post.coverImageUrl}
                       alt={post.title}
-                      className="aspect-16/10"
+                      className="h-36 sm:h-40 w-full"
                       imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                     />
-                    <div className="flex flex-1 flex-col gap-2 p-5">
+                    <div className="flex flex-1 flex-col gap-2 p-4">
                       <PostMeta
                         post={post}
                         className="text-muted-foreground [&>span:first-child]:text-primary"
@@ -353,41 +371,45 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               </div>
             )}
             <div className="flex justify-center">
-              <Button asChild variant="outline" size="lg" className="h-11 rounded-full px-6">
+              <Button asChild variant="outline" size="lg" className="h-11 rounded-full bg-white px-6">
                 <Link to={blogHref(school.slug)}>
                   Lihat semua berita
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {data.ppdbOpen && (
-            <section className="relative overflow-hidden rounded-3xl bg-sidebar px-6 py-12 text-center text-white sm:px-10">
-              <IslamicPattern className="text-white/[0.06]" />
-              <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-4">
-                <StarOrnament className="size-6 text-sidebar-primary" />
-                <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-                  Penerimaan Murid Baru Telah Dibuka
-                </h2>
-                <p className="text-sm text-white/80 sm:text-base">
-                  Bergabunglah bersama keluarga besar {school.name}. Daftar online, unggah berkas,
-                  dan pantau hasil seleksi dari rumah.
-                </p>
-                <Button
-                  asChild
-                  size="lg"
-                  className="mt-2 h-12 w-full rounded-full bg-sidebar-primary px-8 text-sidebar-primary-foreground hover:bg-sidebar-primary/90 sm:w-auto"
-                >
-                  <Link to={ppdbHref(school.slug)}>
-                    Daftar Sekarang
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
+        {data.ppdbOpen && (
+          <section className="border-t border-emerald-900/10 bg-white">
+            <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-12">
+              <div className="relative overflow-hidden rounded-3xl bg-sidebar px-6 py-10 text-center text-white sm:px-10">
+                <IslamicPattern className="text-white/[0.06]" />
+                <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-4">
+                  <StarOrnament className="size-6 text-sidebar-primary" />
+                  <h2 className="font-serif text-2xl font-bold sm:text-3xl">
+                    Penerimaan Murid Baru Telah Dibuka
+                  </h2>
+                  <p className="text-sm text-white/80 sm:text-base">
+                    Bergabunglah bersama keluarga besar {school.name}. Daftar online, unggah berkas,
+                    dan pantau hasil seleksi dari rumah.
+                  </p>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="mt-2 h-12 w-full rounded-full bg-sidebar-primary px-8 text-sidebar-primary-foreground hover:bg-sidebar-primary/90 sm:w-auto"
+                  >
+                    <Link to={ppdbHref(school.slug)}>
+                      Daftar Sekarang
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
               </div>
-            </section>
-          )}
-        </div>
+            </div>
+          </section>
+        )}
       </main>
     </>
   );
