@@ -114,6 +114,7 @@ export function Component() {
   const programs = resolvePrograms(website, majors, getInstitutionTerms(website.institutionType));
   const terms = programs.terms;
   const base = siteBase(school.slug);
+  const homeData = { ...data, ppdbOpen: data.ppdbHomeOpen ?? data.ppdbOpen };
 
   return (
     <PublicSiteShell
@@ -134,10 +135,14 @@ export function Component() {
         variant={website.layoutPreset}
       />
       <Suspense fallback={<HomeContentSkeleton />}>
-        <Layout data={{ ...data, majors: programs.items }} heroTitle={heroTitle} terms={terms} />
+        <Layout
+          data={{ ...homeData, majors: programs.items }}
+          heroTitle={heroTitle}
+          terms={terms}
+        />
       </Suspense>
       {!hasCustomTemplate && (
-        <HomeCommunityShowcase data={data} base={base} preset={presetKey} />
+        <HomeCommunityShowcase data={homeData} base={base} preset={presetKey} />
       )}
       <SchoolLocationSection
         schoolName={school.name}

@@ -58,6 +58,7 @@ export interface PublicWebsiteHome {
   latestPosts: BlogPostListItem[];
   categories: { name: string; slug: string }[];
   ppdbOpen: boolean;
+  ppdbHomeOpen: boolean;
 }
 
 export interface BlogCategoryView {

@@ -302,6 +302,7 @@ export type PublicWebsiteHome = {
   latestPosts: BlogPostListItem[];
   categories: { name: string; slug: string }[];
   ppdbOpen?: boolean;
+  ppdbHomeOpen?: boolean;
   publicTeachers?: PublicTeacherItem[];
   publicExtracurriculars?: PublicExtracurricularItem[];
 };

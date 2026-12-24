@@ -168,6 +168,7 @@ export class BlogPublicService {
       activeYear,
       ppdbSub,
       ppdbMod,
+      ppdbLivePeriods,
       teacherRows,
       extracurricularRows,
     ] = await Promise.all([
@@ -228,6 +229,9 @@ export class BlogPublicService {
       this.prisma.schoolModule.findUnique({
         where: { schoolId_moduleKey: { schoolId, moduleKey: 'ppdb' } },
         select: { enabled: true },
+      }),
+      this.prisma.ppdbPeriod.count({
+        where: { schoolId, status: 'OPEN', isPublicOpen: true },
       }),
       website.showTeachersPublic
         ? this.prisma.teacher.findMany({
@@ -308,6 +312,7 @@ export class BlogPublicService {
       latestPosts: latestRows.map(toListItem),
       categories,
       ppdbOpen: Boolean(ppdbSub && ppdbMod?.enabled),
+      ppdbHomeOpen: Boolean(ppdbSub && ppdbMod?.enabled && ppdbLivePeriods > 0),
     };
   }
 
