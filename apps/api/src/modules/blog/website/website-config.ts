@@ -102,7 +102,7 @@ export const websiteGalleryAlbumSchema = z.object({
 });
 
 const NAV_TARGET_RE =
-  /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i;
+  /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i;
 
 export const websiteNavItemSchema = z.object({
   id: z.string().trim().min(1).max(60),
@@ -110,6 +110,27 @@ export const websiteNavItemSchema = z.object({
   target: z.string().trim().max(300).regex(NAV_TARGET_RE, 'Target menu tidak valid'),
   visible: z.boolean().default(true),
   parentId: z.string().trim().max(60).nullable().optional().default(null),
+});
+
+export const websiteAnnouncementSchema = z.object({
+  enabled: z.boolean().default(false),
+  text: z.string().trim().max(200).default(''),
+  linkLabel: z.string().trim().max(40).default(''),
+  linkUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (v) => v === '' || v.startsWith('/') || /^https?:\/\//i.test(v),
+      'URL tautan tidak valid',
+    )
+    .default(''),
+  expiresAt: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD')
+    .default(''),
 });
 
 export const DEFAULT_WEBSITE_HIGHLIGHTS = [
@@ -134,6 +155,87 @@ export const DEFAULT_WEBSITE_HIGHLIGHTS = [
       'Ekosistem sekolah yang kondusif, disiplin, dan menjunjung tinggi nilai integritas.',
   },
 ];
+
+export const WEBSITE_EVENT_CATEGORIES = ['akademik', 'kesiswaan', 'libur', 'umum'] as const;
+export type WebsiteEventCategory = (typeof WEBSITE_EVENT_CATEGORIES)[number];
+
+export const websiteEventItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(120),
+  startDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal YYYY-MM-DD'),
+  endDate: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD')
+    .default(''),
+  time: z.string().trim().max(40).default(''),
+  location: z.string().trim().max(120).default(''),
+  category: z.enum(WEBSITE_EVENT_CATEGORIES).default('umum'),
+  description: z.string().trim().max(400).default(''),
+});
+
+export const websiteTeacherProfileSchema = z.object({
+  photoUrl: imageUrlOrWebp(350_000).default(null),
+  roleTitle: z.string().trim().max(80).default(''),
+  hidden: z.boolean().default(false),
+});
+
+export const websiteExtracurricularExtraSchema = z.object({
+  photoUrl: imageUrlOrWebp(350_000).default(null),
+  schedule: z.string().trim().max(80).default(''),
+  description: z.string().trim().max(300).default(''),
+  hidden: z.boolean().default(false),
+});
+
+export const websiteCustomExtracurricularSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(80),
+  coachName: z.string().trim().max(80).default(''),
+  schedule: z.string().trim().max(80).default(''),
+  isMandatory: z.boolean().default(false),
+  description: z.string().trim().max(300).default(''),
+  photoUrl: imageUrlOrWebp(350_000).default(null),
+});
+
+export const WEBSITE_ACHIEVEMENT_LEVELS = [
+  'sekolah',
+  'kecamatan',
+  'kabupaten',
+  'provinsi',
+  'nasional',
+  'internasional',
+] as const;
+export type WebsiteAchievementLevel = (typeof WEBSITE_ACHIEVEMENT_LEVELS)[number];
+
+export const websiteAchievementItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(140),
+  studentOrTeam: z.string().trim().max(120).default(''),
+  level: z.enum(WEBSITE_ACHIEVEMENT_LEVELS).default('kabupaten'),
+  year: z.string().trim().max(10).default(''),
+  category: z.string().trim().max(60).default(''),
+  description: z.string().trim().max(300).default(''),
+  photoUrl: imageUrlOrWebp(350_000).default(null),
+});
+
+export const websiteDownloadItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(140),
+  category: z.string().trim().max(60).default(''),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => /^https?:\/\//i.test(v), 'URL dokumen harus diawali http:// atau https://'),
+  description: z.string().trim().max(240).default(''),
+  publishedDate: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD')
+    .default(''),
+});
 
 export const installedThemeItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
@@ -195,6 +297,23 @@ export const websiteConfigSchema = z.object({
   pages: z.array(websiteStaticPageSchema).max(10).default([]),
   albums: z.array(websiteGalleryAlbumSchema).max(12).default([]),
   navItems: z.array(websiteNavItemSchema).max(20).default([]),
+  announcement: websiteAnnouncementSchema.default({
+    enabled: false,
+    text: '',
+    linkLabel: '',
+    linkUrl: '',
+    expiresAt: '',
+  }),
+  events: z.array(websiteEventItemSchema).max(40).default([]),
+  showTeachersPublic: z.boolean().default(false),
+  teacherProfiles: z.record(z.string().max(64), websiteTeacherProfileSchema).default({}),
+  showExtracurricularsPublic: z.boolean().default(true),
+  extracurricularExtras: z
+    .record(z.string().max(64), websiteExtracurricularExtraSchema)
+    .default({}),
+  customExtracurriculars: z.array(websiteCustomExtracurricularSchema).max(20).default([]),
+  achievements: z.array(websiteAchievementItemSchema).max(30).default([]),
+  downloads: z.array(websiteDownloadItemSchema).max(30).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),
   customHeaderHtml: z.string().max(15_000).default(''),

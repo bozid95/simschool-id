@@ -168,6 +168,8 @@ export class BlogPublicService {
       activeYear,
       ppdbSub,
       ppdbMod,
+      teacherRows,
+      extracurricularRows,
     ] = await Promise.all([
       this.prisma.blogPost.findMany({
         where: { schoolId, status: 'PUBLISHED', isPinned: true },
@@ -212,7 +214,56 @@ export class BlogPublicService {
         where: { schoolId_moduleKey: { schoolId, moduleKey: 'ppdb' } },
         select: { enabled: true },
       }),
+      website.showTeachersPublic
+        ? this.prisma.teacher.findMany({
+            where: { schoolId, status: 'ACTIVE' },
+            select: { id: true, name: true, subjectSpecialty: true, employmentType: true },
+            orderBy: { name: 'asc' },
+          })
+        : Promise.resolve([]),
+      website.showExtracurricularsPublic
+        ? this.prisma.academicExtracurricular.findMany({
+            where: { schoolId, isActive: true },
+            select: { id: true, name: true, coachName: true, isMandatory: true },
+            orderBy: [{ isMandatory: 'desc' }, { name: 'asc' }],
+          })
+        : Promise.resolve([]),
     ]);
+
+    const publicTeachers = website.showTeachersPublic
+      ? teacherRows
+          .filter((t) => !website.teacherProfiles[t.id]?.hidden)
+          .map((t) => {
+            const profile = website.teacherProfiles[t.id];
+            return {
+              id: t.id,
+              name: t.name,
+              roleTitle: profile?.roleTitle || t.subjectSpecialty || 'Guru',
+              employmentType: t.employmentType,
+              photoUrl: profile?.photoUrl ?? null,
+            };
+          })
+      : [];
+
+    const publicExtracurriculars = website.showExtracurricularsPublic
+      ? [
+          ...extracurricularRows
+            .filter((e) => !website.extracurricularExtras[e.id]?.hidden)
+            .map((e) => {
+              const extra = website.extracurricularExtras[e.id];
+              return {
+                id: e.id,
+                name: e.name,
+                coachName: e.coachName ?? '',
+                isMandatory: e.isMandatory,
+                schedule: extra?.schedule ?? '',
+                description: extra?.description ?? '',
+                photoUrl: extra?.photoUrl ?? null,
+              };
+            }),
+          ...website.customExtracurriculars,
+        ]
+      : [];
 
     return {
       school,
@@ -230,6 +281,8 @@ export class BlogPublicService {
         imageUrl: website.majorMedia[m.code]?.imageUrl ?? null,
         summary: website.majorMedia[m.code]?.summary ?? '',
       })),
+      publicTeachers,
+      publicExtracurriculars,
       pinnedPosts: pinnedRows.map(toListItem),
       latestPosts: latestRows.map(toListItem),
       categories,

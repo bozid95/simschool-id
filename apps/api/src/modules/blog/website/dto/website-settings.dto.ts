@@ -16,7 +16,14 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { WEBSITE_LAYOUT_PRESETS, type WebsiteLayoutPreset } from '../website-config.js';
+import {
+  WEBSITE_ACHIEVEMENT_LEVELS,
+  WEBSITE_EVENT_CATEGORIES,
+  WEBSITE_LAYOUT_PRESETS,
+  type WebsiteAchievementLevel,
+  type WebsiteEventCategory,
+  type WebsiteLayoutPreset,
+} from '../website-config.js';
 import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
 
 export class WebsiteHighlightItemDto {
@@ -153,7 +160,7 @@ export class WebsiteNavItemDto {
   @IsString()
   @IsNotEmpty()
   @Matches(
-    /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i,
+    /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i,
     { message: 'Tujuan menu harus berupa halaman internal, grup dropdown, atau URL http(s)://' },
   )
   @MaxLength(300)
@@ -169,6 +176,225 @@ export class WebsiteNavItemDto {
   @IsString()
   @MaxLength(60)
   parentId?: string | null;
+}
+
+export class WebsiteAnnouncementDto {
+  @IsOptional()
+  @IsBoolean()
+  enabled?: boolean;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(200)
+  text?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  linkLabel?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\/|^https?:\/\//i, { message: 'URL tautan tidak valid' })
+  @MaxLength(300)
+  linkUrl?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\d{4}-\d{2}-\d{2}$/, { message: 'Format tanggal YYYY-MM-DD' })
+  @MaxLength(20)
+  expiresAt?: string;
+}
+
+const IMAGE_URL_OR_WEBP_RE =
+  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
+
+export class WebsiteEventItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  title!: string;
+
+  @Trim()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Format tanggal YYYY-MM-DD' })
+  startDate!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\d{4}-\d{2}-\d{2}$/, { message: 'Format tanggal YYYY-MM-DD' })
+  @MaxLength(20)
+  endDate?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  time?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(120)
+  location?: string;
+
+  @IsOptional()
+  @IsIn(WEBSITE_EVENT_CATEGORIES)
+  category?: WebsiteEventCategory;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(400)
+  description?: string;
+}
+
+export class WebsiteCustomExtracurricularDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  name!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(80)
+  coachName?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(80)
+  schedule?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isMandatory?: boolean;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  description?: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsString()
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    message: 'Foto ekstrakurikuler harus berupa URL http(s):// atau hasil unggahan',
+  })
+  @MaxLength(350_000)
+  photoUrl?: string | null;
+}
+
+export class WebsiteAchievementItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(140)
+  title!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(120)
+  studentOrTeam?: string;
+
+  @IsOptional()
+  @IsIn(WEBSITE_ACHIEVEMENT_LEVELS)
+  level?: WebsiteAchievementLevel;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(10)
+  year?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  description?: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsString()
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    message: 'Foto prestasi harus berupa URL http(s):// atau hasil unggahan',
+  })
+  @MaxLength(350_000)
+  photoUrl?: string | null;
+}
+
+export class WebsiteDownloadItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  id!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(140)
+  title!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^https?:\/\/.+/i, { message: 'URL dokumen harus diawali http:// atau https://' })
+  @MaxLength(500)
+  url!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(240)
+  description?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\d{4}-\d{2}-\d{2}$/, { message: 'Format tanggal YYYY-MM-DD' })
+  @MaxLength(20)
+  publishedDate?: string;
 }
 
 export class UpdateWebsiteSettingsDto {
@@ -375,6 +601,61 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteNavItemDto)
   navItems?: WebsiteNavItemDto[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WebsiteAnnouncementDto)
+  announcement?: WebsiteAnnouncementDto;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(40)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteEventItemDto)
+  events?: WebsiteEventItemDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  showTeachersPublic?: boolean;
+
+  @IsOptional()
+  @IsObject()
+  teacherProfiles?: Record<
+    string,
+    { photoUrl?: string | null; roleTitle?: string; hidden?: boolean }
+  >;
+
+  @IsOptional()
+  @IsBoolean()
+  showExtracurricularsPublic?: boolean;
+
+  @IsOptional()
+  @IsObject()
+  extracurricularExtras?: Record<
+    string,
+    { photoUrl?: string | null; schedule?: string; description?: string; hidden?: boolean }
+  >;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteCustomExtracurricularDto)
+  customExtracurriculars?: WebsiteCustomExtracurricularDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteAchievementItemDto)
+  achievements?: WebsiteAchievementItemDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteDownloadItemDto)
+  downloads?: WebsiteDownloadItemDto[];
 
   @IsOptional()
   @IsString()

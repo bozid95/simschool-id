@@ -45,4 +45,164 @@ describe('website config', () => {
     expect(cfg.layoutPreset).toBe('classic');
     expect(cfg.institutionType).toBe('smk');
   });
+
+  it('parses pages, albums, navItems, and announcement with defaults', () => {
+    const cfg = parseWebsiteConfig({
+      pages: [{ slug: 'profil', title: 'Profil', content: 'Isi halaman' }],
+      albums: [
+        {
+          id: 'alb-1',
+          title: 'Kegiatan',
+          photos: [{ url: 'https://cdn.example.com/foto.jpg', caption: 'Foto 1' }],
+        },
+      ],
+      navItems: [
+        { id: 'nav-1', label: 'Beranda', target: 'home' },
+        { id: 'nav-2', label: 'Profil', target: 'page:profil' },
+      ],
+      announcement: {
+        enabled: true,
+        text: 'PPDB dibuka!',
+        linkLabel: 'Daftar',
+        linkUrl: '/ppdb',
+        expiresAt: '2026-12-31',
+      },
+    });
+
+    expect(cfg.pages).toEqual([
+      { slug: 'profil', title: 'Profil', content: 'Isi halaman', showInNav: true },
+    ]);
+    expect(cfg.albums).toEqual([
+      {
+        id: 'alb-1',
+        title: 'Kegiatan',
+        description: '',
+        date: '',
+        photos: [{ url: 'https://cdn.example.com/foto.jpg', caption: 'Foto 1' }],
+      },
+    ]);
+    expect(cfg.navItems).toEqual([
+      { id: 'nav-1', label: 'Beranda', target: 'home', visible: true, parentId: null },
+      { id: 'nav-2', label: 'Profil', target: 'page:profil', visible: true, parentId: null },
+    ]);
+    expect(cfg.announcement).toEqual({
+      enabled: true,
+      text: 'PPDB dibuka!',
+      linkLabel: 'Daftar',
+      linkUrl: '/ppdb',
+      expiresAt: '2026-12-31',
+    });
+  });
+
+  it('uses default announcement when omitted and rejects invalid announcement fields', () => {
+    expect(parseWebsiteConfig({}).announcement).toEqual({
+      enabled: false,
+      text: '',
+      linkLabel: '',
+      linkUrl: '',
+      expiresAt: '',
+    });
+
+    // Invalid linkUrl or expiresAt causes parseWebsiteConfig to fall back to defaults
+    const invalidUrl = parseWebsiteConfig({
+      announcement: { enabled: true, text: 'Info', linkUrl: 'javascript:alert(1)' },
+    });
+    expect(invalidUrl.announcement.enabled).toBe(false);
+
+    const invalidDate = parseWebsiteConfig({
+      announcement: { enabled: true, text: 'Info', expiresAt: '31-12-2026' },
+    });
+    expect(invalidDate.announcement.enabled).toBe(false);
+  });
+
+  it('allows new nav targets and parses events, teachers, extracurriculars, achievements, and downloads', () => {
+    const cfg = parseWebsiteConfig({
+      navItems: [
+        { id: 'n1', label: 'Agenda', target: 'agenda' },
+        { id: 'n2', label: 'Guru', target: 'guru' },
+        { id: 'n3', label: 'Ekskul', target: 'ekskul' },
+        { id: 'n4', label: 'Prestasi', target: 'prestasi' },
+        { id: 'n5', label: 'Unduhan', target: 'unduhan' },
+      ],
+      events: [
+        {
+          id: 'e1',
+          title: 'Ujian Akhir',
+          startDate: '2027-05-10',
+          endDate: '2027-05-15',
+          category: 'akademik',
+        },
+      ],
+      showTeachersPublic: true,
+      teacherProfiles: {
+        't-1': { photoUrl: 'https://cdn.example.com/t1.jpg', roleTitle: 'Waka Kurikulum' },
+      },
+      showExtracurricularsPublic: true,
+      extracurricularExtras: {
+        'ek-1': { schedule: 'Jumat 14.00', description: 'Wajib kelas X' },
+      },
+      customExtracurriculars: [{ id: 'ce-1', name: 'Robotik', isMandatory: false }],
+      achievements: [
+        { id: 'a-1', title: 'Juara 1 LKS', level: 'provinsi', year: '2026' },
+      ],
+      downloads: [
+        {
+          id: 'd-1',
+          title: 'Brosur SPMB',
+          url: 'https://cdn.example.com/brosur.pdf',
+          publishedDate: '2026-11-01',
+        },
+      ],
+    });
+
+    expect(cfg.navItems.map((n) => n.target)).toEqual([
+      'agenda',
+      'guru',
+      'ekskul',
+      'prestasi',
+      'unduhan',
+    ]);
+    expect(cfg.events).toHaveLength(1);
+    expect(cfg.events[0]).toMatchObject({ id: 'e1', category: 'akademik', time: '', location: '' });
+    expect(cfg.showTeachersPublic).toBe(true);
+    expect(cfg.teacherProfiles['t-1']).toEqual({
+      photoUrl: 'https://cdn.example.com/t1.jpg',
+      roleTitle: 'Waka Kurikulum',
+      hidden: false,
+    });
+    expect(cfg.showExtracurricularsPublic).toBe(true);
+    expect(cfg.extracurricularExtras['ek-1']).toEqual({
+      photoUrl: null,
+      schedule: 'Jumat 14.00',
+      description: 'Wajib kelas X',
+      hidden: false,
+    });
+    expect(cfg.customExtracurriculars).toEqual([
+      {
+        id: 'ce-1',
+        name: 'Robotik',
+        coachName: '',
+        schedule: '',
+        isMandatory: false,
+        description: '',
+        photoUrl: null,
+      },
+    ]);
+    expect(cfg.achievements).toHaveLength(1);
+    expect(cfg.achievements[0].level).toBe('provinsi');
+    expect(cfg.downloads).toHaveLength(1);
+    expect(cfg.downloads[0].url).toBe('https://cdn.example.com/brosur.pdf');
+  });
+
+  it('uses safe defaults for new content fields when omitted', () => {
+    const cfg = parseWebsiteConfig({});
+    expect(cfg.events).toEqual([]);
+    expect(cfg.showTeachersPublic).toBe(false);
+    expect(cfg.teacherProfiles).toEqual({});
+    expect(cfg.showExtracurricularsPublic).toBe(true);
+    expect(cfg.extracurricularExtras).toEqual({});
+    expect(cfg.customExtracurriculars).toEqual([]);
+    expect(cfg.achievements).toEqual([]);
+    expect(cfg.downloads).toEqual([]);
+  });
 });

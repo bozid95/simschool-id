@@ -25,13 +25,20 @@ export class WebsiteSettingsService {
         select: { config: true },
       }),
     ]);
+    const [majors, teachers, extracurriculars] = await Promise.all([
+      this.listMajorOptions(access.schoolId),
+      this.listTeacherOptions(access.schoolId),
+      this.listExtracurricularOptions(access.schoolId),
+    ]);
     return {
       schoolSlug: school?.slug ?? null,
       config: {
         ...parseWebsiteConfig(mod?.config),
         institutionType: toInstitutionType(school?.institutionType),
       },
-      majors: await this.listMajorOptions(access.schoolId),
+      majors,
+      teachers,
+      extracurriculars,
     };
   }
 
@@ -40,6 +47,22 @@ export class WebsiteSettingsService {
       where: { schoolId },
       select: { code: true, name: true },
       orderBy: { code: 'asc' },
+    });
+  }
+
+  private listTeacherOptions(schoolId: string) {
+    return this.prisma.teacher.findMany({
+      where: { schoolId, status: 'ACTIVE' },
+      select: { id: true, name: true, subjectSpecialty: true, employmentType: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  private listExtracurricularOptions(schoolId: string) {
+    return this.prisma.academicExtracurricular.findMany({
+      where: { schoolId, isActive: true },
+      select: { id: true, name: true, coachName: true, isMandatory: true },
+      orderBy: [{ isMandatory: 'desc' }, { name: 'asc' }],
     });
   }
 
@@ -123,6 +146,23 @@ export class WebsiteSettingsService {
       ...(dto.pages !== undefined ? { pages: dto.pages } : {}),
       ...(dto.albums !== undefined ? { albums: dto.albums } : {}),
       ...(dto.navItems !== undefined ? { navItems: dto.navItems } : {}),
+      ...(dto.announcement !== undefined ? { announcement: dto.announcement } : {}),
+      ...(dto.events !== undefined ? { events: dto.events } : {}),
+      ...(dto.showTeachersPublic !== undefined
+        ? { showTeachersPublic: dto.showTeachersPublic }
+        : {}),
+      ...(dto.teacherProfiles !== undefined ? { teacherProfiles: dto.teacherProfiles } : {}),
+      ...(dto.showExtracurricularsPublic !== undefined
+        ? { showExtracurricularsPublic: dto.showExtracurricularsPublic }
+        : {}),
+      ...(dto.extracurricularExtras !== undefined
+        ? { extracurricularExtras: dto.extracurricularExtras }
+        : {}),
+      ...(dto.customExtracurriculars !== undefined
+        ? { customExtracurriculars: dto.customExtracurriculars }
+        : {}),
+      ...(dto.achievements !== undefined ? { achievements: dto.achievements } : {}),
+      ...(dto.downloads !== undefined ? { downloads: dto.downloads } : {}),
       ...(dto.customHtml !== undefined ? { customHtml: dto.customHtml } : {}),
       ...(dto.customCss !== undefined ? { customCss: dto.customCss } : {}),
       ...(dto.customHeaderHtml !== undefined ? { customHeaderHtml: dto.customHeaderHtml } : {}),
@@ -160,10 +200,17 @@ export class WebsiteSettingsService {
       });
     });
 
+    const [majors, teachers, extracurriculars] = await Promise.all([
+      this.listMajorOptions(access.schoolId),
+      this.listTeacherOptions(access.schoolId),
+      this.listExtracurricularOptions(access.schoolId),
+    ]);
     return {
       schoolSlug: school?.slug ?? null,
       config: merged,
-      majors: await this.listMajorOptions(access.schoolId),
+      majors,
+      teachers,
+      extracurriculars,
     };
   }
 }

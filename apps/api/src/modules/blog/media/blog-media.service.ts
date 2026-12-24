@@ -29,6 +29,14 @@ export interface UploadedBlogImage {
   buffer: Buffer;
 }
 
+export interface BlogMediaItem {
+  filename: string;
+  url: string;
+  size: number;
+  createdAt: string;
+  inUse: boolean;
+}
+
 function detectImageExt(buf: Buffer): 'webp' | 'png' | 'jpg' | null {
   if (buf.length < 12) return null;
   if (
@@ -103,6 +111,74 @@ export class BlogMediaService {
     }
   }
 
+  private async buildUsageCorpus(schoolId: string): Promise<string> {
+    const [posts, mod] = await Promise.all([
+      this.prisma.blogPost.findMany({
+        where: { schoolId },
+        select: { content: true, coverImageUrl: true },
+      }),
+      this.prisma.schoolModule.findUnique({
+        where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
+        select: { config: true },
+      }),
+    ]);
+
+    return [
+      JSON.stringify(mod?.config ?? {}),
+      ...posts.map((p) => `${p.coverImageUrl ?? ''}\n${p.content}`),
+    ].join('\n');
+  }
+
+  async listMedia(access: Access): Promise<{ items: BlogMediaItem[]; totalBytes: number }> {
+    const schoolDir = path.join(STORAGE_ROOT, access.schoolId);
+    let entries: string[];
+    try {
+      entries = await readdir(schoolDir);
+    } catch {
+      return { items: [], totalBytes: 0 };
+    }
+
+    const corpus = await this.buildUsageCorpus(access.schoolId);
+    const items: BlogMediaItem[] = [];
+    let totalBytes = 0;
+
+    for (const filename of entries) {
+      if (!SAFE_FILENAME_RE.test(filename)) continue;
+      const fullPath = path.join(schoolDir, filename);
+      try {
+        const info = await stat(fullPath);
+        if (!info.isFile()) continue;
+        const createdAt = (info.birthtimeMs ? info.birthtime : info.mtime).toISOString();
+        items.push({
+          filename,
+          url: `/api/public/blog/media/${access.schoolId}/${filename}`,
+          size: info.size,
+          createdAt,
+          inUse: corpus.includes(filename),
+        });
+        totalBytes += info.size;
+      } catch {
+        // Abaikan jika file sudah terhapus saat pemindaian
+      }
+    }
+
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return { items, totalBytes };
+  }
+
+  async deleteMedia(access: Access, filename: string): Promise<{ ok: true }> {
+    if (!SAFE_FILENAME_RE.test(filename)) {
+      throw new BadRequestException('Nama file tidak valid');
+    }
+    const fullPath = path.join(STORAGE_ROOT, access.schoolId, filename);
+    try {
+      await unlink(fullPath);
+      return { ok: true };
+    } catch {
+      throw new NotFoundException('Gambar tidak ditemukan');
+    }
+  }
+
   async cleanupUnused(access: Access): Promise<{ deletedCount: number; freedBytes: number }> {
     const schoolDir = path.join(STORAGE_ROOT, access.schoolId);
     let entries: string[];
@@ -112,21 +188,7 @@ export class BlogMediaService {
       return { deletedCount: 0, freedBytes: 0 };
     }
 
-    const [posts, mod] = await Promise.all([
-      this.prisma.blogPost.findMany({
-        where: { schoolId: access.schoolId },
-        select: { content: true, coverImageUrl: true },
-      }),
-      this.prisma.schoolModule.findUnique({
-        where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
-        select: { config: true },
-      }),
-    ]);
-
-    const corpus = [
-      JSON.stringify(mod?.config ?? {}),
-      ...posts.map((p) => `${p.coverImageUrl ?? ''}\n${p.content}`),
-    ].join('\n');
+    const corpus = await this.buildUsageCorpus(access.schoolId);
 
     const oneHourAgo = Date.now() - 60 * 60 * 1000;
     let deletedCount = 0;

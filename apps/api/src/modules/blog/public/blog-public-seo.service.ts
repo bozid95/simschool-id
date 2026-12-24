@@ -113,12 +113,37 @@ export class BlogPublicSeoService {
   }
 
   async buildSitemapXml(req: Request): Promise<string> {
-    const { origin, ppdbEnabled, guestbookEnabled, posts } = await this.resolveSchoolForSeo(req);
+    const { origin, website, ppdbEnabled, guestbookEnabled, posts } =
+      await this.resolveSchoolForSeo(req);
     const today = new Date().toISOString().slice(0, 10);
 
     const staticUrls = [
       { loc: `${origin}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
       { loc: `${origin}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      ...(website.albums.length > 0
+        ? [{ loc: `${origin}/galeri`, lastmod: today, changefreq: 'weekly', priority: '0.7' }]
+        : []),
+      ...(website.events.length > 0
+        ? [{ loc: `${origin}/agenda`, lastmod: today, changefreq: 'weekly', priority: '0.7' }]
+        : []),
+      ...(website.showTeachersPublic
+        ? [{ loc: `${origin}/guru`, lastmod: today, changefreq: 'monthly', priority: '0.7' }]
+        : []),
+      ...(website.showExtracurricularsPublic
+        ? [{ loc: `${origin}/ekskul`, lastmod: today, changefreq: 'monthly', priority: '0.7' }]
+        : []),
+      ...(website.achievements.length > 0
+        ? [{ loc: `${origin}/prestasi`, lastmod: today, changefreq: 'monthly', priority: '0.7' }]
+        : []),
+      ...(website.downloads.length > 0
+        ? [{ loc: `${origin}/unduhan`, lastmod: today, changefreq: 'monthly', priority: '0.6' }]
+        : []),
+      ...website.pages.map((page) => ({
+        loc: `${origin}/p/${encodeURIComponent(page.slug)}`,
+        lastmod: today,
+        changefreq: 'monthly',
+        priority: '0.7',
+      })),
       ...(ppdbEnabled
         ? [{ loc: `${origin}/ppdb`, lastmod: today, changefreq: 'weekly', priority: '0.8' }]
         : []),
@@ -156,6 +181,13 @@ export class BlogPublicSeoService {
     return `User-agent: *
 Allow: /
 Allow: /blog
+Allow: /p/
+Allow: /galeri
+Allow: /agenda
+Allow: /guru
+Allow: /ekskul
+Allow: /prestasi
+Allow: /unduhan
 Allow: /ppdb
 Allow: /guestbook
 Allow: /llms.txt
@@ -188,6 +220,13 @@ Disallow: /change-password
 User-agent: OAI-SearchBot
 Allow: /
 Allow: /blog
+Allow: /p/
+Allow: /galeri
+Allow: /agenda
+Allow: /guru
+Allow: /ekskul
+Allow: /prestasi
+Allow: /unduhan
 Allow: /ppdb
 Allow: /llms.txt
 Disallow: /api
@@ -197,6 +236,13 @@ Disallow: /portal
 User-agent: PerplexityBot
 Allow: /
 Allow: /blog
+Allow: /p/
+Allow: /galeri
+Allow: /agenda
+Allow: /guru
+Allow: /ekskul
+Allow: /prestasi
+Allow: /unduhan
 Allow: /ppdb
 Allow: /llms.txt
 Disallow: /api
@@ -206,6 +252,13 @@ Disallow: /portal
 User-agent: ClaudeBot
 Allow: /
 Allow: /blog
+Allow: /p/
+Allow: /galeri
+Allow: /agenda
+Allow: /guru
+Allow: /ekskul
+Allow: /prestasi
+Allow: /unduhan
 Allow: /ppdb
 Allow: /llms.txt
 Disallow: /api
@@ -215,6 +268,13 @@ Disallow: /portal
 User-agent: Google-Extended
 Allow: /
 Allow: /blog
+Allow: /p/
+Allow: /galeri
+Allow: /agenda
+Allow: /guru
+Allow: /ekskul
+Allow: /prestasi
+Allow: /unduhan
 Allow: /ppdb
 Allow: /llms.txt
 Disallow: /api
@@ -248,6 +308,39 @@ Sitemap: ${origin}/sitemap.xml
       ...(website.phone ? [`- Telepon: ${website.phone}`] : []),
       ...(website.email ? [`- Email: ${website.email}`] : []),
     ];
+
+    const hasProfileLinks =
+      website.pages.length > 0 ||
+      website.albums.length > 0 ||
+      website.events.length > 0 ||
+      website.showTeachersPublic ||
+      website.showExtracurricularsPublic ||
+      website.achievements.length > 0 ||
+      website.downloads.length > 0;
+    if (hasProfileLinks) {
+      lines.push('', '## Halaman Profil & Informasi');
+      for (const page of website.pages) {
+        lines.push(`- [${page.title}](${origin}/p/${page.slug})`);
+      }
+      if (website.albums.length > 0) {
+        lines.push(`- [Galeri Kegiatan](${origin}/galeri)`);
+      }
+      if (website.events.length > 0) {
+        lines.push(`- [Agenda Sekolah](${origin}/agenda)`);
+      }
+      if (website.showTeachersPublic) {
+        lines.push(`- [Direktori Guru & PTK](${origin}/guru)`);
+      }
+      if (website.showExtracurricularsPublic) {
+        lines.push(`- [Ekstrakurikuler](${origin}/ekskul)`);
+      }
+      if (website.achievements.length > 0) {
+        lines.push(`- [Prestasi Sekolah](${origin}/prestasi)`);
+      }
+      if (website.downloads.length > 0) {
+        lines.push(`- [Dokumen Unduhan](${origin}/unduhan)`);
+      }
+    }
 
     if (posts.length > 0) {
       lines.push('', '## Berita & Artikel Terbaru');

@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   Header,
   Param,
@@ -27,11 +28,23 @@ export class BlogMediaController {
   constructor(private readonly media: BlogMediaService) {}
 
   @RequirePermission('blog.post.write')
+  @Get()
+  list(@CurrentAccess() access: Access) {
+    return this.media.listMedia(access);
+  }
+
+  @RequirePermission('blog.post.write')
   @RateLimit({ limit: 60, ttlSeconds: 5 * 60, keyBy: 'user' })
   @Post()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_BLOG_IMAGE_BYTES } }))
   upload(@CurrentAccess() access: Access, @UploadedFile() file: UploadedBlogImage | undefined) {
     return this.media.upload(access, file);
+  }
+
+  @RequirePermission('blog.post.write')
+  @Delete(':filename')
+  remove(@CurrentAccess() access: Access, @Param('filename') filename: string) {
+    return this.media.deleteMedia(access, filename);
   }
 
   @RequirePermission('blog.category.manage')

@@ -1,9 +1,43 @@
 import { type WebsiteConfig } from '../website/website-config.js';
 
+export interface WebsiteTeacherOption {
+  id: string;
+  name: string;
+  subjectSpecialty: string | null;
+  employmentType: string | null;
+}
+
+export interface WebsiteExtracurricularOption {
+  id: string;
+  name: string;
+  coachName: string | null;
+  isMandatory: boolean;
+}
+
+export interface PublicTeacherItem {
+  id: string;
+  name: string;
+  roleTitle: string;
+  employmentType: string | null;
+  photoUrl: string | null;
+}
+
+export interface PublicExtracurricularItem {
+  id: string;
+  name: string;
+  coachName: string;
+  isMandatory: boolean;
+  schedule: string;
+  description: string;
+  photoUrl: string | null;
+}
+
 export interface WebsiteSettingsView {
   schoolSlug: string | null;
   config: WebsiteConfig;
   majors: { code: string; name: string }[];
+  teachers: WebsiteTeacherOption[];
+  extracurriculars: WebsiteExtracurricularOption[];
 }
 
 export interface PublicWebsiteHome {
@@ -17,6 +51,8 @@ export interface PublicWebsiteHome {
     activeAcademicYear: string | null;
   };
   majors: { code: string; name: string; imageUrl: string | null; summary: string }[];
+  publicTeachers: PublicTeacherItem[];
+  publicExtracurriculars: PublicExtracurricularItem[];
   pinnedPosts: BlogPostListItem[];
   latestPosts: BlogPostListItem[];
   categories: { name: string; slug: string }[];

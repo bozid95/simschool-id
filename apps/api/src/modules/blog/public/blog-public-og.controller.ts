@@ -21,6 +21,19 @@ function toAbsoluteImageUrl(raw: string | null | undefined, origin: string): str
   return '';
 }
 
+function stripMarkup(raw: string): string {
+  return raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^[#>*+-]+\s+/gm, '')
+    .replace(/[*_~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 @Public()
 @Controller('public/blog/og')
 export class BlogPublicOgController {
@@ -52,21 +65,36 @@ export class BlogPublicOgController {
     const pageSlug = sitePageMatch?.[2] ?? rootPageMatch?.[1] ?? null;
     const cleanHost = host.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
 
-    const school = await this.prisma.school.findFirst({
-      where: slugHint
-        ? { slug: slugHint.toLowerCase(), status: 'ACTIVE' }
-        : {
-            status: 'ACTIVE',
-            OR: [{ customDomain: cleanHost }, { slug: { not: null } }],
-          },
-      orderBy: slugHint ? undefined : { createdAt: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        logoUrl: true,
-        modules: { where: { moduleKey: 'blog' }, select: { config: true }, take: 1 },
-      },
-    });
+    const schoolSelect = {
+      id: true,
+      name: true,
+      logoUrl: true,
+      modules: { where: { moduleKey: 'blog' }, select: { config: true }, take: 1 },
+    };
+
+    let school;
+    if (slugHint) {
+      school = await this.prisma.school.findFirst({
+        where: { slug: slugHint.toLowerCase(), status: 'ACTIVE' },
+        select: schoolSelect,
+      });
+    } else {
+      school = await this.prisma.school.findFirst({
+        where: {
+          customDomain: cleanHost,
+          customDomainVerifiedAt: { not: null },
+          status: 'ACTIVE',
+        },
+        select: schoolSelect,
+      });
+      if (!school) {
+        school = await this.prisma.school.findFirst({
+          where: { status: 'ACTIVE' },
+          orderBy: { createdAt: 'asc' },
+          select: schoolSelect,
+        });
+      }
+    }
 
     if (!school) {
       return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>SIMSchool</title></head><body></body></html>`;
@@ -99,9 +127,52 @@ export class BlogPublicOgController {
       const page = cfg.pages.find((p) => p.slug === pageSlug);
       if (page) {
         title = `${page.title} — ${school.name}`;
+        const cleaned = stripMarkup(page.content);
+        if (cleaned) {
+          description = cleaned.slice(0, 180);
+        }
       }
     } else if (/\/galeri\/?$/i.test(reqPath)) {
       title = `Galeri Kegiatan — ${school.name}`;
+      if (cfg.albums.length > 0) {
+        const photoCount = cfg.albums.reduce((sum, album) => sum + album.photos.length, 0);
+        description = `Dokumentasi kegiatan ${school.name}: ${cfg.albums.length} album dan ${photoCount} foto.`;
+        const firstPhoto = cfg.albums.find((album) => album.photos.length > 0)?.photos[0]?.url;
+        const absPhoto = toAbsoluteImageUrl(firstPhoto, origin);
+        if (absPhoto) {
+          image = absPhoto;
+        }
+      }
+    } else if (/\/agenda\/?$/i.test(reqPath)) {
+      title = `Agenda Sekolah — ${school.name}`;
+      description =
+        cfg.events.length > 0
+          ? `Jadwal kegiatan dan agenda resmi ${school.name}: ${cfg.events.length} agenda terjadwal.`
+          : `Jadwal kegiatan dan agenda resmi ${school.name}.`;
+    } else if (/\/guru\/?$/i.test(reqPath)) {
+      title = `Direktori Guru & PTK — ${school.name}`;
+      description = `Mengenal tenaga pendidik dan kependidikan di ${school.name}.`;
+    } else if (/\/ekskul\/?$/i.test(reqPath)) {
+      title = `Ekstrakurikuler — ${school.name}`;
+      description = `Beragam kegiatan ekstrakurikuler pengembangan bakat dan minat siswa di ${school.name}.`;
+    } else if (/\/prestasi\/?$/i.test(reqPath)) {
+      title = `Prestasi Sekolah — ${school.name}`;
+      if (cfg.achievements.length > 0) {
+        description = `Rekam jejak prestasi siswa dan sekolah ${school.name}: ${cfg.achievements.length} penghargaan akademik dan non-akademik.`;
+        const firstPhoto = cfg.achievements.find((a) => Boolean(a.photoUrl))?.photoUrl;
+        const absPhoto = toAbsoluteImageUrl(firstPhoto, origin);
+        if (absPhoto) {
+          image = absPhoto;
+        }
+      } else {
+        description = `Rekam jejak prestasi akademik dan non-akademik ${school.name}.`;
+      }
+    } else if (/\/unduhan\/?$/i.test(reqPath)) {
+      title = `Dokumen Unduhan — ${school.name}`;
+      description =
+        cfg.downloads.length > 0
+          ? `Pusat unduhan dokumen resmi ${school.name}: ${cfg.downloads.length} dokumen tersedia.`
+          : `Pusat unduhan brosur, kalender pendidikan, dan dokumen resmi ${school.name}.`;
     }
 
     const imageMeta = image
