@@ -10,6 +10,7 @@ import { siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
+import { HomePopupModal } from '../components/home-popup-modal';
 import {
   AnnouncementTicker,
   COMMUNITY_REACT_LAYOUTS,
@@ -155,6 +156,7 @@ export function Component() {
         latitude={website.latitude}
         longitude={website.longitude}
       />
+      <HomePopupModal schoolId={school.slug} base={base} popup={website.popup} />
     </PublicSiteShell>
   );
 }

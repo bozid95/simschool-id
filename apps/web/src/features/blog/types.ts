@@ -140,6 +140,16 @@ export type InstalledCommunityTheme = {
   customFooterHtml?: string;
 };
 
+export type WebsitePopup = {
+  enabled: boolean;
+  title: string;
+  imageUrl: string | null;
+  linkLabel: string;
+  linkUrl: string;
+  startsAt: string;
+  endsAt: string;
+};
+
 export type WebsiteAnnouncement = {
   enabled: boolean;
   text: string;
@@ -225,6 +235,7 @@ export type WebsiteConfig = {
   institutionType?: InstitutionType;
   highlights?: WebsiteHighlightItem[];
   announcement?: WebsiteAnnouncement;
+  popup?: WebsitePopup;
   tagline: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -272,7 +283,7 @@ export type WebsiteSettingsResponse = {
   schoolSlug: string | null;
   config: WebsiteConfig;
   majors: { code: string; name: string }[];
-  teachers?: { id: string; name: string; employmentType: string | null }[];
+  teachers?: { id: string; name: string; employmentType: string | null; photoUrl: string | null }[];
   extracurriculars?: { id: string; name: string; coachName: string; isMandatory: boolean }[];
 };
 

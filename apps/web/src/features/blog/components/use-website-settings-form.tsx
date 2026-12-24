@@ -161,6 +161,15 @@ export function useWebsiteSettingsForm({
         linkUrl: initialConfig.announcement?.linkUrl ?? '',
         expiresAt: initialConfig.announcement?.expiresAt ?? '',
       },
+      popup: {
+        enabled: initialConfig.popup?.enabled ?? false,
+        title: initialConfig.popup?.title ?? '',
+        imageUrl: initialConfig.popup?.imageUrl ?? '',
+        linkLabel: initialConfig.popup?.linkLabel ?? '',
+        linkUrl: initialConfig.popup?.linkUrl ?? '',
+        startsAt: initialConfig.popup?.startsAt ?? '',
+        endsAt: initialConfig.popup?.endsAt ?? '',
+      },
     },
   });
   const latText = useWatch({ control, name: 'latitude' });
@@ -255,6 +264,15 @@ export function useWebsiteSettingsForm({
           linkLabel: values.announcement.linkLabel.trim(),
           linkUrl: values.announcement.linkUrl.trim(),
           expiresAt: values.announcement.expiresAt.trim(),
+        },
+        popup: {
+          enabled: values.popup.enabled,
+          title: values.popup.title.trim(),
+          imageUrl: values.popup.imageUrl.trim() || null,
+          linkLabel: values.popup.linkLabel.trim(),
+          linkUrl: values.popup.linkUrl.trim(),
+          startsAt: values.popup.startsAt.trim(),
+          endsAt: values.popup.endsAt.trim(),
         },
         majorMedia,
         programsTitle: programsTitle.trim(),

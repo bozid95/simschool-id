@@ -133,6 +133,34 @@ export const websiteAnnouncementSchema = z.object({
     .default(''),
 });
 
+export const websitePopupSchema = z.object({
+  enabled: z.boolean().default(false),
+  title: z.string().trim().max(120).default(''),
+  imageUrl: imageUrlOrWebp(700_000).default(null),
+  linkLabel: z.string().trim().max(40).default(''),
+  linkUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (v) => v === '' || v.startsWith('/') || /^https?:\/\//i.test(v),
+      'URL tautan tidak valid',
+    )
+    .default(''),
+  startsAt: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format YYYY-MM-DD')
+    .default(''),
+  endsAt: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format YYYY-MM-DD')
+    .default(''),
+});
+
 export const DEFAULT_WEBSITE_HIGHLIGHTS = [
   {
     title: 'Pembelajaran Modern & Adaptif',
@@ -303,6 +331,15 @@ export const websiteConfigSchema = z.object({
     linkLabel: '',
     linkUrl: '',
     expiresAt: '',
+  }),
+  popup: websitePopupSchema.default({
+    enabled: false,
+    title: '',
+    imageUrl: null,
+    linkLabel: '',
+    linkUrl: '',
+    startsAt: '',
+    endsAt: '',
   }),
   events: z.array(websiteEventItemSchema).max(40).default([]),
   showTeachersPublic: z.boolean().default(false),

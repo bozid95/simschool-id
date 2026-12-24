@@ -81,6 +81,28 @@ export const settingsSchema = z
         .trim()
         .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD'),
     }),
+    popup: z.object({
+      enabled: z.boolean(),
+      title: z.string().trim().max(120, 'Maksimal 120 karakter'),
+      imageUrl: optionalImageUrl(700_000),
+      linkLabel: z.string().trim().max(60, 'Maksimal 60 karakter'),
+      linkUrl: z
+        .string()
+        .trim()
+        .max(300, 'Maksimal 300 karakter')
+        .refine(
+          (v) => v === '' || /^(\/|https?:\/\/)/i.test(v),
+          'Gunakan path internal (mis. /ppdb) atau URL http:// / https://',
+        ),
+      startsAt: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD'),
+      endsAt: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD'),
+    }),
   })
   .superRefine((v, ctx) => {
     if (v.latitude === '' && v.longitude === '') return;

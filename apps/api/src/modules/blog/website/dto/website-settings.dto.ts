@@ -213,6 +213,54 @@ export class WebsiteAnnouncementDto {
 const IMAGE_URL_OR_WEBP_RE =
   /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
 
+export class WebsitePopupDto {
+  @IsOptional()
+  @IsBoolean()
+  enabled?: boolean;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(120)
+  title?: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsString()
+  @Matches(IMAGE_URL_OR_WEBP_RE, {
+    message: 'Gambar popup harus berupa URL http(s):// atau hasil unggahan',
+  })
+  @MaxLength(700_000)
+  imageUrl?: string | null;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  linkLabel?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\/|^https?:\/\//i, { message: 'URL tautan tidak valid' })
+  @MaxLength(300)
+  linkUrl?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\d{4}-\d{2}-\d{2}$/, { message: 'Format YYYY-MM-DD' })
+  @MaxLength(20)
+  startsAt?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Matches(/^$|^\d{4}-\d{2}-\d{2}$/, { message: 'Format YYYY-MM-DD' })
+  @MaxLength(20)
+  endsAt?: string;
+}
+
 export class WebsiteEventItemDto {
   @Trim()
   @IsString()
@@ -606,6 +654,11 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested()
   @Type(() => WebsiteAnnouncementDto)
   announcement?: WebsiteAnnouncementDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WebsitePopupDto)
+  popup?: WebsitePopupDto;
 
   @IsOptional()
   @IsArray()

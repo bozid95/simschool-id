@@ -53,7 +53,13 @@ export class WebsiteSettingsService {
   private listTeacherOptions(schoolId: string) {
     return this.prisma.teacher.findMany({
       where: { schoolId, status: 'ACTIVE' },
-      select: { id: true, name: true, subjectSpecialty: true, employmentType: true },
+      select: {
+        id: true,
+        name: true,
+        subjectSpecialty: true,
+        employmentType: true,
+        photoUrl: true,
+      },
       orderBy: { name: 'asc' },
     });
   }
@@ -147,6 +153,7 @@ export class WebsiteSettingsService {
       ...(dto.albums !== undefined ? { albums: dto.albums } : {}),
       ...(dto.navItems !== undefined ? { navItems: dto.navItems } : {}),
       ...(dto.announcement !== undefined ? { announcement: dto.announcement } : {}),
+      ...(dto.popup !== undefined ? { popup: dto.popup } : {}),
       ...(dto.events !== undefined ? { events: dto.events } : {}),
       ...(dto.showTeachersPublic !== undefined
         ? { showTeachersPublic: dto.showTeachersPublic }

@@ -204,5 +204,47 @@ describe('website config', () => {
     expect(cfg.customExtracurriculars).toEqual([]);
     expect(cfg.achievements).toEqual([]);
     expect(cfg.downloads).toEqual([]);
+    expect(cfg.popup).toEqual({
+      enabled: false,
+      title: '',
+      imageUrl: null,
+      linkLabel: '',
+      linkUrl: '',
+      startsAt: '',
+      endsAt: '',
+    });
+  });
+
+  it('parses valid popup config and rejects invalid popup fields', () => {
+    const cfg = parseWebsiteConfig({
+      popup: {
+        enabled: true,
+        title: 'Pengumuman SPMB',
+        imageUrl: 'https://cdn.example.com/poster.webp',
+        linkLabel: 'Daftar Sekarang',
+        linkUrl: '/ppdb',
+        startsAt: '2026-12-01',
+        endsAt: '2026-12-31',
+      },
+    });
+    expect(cfg.popup).toEqual({
+      enabled: true,
+      title: 'Pengumuman SPMB',
+      imageUrl: 'https://cdn.example.com/poster.webp',
+      linkLabel: 'Daftar Sekarang',
+      linkUrl: '/ppdb',
+      startsAt: '2026-12-01',
+      endsAt: '2026-12-31',
+    });
+
+    const invalidLink = parseWebsiteConfig({
+      popup: { enabled: true, linkUrl: 'javascript:alert(1)' },
+    });
+    expect(invalidLink.popup.enabled).toBe(false);
+
+    const invalidDate = parseWebsiteConfig({
+      popup: { enabled: true, startsAt: '01-12-2026' },
+    });
+    expect(invalidDate.popup.enabled).toBe(false);
   });
 });
