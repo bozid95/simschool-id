@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { MessageCircle } from 'lucide-react';
-import { useLocation } from 'react-router';
+import { MessageCircle, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
 
 import { applySchoolFavicon } from '@/lib/seo';
 import { customDomainRedirectUrl, siteBase, siteHome } from '@/lib/site-host';
@@ -39,7 +39,7 @@ type PublicSiteShellProps = {
   logoUrl?: string | null;
   primaryColor?: string | null;
   accentColor?: string | null;
-  activeNav: 'home' | 'blog' | 'ppdb';
+  activeNav: 'home' | 'blog' | 'ppdb' | 'agenda' | 'guru' | 'ekskul' | 'prestasi' | 'unduhan';
   website?: WebsiteConfig;
   majors?: { code: string; name: string }[];
   activeAcademicYear?: string | null;
@@ -85,6 +85,7 @@ export function PublicSiteShell({
   const home = siteHome(schoolSlug);
   const isHome = activeNav === 'home';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dismissedAnnouncementKey, setDismissedAnnouncementKey] = useState<string | null>(null);
   const { hash } = useLocation();
 
   const { data: shellHome } = useQuery({
@@ -147,8 +148,24 @@ export function PublicSiteShell({
     ...(hasVisionMission ? [{ to: `${home}#visi-misi`, label: 'Visi & Misi', active: false }] : []),
     ...(majors.length > 0 ? [{ to: `${home}#program`, label: terms.program, active: false }] : []),
     { to: `${base}/blog`, label: 'Berita', active: activeNav === 'blog' },
+    ...((website?.events?.length ?? 0) > 0
+      ? [{ to: `${base}/agenda`, label: 'Agenda', active: activeNav === 'agenda' }]
+      : []),
+    ...((shellHome?.publicTeachers?.length ?? 0) > 0 && website?.showTeachersPublic !== false
+      ? [{ to: `${base}/guru`, label: 'PTK', active: activeNav === 'guru' }]
+      : []),
+    ...((shellHome?.publicExtracurriculars?.length ?? 0) > 0 &&
+    website?.showExtracurricularsPublic !== false
+      ? [{ to: `${base}/ekskul`, label: 'Ekskul', active: activeNav === 'ekskul' }]
+      : []),
+    ...((website?.achievements?.length ?? 0) > 0
+      ? [{ to: `${base}/prestasi`, label: 'Prestasi', active: activeNav === 'prestasi' }]
+      : []),
     ...((website?.albums?.length ?? 0) > 0
       ? [{ to: `${base}/galeri`, label: 'Galeri', active: false }]
+      : []),
+    ...((website?.downloads?.length ?? 0) > 0
+      ? [{ to: `${base}/unduhan`, label: 'Unduhan', active: activeNav === 'unduhan' }]
       : []),
     ...(website?.pages ?? [])
       .filter((p) => p.showInNav && p.slug && p.title)
@@ -182,7 +199,14 @@ export function PublicSiteShell({
         : null;
     }
     if (t === 'blog') return { to: `${base}/blog`, label, active: activeNav === 'blog' };
+    if (t === 'agenda') return { to: `${base}/agenda`, label, active: activeNav === 'agenda' };
+    if (t === 'guru') return { to: `${base}/guru`, label, active: activeNav === 'guru' };
+    if (t === 'ekskul') return { to: `${base}/ekskul`, label, active: activeNav === 'ekskul' };
+    if (t === 'prestasi') {
+      return { to: `${base}/prestasi`, label, active: activeNav === 'prestasi' };
+    }
     if (t === 'galeri') return { to: `${base}/galeri`, label, active: false };
+    if (t === 'unduhan') return { to: `${base}/unduhan`, label, active: activeNav === 'unduhan' };
     if (t === 'ppdb') {
       return ppdbOpen ? { to: `${base}/ppdb`, label, active: activeNav === 'ppdb' } : null;
     }
@@ -218,7 +242,15 @@ export function PublicSiteShell({
             if (!resolved) continue;
             const kids = childrenMap.get(item.id) ?? [];
             if (resolved.isGroup && kids.length === 0) continue;
-            roots.push(kids.length > 0 ? { ...resolved, children: kids } : resolved);
+            roots.push(
+              kids.length > 0
+                ? {
+                    ...resolved,
+                    active: resolved.active || kids.some((k) => k.active),
+                    children: kids,
+                  }
+                : resolved,
+            );
           }
           return roots;
         })()
@@ -285,12 +317,76 @@ export function PublicSiteShell({
     ? `https://wa.me/${waNormalized}${website?.whatsappMessage?.trim() ? `?text=${encodeURIComponent(website.whatsappMessage.trim())}` : ''}`
     : '';
 
+  const ann = website?.announcement;
+  const annText = ann?.text?.trim() ?? '';
+  const annExpiresAt = ann?.expiresAt?.trim() ?? '';
+  const todayYmd = new Date().toLocaleDateString('sv-SE');
+  const annKey = `${annText}|${ann?.linkUrl ?? ''}|${annExpiresAt}`;
+  const showAnnouncement =
+    !!ann?.enabled &&
+    annText.length > 0 &&
+    (!annExpiresAt || annExpiresAt >= todayYmd) &&
+    dismissedAnnouncementKey !== annKey;
+  const annLinkUrl = ann?.linkUrl?.trim() ?? '';
+  const annLinkLabel = ann?.linkLabel?.trim() || 'Selengkapnya';
+  const annIsExternal = /^https?:\/\//i.test(annLinkUrl);
+  const annResolvedInternal =
+    annLinkUrl && !annIsExternal
+      ? `${base}${annLinkUrl.startsWith('/') ? annLinkUrl : `/${annLinkUrl}`}`
+      : '';
+
   return (
     <div
       className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
     >
       {scopedSiteCss && <style>{scopedSiteCss}</style>}
-      <div className="simschool-site-header">
+      {showAnnouncement && (
+        <div
+          role="region"
+          aria-label="Pengumuman penting"
+          className="relative z-30 text-white"
+          style={{ backgroundColor: primaryColor || 'var(--primary)' }}
+        >
+          <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 py-2 pr-10 text-xs font-medium sm:text-sm">
+            <p className="truncate text-center">{annText}</p>
+            {annLinkUrl &&
+              (annIsExternal ? (
+                <a
+                  href={annLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-full px-3 py-0.5 text-xs font-semibold text-zinc-950 transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: accentColor || '#fbbf24' }}
+                >
+                  {annLinkLabel}
+                </a>
+              ) : (
+                <Link
+                  to={annResolvedInternal}
+                  className="shrink-0 rounded-full px-3 py-0.5 text-xs font-semibold text-zinc-950 transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: accentColor || '#fbbf24' }}
+                >
+                  {annLinkLabel}
+                </Link>
+              ))}
+            <button
+              type="button"
+              aria-label="Tutup pengumuman"
+              onClick={() => setDismissedAnnouncementKey(annKey)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+      <div
+        className={
+          customHeaderHtml
+            ? 'simschool-site-header sticky top-0 z-40'
+            : 'simschool-site-header contents'
+        }
+      >
         {customHeaderHtml ? (
           <header dangerouslySetInnerHTML={{ __html: customHeaderHtml }} />
         ) : (
