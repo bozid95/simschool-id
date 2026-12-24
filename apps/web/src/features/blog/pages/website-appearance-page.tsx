@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router';
 
 import { TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { WebsiteBackupCard } from '../components/website-backup-card';
 import { WebsiteDomainSection } from '../components/website-domain-card';
 import { MenuTab } from '../components/website-menu-tab';
 import { WebsiteSectionShell } from '../components/website-section-shell';
@@ -50,9 +51,18 @@ export function Component() {
         ) : null
       }
     >
-      {({ settings, canManage }) => (
+      {({ settings, canManage, initialConfig, schoolSlug }) => (
         <>
           <ThemeTab settings={settings} canManage={canManage} />
+          {canManage && (
+            <TabsContent value="theme" forceMount className="mt-4 data-[state=inactive]:hidden">
+              <WebsiteBackupCard
+                settings={settings}
+                initialConfig={initialConfig}
+                schoolSlug={schoolSlug}
+              />
+            </TabsContent>
+          )}
           <MenuTab settings={settings} canManage={canManage} />
         </>
       )}

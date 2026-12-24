@@ -1,22 +1,14 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 import type { WebsiteLayoutPreset } from '../types';
-import { ClassicHomeLayout } from './classic';
-import { GradientHomeLayout } from './gradient';
-import { MadrasahHomeLayout } from './madrasah';
-import { MinimalHomeLayout } from './minimal';
-import { ModernSplitHomeLayout } from './modern-split';
-import { NatureHomeLayout } from './nature';
-import { PkbmHomeLayout } from './pkbm';
-import { PlayfulHomeLayout } from './playful';
-import { PortalHomeLayout } from './portal';
-import { PrestigeHomeLayout } from './prestige';
 import type { HomeLayoutProps } from './utils';
-import { VocationalHomeLayout } from './vocational';
 
 export { AnnouncementTicker } from './shared';
-export { CustomTemplateHomeLayout } from './custom-template';
 export type { HomeLayoutProps } from './utils';
+
+export const CustomTemplateHomeLayout: LazyExoticComponent<ComponentType<HomeLayoutProps>> = lazy(
+  () => import('./custom-template').then((m) => ({ default: m.CustomTemplateHomeLayout })),
+);
 
 export type CommunityThemeModule = {
   themeMeta?: {
@@ -41,16 +33,23 @@ export const COMMUNITY_REACT_LAYOUTS: Record<
     .map((mod) => [mod.themeMeta!.id, mod.default!]),
 );
 
-export const HOME_LAYOUTS: Record<WebsiteLayoutPreset, ComponentType<HomeLayoutProps>> = {
-  classic: ClassicHomeLayout,
-  'modern-split': ModernSplitHomeLayout,
-  portal: PortalHomeLayout,
-  vocational: VocationalHomeLayout,
-  madrasah: MadrasahHomeLayout,
-  minimal: MinimalHomeLayout,
-  playful: PlayfulHomeLayout,
-  prestige: PrestigeHomeLayout,
-  nature: NatureHomeLayout,
-  gradient: GradientHomeLayout,
-  pkbm: PkbmHomeLayout,
+export const HOME_LAYOUTS: Record<
+  WebsiteLayoutPreset,
+  LazyExoticComponent<ComponentType<HomeLayoutProps>>
+> = {
+  classic: lazy(() => import('./classic').then((m) => ({ default: m.ClassicHomeLayout }))),
+  'modern-split': lazy(() =>
+    import('./modern-split').then((m) => ({ default: m.ModernSplitHomeLayout })),
+  ),
+  portal: lazy(() => import('./portal').then((m) => ({ default: m.PortalHomeLayout }))),
+  vocational: lazy(() =>
+    import('./vocational').then((m) => ({ default: m.VocationalHomeLayout })),
+  ),
+  madrasah: lazy(() => import('./madrasah').then((m) => ({ default: m.MadrasahHomeLayout }))),
+  minimal: lazy(() => import('./minimal').then((m) => ({ default: m.MinimalHomeLayout }))),
+  playful: lazy(() => import('./playful').then((m) => ({ default: m.PlayfulHomeLayout }))),
+  prestige: lazy(() => import('./prestige').then((m) => ({ default: m.PrestigeHomeLayout }))),
+  nature: lazy(() => import('./nature').then((m) => ({ default: m.NatureHomeLayout }))),
+  gradient: lazy(() => import('./gradient').then((m) => ({ default: m.GradientHomeLayout }))),
+  pkbm: lazy(() => import('./pkbm').then((m) => ({ default: m.PkbmHomeLayout }))),
 };

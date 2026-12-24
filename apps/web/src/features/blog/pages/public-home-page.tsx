@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { Suspense } from 'react';
 
 import { ErrorView } from '@/components/error-view';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getPublicInstitutionPortal } from '@/features/platform/institution-api';
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
@@ -11,6 +11,7 @@ import { siteBase } from '@/lib/site-host';
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
 import { HomePopupModal } from '../components/home-popup-modal';
+import { HomeContentSkeleton, PublicPageSkeleton } from '../components/public-page-skeleton';
 import {
   AnnouncementTicker,
   COMMUNITY_REACT_LAYOUTS,
@@ -96,21 +97,7 @@ export function Component() {
   }
 
   if ((!schoolSlug && institutionQ.isLoading) || isLoading) {
-    return (
-      <div className="min-h-svh bg-background">
-        <div className="h-16 border-b bg-background" />
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12">
-          <Skeleton className="h-72 w-full rounded-xl" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Skeleton className="h-20 w-full rounded-lg" />
-            <Skeleton className="h-20 w-full rounded-lg" />
-            <Skeleton className="h-20 w-full rounded-lg" />
-            <Skeleton className="h-20 w-full rounded-lg" />
-          </div>
-          <Skeleton className="h-64 w-full rounded-xl" />
-        </div>
-      </div>
-    );
+    return <PublicPageSkeleton variant="home" />;
   }
 
   if (error || !data) {
@@ -146,7 +133,9 @@ export function Component() {
         schoolSlug={school.slug}
         variant={website.layoutPreset}
       />
-      <Layout data={{ ...data, majors: programs.items }} heroTitle={heroTitle} terms={terms} />
+      <Suspense fallback={<HomeContentSkeleton />}>
+        <Layout data={{ ...data, majors: programs.items }} heroTitle={heroTitle} terms={terms} />
+      </Suspense>
       {!hasCustomTemplate && (
         <HomeCommunityShowcase data={data} base={base} preset={presetKey} />
       )}
