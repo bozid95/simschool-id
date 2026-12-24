@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Calendar, Images, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Images } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -9,6 +9,7 @@ import { buildPublicPageJsonLd, usePageSeo } from '@/lib/seo';
 import { siteBase, siteHome } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
+import { GalleryLightbox, type GalleryLightboxItem } from '../components/gallery-lightbox';
 import { PublicPageSkeleton } from '../components/public-page-skeleton';
 import { PublicSiteShell } from '../components/public-site-shell';
 import { normalizeImageUrl } from '../types';
@@ -16,9 +17,10 @@ import { useSiteSlug } from '../use-site-slug';
 
 export function Component() {
   const schoolSlug = useSiteSlug() || undefined;
-  const [lightbox, setLightbox] = useState<{ url: string; caption: string; album: string } | null>(
-    null,
-  );
+  const [lightbox, setLightbox] = useState<{
+    items: GalleryLightboxItem[];
+    index: number;
+  } | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-website-home', schoolSlug ?? '__default__'],
@@ -128,9 +130,12 @@ export function Component() {
                           type="button"
                           onClick={() =>
                             setLightbox({
-                              url: src,
-                              caption: photo.caption,
-                              album: album.title,
+                              items: album.photos.map((p) => ({
+                                url: normalizeImageUrl(p.url),
+                                caption: p.caption,
+                                album: album.title,
+                              })),
+                              index: idx,
                             })
                           }
                           className="group relative aspect-4/3 overflow-hidden rounded-xl border bg-muted/30 text-left"
@@ -157,43 +162,12 @@ export function Component() {
         )}
       </main>
 
-      {lightbox && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-          onClick={() => setLightbox(null)}
-        >
-          <div
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-black"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Button
-              type="button"
-              size="icon"
-              variant="secondary"
-              aria-label="Tutup pratinjau"
-              className="absolute top-3 right-3 z-10 rounded-full"
-              onClick={() => setLightbox(null)}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
-            <img
-              src={lightbox.url}
-              alt={lightbox.caption || lightbox.album}
-              className="max-h-[80vh] w-auto object-contain"
-            />
-            {(lightbox.caption || lightbox.album) && (
-              <div className="bg-black/90 px-4 py-3 text-sm text-white">
-                <div className="font-semibold">{lightbox.album}</div>
-                {lightbox.caption && (
-                  <div className="mt-0.5 text-xs text-white/80">{lightbox.caption}</div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <GalleryLightbox
+        items={lightbox?.items ?? []}
+        activeIndex={lightbox ? lightbox.index : null}
+        onIndexChange={(index) => setLightbox((prev) => (prev ? { ...prev, index } : null))}
+        onClose={() => setLightbox(null)}
+      />
     </PublicSiteShell>
   );
 }
