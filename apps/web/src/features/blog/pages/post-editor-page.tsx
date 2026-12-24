@@ -1,4 +1,13 @@
-import { AlertCircle, ArrowLeft, Loader2, Save, Send } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Eye,
+  Loader2,
+  Monitor,
+  Save,
+  Send,
+  Smartphone,
+} from 'lucide-react';
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -6,9 +15,17 @@ import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -51,6 +68,8 @@ function PostEditorForm({
   const [coverImageUrl, setCoverImageUrl] = useState(existing?.coverImageUrl ?? '');
   const [content, setContent] = useState(existing?.content ?? '');
   const [isPinned, setIsPinned] = useState(existing?.isPinned ?? false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
   const dirty =
     title !== (existing?.title ?? '') ||
     slug !== (existing?.slug ?? '') ||
@@ -93,9 +112,15 @@ function PostEditorForm({
   };
 
   const previewCover = normalizeImageUrl(coverImageUrl);
+  const selectedCategory = categories.find((c) => c.id === categoryId);
 
   const previewBox = (
     <div className="min-h-[460px] rounded-lg border bg-card p-6">
+      {selectedCategory && (
+        <Badge variant="secondary" className="mb-3">
+          {selectedCategory.name}
+        </Badge>
+      )}
       <h2 className="text-2xl font-bold tracking-tight text-foreground">
         {title || '(Tanpa judul)'}
       </h2>
@@ -148,6 +173,15 @@ function PostEditorForm({
                   <TabsTrigger value="write">Editor konten</TabsTrigger>
                   <TabsTrigger value="preview">Pratinjau</TabsTrigger>
                 </TabsList>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setPreviewOpen(true)}
+                >
+                  <Eye className="size-3.5" aria-hidden="true" />
+                  Pratinjau Layar Penuh
+                </Button>
               </div>
 
               <TabsContent value="write" className="mt-0">
@@ -211,6 +245,15 @@ function PostEditorForm({
                   )}
                   Simpan draft
                 </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => setPreviewOpen(true)}
+                >
+                  <Eye className="size-4" aria-hidden="true" />
+                  Pratinjau
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -232,6 +275,88 @@ function PostEditorForm({
           />
         </div>
       </div>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="flex max-h-[90vh] max-w-4xl flex-col overflow-hidden">
+          <DialogHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+              <div>
+                <DialogTitle>Pratinjau Artikel</DialogTitle>
+                <DialogDescription>
+                  Lihat tampilan artikel sebelum dipublikasikan ke website sekolah.
+                </DialogDescription>
+              </div>
+              <div className="inline-flex items-center rounded-lg border bg-muted/40 p-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={previewViewport === 'desktop' ? 'default' : 'ghost'}
+                  className="h-7 gap-1.5 px-2.5 text-xs"
+                  onClick={() => setPreviewViewport('desktop')}
+                >
+                  <Monitor className="size-3.5" aria-hidden="true" />
+                  Desktop
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={previewViewport === 'mobile' ? 'default' : 'ghost'}
+                  className="h-7 gap-1.5 px-2.5 text-xs"
+                  onClick={() => setPreviewViewport('mobile')}
+                >
+                  <Smartphone className="size-3.5" aria-hidden="true" />
+                  HP
+                </Button>
+              </div>
+            </div>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto rounded-lg bg-muted/20 p-4">
+            <article
+              className={
+                previewViewport === 'mobile'
+                  ? 'mx-auto max-w-[390px] rounded-2xl border bg-card p-4 shadow-sm'
+                  : 'w-full rounded-xl border bg-card p-6 shadow-sm'
+              }
+            >
+              {selectedCategory && (
+                <Badge variant="secondary" className="mb-3">
+                  {selectedCategory.name}
+                </Badge>
+              )}
+              <h1
+                className={
+                  previewViewport === 'mobile'
+                    ? 'text-xl font-bold tracking-tight text-foreground'
+                    : 'text-2xl font-bold tracking-tight text-foreground sm:text-3xl'
+                }
+              >
+                {title || '(Tanpa judul)'}
+              </h1>
+              {excerpt && <p className="mt-2 text-sm text-muted-foreground">{excerpt}</p>}
+              {previewCover && (
+                <div className="mt-4 overflow-hidden rounded-lg border">
+                  <img
+                    src={previewCover}
+                    alt={title || 'Gambar sampul'}
+                    className={
+                      previewViewport === 'mobile'
+                        ? 'aspect-16/10 w-full object-cover'
+                        : 'max-h-96 w-full object-cover'
+                    }
+                  />
+                </div>
+              )}
+              <div className="mt-5 border-t pt-5">
+                {content.trim() ? (
+                  <RichContent content={content} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">Belum ada isi berita.</p>
+                )}
+              </div>
+            </article>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

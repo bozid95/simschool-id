@@ -4,7 +4,7 @@ import { RowActions, RowActionButton } from '@/components/row-actions';
 import { FilterBar, FilterField, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
@@ -13,6 +13,7 @@ import { SearchableSelect } from '@/components/searchable-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMe } from '@/features/auth/use-me';
 import { api } from '@/lib/api';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -27,6 +28,7 @@ import {
 import { POST_STATUS_LABELS, type BlogPostListItem, type PostStatus } from '../types';
 import { useSchoolWebsiteHref } from '../use-website-domain';
 import { ALL } from '@/lib/select-values';
+import { CategoriesPanel } from './categories-page';
 
 function statusVariant(status: PostStatus): 'default' | 'secondary' | 'outline' {
   if (status === 'PUBLISHED') return 'default';
@@ -210,11 +212,27 @@ export function Component() {
     [canWrite, canPublish, websiteLink, publishMut, archiveMut, deleteMut],
   );
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab') ?? '';
+  if (rawTab === 'agenda') return <Navigate to="/blog/agenda" replace />;
+  const activeTab = rawTab === 'categories' ? 'categories' : 'posts';
+
+  const handleTabChange = (nextTab: string) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('tab', nextTab);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Berita & Info"
-        description="Kelola berita, pengumuman, dan artikel untuk website sekolah"
+        description="Kelola berita, pengumuman, artikel, dan kategori rubrik untuk website sekolah"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {websiteLink && (
@@ -225,7 +243,7 @@ export function Component() {
                 </a>
               </Button>
             )}
-            {canWrite && (
+            {canWrite && activeTab === 'posts' && (
               <Button asChild>
                 <Link to="/blog/posts/new">
                   <Plus className="size-4" aria-hidden="true" />
@@ -237,7 +255,14 @@ export function Component() {
         }
       />
 
-      <Card>
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col gap-6">
+        <TabsList className="w-full justify-start overflow-x-auto">
+          <TabsTrigger value="posts">Daftar Berita</TabsTrigger>
+          <TabsTrigger value="categories">Kategori ({categories.length})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="posts" className="mt-0">
+          <Card>
         <CardContent className="pt-6 max-md:pt-0">
           <DataTable
             data={posts}
@@ -349,6 +374,12 @@ export function Component() {
           />
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="categories" className="mt-0">
+          <CategoriesPanel />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

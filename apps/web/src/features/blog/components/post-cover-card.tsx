@@ -1,4 +1,4 @@
-import { ImageUp, Loader2, Trash2 } from 'lucide-react';
+import { Images, ImageUp, Loader2, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
 
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { uploadBlogImageFile } from '../blog-media';
+import { BlogMediaLibraryDialog } from './blog-media-library-dialog';
 
 export function PostCoverCard({
   coverImageUrl,
@@ -20,6 +21,7 @@ export function PostCoverCard({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -50,6 +52,15 @@ export function PostCoverCard({
             className="hidden"
             onChange={handleUpload}
           />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setLibraryOpen(true)}
+          >
+            <Images className="size-3.5" aria-hidden="true" />
+            Pilih dari Pustaka
+          </Button>
           <Button
             type="button"
             size="sm"
@@ -100,6 +111,12 @@ export function PostCoverCard({
           />
         </div>
       </CardContent>
+      <BlogMediaLibraryDialog
+        open={libraryOpen}
+        onOpenChange={setLibraryOpen}
+        onSelect={(url) => setCoverImageUrl(url)}
+        title="Pilih Gambar Sampul dari Pustaka"
+      />
     </Card>
   );
 }

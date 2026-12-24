@@ -64,6 +64,23 @@ export const settingsSchema = z
       ),
     latitude: z.string().trim(),
     longitude: z.string().trim(),
+    announcement: z.object({
+      enabled: z.boolean(),
+      text: z.string().trim().max(200, 'Maksimal 200 karakter'),
+      linkLabel: z.string().trim().max(40, 'Maksimal 40 karakter'),
+      linkUrl: z
+        .string()
+        .trim()
+        .max(300, 'Maksimal 300 karakter')
+        .refine(
+          (v) => v === '' || /^(\/|https?:\/\/)/i.test(v),
+          'Gunakan path internal (mis. /ppdb) atau URL http:// / https://',
+        ),
+      expiresAt: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD'),
+    }),
   })
   .superRefine((v, ctx) => {
     if (v.latitude === '' && v.longitude === '') return;

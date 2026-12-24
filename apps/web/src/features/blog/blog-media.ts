@@ -1,4 +1,25 @@
-import { apiUpload } from '@/lib/api';
+import { api, apiUpload } from '@/lib/api';
+
+export interface BlogMediaItem {
+  filename: string;
+  url: string;
+  size: number;
+  createdAt: string;
+  inUse: boolean;
+}
+
+export interface BlogMediaListResponse {
+  items: BlogMediaItem[];
+  totalBytes: number;
+}
+
+export function listBlogMedia(): Promise<BlogMediaListResponse> {
+  return api.get<BlogMediaListResponse>('/blog/media');
+}
+
+export function deleteBlogMedia(filename: string): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/blog/media/${encodeURIComponent(filename)}`);
+}
 
 async function compressImageToWebpBlob(
   file: File,

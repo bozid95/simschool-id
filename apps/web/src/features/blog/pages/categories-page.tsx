@@ -29,7 +29,7 @@ import {
 } from '../hooks';
 import type { BlogCategory } from '../types';
 
-export function Component() {
+export function CategoriesPanel() {
   const { data: me } = useMe();
   const canManage = (me?.permissions ?? []).includes('blog.category.manage');
 
@@ -149,19 +149,15 @@ export function Component() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Kategori berita"
-        description="Kelompokkan berita dan informasi website sekolah"
-        actions={
-          canManage ? (
-            <Button type="button" onClick={() => openSheet(null)}>
-              <Plus className="size-4" aria-hidden="true" />
-              Tambah kategori
-            </Button>
-          ) : undefined
-        }
-      />
+    <div className="flex flex-col gap-4">
+      {canManage && (
+        <div className="flex justify-end">
+          <Button type="button" onClick={() => openSheet(null)}>
+            <Plus className="size-4" aria-hidden="true" />
+            Tambah kategori
+          </Button>
+        </div>
+      )}
 
       <Card>
         <CardContent className="pt-6 max-md:pt-0">
@@ -231,6 +227,18 @@ export function Component() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+export function Component() {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Kategori berita"
+        description="Kelompokkan berita dan informasi website sekolah"
+      />
+      <CategoriesPanel />
     </div>
   );
 }

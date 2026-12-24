@@ -7,7 +7,12 @@ export const BUILTIN_NAV_TARGETS = [
   { value: 'visi-misi', label: 'Visi & Misi' },
   { value: 'program', label: 'Program / Jurusan' },
   { value: 'blog', label: 'Berita' },
+  { value: 'agenda', label: 'Agenda Kegiatan' },
+  { value: 'guru', label: 'Direktori PTK' },
+  { value: 'ekskul', label: 'Ekstrakurikuler' },
+  { value: 'prestasi', label: 'Prestasi' },
   { value: 'galeri', label: 'Galeri' },
+  { value: 'unduhan', label: 'Dokumen Unduhan' },
   { value: 'ppdb', label: 'SPMB / Pendaftaran' },
 ] as const;
 

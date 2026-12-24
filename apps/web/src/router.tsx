@@ -77,8 +77,14 @@ const PAGE_MAP: Record<string, RouteObject['lazy']> = {
   '/finance/settings': () => import('@/features/finance/pages/settings-page'),
   '/blog/overview': () => import('@/features/blog/pages/dashboard-page'),
   '/blog/posts': () => import('@/features/blog/pages/posts-page'),
-  '/blog/categories': () => import('@/features/blog/pages/categories-page'),
+  '/blog/agenda': () => import('@/features/blog/pages/website-agenda-page'),
+  '/blog/downloads': () => import('@/features/blog/pages/website-downloads-page'),
+  '/blog/pages': () => import('@/features/blog/pages/website-pages-page'),
+  '/blog/teachers': () => import('@/features/blog/pages/website-teachers-page'),
+  '/blog/activities': () => import('@/features/blog/pages/website-activities-page'),
+  '/blog/gallery': () => import('@/features/blog/pages/website-gallery-page'),
   '/blog/settings': () => import('@/features/blog/pages/website-settings-page'),
+  '/blog/appearance': () => import('@/features/blog/pages/website-appearance-page'),
   '/attendance': () => import('@/features/attendance/pages/dashboard-page'),
   '/attendance/fill': () => import('@/features/attendance/pages/fill-page'),
   '/attendance/reports/monthly': () => import('@/features/attendance/pages/monthly-report-page'),
@@ -212,8 +218,28 @@ const appRoutes: RouteObject[] = [
         lazy: () => import('@/features/guestbook/pages/public-guestbook-page'),
       },
       {
+        path: '/site/:schoolSlug/agenda',
+        lazy: () => import('@/features/blog/pages/public-agenda-page'),
+      },
+      {
+        path: '/site/:schoolSlug/guru',
+        lazy: () => import('@/features/blog/pages/public-teachers-page'),
+      },
+      {
+        path: '/site/:schoolSlug/ekskul',
+        lazy: () => import('@/features/blog/pages/public-extracurriculars-page'),
+      },
+      {
+        path: '/site/:schoolSlug/prestasi',
+        lazy: () => import('@/features/blog/pages/public-achievements-page'),
+      },
+      {
         path: '/site/:schoolSlug/galeri',
         lazy: () => import('@/features/blog/pages/public-gallery-page'),
+      },
+      {
+        path: '/site/:schoolSlug/unduhan',
+        lazy: () => import('@/features/blog/pages/public-downloads-page'),
       },
       {
         path: '/site/:schoolSlug/p/:pageSlug',
@@ -231,6 +257,10 @@ const appRoutes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { path: '/app', lazy: () => import('@/app/home-redirect') },
+              {
+                path: '/blog/categories',
+                element: <Navigate to="/blog/posts?tab=categories" replace />,
+              },
               ...GUARDED.map(toRoute),
             ],
           },
@@ -254,7 +284,12 @@ export const siteRoutes: RouteObject[] = [
   publicRoute('/blog/:postSlug', () => import('@/features/blog/pages/public-post-page')),
   publicRoute('/ppdb', () => import('@/features/ppdb/pages/public-ppdb-page')),
   publicRoute('/guestbook', () => import('@/features/guestbook/pages/public-guestbook-page')),
+  publicRoute('/agenda', () => import('@/features/blog/pages/public-agenda-page')),
+  publicRoute('/guru', () => import('@/features/blog/pages/public-teachers-page')),
+  publicRoute('/ekskul', () => import('@/features/blog/pages/public-extracurriculars-page')),
+  publicRoute('/prestasi', () => import('@/features/blog/pages/public-achievements-page')),
   publicRoute('/galeri', () => import('@/features/blog/pages/public-gallery-page')),
+  publicRoute('/unduhan', () => import('@/features/blog/pages/public-downloads-page')),
   publicRoute('/p/:pageSlug', () => import('@/features/blog/pages/public-static-page')),
 ];
 

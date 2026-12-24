@@ -1,9 +1,19 @@
-import { FileText, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { FileText, Loader2, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
@@ -54,6 +64,15 @@ const PAGE_PRESETS: { slug: string; title: string; content: string }[] = [
   },
 ];
 
+function createEmptyPage(count: number): WebsiteStaticPage {
+  return {
+    slug: `halaman-${count + 1}`,
+    title: '',
+    content: '',
+    showInNav: true,
+  };
+}
+
 export function PagesTab({
   settings,
   canManage,
@@ -62,43 +81,101 @@ export function PagesTab({
   canManage: boolean;
 }) {
   const { pages, setPages } = settings;
-  const [selectedIdx, setSelectedIdx] = useState<number>(0);
 
-  const activePage: WebsiteStaticPage | undefined = pages[selectedIdx];
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [draft, setDraft] = useState<WebsiteStaticPage>(() => createEmptyPage(0));
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
+  const [saving, setSaving] = useState(false);
 
-  const addPage = () => {
-    const nextNum = pages.length + 1;
-    const next: WebsiteStaticPage = {
-      slug: `halaman-${nextNum}`,
-      title: `Halaman ${nextNum}`,
-      content: '',
-      showInNav: true,
-    };
-    setPages((prev) => [...prev, next]);
-    setSelectedIdx(pages.length);
+  const openCreateDialog = () => {
+    setEditingIdx(null);
+    setDraft(createEmptyPage(pages.length));
+    setSlugTouched(false);
+    setEditorKey((k) => k + 1);
+    setDialogOpen(true);
   };
 
-  const addPreset = (preset: (typeof PAGE_PRESETS)[number]) => {
+  const openEditDialog = (idx: number) => {
+    const page = pages[idx];
+    if (!page) return;
+    setEditingIdx(idx);
+    setDraft({ ...page });
+    setSlugTouched(true);
+    setEditorKey((k) => k + 1);
+    setDialogOpen(true);
+  };
+
+  const addPreset = async (preset: (typeof PAGE_PRESETS)[number]) => {
     const existingIdx = pages.findIndex((p) => p.slug === preset.slug);
     if (existingIdx !== -1) {
-      setSelectedIdx(existingIdx);
+      openEditDialog(existingIdx);
       return;
     }
     if (pages.length >= 10) return;
-    setPages((prev) => [
-      ...prev,
-      { slug: preset.slug, title: preset.title, content: preset.content, showInNav: true },
-    ]);
-    setSelectedIdx(pages.length);
+    const newPage: WebsiteStaticPage = {
+      slug: preset.slug,
+      title: preset.title,
+      content: preset.content,
+      showInNav: true,
+    };
+    const next = [...pages, newPage];
+    setSaving(true);
+    try {
+      await settings.savePatch({ pages: next }, `Halaman "${preset.title}" ditambahkan.`);
+      setPages(next);
+    } catch {
+      // handled by savePatch
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const updatePage = (patch: Partial<WebsiteStaticPage>) => {
-    setPages((prev) => prev.map((p, i) => (i === selectedIdx ? { ...p, ...patch } : p)));
+  const removePage = async (idx: number) => {
+    const next = pages.filter((_, i) => i !== idx);
+    setSaving(true);
+    try {
+      await settings.savePatch({ pages: next }, 'Halaman berhasil dihapus.');
+      setPages(next);
+    } catch {
+      // handled by savePatch
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const removePage = (idx: number) => {
-    setPages((prev) => prev.filter((_, i) => i !== idx));
-    setSelectedIdx((cur) => Math.max(0, cur >= idx ? cur - 1 : cur));
+  const handleSave = async () => {
+    const title = draft.title.trim();
+    const slug = slugifyPage(draft.slug || title);
+    if (!title) {
+      toast.error('Judul halaman wajib diisi.');
+      return;
+    }
+    if (!slug) {
+      toast.error('Alamat halaman (slug) wajib diisi.');
+      return;
+    }
+    const saved: WebsiteStaticPage = {
+      ...draft,
+      title,
+      slug,
+    };
+    const next =
+      editingIdx === null ? [...pages, saved] : pages.map((p, i) => (i === editingIdx ? saved : p));
+    setSaving(true);
+    try {
+      await settings.savePatch(
+        { pages: next },
+        editingIdx === null ? 'Halaman berhasil ditambahkan.' : 'Halaman berhasil diperbarui.',
+      );
+      setPages(next);
+      setDialogOpen(false);
+    } catch {
+      // handled by savePatch
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -106,25 +183,32 @@ export function PagesTab({
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle>Halaman Statis Kustom</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="size-5 text-primary" aria-hidden="true" />
+              Halaman Statis Kustom
+              <Badge variant="secondary" className="font-normal">
+                {pages.length}/10
+              </Badge>
+            </CardTitle>
             <CardDescription>
               Buat halaman profil tambahan seperti Sejarah, Struktur Organisasi, Fasilitas, atau
-              Unduhan Brosur (maks. 10 halaman).
+              Tata Tertib (maks. 10 halaman).
             </CardDescription>
           </div>
           {canManage && pages.length < 10 && (
-            <Button type="button" size="sm" variant="outline" onClick={addPage}>
+            <Button type="button" size="sm" onClick={openCreateDialog}>
               <Plus className="size-3.5" aria-hidden="true" />
               Tambah Halaman
             </Button>
           )}
         </CardHeader>
-        <CardContent className="flex flex-col gap-5">
+
+        <CardContent className="flex flex-col gap-4">
           {canManage && pages.length < 10 && (
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-muted/25 px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-muted/25 px-3 py-2">
               <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                 <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-                Template 1-klik:
+                Preset Cepat:
               </span>
               {PAGE_PRESETS.map((preset) => {
                 const exists = pages.some((p) => p.slug === preset.slug);
@@ -134,8 +218,9 @@ export function PagesTab({
                     type="button"
                     size="sm"
                     variant={exists ? 'secondary' : 'outline'}
+                    disabled={saving}
                     className="h-7 px-2.5 text-xs"
-                    onClick={() => addPreset(preset)}
+                    onClick={() => void addPreset(preset)}
                   >
                     {exists ? `✓ ${preset.title}` : `+ ${preset.title}`}
                   </Button>
@@ -145,114 +230,164 @@ export function PagesTab({
           )}
 
           {pages.length === 0 ? (
-            <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-              Belum ada halaman statis. Klik &ldquo;Tambah Halaman&rdquo; untuk membuat halaman baru
-              (mis. Sejarah, Fasilitas, atau Unduhan).
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+              <FileText className="size-8 opacity-40" aria-hidden="true" />
+              <p>
+                Belum ada halaman statis. Klik &ldquo;Tambah Halaman&rdquo; atau pilih preset cepat
+                di atas.
+              </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="flex flex-col gap-1.5 lg:col-span-4">
-                {pages.map((p, idx) => (
-                  <div
-                    key={`${p.slug}-${idx}`}
-                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                      idx === selectedIdx
-                        ? 'border-primary bg-primary/5 font-medium text-primary'
-                        : 'hover:bg-muted/40'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                      onClick={() => setSelectedIdx(idx)}
-                    >
-                      <FileText className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{p.title || '(Tanpa judul)'}</span>
-                    </button>
-                    {canManage && (
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="size-7 shrink-0 text-muted-foreground hover:text-destructive"
-                        aria-label={`Hapus ${p.title}`}
-                        onClick={() => removePage(idx)}
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {activePage && (
-                <div className="flex flex-col gap-4 rounded-lg border p-4 lg:col-span-8">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="page-title">Judul Halaman</Label>
-                      <Input
-                        id="page-title"
-                        value={activePage.title}
-                        maxLength={100}
-                        disabled={!canManage}
-                        placeholder="Misal: Struktur Organisasi"
-                        onChange={(e) => {
-                          const title = e.target.value;
-                          const isAutoSlug =
-                            activePage.slug.startsWith('halaman-') ||
-                            activePage.slug === slugifyPage(activePage.title);
-                          updatePage({
-                            title,
-                            ...(isAutoSlug && slugifyPage(title)
-                              ? { slug: slugifyPage(title) }
-                              : {}),
-                          });
-                        }}
-                      />
+            <div className="flex flex-col divide-y rounded-xl border bg-card">
+              {pages.map((page, idx) => (
+                <div
+                  key={`${page.slug}-${idx}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <FileText className="size-4" aria-hidden="true" />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="page-slug">Alamat Halaman (otomatis dari judul)</Label>
-                      <div className="flex items-center rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-                        <span className="select-none border-r bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground">
-                          /p/
-                        </span>
-                        <input
-                          id="page-slug"
-                          className="h-9 w-full bg-transparent px-2.5 text-sm focus:outline-none disabled:opacity-50"
-                          value={activePage.slug}
-                          maxLength={60}
-                          disabled={!canManage}
-                          placeholder="struktur-organisasi"
-                          onChange={(e) => updatePage({ slug: slugifyPage(e.target.value) })}
-                        />
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="truncate font-medium text-foreground">
+                        {page.title || '(Tanpa judul)'}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="outline" className="font-mono text-[11px]">
+                          /p/{page.slug}
+                        </Badge>
+                        {page.showInNav && (
+                          <Badge variant="secondary" className="text-[11px]">
+                            Tampil di menu
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={activePage.showInNav}
-                      disabled={!canManage}
-                      onCheckedChange={(c) => updatePage({ showInNav: c === true })}
-                    />
-                    <span>Tampilkan di menu navigasi atas website</span>
-                  </label>
-
-                  <div className="flex flex-col gap-1.5">
-                    <Label>Isi Halaman</Label>
-                    <BlogRichEditor
-                      key={`${selectedIdx}-${activePage.slug}`}
-                      value={activePage.content}
-                      onChange={(html) => updatePage({ content: html })}
-                      placeholder="Tulis isi halaman di sini (mendukung gambar, tabel, dan video YouTube)..."
-                    />
-                  </div>
+                  {canManage && (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs"
+                        onClick={() => openEditDialog(idx)}
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={saving}
+                        className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive"
+                        aria-label={`Hapus ${page.title}`}
+                        onClick={() => void removePage(idx)}
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        Hapus
+                      </Button>
+                    </div>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{editingIdx === null ? 'Tambah Halaman' : 'Edit Halaman'}</DialogTitle>
+            <DialogDescription>
+              Atur judul, alamat URL, visibilitas navigasi, dan isi halaman statis.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="page-title">Judul Halaman</Label>
+                <Input
+                  id="page-title"
+                  value={draft.title}
+                  maxLength={100}
+                  disabled={!canManage}
+                  placeholder="Misal: Struktur Organisasi"
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setDraft((prev) => ({
+                      ...prev,
+                      title,
+                      ...(!slugTouched && editingIdx === null
+                        ? { slug: slugifyPage(title) }
+                        : {}),
+                    }));
+                  }}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="page-slug">Alamat Halaman (Slug)</Label>
+                <div className="flex items-center rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+                  <span className="select-none border-r bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground">
+                    /p/
+                  </span>
+                  <input
+                    id="page-slug"
+                    className="h-9 w-full bg-transparent px-2.5 text-sm focus:outline-none disabled:opacity-50"
+                    value={draft.slug}
+                    maxLength={60}
+                    disabled={!canManage}
+                    placeholder="struktur-organisasi"
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setDraft((prev) => ({ ...prev, slug: slugifyPage(e.target.value) }));
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={draft.showInNav}
+                disabled={!canManage}
+                onCheckedChange={(c) => setDraft((prev) => ({ ...prev, showInNav: c === true }))}
+              />
+              <span>Tampilkan di menu navigasi atas website</span>
+            </label>
+
+            <div className="flex flex-col gap-1.5">
+              <Label>Isi Halaman</Label>
+              <BlogRichEditor
+                key={editorKey}
+                value={draft.content}
+                onChange={(html) => setDraft((prev) => ({ ...prev, content: html }))}
+                placeholder="Tulis isi halaman di sini (mendukung gambar, tabel, dan video YouTube)..."
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => setDialogOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button type="button" disabled={saving} onClick={() => void handleSave()}>
+              {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+              Simpan Halaman
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </TabsContent>
   );
 }

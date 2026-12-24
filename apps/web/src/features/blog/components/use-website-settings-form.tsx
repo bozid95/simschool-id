@@ -8,13 +8,19 @@ import {
   type InstalledCommunityTheme,
   type InstitutionType,
   type MajorMediaItem,
+  type WebsiteAchievementItem,
   type WebsiteConfig,
+  type WebsiteCustomExtracurricular,
+  type WebsiteDownloadItem,
+  type WebsiteEventItem,
+  type WebsiteExtracurricularExtra,
   type WebsiteGalleryAlbum,
   type WebsiteHighlightItem,
+  type WebsiteLayoutPreset,
   type WebsiteNavItem,
   type WebsiteProgramItem,
-  type WebsiteLayoutPreset,
   type WebsiteStaticPage,
+  type WebsiteTeacherProfile,
 } from '../types';
 import { type SettingsFormValues, settingsSchema } from '../website-settings-schema';
 
@@ -74,6 +80,28 @@ export function useWebsiteSettingsForm({
   const [pages, setPages] = useState<WebsiteStaticPage[]>(() => initialConfig.pages ?? []);
   const [albums, setAlbums] = useState<WebsiteGalleryAlbum[]>(() => initialConfig.albums ?? []);
   const [navItems, setNavItems] = useState<WebsiteNavItem[]>(() => initialConfig.navItems ?? []);
+  const [events, setEvents] = useState<WebsiteEventItem[]>(() => initialConfig.events ?? []);
+  const [showTeachersPublic, setShowTeachersPublic] = useState<boolean>(
+    () => initialConfig.showTeachersPublic ?? true,
+  );
+  const [teacherProfiles, setTeacherProfiles] = useState<Record<string, WebsiteTeacherProfile>>(
+    () => initialConfig.teacherProfiles ?? {},
+  );
+  const [showExtracurricularsPublic, setShowExtracurricularsPublic] = useState<boolean>(
+    () => initialConfig.showExtracurricularsPublic ?? true,
+  );
+  const [extracurricularExtras, setExtracurricularExtras] = useState<
+    Record<string, WebsiteExtracurricularExtra>
+  >(() => initialConfig.extracurricularExtras ?? {});
+  const [customExtracurriculars, setCustomExtracurriculars] = useState<
+    WebsiteCustomExtracurricular[]
+  >(() => initialConfig.customExtracurriculars ?? []);
+  const [achievements, setAchievements] = useState<WebsiteAchievementItem[]>(
+    () => initialConfig.achievements ?? [],
+  );
+  const [downloads, setDownloads] = useState<WebsiteDownloadItem[]>(
+    () => initialConfig.downloads ?? [],
+  );
   const [programsTitle, setProgramsTitle] = useState(initialConfig.programsTitle ?? '');
   const programLabel =
     programsTitle.trim() ||
@@ -126,6 +154,13 @@ export function useWebsiteSettingsForm({
       socialFacebook: initialConfig.socialFacebook ?? '',
       latitude: initialConfig.latitude?.toString() ?? '',
       longitude: initialConfig.longitude?.toString() ?? '',
+      announcement: {
+        enabled: initialConfig.announcement?.enabled ?? false,
+        text: initialConfig.announcement?.text ?? '',
+        linkLabel: initialConfig.announcement?.linkLabel ?? '',
+        linkUrl: initialConfig.announcement?.linkUrl ?? '',
+        expiresAt: initialConfig.announcement?.expiresAt ?? '',
+      },
     },
   });
   const latText = useWatch({ control, name: 'latitude' });
@@ -214,6 +249,13 @@ export function useWebsiteSettingsForm({
         highlights: highlights
           .map((h) => ({ title: h.title.trim(), description: h.description.trim() }))
           .filter((h) => h.title.length > 0),
+        announcement: {
+          enabled: values.announcement.enabled,
+          text: values.announcement.text.trim(),
+          linkLabel: values.announcement.linkLabel.trim(),
+          linkUrl: values.announcement.linkUrl.trim(),
+          expiresAt: values.announcement.expiresAt.trim(),
+        },
         majorMedia,
         programsTitle: programsTitle.trim(),
         programs: cleanPrograms,
@@ -248,6 +290,56 @@ export function useWebsiteSettingsForm({
             parentId: item.parentId?.trim() || null,
           }))
           .filter((item) => item.label.length > 0 && item.target.length > 0),
+        events: events
+          .map((ev) => ({
+            ...ev,
+            id: ev.id.trim() || `ev-${Date.now()}`,
+            title: ev.title.trim(),
+            startDate: ev.startDate.trim(),
+            endDate: ev.endDate.trim(),
+            time: ev.time.trim(),
+            location: ev.location.trim(),
+            description: ev.description.trim(),
+          }))
+          .filter((ev) => ev.title.length > 0 && ev.startDate.length > 0),
+        showTeachersPublic,
+        teacherProfiles,
+        showExtracurricularsPublic,
+        extracurricularExtras,
+        customExtracurriculars: customExtracurriculars
+          .map((ex) => ({
+            ...ex,
+            id: ex.id.trim() || `ex-${Date.now()}`,
+            name: ex.name.trim(),
+            coachName: ex.coachName.trim(),
+            schedule: ex.schedule.trim(),
+            description: ex.description.trim(),
+            photoUrl: ex.photoUrl?.trim() || null,
+          }))
+          .filter((ex) => ex.name.length > 0),
+        achievements: achievements
+          .map((ac) => ({
+            ...ac,
+            id: ac.id.trim() || `ac-${Date.now()}`,
+            title: ac.title.trim(),
+            studentOrTeam: ac.studentOrTeam.trim(),
+            year: ac.year.trim(),
+            category: ac.category.trim(),
+            description: ac.description.trim(),
+            photoUrl: ac.photoUrl?.trim() || null,
+          }))
+          .filter((ac) => ac.title.length > 0),
+        downloads: downloads
+          .map((dl) => ({
+            ...dl,
+            id: dl.id.trim() || `dl-${Date.now()}`,
+            title: dl.title.trim(),
+            category: dl.category.trim(),
+            url: dl.url.trim(),
+            description: dl.description.trim(),
+            publishedDate: dl.publishedDate.trim(),
+          }))
+          .filter((dl) => dl.title.length > 0 && dl.url.length > 0),
         customHtml,
         customCss,
         customHeaderHtml,
@@ -283,6 +375,16 @@ export function useWebsiteSettingsForm({
     JSON.stringify(pages) !== JSON.stringify(initialConfig.pages ?? []) ||
     JSON.stringify(albums) !== JSON.stringify(initialConfig.albums ?? []) ||
     JSON.stringify(navItems) !== JSON.stringify(initialConfig.navItems ?? []) ||
+    JSON.stringify(events) !== JSON.stringify(initialConfig.events ?? []) ||
+    showTeachersPublic !== (initialConfig.showTeachersPublic ?? true) ||
+    JSON.stringify(teacherProfiles) !== JSON.stringify(initialConfig.teacherProfiles ?? {}) ||
+    showExtracurricularsPublic !== (initialConfig.showExtracurricularsPublic ?? true) ||
+    JSON.stringify(extracurricularExtras) !==
+      JSON.stringify(initialConfig.extracurricularExtras ?? {}) ||
+    JSON.stringify(customExtracurriculars) !==
+      JSON.stringify(initialConfig.customExtracurriculars ?? []) ||
+    JSON.stringify(achievements) !== JSON.stringify(initialConfig.achievements ?? []) ||
+    JSON.stringify(downloads) !== JSON.stringify(initialConfig.downloads ?? []) ||
     JSON.stringify(installedThemes) !== JSON.stringify(initialConfig.installedThemes ?? []) ||
     majors.some((m) => {
       const cur = initialConfig.majorMedia?.[m.code];
@@ -293,8 +395,24 @@ export function useWebsiteSettingsForm({
       );
     });
 
+  const savePatch = async (
+    patch: Partial<WebsiteConfig> & { primaryColor?: string; accentColor?: string },
+    successMessage?: string,
+  ) => {
+    try {
+      await updateMut.mutateAsync(patch);
+      if (successMessage) {
+        toast.success(successMessage);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan perubahan.');
+      throw err;
+    }
+  };
+
   return {
     updateMut,
+    savePatch,
     hasUnsavedChanges,
     tab,
     setTab,
@@ -327,6 +445,22 @@ export function useWebsiteSettingsForm({
     setAlbums,
     navItems,
     setNavItems,
+    events,
+    setEvents,
+    showTeachersPublic,
+    setShowTeachersPublic,
+    teacherProfiles,
+    setTeacherProfiles,
+    showExtracurricularsPublic,
+    setShowExtracurricularsPublic,
+    extracurricularExtras,
+    setExtracurricularExtras,
+    customExtracurriculars,
+    setCustomExtracurriculars,
+    achievements,
+    setAchievements,
+    downloads,
+    setDownloads,
     programsTitle,
     setProgramsTitle,
     programLabel,

@@ -193,7 +193,7 @@ export function Component() {
               subtitle="Rubrik berita aktif"
               icon={FolderTree}
               color="violet"
-              to={canReadBlog ? '/blog/categories' : undefined}
+              to={canReadBlog ? '/blog/posts?tab=categories' : undefined}
             />
             <StatCard
               title={data.kpi.totalMajors > 0 ? `Foto ${terms.major}` : 'Foto Program'}
@@ -201,7 +201,7 @@ export function Component() {
               subtitle={t('Tampil di beranda sekolah')}
               icon={ImageIcon}
               color="emerald"
-              to={canReadBlog ? '/blog/settings' : undefined}
+              to={canReadBlog ? '/blog/settings?tab=majors' : undefined}
             />
           </div>
 

@@ -140,10 +140,91 @@ export type InstalledCommunityTheme = {
   customFooterHtml?: string;
 };
 
+export type WebsiteAnnouncement = {
+  enabled: boolean;
+  text: string;
+  linkLabel: string;
+  linkUrl: string;
+  expiresAt: string;
+};
+
+export type WebsiteEventItem = {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  time: string;
+  location: string;
+  category: 'akademik' | 'kesiswaan' | 'libur' | 'umum';
+  description: string;
+};
+
+export type WebsiteTeacherProfile = {
+  photoUrl: string | null;
+  roleTitle: string;
+  hidden: boolean;
+};
+
+export type WebsiteExtracurricularExtra = {
+  photoUrl: string | null;
+  schedule: string;
+  description: string;
+  hidden: boolean;
+};
+
+export type WebsiteCustomExtracurricular = {
+  id: string;
+  name: string;
+  coachName: string;
+  schedule: string;
+  isMandatory: boolean;
+  description: string;
+  photoUrl: string | null;
+};
+
+export type WebsiteAchievementItem = {
+  id: string;
+  title: string;
+  studentOrTeam: string;
+  level: 'sekolah' | 'kecamatan' | 'kabupaten' | 'provinsi' | 'nasional' | 'internasional';
+  year: string;
+  category: string;
+  description: string;
+  photoUrl: string | null;
+};
+
+export type WebsiteDownloadItem = {
+  id: string;
+  title: string;
+  category: string;
+  url: string;
+  description: string;
+  publishedDate: string;
+};
+
+export type PublicTeacherItem = {
+  id: string;
+  name: string;
+  roleTitle: string;
+  employmentType: string | null;
+  photoUrl: string | null;
+};
+
+export type PublicExtracurricularItem = {
+  id: string;
+  name: string;
+  coachName: string;
+  isMandatory: boolean;
+  schedule: string;
+  description: string;
+  photoUrl: string | null;
+};
+
 export type WebsiteConfig = {
   layoutPreset?: WebsiteLayoutPreset;
   institutionType?: InstitutionType;
   highlights?: WebsiteHighlightItem[];
+  announcement?: WebsiteAnnouncement;
   tagline: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -171,6 +252,14 @@ export type WebsiteConfig = {
   pages?: WebsiteStaticPage[];
   albums?: WebsiteGalleryAlbum[];
   navItems?: WebsiteNavItem[];
+  events?: WebsiteEventItem[];
+  showTeachersPublic?: boolean;
+  teacherProfiles?: Record<string, WebsiteTeacherProfile>;
+  showExtracurricularsPublic?: boolean;
+  extracurricularExtras?: Record<string, WebsiteExtracurricularExtra>;
+  customExtracurriculars?: WebsiteCustomExtracurricular[];
+  achievements?: WebsiteAchievementItem[];
+  downloads?: WebsiteDownloadItem[];
   customHtml?: string;
   customCss?: string;
   customHeaderHtml?: string;
@@ -183,6 +272,8 @@ export type WebsiteSettingsResponse = {
   schoolSlug: string | null;
   config: WebsiteConfig;
   majors: { code: string; name: string }[];
+  teachers?: { id: string; name: string; employmentType: string | null }[];
+  extracurriculars?: { id: string; name: string; coachName: string; isMandatory: boolean }[];
 };
 
 export type PublicWebsiteHome = {
@@ -200,4 +291,6 @@ export type PublicWebsiteHome = {
   latestPosts: BlogPostListItem[];
   categories: { name: string; slug: string }[];
   ppdbOpen?: boolean;
+  publicTeachers?: PublicTeacherItem[];
+  publicExtracurriculars?: PublicExtracurricularItem[];
 };

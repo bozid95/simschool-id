@@ -1,4 +1,4 @@
-import { ImageUp, Plus, Trash2 } from 'lucide-react';
+import { Images, ImageUp, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { uploadBlogImageFile } from '../blog-media';
 import { normalizeImageUrl } from '../types';
+import { BlogMediaLibraryDialog } from './blog-media-library-dialog';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
 
 export function ProfileTab({
@@ -24,6 +25,7 @@ export function ProfileTab({
   const principalPhotoUrl = useWatch({ control, name: 'principalPhotoUrl' }) ?? '';
   const photoRef = useRef<HTMLInputElement>(null);
   const [converting, setConverting] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
   const isUploadedPhoto = principalPhotoUrl.startsWith('data:image/webp;base64,');
   const previewPhotoSrc = principalPhotoUrl ? normalizeImageUrl(principalPhotoUrl) : '';
@@ -95,6 +97,15 @@ export function ProfileTab({
                     className="hidden"
                     onChange={handlePhotoUpload}
                   />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setLibraryOpen(true)}
+                  >
+                    <Images className="size-3.5" aria-hidden="true" />
+                    Pilih dari Pustaka
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -268,6 +279,15 @@ export function ProfileTab({
           )}
         </CardContent>
       </Card>
+
+      <BlogMediaLibraryDialog
+        open={libraryOpen}
+        onOpenChange={setLibraryOpen}
+        onSelect={(url) =>
+          setValue('principalPhotoUrl', url, { shouldDirty: true, shouldValidate: true })
+        }
+        title={`Pilih Foto ${terms.leader} dari Pustaka`}
+      />
     </TabsContent>
   );
 }

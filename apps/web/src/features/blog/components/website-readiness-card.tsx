@@ -48,7 +48,7 @@ export function WebsiteReadinessCard({
           </p>
         </div>
         <Button asChild variant="ghost" size="sm">
-          <Link to="/blog/settings">Atur</Link>
+          <Link to="/blog/settings?tab=hero">Atur</Link>
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
@@ -80,8 +80,22 @@ export function WebsiteReadinessCard({
             </span>
           </Link>
         ))}
+        <div className="mt-1 grid grid-cols-2 gap-1.5 border-t pt-3">
+          <Button asChild variant="outline" size="sm" className="h-7 justify-start text-xs">
+            <Link to="/blog/appearance?tab=theme">Tema Website</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="h-7 justify-start text-xs">
+            <Link to="/blog/appearance?tab=menu">Menu Navigasi</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="h-7 justify-start text-xs">
+            <Link to="/blog/pages">Halaman Statis</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="h-7 justify-start text-xs">
+            <Link to="/blog/gallery">Galeri &amp; Media</Link>
+          </Button>
+        </div>
         {canManage && (
-          <div className="mt-2 border-t pt-3">
+          <div className="border-t pt-2.5">
             <Button
               type="button"
               variant="outline"
