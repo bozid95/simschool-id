@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { ChevronDown, ExternalLink, GraduationCap, Mail, MapPin, Menu, Phone } from 'lucide-react';
+import {
+  ChevronDown,
+  ExternalLink,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  Search,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,6 +75,18 @@ export function MobileMenu({
           <SheetDescription>Navigasi website {ctx.terms.unit.toLowerCase()}</SheetDescription>
         </SheetHeader>
         <nav aria-label="Menu seluler" className="flex flex-1 flex-col gap-1 overflow-y-auto px-4">
+          <button
+            type="button"
+            aria-label="Cari di website"
+            onClick={() => {
+              ctx.setMenuOpen(false);
+              ctx.openSearch();
+            }}
+            className="mb-2 flex min-h-11 items-center gap-2.5 rounded-md border bg-muted/40 px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <span>Cari di website...</span>
+          </button>
           {ctx.navItems.map((item) => (
             <div key={`${item.label}-${item.to}`} className="flex flex-col">
               {item.isGroup ? (
@@ -259,6 +280,20 @@ export function NavLinks({
           </li>
         );
       })}
+      <li className="flex items-center">
+        <button
+          type="button"
+          aria-label="Cari di website"
+          title="Cari di website (Ctrl+K)"
+          onClick={ctx.openSearch}
+          className={cn(
+            'inline-flex size-8 items-center justify-center rounded-md opacity-80 transition-opacity hover:opacity-100',
+            separator && 'ml-1',
+          )}
+        >
+          <Search className="size-4" aria-hidden="true" />
+        </button>
+      </li>
     </ul>
   );
 }

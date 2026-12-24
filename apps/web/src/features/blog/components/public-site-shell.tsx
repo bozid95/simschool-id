@@ -8,6 +8,7 @@ import { customDomainRedirectUrl, siteBase, siteHome } from '@/lib/site-host';
 import { applySchoolTheme } from '@/lib/theme';
 
 import { getPublicWebsiteHome } from '../api';
+import { PublicSiteSearchDialog } from './public-site-search-dialog';
 import {
   renderSanitizedCustomBlock,
   sanitizeAndScopeSiteCss,
@@ -85,8 +86,20 @@ export function PublicSiteShell({
   const home = siteHome(schoolSlug);
   const isHome = activeNav === 'home';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [dismissedAnnouncementKey, setDismissedAnnouncementKey] = useState<string | null>(null);
   const { hash } = useLocation();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const { data: shellHome } = useQuery({
     queryKey: ['public-website-home', schoolSlug],
@@ -275,6 +288,7 @@ export function PublicSiteShell({
     onNavigate,
     menuOpen,
     setMenuOpen,
+    openSearch: () => setSearchOpen(true),
   };
 
   const { Header, Footer } = variant;
@@ -425,6 +439,13 @@ export function PublicSiteShell({
           <span className="hidden sm:inline">WhatsApp</span>
         </a>
       )}
+      <PublicSiteSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        schoolSlug={schoolSlug}
+        base={base}
+        home={shellHome}
+      />
     </div>
   );
 }

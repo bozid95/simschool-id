@@ -29,6 +29,7 @@ export type ShellContext = {
   onNavigate: (to: string) => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
+  openSearch: () => void;
 };
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
