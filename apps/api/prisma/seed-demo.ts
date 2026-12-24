@@ -1205,6 +1205,448 @@ async function main(): Promise<void> {
             curCfg.majorMedia &&
             typeof curCfg.majorMedia === 'object' &&
             Object.keys(curCfg.majorMedia).length > 0;
+          const activeTeachers = await tx.teacher.findMany({
+            where: { schoolId, status: 'ACTIVE' },
+            orderBy: { name: 'asc' },
+            select: { id: true, name: true, gender: true, subjectSpecialty: true },
+          });
+          const maleTeacherPhotos = [
+            'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=400&q=80',
+          ];
+          const femaleTeacherPhotos = [
+            'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=400&h=400&q=80',
+            'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=400&h=400&q=80',
+          ];
+          const teacherProfiles: Record<
+            string,
+            { photoUrl: string; roleTitle: string; hidden: boolean }
+          > = {};
+          let maleIdx = 0;
+          let femaleIdx = 0;
+          activeTeachers.forEach((t, idx) => {
+            const photoUrl =
+              t.gender === 'MALE'
+                ? maleTeacherPhotos[maleIdx++ % maleTeacherPhotos.length]
+                : femaleTeacherPhotos[femaleIdx++ % femaleTeacherPhotos.length];
+            const roleTitle =
+              idx === 0
+                ? 'Wakil Kepala Sekolah Bid. Kurikulum'
+                : idx === 1
+                  ? 'Wakil Kepala Sekolah Bid. Kesiswaan'
+                  : idx === 2
+                    ? 'Koordinator Humas & DUDI'
+                    : t.subjectSpecialty
+                      ? `Guru ${t.subjectSpecialty}`
+                      : 'Guru Mata Pelajaran';
+            teacherProfiles[t.id] = { photoUrl, roleTitle, hidden: false };
+          });
+          const smkExtracurricularDefs = [
+            {
+              name: 'Pramuka',
+              coachName: 'Drs. Hendra Wijaya, M.Pd.',
+              isMandatory: true,
+              photoUrl:
+                'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80',
+              schedule: 'Jumat, 14.00 – 16.00 WIB',
+              description:
+                'Membentuk jiwa kepemimpinan, kemandirian, kedisiplinan, dan kepedulian sosial.',
+            },
+            {
+              name: 'Paskibra',
+              coachName: 'Budi Santoso, S.Kom.',
+              isMandatory: false,
+              photoUrl:
+                'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=800&q=80',
+              schedule: 'Rabu & Sabtu, 15.00 WIB',
+              description:
+                'Latihan baris-berbaris, tata upacara bendera, dan pembinaan disiplin fisik.',
+            },
+            {
+              name: 'Robotik & IT Club',
+              coachName: 'Ahmad Fauzi, S.T.',
+              isMandatory: false,
+              photoUrl:
+                'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80',
+              schedule: 'Selasa, 15.30 – 17.00 WIB',
+              description:
+                'Pengembangan proyek mikrokontroler, IoT, pemrograman, dan persiapan lomba teknologi.',
+            },
+            {
+              name: 'Futsal & Basket',
+              coachName: 'Dimas Prasetyo, S.Pd.',
+              isMandatory: false,
+              photoUrl:
+                'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
+              schedule: 'Kamis, 15.30 – 17.30 WIB',
+              description:
+                'Latihan fisik, strategi tim, sportivitas, dan persiapan turnamen antarpelajar.',
+            },
+          ];
+          const smkExtracurricularMetaByName = new Map(
+            smkExtracurricularDefs.map((e) => [e.name, e]),
+          );
+          for (const ex of smkExtracurricularDefs) {
+            await tx.academicExtracurricular.upsert({
+              where: { schoolId_name: { schoolId, name: ex.name } },
+              update: {
+                coachName: ex.coachName,
+                isMandatory: ex.isMandatory,
+                isActive: true,
+              },
+              create: {
+                schoolId,
+                name: ex.name,
+                coachName: ex.coachName,
+                isMandatory: ex.isMandatory,
+                isActive: true,
+              },
+            });
+          }
+          const activeSmkExtracurriculars = await tx.academicExtracurricular.findMany({
+            where: { schoolId, isActive: true },
+            select: { id: true, name: true },
+          });
+          const smkExtracurricularExtras: Record<
+            string,
+            { photoUrl: string | null; schedule: string; description: string; hidden: boolean }
+          > = {};
+          for (const ex of activeSmkExtracurriculars) {
+            const meta = smkExtracurricularMetaByName.get(ex.name);
+            if (!meta) continue;
+            smkExtracurricularExtras[ex.id] = {
+              photoUrl: meta.photoUrl,
+              schedule: meta.schedule,
+              description: meta.description,
+              hidden: false,
+            };
+          }
+          const smkRichExtras = {
+            announcement: {
+              enabled: true,
+              text: 'Pendaftaran Siswa Baru (SPMB) Tahun Ajaran 2027/2028 Gelombang 1 Telah Dibuka!',
+              linkLabel: 'Daftar Sekarang',
+              linkUrl: '/ppdb',
+              expiresAt: '2027-07-31',
+            },
+            navItems: [
+              { id: 'nav-home', label: 'Beranda', target: 'home', visible: true, parentId: null },
+              {
+                id: 'nav-profil',
+                label: 'Profil',
+                target: 'group',
+                visible: true,
+                parentId: null,
+              },
+              {
+                id: 'nav-sambutan',
+                label: 'Sambutan',
+                target: 'sambutan',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
+                id: 'nav-visi',
+                label: 'Visi & Misi',
+                target: 'visi-misi',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
+                id: 'nav-guru',
+                label: 'Direktori PTK',
+                target: 'guru',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
+                id: 'nav-p-profil',
+                label: 'Profil Sekolah',
+                target: 'page:profil',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
+                id: 'nav-p-tatib',
+                label: 'Tata Tertib',
+                target: 'page:tata-tertib',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
+                id: 'nav-akademik',
+                label: 'Akademik',
+                target: 'group',
+                visible: true,
+                parentId: null,
+              },
+              {
+                id: 'nav-program',
+                label: 'Program/Jurusan',
+                target: 'program',
+                visible: true,
+                parentId: 'nav-akademik',
+              },
+              {
+                id: 'nav-ekskul',
+                label: 'Ekstrakurikuler',
+                target: 'ekskul',
+                visible: true,
+                parentId: 'nav-akademik',
+              },
+              {
+                id: 'nav-prestasi',
+                label: 'Prestasi',
+                target: 'prestasi',
+                visible: true,
+                parentId: 'nav-akademik',
+              },
+              {
+                id: 'nav-info',
+                label: 'Informasi',
+                target: 'group',
+                visible: true,
+                parentId: null,
+              },
+              {
+                id: 'nav-blog',
+                label: 'Berita',
+                target: 'blog',
+                visible: true,
+                parentId: 'nav-info',
+              },
+              {
+                id: 'nav-agenda',
+                label: 'Agenda',
+                target: 'agenda',
+                visible: true,
+                parentId: 'nav-info',
+              },
+              {
+                id: 'nav-galeri',
+                label: 'Galeri',
+                target: 'galeri',
+                visible: true,
+                parentId: 'nav-info',
+              },
+              {
+                id: 'nav-unduhan',
+                label: 'Unduhan',
+                target: 'unduhan',
+                visible: true,
+                parentId: 'nav-info',
+              },
+              { id: 'nav-ppdb', label: 'SPMB', target: 'ppdb', visible: true, parentId: null },
+            ],
+            pages: [
+              {
+                slug: 'profil',
+                title: 'Profil Sekolah',
+                showInNav: true,
+                content:
+                  '<h2>Sejarah Singkat</h2><p>SMK Contoh berdiri sebagai sekolah menengah kejuruan berbasis industri yang berkomitmen mencetak lulusan terampil, berkarakter, dan siap kerja maupun berwirausaha.</p><h2>Fasilitas Utama</h2><ul><li>Laboratorium Komputer &amp; Jaringan berstandar industri</li><li>Bengkel Praktik &amp; Studio Desain Kreatif</li><li>Perpustakaan Digital &amp; Ruang Literasi</li><li>Aula Serbaguna &amp; Lapangan Olahraga</li></ul>',
+              },
+              {
+                slug: 'struktur-organisasi',
+                title: 'Struktur Organisasi',
+                showInNav: false,
+                content:
+                  '<h2>Pimpinan Sekolah</h2><ul><li><strong>Kepala Sekolah:</strong> Drs. H. Ahmad Fauzi, M.Pd.</li><li><strong>Wakil Bidang Kurikulum:</strong> Tim Kurikulum &amp; Pengajaran</li><li><strong>Wakil Bidang Kesiswaan:</strong> Tim Kesiswaan &amp; Pembinaan Karakter</li><li><strong>Wakil Bidang Hubin/DUDI:</strong> Tim Kerja Sama Industri &amp; PKL</li><li><strong>Kepala Tata Usaha:</strong> Unit Administrasi &amp; Layanan Sekolah</li></ul>',
+              },
+              {
+                slug: 'tata-tertib',
+                title: 'Tata Tertib Siswa',
+                showInNav: true,
+                content:
+                  '<h2>Kedisiplinan &amp; Kehadiran</h2><p>Seluruh peserta didik wajib hadir paling lambat pukul 07.00 WIB dengan mengenakan seragam lengkap sesuai jadwal harian.</p><h2>Etika &amp; Kebersihan</h2><ul><li>Menjaga nama baik sekolah di dalam maupun di luar lingkungan sekolah.</li><li>Saling menghormati antarwarga sekolah dan menerapkan budaya 5S.</li><li>Menjaga kebersihan ruang kelas, laboratorium, dan area publik.</li></ul>',
+              },
+            ],
+            albums: [
+              {
+                id: 'smk-alb-1',
+                title: 'Pembelajaran & Praktik Kejuruan',
+                description: 'Suasana kegiatan belajar dan praktik kompetensi siswa di sekolah.',
+                date: '2026-10-12',
+                photos: [
+                  {
+                    url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&q=80&auto=format&fit=crop',
+                    caption: 'Ruang kelas yang nyaman dan kondusif untuk pembelajaran aktif.',
+                  },
+                  {
+                    url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80&auto=format&fit=crop',
+                    caption: 'Diskusi proyek kolaboratif siswa bersama guru pembimbing.',
+                  },
+                ],
+              },
+              {
+                id: 'smk-alb-2',
+                title: 'Kegiatan Kesiswaan & Prestasi',
+                description: 'Momen kebersamaan, ekstrakurikuler, dan kegiatan luar kelas.',
+                date: '2026-11-05',
+                photos: [
+                  {
+                    url: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900&q=80&auto=format&fit=crop',
+                    caption: 'Seminar kewirausahaan dan kesiapan kerja bersama mitra DUDI.',
+                  },
+                  {
+                    url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80&auto=format&fit=crop',
+                    caption: 'Pembinaan prestasi dan persiapan lomba kompetensi siswa.',
+                  },
+                ],
+              },
+            ],
+            events: [
+              {
+                id: 'smk-evt-1',
+                title: 'Uji Kompetensi Keahlian (UKK) Kelas XII',
+                startDate: '2027-02-15',
+                endDate: '2027-02-20',
+                time: '07.30 – 14.30 WIB',
+                location: 'Laboratorium & Bengkel Sekolah',
+                category: 'akademik',
+                description:
+                  'Penilaian kompetensi praktik akhir bagi seluruh peserta didik kelas XII bersama penguji eksternal DUDI.',
+              },
+              {
+                id: 'smk-evt-2',
+                title: 'Job Fair & Kemitraan Industri 2027',
+                startDate: '2027-03-10',
+                endDate: '2027-03-11',
+                time: '08.00 – 15.00 WIB',
+                location: 'Aula Utama SMK Contoh',
+                category: 'umum',
+                description:
+                  'Bursa kerja khusus bagi siswa kelas XII dan alumni dengan lebih dari 15 perusahaan mitra.',
+              },
+              {
+                id: 'smk-evt-3',
+                title: 'Libur Awal Ramadan & Pesantren Kilat',
+                startDate: '2027-02-08',
+                endDate: '2027-02-10',
+                time: 'Seharian',
+                location: 'Masjid & Lingkungan Sekolah',
+                category: 'libur',
+                description:
+                  'Penyesuaian jadwal pembelajaran awal bulan Ramadan sesuai kalender pendidikan.',
+              },
+              {
+                id: 'smk-evt-4',
+                title: 'Class Meeting & Pentas Seni Akhir Semester',
+                startDate: '2026-12-14',
+                endDate: '2026-12-16',
+                time: '08.00 – 12.30 WIB',
+                location: 'Lapangan Utama',
+                category: 'kesiswaan',
+                description:
+                  'Ajang kreativitas, olahraga antarkelas, dan unjuk bakat ekstrakurikuler.',
+              },
+              {
+                id: 'smk-evt-5',
+                title: 'Penerimaan Rapor Semester Ganjil',
+                startDate: '2026-12-19',
+                endDate: '',
+                time: '08.00 – 11.30 WIB',
+                location: 'Ruang Kelas Masing-Masing',
+                category: 'akademik',
+                description:
+                  'Pembagian laporan hasil belajar semester ganjil kepada orang tua/wali peserta didik.',
+              },
+            ],
+            showTeachersPublic: true,
+            teacherProfiles,
+            showExtracurricularsPublic: true,
+            extracurricularExtras: smkExtracurricularExtras,
+            customExtracurriculars: [],
+            achievements: [
+              {
+                id: 'smk-prs-1',
+                title: 'Juara 1 LKS IT Network Systems Administration',
+                studentOrTeam: 'Rafi Ramadhan (XII TKJ)',
+                level: 'provinsi',
+                year: '2026',
+                category: 'Teknologi',
+                description: 'Berhasil meraih nilai tertinggi dalam konfigurasi jaringan Linux.',
+                photoUrl: null,
+              },
+              {
+                id: 'smk-prs-2',
+                title: 'Juara 2 Olimpiade Akuntansi Vokasi',
+                studentOrTeam: 'Tim Akuntansi SMK Contoh',
+                level: 'nasional',
+                year: '2026',
+                category: 'Akademik',
+                description: 'Kompetisi penyusunan laporan keuangan berbasis aplikasi.',
+                photoUrl: null,
+              },
+              {
+                id: 'smk-prs-3',
+                title: 'Juara 1 Lomba Desain Poster Digital',
+                studentOrTeam: 'Nadia Putri (XI DKV)',
+                level: 'kabupaten',
+                year: '2026',
+                category: 'Seni & Desain',
+                description: 'Karya bertema literasi digital dan keselamatan berinternet.',
+                photoUrl: null,
+              },
+              {
+                id: 'smk-prs-4',
+                title: 'Finalis Lomba Robotika Pelajar',
+                studentOrTeam: 'Tim Robotik SMK Contoh',
+                level: 'provinsi',
+                year: '2025',
+                category: 'Sains & Teknologi',
+                description: 'Merancang robot pemilah sampah otomatis berbasis sensor.',
+                photoUrl: null,
+              },
+            ],
+            downloads: [
+              {
+                id: 'smk-dl-1',
+                title: 'Brosur SPMB Tahun Ajaran 2027/2028',
+                category: 'SPMB',
+                url: 'https://smkcontoh.sch.id/dokumen/brosur-spmb-2027.pdf',
+                description: 'Informasi lengkap jurusan, alur pendaftaran, jadwal, dan persyaratan.',
+                publishedDate: '2026-11-01',
+              },
+              {
+                id: 'smk-dl-2',
+                title: 'Kalender Pendidikan 2026/2027',
+                category: 'Akademik',
+                url: 'https://smkcontoh.sch.id/dokumen/kalender-pendidikan-2026-2027.pdf',
+                description: 'Jadwal efektif belajar, ujian semester, UKK, dan libur resmi.',
+                publishedDate: '2026-07-10',
+              },
+              {
+                id: 'smk-dl-3',
+                title: 'Buku Panduan Tata Tertib Siswa',
+                category: 'Kesiswaan',
+                url: 'https://smkcontoh.sch.id/dokumen/tata-tertib-siswa.pdf',
+                description: 'Pedoman hak, kewajiban, seragam, dan poin kedisiplinan siswa.',
+                publishedDate: '2026-07-15',
+              },
+            ],
+          };
+          const needsRichExtras =
+            !Array.isArray(curCfg.events) ||
+            curCfg.events.length === 0 ||
+            !Array.isArray(curCfg.achievements) ||
+            curCfg.achievements.length === 0 ||
+            !Array.isArray(curCfg.downloads) ||
+            curCfg.downloads.length === 0 ||
+            !curCfg.teacherProfiles ||
+            typeof curCfg.teacherProfiles !== 'object' ||
+            Object.keys(curCfg.teacherProfiles).length === 0 ||
+            !curCfg.extracurricularExtras ||
+            typeof curCfg.extracurricularExtras !== 'object' ||
+            Object.keys(curCfg.extracurricularExtras).length === 0 ||
+            (Array.isArray(curCfg.customExtracurriculars) &&
+              curCfg.customExtracurriculars.length > 0);
           if (!curCfg.principalName) {
             await tx.schoolModule.update({
               where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
@@ -1232,6 +1674,7 @@ async function main(): Promise<void> {
                   phone: '(022) 720-1234',
                   email: 'info@smkcontoh.sch.id',
                   majorMedia: defaultMajorMedia,
+                  ...smkRichExtras,
                 },
               },
             });
@@ -1239,7 +1682,8 @@ async function main(): Promise<void> {
             !curCfg.heroImageUrl ||
             curCfg.heroImageUrl === brokenHeroImg ||
             !curCfg.principalPhotoUrl ||
-            !hasMajorMedia
+            !hasMajorMedia ||
+            needsRichExtras
           ) {
             await tx.schoolModule.update({
               where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
@@ -1252,6 +1696,7 @@ async function main(): Promise<void> {
                       : curCfg.heroImageUrl,
                   principalPhotoUrl: curCfg.principalPhotoUrl ?? defaultPrincipalImg,
                   ...(hasMajorMedia ? {} : { majorMedia: defaultMajorMedia }),
+                  ...(needsRichExtras ? smkRichExtras : {}),
                 },
               },
             });

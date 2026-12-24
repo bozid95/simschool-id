@@ -8,9 +8,15 @@ import {
   passwordPolicyError,
 } from '../modules/auth/session/password.js';
 import { DEFAULT_FINANCE_CONFIG } from '../modules/finance/settings/finance-config.js';
+import { buildStarterWebsiteConfig } from '../modules/blog/website/website-starter-config.js';
+import { seedSchoolStarterData } from './starter-data.js';
 import { endOfDayExclusive, isValidTimeZone, startOfDay } from './dates.js';
 import { BootstrapError } from './errors.js';
-import { DEFAULT_INSTITUTION_TYPE, INSTITUTION_TYPES } from '../common/school/institution-type.js';
+import {
+  DEFAULT_INSTITUTION_TYPE,
+  INSTITUTION_TYPES,
+  type InstitutionType,
+} from '../common/school/institution-type.js';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NPSN = /^\d{8}$/;
@@ -31,6 +37,7 @@ export interface BootstrapSchoolInput {
   endsAt?: string;
   adminPassword?: string;
   customDomain?: string;
+  seedStarterData?: boolean;
 }
 
 export interface BootstrapSchoolResult {
@@ -45,8 +52,29 @@ export interface BootstrapSchoolResult {
   endsAt: Date | null;
 }
 
-export function defaultModuleConfig(moduleKey: ModuleKey): Prisma.InputJsonObject {
-  return moduleKey === 'finance' ? { ...DEFAULT_FINANCE_CONFIG } : {};
+export interface DefaultModuleConfigContext {
+  schoolName?: string;
+  institutionType?: InstitutionType | string;
+}
+
+const STARTER_BLOG_CATEGORIES = [
+  { name: 'Pengumuman', slug: 'pengumuman' },
+  { name: 'Kegiatan', slug: 'kegiatan' },
+  { name: 'Prestasi', slug: 'prestasi' },
+] as const;
+
+export function defaultModuleConfig(
+  moduleKey: ModuleKey,
+  ctx?: DefaultModuleConfigContext,
+): Prisma.InputJsonObject {
+  if (moduleKey === 'finance') return { ...DEFAULT_FINANCE_CONFIG };
+  if (moduleKey === 'blog') {
+    return buildStarterWebsiteConfig({
+      schoolName: ctx?.schoolName ?? 'Sekolah',
+      institutionType: ctx?.institutionType,
+    }) as unknown as Prisma.InputJsonObject;
+  }
+  return {};
 }
 
 function normalize(input: BootstrapSchoolInput) {
@@ -198,8 +226,26 @@ export async function bootstrapSchool(
           },
         });
         await tx.schoolModule.create({
-          data: { schoolId, moduleKey, enabled: true, config: defaultModuleConfig(moduleKey) },
+          data: {
+            schoolId,
+            moduleKey,
+            enabled: true,
+            config: defaultModuleConfig(moduleKey, {
+              schoolName: v.name,
+              institutionType: v.institutionType,
+            }),
+          },
         });
+      }
+
+      if (v.modules.includes('blog')) {
+        const existingCategories = await tx.blogCategory.count({ where: { schoolId } });
+        if (existingCategories === 0) {
+          await tx.blogCategory.createMany({
+            data: STARTER_BLOG_CATEGORIES.map((c) => ({ schoolId, ...c })),
+            skipDuplicates: true,
+          });
+        }
       }
 
       let adminRoleId = '';
@@ -239,6 +285,16 @@ export async function bootstrapSchool(
           scopeId: null,
         },
       });
+
+      if (input.seedStarterData !== false) {
+        await seedSchoolStarterData(tx, {
+          schoolId,
+          schoolName: v.name,
+          institutionType: v.institutionType,
+          modules: v.modules,
+          adminUserId: user.id,
+        });
+      }
 
       await audit.log(tx, {
         schoolId,

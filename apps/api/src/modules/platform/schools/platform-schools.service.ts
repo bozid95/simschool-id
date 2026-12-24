@@ -353,7 +353,7 @@ export class PlatformSchoolsService {
     }
     const school = await this.prisma.school.findUnique({
       where: { id: schoolId },
-      select: { id: true },
+      select: { id: true, name: true, institutionType: true },
     });
     if (!school) throw new NotFoundException('Sekolah tidak ditemukan');
 
@@ -369,7 +369,10 @@ export class PlatformSchoolsService {
           schoolId,
           moduleKey: key,
           enabled: dto.enabled,
-          config: defaultModuleConfig(key),
+          config: defaultModuleConfig(key, {
+            schoolName: school.name,
+            institutionType: school.institutionType,
+          }),
         },
       });
       await logPlatform(this.audit, tx, actor, {

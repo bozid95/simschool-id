@@ -549,6 +549,409 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
         blogMod?.config && typeof blogMod.config === 'object'
           ? (blogMod.config as Record<string, unknown>)
           : {};
+      const activeTeachers = await tx.teacher.findMany({
+        where: { schoolId, status: 'ACTIVE' },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, gender: true, subjectSpecialty: true },
+      });
+      const maleTeacherPhotos = [
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&h=400&q=80',
+      ];
+      const femaleTeacherPhotos = [
+        'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=400&h=400&q=80',
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&h=400&q=80',
+      ];
+      const teacherProfiles: Record<
+        string,
+        { photoUrl: string; roleTitle: string; hidden: boolean }
+      > = {};
+      let maleIdx = 0;
+      let femaleIdx = 0;
+      activeTeachers.forEach((t, idx) => {
+        const photoUrl =
+          t.gender === 'MALE'
+            ? maleTeacherPhotos[maleIdx++ % maleTeacherPhotos.length]
+            : femaleTeacherPhotos[femaleIdx++ % femaleTeacherPhotos.length];
+        const roleTitle =
+          idx === 0
+            ? 'Wakil Kepala Sekolah Bid. Kurikulum'
+            : idx === 1
+              ? 'Wakil Kepala Sekolah Bid. Kesiswaan'
+              : idx === 2
+                ? 'Koordinator Sarpras'
+                : t.subjectSpecialty
+                  ? `Guru ${t.subjectSpecialty}`
+                  : 'Guru Mata Pelajaran';
+        teacherProfiles[t.id] = { photoUrl, roleTitle, hidden: false };
+      });
+      const smpExtracurricularDefs = [
+        {
+          name: 'Pramuka Penggalang',
+          coachName: 'Agus Setiawan, S.Pd., M.Pd.',
+          isMandatory: true,
+          photoUrl:
+            'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80',
+          schedule: 'Jumat, 14.00 – 16.00 WIB',
+          description: 'Melatih kemandirian, kerja sama tim, dan jiwa kepemimpinan siswa penggalang.',
+        },
+        {
+          name: 'PMR (Palang Merah Remaja)',
+          coachName: 'Ratna Wulandari, S.Pd.',
+          isMandatory: false,
+          photoUrl:
+            'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80',
+          schedule: 'Rabu, 14.30 – 16.00 WIB',
+          description:
+            'Pembinaan pertolongan pertama, kepedulian kesehatan, dan aksi sosial kemanusiaan.',
+        },
+        {
+          name: 'KIR & Olimpiade Sains',
+          coachName: 'Fajar Nugroho, S.Pd.',
+          isMandatory: false,
+          photoUrl:
+            'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80',
+          schedule: 'Selasa & Kamis, 15.00 WIB',
+          description:
+            'Riset ilmiah remaja, eksperimen sains, dan pembinaan olimpiade tingkat kabupaten.',
+        },
+        {
+          name: 'Seni Tari & Musik',
+          coachName: 'Larasati Putri, S.Pd.',
+          isMandatory: false,
+          photoUrl:
+            'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80',
+          schedule: 'Sabtu, 09.00 – 11.00 WIB',
+          description:
+            'Melestarikan seni budaya daerah dan mengasah kreativitas musik serta tari.',
+        },
+      ];
+      const smpExtracurricularMetaByName = new Map(
+        smpExtracurricularDefs.map((e) => [e.name, e]),
+      );
+      for (const ex of smpExtracurricularDefs) {
+        await tx.academicExtracurricular.upsert({
+          where: { schoolId_name: { schoolId, name: ex.name } },
+          update: {
+            coachName: ex.coachName,
+            isMandatory: ex.isMandatory,
+            isActive: true,
+          },
+          create: {
+            schoolId,
+            name: ex.name,
+            coachName: ex.coachName,
+            isMandatory: ex.isMandatory,
+            isActive: true,
+          },
+        });
+      }
+      const activeSmpExtracurriculars = await tx.academicExtracurricular.findMany({
+        where: { schoolId, isActive: true },
+        select: { id: true, name: true },
+      });
+      const smpExtracurricularExtras: Record<
+        string,
+        { photoUrl: string | null; schedule: string; description: string; hidden: boolean }
+      > = {};
+      for (const ex of activeSmpExtracurriculars) {
+        const meta = smpExtracurricularMetaByName.get(ex.name);
+        if (!meta) continue;
+        smpExtracurricularExtras[ex.id] = {
+          photoUrl: meta.photoUrl,
+          schedule: meta.schedule,
+          description: meta.description,
+          hidden: false,
+        };
+      }
+      const smpRichExtras = {
+        announcement: {
+          enabled: true,
+          text: 'SPMB SMP Nusantara Contoh Tahun Ajaran 2027/2028 Resmi Dibuka!',
+          linkLabel: 'Info SPMB',
+          linkUrl: '/ppdb',
+          expiresAt: '2027-07-31',
+        },
+        navItems: [
+          { id: 'nav-home', label: 'Beranda', target: 'home', visible: true, parentId: null },
+          { id: 'nav-profil', label: 'Profil', target: 'group', visible: true, parentId: null },
+          {
+            id: 'nav-sambutan',
+            label: 'Sambutan',
+            target: 'sambutan',
+            visible: true,
+            parentId: 'nav-profil',
+          },
+          {
+            id: 'nav-visi',
+            label: 'Visi & Misi',
+            target: 'visi-misi',
+            visible: true,
+            parentId: 'nav-profil',
+          },
+          {
+            id: 'nav-guru',
+            label: 'Direktori PTK',
+            target: 'guru',
+            visible: true,
+            parentId: 'nav-profil',
+          },
+          {
+            id: 'nav-p-profil',
+            label: 'Profil Sekolah',
+            target: 'page:profil',
+            visible: true,
+            parentId: 'nav-profil',
+          },
+          {
+            id: 'nav-p-tatib',
+            label: 'Tata Tertib',
+            target: 'page:tata-tertib',
+            visible: true,
+            parentId: 'nav-profil',
+          },
+          {
+            id: 'nav-akademik',
+            label: 'Akademik',
+            target: 'group',
+            visible: true,
+            parentId: null,
+          },
+          {
+            id: 'nav-ekskul',
+            label: 'Ekstrakurikuler',
+            target: 'ekskul',
+            visible: true,
+            parentId: 'nav-akademik',
+          },
+          {
+            id: 'nav-prestasi',
+            label: 'Prestasi',
+            target: 'prestasi',
+            visible: true,
+            parentId: 'nav-akademik',
+          },
+          {
+            id: 'nav-info',
+            label: 'Informasi',
+            target: 'group',
+            visible: true,
+            parentId: null,
+          },
+          { id: 'nav-blog', label: 'Berita', target: 'blog', visible: true, parentId: 'nav-info' },
+          {
+            id: 'nav-agenda',
+            label: 'Agenda',
+            target: 'agenda',
+            visible: true,
+            parentId: 'nav-info',
+          },
+          {
+            id: 'nav-galeri',
+            label: 'Galeri',
+            target: 'galeri',
+            visible: true,
+            parentId: 'nav-info',
+          },
+          {
+            id: 'nav-unduhan',
+            label: 'Unduhan',
+            target: 'unduhan',
+            visible: true,
+            parentId: 'nav-info',
+          },
+          { id: 'nav-ppdb', label: 'SPMB', target: 'ppdb', visible: true, parentId: null },
+        ],
+        pages: [
+          {
+            slug: 'profil',
+            title: 'Profil Sekolah',
+            showInNav: true,
+            content:
+              '<h2>Tentang SMP Nusantara Contoh</h2><p>Sekolah ramah anak di Kabupaten Sleman yang mengedepankan pembiasaan literasi, numerasi, dan kepedulian lingkungan hidup.</p><h2>Sarana Prasarana</h2><ul><li>Laboratorium IPA &amp; Komputer</li><li>Perpustakaan &amp; Pojok Baca Kelas</li><li>Lapangan Basket &amp; Futsal</li><li>Taman Adiwiyata Sekolah</li></ul>',
+          },
+          {
+            slug: 'struktur-organisasi',
+            title: 'Struktur Organisasi',
+            showInNav: false,
+            content:
+              '<h2>Struktur Pimpinan</h2><ul><li><strong>Kepala Sekolah:</strong> Dra. Sri Lestari, M.Pd.</li><li><strong>Urusan Kurikulum:</strong> Tim Akademik &amp; Evaluasi</li><li><strong>Urusan Kesiswaan:</strong> Tim OSIS &amp; Ekstrakurikuler</li><li><strong>Urusan Sarpras:</strong> Tim Fasilitas &amp; Lingkungan</li></ul>',
+          },
+          {
+            slug: 'tata-tertib',
+            title: 'Tata Tertib Siswa',
+            showInNav: true,
+            content:
+              '<h2>Komitmen Sekolah Ramah Anak</h2><p>Seluruh siswa membiasakan hadir tepat waktu, berseragam rapi, menghormati guru dan teman, serta menjaga lingkungan belajar bebas perundungan.</p>',
+          },
+        ],
+        albums: [
+          {
+            id: 'smp-alb-1',
+            title: 'Pembiasaan Literasi & Kelas Aktif',
+            description: 'Aktivitas belajar kreatif dan literasi pagi siswa SMP Nusantara Contoh.',
+            date: '2026-10-20',
+            photos: [
+              {
+                url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&q=80&auto=format&fit=crop',
+                caption: 'Kegiatan membaca pagi sebelum pembelajaran dimulai.',
+              },
+              {
+                url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=900&q=80&auto=format&fit=crop',
+                caption: 'Pendampingan pembelajaran aktif di ruang kelas.',
+              },
+            ],
+          },
+          {
+            id: 'smp-alb-2',
+            title: 'Lingkungan Adiwiyata & Ekskul',
+            description: 'Dokumentasi kegiatan ekstrakurikuler dan peduli lingkungan.',
+            date: '2026-11-12',
+            photos: [
+              {
+                url: 'https://images.unsplash.com/photo-1529390079861-591de354faf5?w=900&q=80&auto=format&fit=crop',
+                caption: 'Kerja bakti dan kegiatan kepemimpinan OSIS.',
+              },
+            ],
+          },
+        ],
+        events: [
+          {
+            id: 'smp-evt-1',
+            title: 'Olimpiade Sains Nasional (OSN) Tingkat Sekolah',
+            startDate: '2027-02-22',
+            endDate: '2027-02-23',
+            time: '08.00 – 11.30 WIB',
+            location: 'Ruang Lab IPA & Komputer',
+            category: 'akademik',
+            description: 'Seleksi internal siswa bidang Matematika, IPA, dan IPS menuju tingkat kabupaten.',
+          },
+          {
+            id: 'smp-evt-2',
+            title: 'Kemah Bakti & Pelantikan Penggalang',
+            startDate: '2027-04-16',
+            endDate: '2027-04-18',
+            time: '07.00 WIB',
+            location: 'Bumi Perkemahan Kaliurang',
+            category: 'kesiswaan',
+            description: 'Kegiatan perkemahan tahunan Pramuka Penggalang kelas VII dan VIII.',
+          },
+          {
+            id: 'smp-evt-3',
+            title: 'Libur Awal Ramadan',
+            startDate: '2027-02-08',
+            endDate: '2027-02-10',
+            time: 'Seharian',
+            location: '-',
+            category: 'libur',
+            description: 'Libur awal bulan suci Ramadan sesuai kalender Dinas Pendidikan.',
+          },
+          {
+            id: 'smp-evt-4',
+            title: 'Pentas Literasi & Pameran Karya P5',
+            startDate: '2026-12-12',
+            endDate: '',
+            time: '08.00 – 12.00 WIB',
+            location: 'Halaman Sekolah',
+            category: 'umum',
+            description: 'Pameran proyek penguatan profil pelajar Pancasila bersama orang tua siswa.',
+          },
+        ],
+        showTeachersPublic: true,
+        teacherProfiles,
+        showExtracurricularsPublic: true,
+        extracurricularExtras: smpExtracurricularExtras,
+        customExtracurriculars: [],
+        achievements: [
+          {
+            id: 'smp-prs-1',
+            title: 'Juara 1 Olimpiade IPA Tingkat Kabupaten',
+            studentOrTeam: 'Aulia Rahma (VIII-A)',
+            level: 'kabupaten',
+            year: '2026',
+            category: 'Akademik',
+            description: 'Lolos mewakili Kabupaten Sleman ke tingkat provinsi DIY.',
+            photoUrl: null,
+          },
+          {
+            id: 'smp-prs-2',
+            title: 'Juara 2 Festival Literasi Pelajar',
+            studentOrTeam: 'Tim Literasi SMP Nusantara',
+            level: 'provinsi',
+            year: '2026',
+            category: 'Literasi',
+            description: 'Penghargaan karya antologi cerpen dan resensi buku terbaik.',
+            photoUrl: null,
+          },
+          {
+            id: 'smp-prs-3',
+            title: 'Juara 1 Turnamen Bola Basket Pelajar',
+            studentOrTeam: 'Tim Basket Putra',
+            level: 'kabupaten',
+            year: '2025',
+            category: 'Olahraga',
+            description: 'Meraih gelar juara pada kompetisi antar-SMP se-Sleman.',
+            photoUrl: null,
+          },
+          {
+            id: 'smp-prs-4',
+            title: 'Penghargaan Sekolah Adiwiyata',
+            studentOrTeam: 'SMP Nusantara Contoh',
+            level: 'provinsi',
+            year: '2025',
+            category: 'Lingkungan',
+            description: 'Apresiasi konsistensi program pengelolaan sampah dan penghijauan.',
+            photoUrl: null,
+          },
+        ],
+        downloads: [
+          {
+            id: 'smp-dl-1',
+            title: 'Brosur SPMB 2027/2028',
+            category: 'SPMB',
+            url: 'https://smpnusantara.sch.id/dokumen/brosur-spmb-2027.pdf',
+            description: 'Panduan jalur prestasi, zonasi, afirmasi, dan jadwal pendaftaran.',
+            publishedDate: '2026-11-05',
+          },
+          {
+            id: 'smp-dl-2',
+            title: 'Kalender Pendidikan 2026/2027',
+            category: 'Akademik',
+            url: 'https://smpnusantara.sch.id/dokumen/kalender-pendidikan.pdf',
+            description: 'Agenda belajar efektif, asesmen sumatif, dan libur semester.',
+            publishedDate: '2026-07-12',
+          },
+          {
+            id: 'smp-dl-3',
+            title: 'Buku Tata Tertib & Sekolah Ramah Anak',
+            category: 'Kesiswaan',
+            url: 'https://smpnusantara.sch.id/dokumen/tata-tertib.pdf',
+            description: 'Ketentuan etika, seragam, dan hak perlindungan peserta didik.',
+            publishedDate: '2026-07-15',
+          },
+        ],
+      };
+      const smpNeedsRichExtras =
+        !Array.isArray(curCfg.events) ||
+        curCfg.events.length === 0 ||
+        !Array.isArray(curCfg.achievements) ||
+        curCfg.achievements.length === 0 ||
+        !Array.isArray(curCfg.downloads) ||
+        curCfg.downloads.length === 0 ||
+        !curCfg.teacherProfiles ||
+        typeof curCfg.teacherProfiles !== 'object' ||
+        Object.keys(curCfg.teacherProfiles).length === 0 ||
+        !curCfg.extracurricularExtras ||
+        typeof curCfg.extracurricularExtras !== 'object' ||
+        Object.keys(curCfg.extracurricularExtras).length === 0 ||
+        (Array.isArray(curCfg.customExtracurriculars) &&
+          curCfg.customExtracurriculars.length > 0);
       if (!curCfg.principalName) {
         await tx.schoolModule.update({
           where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
@@ -572,6 +975,17 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               address: 'Jl. Kaliurang KM 7, Sleman, DI Yogyakarta 55281',
               phone: '(0274) 881-234',
               email: 'info@smpnusantara.sch.id',
+              ...smpRichExtras,
+            },
+          },
+        });
+      } else if (smpNeedsRichExtras) {
+        await tx.schoolModule.update({
+          where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
+          data: {
+            config: {
+              ...curCfg,
+              ...smpRichExtras,
             },
           },
         });
