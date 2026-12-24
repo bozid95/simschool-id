@@ -52,4 +52,5 @@ export const HOME_LAYOUTS: Record<
   nature: lazy(() => import('./nature').then((m) => ({ default: m.NatureHomeLayout }))),
   gradient: lazy(() => import('./gradient').then((m) => ({ default: m.GradientHomeLayout }))),
   pkbm: lazy(() => import('./pkbm').then((m) => ({ default: m.PkbmHomeLayout }))),
+  bento: lazy(() => import('./bento').then((m) => ({ default: m.BentoHomeLayout }))),
 };

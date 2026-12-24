@@ -175,5 +175,26 @@ export function LayoutWireframe({ id }: { id: WebsiteLayoutPreset }) {
           </div>
         </div>
       );
+    case 'bento':
+      return (
+        <div className="flex flex-1 flex-col gap-1 rounded bg-zinc-950 p-1.5">
+          <div className="grid flex-1 grid-cols-12 gap-1">
+            <div className="col-span-7 flex flex-col justify-between rounded-md border border-white/15 bg-white/10 p-1.5">
+              <div className="h-1 w-8 rounded-full bg-primary" />
+              <div className="space-y-0.5">
+                <div className="h-1.5 w-full rounded bg-white/90" />
+                <div className="h-1 w-3/4 rounded bg-white/45" />
+              </div>
+            </div>
+            <div className="col-span-5 rounded-md border border-white/15 bg-primary/35" />
+          </div>
+          <div className="grid h-2.5 grid-cols-4 gap-1">
+            <div className="rounded bg-primary" />
+            <div className="rounded bg-white/15" />
+            <div className="rounded bg-white/15" />
+            <div className="rounded bg-white/15" />
+          </div>
+        </div>
+      );
   }
 }

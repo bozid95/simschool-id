@@ -57,6 +57,7 @@ export const WEBSITE_LAYOUT_PRESETS = [
   'nature',
   'gradient',
   'pkbm',
+  'bento',
 ] as const;
 export type WebsiteLayoutPreset = (typeof WEBSITE_LAYOUT_PRESETS)[number];
 
@@ -190,7 +191,10 @@ export type WebsiteEventCategory = (typeof WEBSITE_EVENT_CATEGORIES)[number];
 export const websiteEventItemSchema = z.object({
   id: z.string().trim().min(1).max(60),
   title: z.string().trim().min(1).max(120),
-  startDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal YYYY-MM-DD'),
+  startDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal YYYY-MM-DD'),
   endDate: z
     .string()
     .trim()

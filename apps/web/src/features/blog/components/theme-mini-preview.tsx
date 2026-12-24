@@ -126,6 +126,37 @@ export function ThemeMiniPreview({
             <span className="h-3 w-12 rounded-md" style={{ backgroundColor: primaryColor }} />
           </div>
         </div>
+      ) : layout === 'bento' ? (
+        <div className="flex h-[calc(100%-1.25rem)] flex-col gap-1.5 bg-zinc-950 p-2.5">
+          <div className="grid flex-1 grid-cols-12 gap-1.5">
+            <div className="col-span-7 flex flex-col justify-between rounded-lg border border-white/15 bg-white/[0.06] p-2">
+              <span
+                className="h-1.5 w-10 rounded-full"
+                style={{ backgroundColor: accentColor }}
+              />
+              <div className="space-y-1">
+                <span className="block h-2.5 w-5/6 rounded-xs bg-white" />
+                <span className="block h-1.5 w-2/3 rounded-xs bg-white/45" />
+              </div>
+              <span
+                className="h-3 w-12 rounded-full"
+                style={{ backgroundColor: primaryColor }}
+              />
+            </div>
+            <div
+              className="col-span-5 rounded-lg border border-white/15"
+              style={{
+                background: `linear-gradient(135deg, ${primaryColor}aa, ${accentColor}55)`,
+              }}
+            />
+          </div>
+          <div className="grid h-5 grid-cols-4 gap-1.5">
+            <div className="rounded-md" style={{ backgroundColor: primaryColor }} />
+            <div className="rounded-md border border-white/15 bg-white/10" />
+            <div className="rounded-md border border-white/15 bg-white/10" />
+            <div className="rounded-md border border-white/15 bg-white/10" />
+          </div>
+        </div>
       ) : layout === 'pkbm' ? (
         <div
           className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-2 px-3 py-2"

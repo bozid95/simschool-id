@@ -16,7 +16,7 @@ describe('website config', () => {
   });
 
   it('accepts all 11 website themes', () => {
-    expect(WEBSITE_LAYOUT_PRESETS).toHaveLength(11);
+    expect(WEBSITE_LAYOUT_PRESETS).toHaveLength(12);
     for (const preset of WEBSITE_LAYOUT_PRESETS) {
       expect(parseWebsiteConfig({ layoutPreset: preset }).layoutPreset).toBe(preset);
     }
@@ -142,9 +142,7 @@ describe('website config', () => {
         'ek-1': { schedule: 'Jumat 14.00', description: 'Wajib kelas X' },
       },
       customExtracurriculars: [{ id: 'ce-1', name: 'Robotik', isMandatory: false }],
-      achievements: [
-        { id: 'a-1', title: 'Juara 1 LKS', level: 'provinsi', year: '2026' },
-      ],
+      achievements: [{ id: 'a-1', title: 'Juara 1 LKS', level: 'provinsi', year: '2026' }],
       downloads: [
         {
           id: 'd-1',

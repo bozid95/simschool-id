@@ -174,6 +174,16 @@ export const BUILTIN_THEME_SHOWCASE: BuiltinThemeShowcase[] = [
     primaryColor: '#0f4c5c',
     accentColor: '#f59e0b',
   },
+  {
+    id: 'bento',
+    name: 'Bento Modular',
+    description:
+      'Grid modular asimetris ala Apple & Linear: hero gelap berkontras tinggi, statistik bento, dan kartu modern untuk sekolah IT maupun sekolah unggulan.',
+    category: 'sma-smk',
+    styleTag: 'Bento Modular',
+    primaryColor: '#2563eb',
+    accentColor: '#38bdf8',
+  },
 ];
 
 export const OFFICIAL_THEME_HUB_API = 'https://simschool.web.id/api/public/themes';

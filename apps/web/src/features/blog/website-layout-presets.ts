@@ -71,4 +71,10 @@ export const LAYOUT_PRESET_OPTIONS: {
     description:
       'Modern & inklusif untuk PKBM dan pendidikan nonformal: hero split Paket A/B/C, program kesetaraan tampil pertama, dan ajakan pendaftaran warga belajar.',
   },
+  {
+    id: 'bento',
+    name: 'Bento Modular',
+    description:
+      'Grid modular asimetris ala Apple & Linear: ubin berkontras tinggi, aksen bercahaya halus, dan tata letak bersih untuk sekolah modern maupun sekolah IT.',
+  },
 ];
