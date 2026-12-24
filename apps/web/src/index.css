@@ -451,3 +451,51 @@
     transition: none !important;
   }
 }
+
+@keyframes sim-slide-blend {
+  0% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sim-slide-blend-in {
+  animation: sim-slide-blend 1400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes simschool-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.simschool-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.simschool-marquee-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  will-change: transform;
+  animation: simschool-marquee 34s linear infinite;
+}
+
+.simschool-marquee:hover .simschool-marquee-track,
+.simschool-marquee:focus-within .simschool-marquee-track {
+  animation-play-state: paused;
+}

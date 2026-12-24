@@ -152,42 +152,44 @@ export function Component() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {teachers.map((teacher) => {
               const photo = normalizeImageUrl(teacher.photoUrl);
               return (
                 <article
                   key={teacher.id}
-                  className="flex flex-col items-center rounded-xl border border-border/75 bg-card p-6 text-center transition-colors hover:border-foreground/20"
+                  className="flex min-w-0 flex-col items-center rounded-xl border border-border/75 bg-card p-3.5 text-center transition-colors hover:border-foreground/20 sm:p-5"
                 >
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={teacher.name}
-                      loading="lazy"
-                      className="size-24 rounded-full border border-border/75 object-cover"
-                    />
-                  ) : (
-                    <div className="flex size-24 items-center justify-center rounded-full border border-border/75 bg-primary/8 text-2xl font-bold text-primary">
-                      {getInitials(teacher.name)}
-                    </div>
-                  )}
+                  <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-border/75 bg-muted/30 sm:h-28 sm:w-24">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={teacher.name}
+                        loading="lazy"
+                        className="size-full object-cover object-top transition-transform duration-300 hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-primary/8 text-lg font-bold text-primary sm:text-xl">
+                        {getInitials(teacher.name)}
+                      </div>
+                    )}
+                  </div>
 
-                  <h2 className="mt-4 text-base leading-snug font-semibold text-foreground">
+                  <h2 className="mt-3 line-clamp-2 w-full text-xs leading-snug font-semibold text-foreground sm:mt-3.5 sm:text-sm">
                     {teacher.name}
                   </h2>
 
                   {teacher.roleTitle && (
                     <Badge
                       variant="outline"
-                      className="mt-2 border-primary/25 bg-primary/8 font-medium text-primary"
+                      className="mt-1.5 max-w-full truncate border-primary/25 bg-primary/8 text-[11px] font-medium text-primary sm:text-xs"
                     >
-                      {teacher.roleTitle}
+                      <span className="truncate">{teacher.roleTitle}</span>
                     </Badge>
                   )}
 
                   {teacher.employmentType && (
-                    <span className="mt-2 text-xs text-muted-foreground">
+                    <span className="mt-1.5 max-w-full truncate text-[11px] text-muted-foreground sm:text-xs">
                       {teacher.employmentType}
                     </span>
                   )}

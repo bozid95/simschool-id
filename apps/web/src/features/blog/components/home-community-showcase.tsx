@@ -320,23 +320,25 @@ export function HomeCommunityShowcase({
                         <article
                           key={teacher.id}
                           className={cn(
-                            'flex flex-col items-center gap-2.5 p-4 text-center',
+                            'flex flex-col items-center gap-2.5 p-3.5 text-center',
                             theme.card,
                           )}
                         >
-                          {photo ? (
-                            <img
-                              src={photo}
-                              alt={teacher.name}
-                              loading="lazy"
-                              decoding="async"
-                              className="size-16 rounded-full border border-border/90 object-cover"
-                            />
-                          ) : (
-                            <div className="flex size-16 items-center justify-center rounded-full border border-border/90 bg-primary/8 text-sm font-bold text-primary">
-                              {getInitials(teacher.name)}
-                            </div>
-                          )}
+                          <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted/30">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt={teacher.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="size-full object-cover object-top transition-transform duration-300 hover:scale-[1.04]"
+                              />
+                            ) : (
+                              <div className="flex size-full items-center justify-center bg-primary/8 text-sm font-bold text-primary">
+                                {getInitials(teacher.name)}
+                              </div>
+                            )}
+                          </div>
                           <div className="flex w-full flex-col gap-0.5">
                             <h3 className="line-clamp-2 text-xs leading-snug font-semibold text-foreground">
                               {teacher.name}

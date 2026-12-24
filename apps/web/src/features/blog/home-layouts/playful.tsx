@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -56,19 +58,21 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.playful;
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
 
   return (
     <div className="bg-background text-foreground">
       <section id="beranda" className="relative">
-        <div className="relative h-44 w-full overflow-hidden bg-primary sm:h-52 md:h-60">
-          {website.heroImageUrl ? (
-            <img
-              src={website.heroImageUrl}
-              alt={school.name}
-              loading="eager"
-              className={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+        <div className="relative h-56 w-full overflow-hidden bg-primary sm:h-72 md:h-[380px] lg:h-[440px]">
+          {heroSlides.length > 0 ? (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="framed"
+              className="size-full"
+              imageClassName={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
             />
           ) : (
             <div className="size-full bg-linear-to-r from-primary via-primary/90 to-amber-500" />
@@ -82,16 +86,13 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
             <Reveal variant="spring" immediate delay={0} className="flex flex-col items-center gap-4">
-              <span className="inline-flex items-center rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold tracking-wide text-amber-900 uppercase">
-                {website.tagline || school.name}
-              </span>
               <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-foreground">
                 {heroTitle}
               </h1>
             </Reveal>
             <Reveal variant="spring" immediate delay={120} className="flex flex-col items-center gap-4">
               {website.heroSubtitle && (
-                <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
@@ -104,8 +105,12 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <Button
                   asChild
                   size="lg"
-                  variant="outline"
-                  className="h-12 rounded-xl border-border/75 bg-card px-7 text-base font-bold text-foreground hover:bg-muted/50"
+                  variant={data.ppdbOpen ? 'outline' : 'default'}
+                  className={
+                    data.ppdbOpen
+                      ? 'h-12 rounded-xl border-border/75 bg-card px-7 text-base font-bold text-foreground hover:bg-muted/50'
+                      : 'h-12 rounded-xl px-7 text-base font-bold'
+                  }
                 >
                   <Link to={blogHref(school.slug)}>Kabar {terms.unit}</Link>
                 </Button>

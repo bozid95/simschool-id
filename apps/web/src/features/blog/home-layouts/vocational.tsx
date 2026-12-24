@@ -4,11 +4,13 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, GridPattern, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref, buildStats, createBandPicker, hasPrincipal, hasVisionMission,
-  postHref, ppdbHref, THEME_SURFACES, type HomeLayoutProps,
+  postHref, ppdbHref, STAT_COLS, THEME_SURFACES, type HomeLayoutProps,
 } from './utils';
 import { getLearningPath } from './learning-path';
 
@@ -47,6 +49,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const learningPath = getLearningPath(terms);
   const sectionOrder = [
     hasPrincipal(data) && 'principal',
@@ -70,102 +73,89 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
   return (
     <>
       <section id="beranda" className="relative overflow-hidden bg-zinc-950 text-white">
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className={`absolute inset-0 size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+        {heroSlides.length > 0 && (
+          <HeroImageSlideshow
+            slides={heroSlides}
+            alt={heroTitle}
+            variant="background"
+            className="absolute inset-0"
+            imageClassName={HERO_MEDIA_MOTION_CLASS}
           />
         )}
         <div
           aria-hidden="true"
           className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-r from-zinc-950/95 via-zinc-950/80 to-zinc-950/55'
-              : 'absolute inset-0 bg-zinc-950'
+            heroSlides.length > 0
+              ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-zinc-950/75 via-zinc-950/30 to-zinc-950/15 md:bg-linear-to-r md:from-zinc-950/75 md:via-zinc-950/35 md:to-transparent'
+              : 'pointer-events-none absolute inset-0 bg-zinc-950'
           }
         />
-        <GridPattern className="text-white/[0.05]" />
-        <div className="relative mx-auto grid min-h-[360px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[430px] md:py-14 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-7">
+        <GridPattern className="pointer-events-none z-[2] text-white/[0.05]" />
+        <div className="relative z-10 mx-auto flex min-h-[420px] max-w-6xl items-center px-4 py-10 md:min-h-[520px] md:py-14 lg:min-h-[560px]">
+          <div className="flex max-w-2xl flex-col gap-5">
             <Reveal variant="snap" immediate delay={0} className="flex flex-col gap-5">
-              <div className="w-fit border border-sidebar-primary/60 bg-zinc-950/60 px-2.5 py-1 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
-                {website.tagline || school.name}
-              </div>
               <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-[1.05] font-extrabold tracking-tight text-balance uppercase sm:text-5xl lg:text-6xl">
                 {heroTitle}
               </h1>
               {website.heroSubtitle && (
-                <p className="max-w-xl border-l-4 border-sidebar-primary pl-4 text-base leading-relaxed text-white/90 sm:text-lg">
+                <p className="line-clamp-2 max-w-lg border-l-4 border-sidebar-primary pl-4 text-sm leading-relaxed text-white/90 sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
             </Reveal>
             <Reveal variant="snap" immediate delay={120}>
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
-              {data.ppdbOpen && (
-                <Button asChild size="lg" className="h-12 rounded-none bg-sidebar-primary px-6 font-bold text-sidebar-primary-foreground uppercase hover:bg-sidebar-primary/90">
-                  <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
-                </Button>
-              )}
-              {majors.length > 0 ? (
-                <Button asChild size="lg" variant="outline" className="h-12 rounded-none border-white/40 bg-zinc-950/40 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950">
-                  <a href="#program">{terms.program}<ArrowRight className="size-4" aria-hidden="true" /></a>
-                </Button>
-              ) : (
-                <Button asChild size="lg" variant="outline" className="h-12 rounded-none border-white/40 bg-zinc-950/40 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950">
-                  <Link to={blogHref(school.slug)}>Berita<ArrowRight className="size-4" aria-hidden="true" /></Link>
-                </Button>
-              )}
-            </div>
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
+                {data.ppdbOpen ? (
+                  <>
+                    <Button asChild size="lg" className="h-12 rounded-none bg-sidebar-primary px-6 font-bold text-sidebar-primary-foreground uppercase hover:bg-sidebar-primary/90">
+                      <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
+                    </Button>
+                    {majors.length > 0 ? (
+                      <Button asChild size="lg" variant="outline" className="h-12 rounded-none border-white/40 bg-zinc-950/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950">
+                        <a href="#program">{terms.program}<ArrowRight className="size-4" aria-hidden="true" /></a>
+                      </Button>
+                    ) : (
+                      <Button asChild size="lg" variant="outline" className="h-12 rounded-none border-white/40 bg-zinc-950/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950">
+                        <Link to={blogHref(school.slug)}>Berita<ArrowRight className="size-4" aria-hidden="true" /></Link>
+                      </Button>
+                    )}
+                  </>
+                ) : majors.length > 0 ? (
+                  <Button asChild size="lg" className="h-12 rounded-none bg-sidebar-primary px-6 font-bold text-sidebar-primary-foreground uppercase hover:bg-sidebar-primary/90">
+                    <a href="#program">{terms.program}<ArrowRight className="size-4" aria-hidden="true" /></a>
+                  </Button>
+                ) : (
+                  <Button asChild size="lg" className="h-12 rounded-none bg-sidebar-primary px-6 font-bold text-sidebar-primary-foreground uppercase hover:bg-sidebar-primary/90">
+                    <Link to={blogHref(school.slug)}>Berita<ArrowRight className="size-4" aria-hidden="true" /></Link>
+                  </Button>
+                )}
+              </div>
             </Reveal>
           </div>
-
-          {(statItems.length > 0 || majors.length > 0) && (
-            <Reveal variant="snap" immediate delay={180} className="lg:col-span-5">
-            <aside className="flex flex-col border border-white/15 bg-zinc-950/80 backdrop-blur-sm">
-              <div className="border-b border-white/15 px-5 py-3 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
-                Data &amp; Kompetensi
-              </div>
-              {statItems.length > 0 && (
-                <dl className="grid grid-cols-2 divide-x divide-y divide-white/10">
-                  {statItems.map((item) => (
-                    <div key={item.key} className="flex flex-col-reverse gap-0.5 px-5 py-4">
-                      <dt className="text-xs font-semibold tracking-wider text-white/65 uppercase">
-                        {item.label}
-                      </dt>
-                      <dd className="font-mono text-2xl font-bold text-white tabular-nums sm:text-3xl">
-                        <AnimatedCounter value={item.value} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {majors.length > 0 && (
-                <div className="border-t border-white/15 px-5 py-4">
-                  <div className="font-mono text-xs tracking-wider text-white/60 uppercase">
-                    {terms.program}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {majors.map((m) => (
-                      <a
-                        key={m.code}
-                        href="#program"
-                        title={m.name}
-                        className="border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-xs font-bold text-sidebar-primary transition-colors hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
-                      >
-                        {m.code}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </aside>
-            </Reveal>
-          )}
         </div>
       </section>
+
+      {statItems.length > 0 && (
+        <section
+          aria-label={`Data ${terms.unit.toLowerCase()}`}
+          className="border-t border-white/10 bg-zinc-950 text-white"
+        >
+          <dl
+            className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-white/10 border-x border-white/10 lg:divide-y-0 ${STAT_COLS[statItems.length]}`}
+          >
+            {statItems.map((item) => (
+              <div key={item.key} className="flex flex-col-reverse gap-0.5 px-4 py-5 sm:px-6">
+                <dt className="font-mono text-xs font-semibold tracking-wider text-white/65 uppercase">
+                  {item.label}
+                </dt>
+                <dd className="font-mono text-2xl font-bold text-sidebar-primary tabular-nums sm:text-3xl">
+                  <AnimatedCounter value={item.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (

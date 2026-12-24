@@ -213,6 +213,14 @@ export type WebsiteDownloadItem = {
   publishedDate: string;
 };
 
+export type WebsitePartnerItem = {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  category: string;
+  websiteUrl: string;
+};
+
 export type PublicTeacherItem = {
   id: string;
   name: string;
@@ -241,6 +249,7 @@ export type WebsiteConfig = {
   heroTitle: string;
   heroSubtitle: string;
   heroImageUrl: string | null;
+  heroImages?: string[];
   principalName: string;
   principalTitle: string;
   principalPhotoUrl: string | null;
@@ -272,6 +281,8 @@ export type WebsiteConfig = {
   customExtracurriculars?: WebsiteCustomExtracurricular[];
   achievements?: WebsiteAchievementItem[];
   downloads?: WebsiteDownloadItem[];
+  partnersTitle?: string;
+  partners?: WebsitePartnerItem[];
   customHtml?: string;
   customCss?: string;
   customHeaderHtml?: string;

@@ -16,9 +16,11 @@ const optionalImageUrl = (maxLen: number) =>
 export const settingsSchema = z
   .object({
     tagline: z.string().trim().max(160),
+    partnersTitle: z.string().trim().max(120).optional(),
     heroTitle: z.string().trim().max(160),
     heroSubtitle: z.string().trim().max(500),
     heroImageUrl: optionalImageUrl(700_000),
+    heroImages: z.array(optionalImageUrl(700_000)).max(5).optional(),
     principalName: z.string().trim().max(120),
     principalTitle: z.string().trim().max(80),
     principalPhotoUrl: optionalImageUrl(350_000),
@@ -103,6 +105,25 @@ export const settingsSchema = z
         .trim()
         .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Format tanggal YYYY-MM-DD'),
     }),
+    partners: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(80),
+          name: z.string().trim().max(120),
+          logoUrl: optionalImageUrl(350_000).nullable(),
+          category: z.string().trim().max(80),
+          websiteUrl: z
+            .string()
+            .trim()
+            .max(300)
+            .refine(
+              (v) => v === '' || /^https?:\/\//i.test(v),
+              'URL website harus diawali http:// atau https://',
+            ),
+        }),
+      )
+      .max(24)
+      .optional(),
   })
   .superRefine((v, ctx) => {
     if (v.latitude === '' && v.longitude === '') return;

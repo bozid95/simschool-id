@@ -5,6 +5,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
 import { CoverImage, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -38,6 +40,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const paragraphs = splitParagraphs(website.principalMessage);
   const surface = THEME_SURFACES.portal;
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
@@ -55,23 +58,25 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 {heroTitle}
               </h1>
               {website.heroSubtitle && (
-                <p className="mt-1 max-w-2xl text-muted-foreground">{website.heroSubtitle}</p>
+                <p className="mt-1 line-clamp-2 max-w-lg text-sm text-muted-foreground sm:text-base">
+                  {website.heroSubtitle}
+                </p>
               )}
             </Reveal>
-            {data.ppdbOpen && (
-              <Reveal variant="editorial" immediate delay={120}>
-                <Button asChild className="h-11 shrink-0 rounded-none">
-                  <Link to={ppdbHref(school.slug)}>SPMB Online Dibuka</Link>
-                </Button>
-              </Reveal>
-            )}
+            <Reveal variant="editorial" immediate delay={120}>
+              <Button asChild className="h-11 shrink-0 rounded-none">
+                <Link to={data.ppdbOpen ? ppdbHref(school.slug) : blogHref(school.slug)}>
+                  {data.ppdbOpen ? 'SPMB Online Dibuka' : 'Berita Terbaru'}
+                </Link>
+              </Button>
+            </Reveal>
           </div>
-          {website.heroImageUrl && (
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
-              className="h-44 w-full sm:h-52 md:h-60"
+          {heroSlides.length > 0 && (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
+              className="h-56 w-full sm:h-72 md:h-[380px] lg:h-[440px]"
             />
           )}
           {statItems.length > 0 && (

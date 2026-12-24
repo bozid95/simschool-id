@@ -2,8 +2,10 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
@@ -36,6 +38,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.minimal;
   const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'light' : 'tinted');
   let n = 0;
@@ -45,14 +48,13 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
     <div className={surface.light}>
       <section id="beranda" className="mx-auto max-w-5xl px-4 pt-10 pb-8 md:pt-14 md:pb-10">
         <Reveal variant="editorial" immediate delay={0}>
-          <p className="text-sm text-muted-foreground">{website.tagline || school.name}</p>
-          <h1 className="mt-4 max-w-4xl text-[clamp(2.25rem,8vw,4.5rem)] leading-[1.02] font-semibold tracking-tight text-balance">
+          <h1 className="max-w-4xl text-[clamp(2.25rem,8vw,4.5rem)] leading-[1.02] font-semibold tracking-tight text-balance">
             {heroTitle}
           </h1>
         </Reveal>
         <Reveal variant="editorial" immediate delay={120}>
           {website.heroSubtitle && (
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-6 line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
               {website.heroSubtitle}
             </p>
           )}
@@ -75,12 +77,12 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </Link>
           </div>
         </Reveal>
-        {website.heroImageUrl && (
-          <CoverImage
-            src={website.heroImageUrl}
-            alt={school.name}
-            eager
-            className="mt-8 h-44 w-full rounded-sm sm:h-52 md:h-60"
+        {heroSlides.length > 0 && (
+          <HeroImageSlideshow
+            slides={heroSlides}
+            alt={heroTitle}
+            variant="framed"
+            className="mt-8 aspect-[16/9] max-h-[460px] w-full rounded-md sm:min-h-[320px] md:min-h-[400px]"
           />
         )}
       </section>

@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -37,6 +39,7 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.classic;
   const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'tinted' : 'light');
 
@@ -44,20 +47,20 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
     <>
       <section
         id="beranda"
-        className="relative flex min-h-[360px] flex-col justify-center overflow-hidden bg-sidebar text-white md:min-h-[430px]"
+        className="relative flex min-h-[420px] flex-col justify-center overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
       >
-        {website.heroImageUrl && (
+        {heroSlides.length > 0 && (
           <>
-            <CoverImage
-              src={website.heroImageUrl}
-              alt=""
-              eager
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
               className="absolute inset-0 bg-transparent"
-              imgClassName={`object-center ${HERO_MEDIA_MOTION_CLASS}`}
+              imageClassName={`object-center ${HERO_MEDIA_MOTION_CLASS}`}
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-b from-black/75 via-black/60 to-black/75 md:bg-linear-to-r md:from-black/85 md:via-black/55 md:to-black/20"
+              className="pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-black/75 via-black/30 to-black/15 md:bg-linear-to-r md:from-black/75 md:via-black/35 md:to-transparent"
             />
           </>
         )}
@@ -65,11 +68,6 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
           <div className="flex max-w-2xl flex-col gap-5">
             <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tracking-widest text-white/90 uppercase">
-                <span className="h-0.5 w-8 bg-sidebar-primary" aria-hidden="true" />
-                <span>{website.tagline || school.name}</span>
-              </div>
-
               <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem]">
                 {heroTitle}
               </h1>
@@ -77,35 +75,37 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
             <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-5">
               {website.heroSubtitle && (
-                <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
 
               <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-                {data.ppdbOpen && (
+                {data.ppdbOpen ? (
+                  <>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-11 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                    >
+                      <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
+                    </Button>
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-11 border-white/40 bg-black/20 text-white backdrop-blur-xs hover:bg-white/15 hover:text-white"
+                    >
+                      <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
+                    </Button>
+                  </>
+                ) : (
                   <Button
                     asChild
                     size="lg"
                     className="h-11 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
                   >
-                    <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
-                  </Button>
-                )}
-                <Button asChild size="lg" className="h-11 bg-white text-slate-950 hover:bg-white/90">
-                  <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
-                </Button>
-                {hasPrincipal(data) && (
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="h-11 border-white/40 bg-black/20 text-white backdrop-blur-xs hover:bg-white/15 hover:text-white"
-                  >
-                    <a href="#sambutan">
-                      Sambutan {leader}
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </a>
+                    <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
                   </Button>
                 )}
               </div>

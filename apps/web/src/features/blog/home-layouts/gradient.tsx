@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -36,6 +38,7 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const [featuredPost, ...otherPosts] = latestPosts;
   const surface = THEME_SURFACES.gradient;
   const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'tinted' : 'light');
@@ -44,39 +47,35 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <div className="bg-background text-foreground">
       <section
         id="beranda"
-        className="relative flex min-h-[340px] items-end overflow-hidden bg-sidebar text-white md:min-h-[410px]"
+        className="relative flex min-h-[420px] items-end overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
       >
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className={`absolute inset-0 size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+        {heroSlides.length > 0 && (
+          <HeroImageSlideshow
+            slides={heroSlides}
+            alt={heroTitle}
+            variant="background"
+            className="absolute inset-0 size-full"
+            imageClassName={HERO_MEDIA_MOTION_CLASS}
           />
         )}
         <div
           aria-hidden="true"
           className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-t from-slate-950/95 via-slate-950/50 to-slate-950/15'
+            heroSlides.length > 0
+              ? 'absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/30 to-slate-950/10'
               : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
           }
         />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
-          <div className="flex max-w-3xl flex-col gap-4">
-            <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-4">
-              <div className="inline-flex w-fit items-center gap-2 border-l-4 border-sidebar-primary pl-3 text-xs font-semibold tracking-[0.16em] text-sidebar-primary uppercase">
-                {stats.activeAcademicYear
-                  ? `Tahun Ajaran ${stats.activeAcademicYear}`
-                  : website.tagline || school.name}
-              </div>
+          <div className="flex max-w-2xl flex-col gap-4">
+            <Reveal variant="classic" immediate delay={0}>
               <h1 className="text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
                 {heroTitle}
               </h1>
             </Reveal>
             {website.heroSubtitle && (
               <Reveal variant="classic" immediate delay={120}>
-                <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">
                   {website.heroSubtitle}
                 </p>
               </Reveal>

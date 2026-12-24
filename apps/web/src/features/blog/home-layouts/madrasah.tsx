@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import {
   CoverImage,
@@ -60,6 +62,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const startsWithSalam = /^\s*assalamu/i.test(website.principalMessage);
   const surface = THEME_SURFACES.madrasah;
   const bands = createBandPicker(surface.light, surface.tinted, 'light');
@@ -74,30 +77,31 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <>
       <section
         id="beranda"
-        className="relative flex min-h-[340px] items-center overflow-hidden bg-sidebar text-white md:min-h-[410px]"
+        className="relative flex min-h-[420px] items-center overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
       >
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className={`absolute inset-0 size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+        {heroSlides.length > 0 && (
+          <HeroImageSlideshow
+            slides={heroSlides}
+            alt={heroTitle}
+            variant="background"
+            className="absolute inset-0"
+            imageClassName={HERO_MEDIA_MOTION_CLASS}
           />
         )}
         <div
           aria-hidden="true"
           className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-b from-sidebar/80 via-sidebar/75 to-sidebar/95'
-              : 'absolute inset-0 bg-sidebar'
+            heroSlides.length > 0
+              ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-sidebar/75 via-sidebar/35 to-sidebar/15'
+              : 'pointer-events-none absolute inset-0 bg-sidebar'
           }
         />
-        <IslamicPattern className="text-white/[0.06]" />
+        <IslamicPattern className="pointer-events-none z-[2] text-white/[0.06]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-4 rounded-2xl border border-sidebar-primary/35 md:inset-8"
+          className="pointer-events-none absolute inset-4 z-[2] rounded-2xl border border-sidebar-primary/35 md:inset-8"
         />
-        <div className="relative mx-auto w-full max-w-4xl px-6 pt-12 pb-20 text-center md:pt-14 md:pb-24">
+        <div className="relative z-10 mx-auto w-full max-w-4xl px-6 pt-12 pb-20 text-center md:pt-14 md:pb-24">
           <div className="mx-auto flex flex-col items-center gap-5">
             <Reveal variant="editorial" immediate delay={0} className="flex flex-col items-center gap-5">
               <p
@@ -107,42 +111,45 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               >
                 بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full border border-sidebar-primary/40 bg-sidebar/60 px-4 py-1 text-xs font-semibold tracking-[0.18em] text-white/90 uppercase">
-                {website.tagline || school.name}
-              </div>
               <h1 className="font-serif text-[clamp(2rem,7vw,2.75rem)] leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
                 {heroTitle}
               </h1>
               <OrnamentDivider className="text-sidebar-primary" />
               {website.heroSubtitle && (
-                <p className="max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
             </Reveal>
             <Reveal variant="editorial" immediate delay={120}>
               <div className="flex w-full flex-col justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen && (
+                {data.ppdbOpen ? (
+                  <>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-12 rounded-full bg-sidebar-primary px-7 text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                    >
+                      <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
+                    </Button>
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-12 rounded-full border-white/40 bg-slate-950/25 px-7 text-white backdrop-blur-[2px] hover:bg-white/15 hover:text-white"
+                    >
+                      <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
+                    </Button>
+                  </>
+                ) : (
                   <Button
                     asChild
                     size="lg"
                     className="h-12 rounded-full bg-sidebar-primary px-7 text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
                   >
-                    <Link to={ppdbHref(school.slug)}>
-                      Daftar SPMB Online
-                    </Link>
+                    <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
                   </Button>
                 )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-full border-white/40 bg-slate-950/25 px-7 text-white backdrop-blur-[2px] hover:bg-white/15 hover:text-white"
-                >
-                  <Link to={blogHref(school.slug)}>
-                    Berita &amp; Pengumuman
-                  </Link>
-                </Button>
               </div>
             </Reveal>
           </div>

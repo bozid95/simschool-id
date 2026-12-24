@@ -18,6 +18,7 @@ import {
   type WebsiteHighlightItem,
   type WebsiteLayoutPreset,
   type WebsiteNavItem,
+  type WebsitePartnerItem,
   type WebsiteProgramItem,
   type WebsiteStaticPage,
   type WebsiteTeacherProfile,
@@ -74,6 +75,7 @@ export function useWebsiteSettingsForm({
   const [highlights, setHighlights] = useState<WebsiteHighlightItem[]>(
     () => initialConfig.highlights ?? [],
   );
+  const [heroImages, setHeroImages] = useState<string[]>(() => initialConfig.heroImages ?? []);
   const [programs, setPrograms] = useState<WebsiteProgramItem[]>(
     () => initialConfig.programs ?? [],
   );
@@ -96,12 +98,10 @@ export function useWebsiteSettingsForm({
   const [customExtracurriculars, setCustomExtracurriculars] = useState<
     WebsiteCustomExtracurricular[]
   >(() => initialConfig.customExtracurriculars ?? []);
-  const [achievements, setAchievements] = useState<WebsiteAchievementItem[]>(
-    () => initialConfig.achievements ?? [],
-  );
-  const [downloads, setDownloads] = useState<WebsiteDownloadItem[]>(
-    () => initialConfig.downloads ?? [],
-  );
+  const [achievements, setAchievements] = useState<WebsiteAchievementItem[]>(() => initialConfig.achievements ?? []);
+  const [downloads, setDownloads] = useState<WebsiteDownloadItem[]>(() => initialConfig.downloads ?? []);
+  const [partnersTitle, setPartnersTitle] = useState(initialConfig.partnersTitle ?? '');
+  const [partners, setPartners] = useState<WebsitePartnerItem[]>(() => initialConfig.partners ?? []);
   const [programsTitle, setProgramsTitle] = useState(initialConfig.programsTitle ?? '');
   const programLabel =
     programsTitle.trim() ||
@@ -238,6 +238,7 @@ export function useWebsiteSettingsForm({
         heroTitle: values.heroTitle,
         heroSubtitle: values.heroSubtitle,
         heroImageUrl: values.heroImageUrl || null,
+        heroImages: heroImages.map((u) => u.trim()).filter(Boolean).slice(0, 5),
         principalName: values.principalName,
         principalTitle: values.principalTitle,
         principalPhotoUrl: values.principalPhotoUrl || null,
@@ -279,12 +280,7 @@ export function useWebsiteSettingsForm({
         programs: cleanPrograms,
         pages: pages
           .map((p) => ({
-            slug: p.slug
-              .trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9-]+/g, '-')
-              .replace(/^-+|-+$/g, '')
-              .slice(0, 60),
+            slug: p.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60),
             title: p.title.trim(),
             content: p.content,
             showInNav: p.showInNav,
@@ -309,55 +305,25 @@ export function useWebsiteSettingsForm({
           }))
           .filter((item) => item.label.length > 0 && item.target.length > 0),
         events: events
-          .map((ev) => ({
-            ...ev,
-            id: ev.id.trim() || `ev-${Date.now()}`,
-            title: ev.title.trim(),
-            startDate: ev.startDate.trim(),
-            endDate: ev.endDate.trim(),
-            time: ev.time.trim(),
-            location: ev.location.trim(),
-            description: ev.description.trim(),
-          }))
+          .map((ev) => ({ ...ev, id: ev.id.trim() || `ev-${Date.now()}`, title: ev.title.trim(), startDate: ev.startDate.trim(), endDate: ev.endDate.trim(), time: ev.time.trim(), location: ev.location.trim(), description: ev.description.trim() }))
           .filter((ev) => ev.title.length > 0 && ev.startDate.length > 0),
         showTeachersPublic,
         teacherProfiles,
         showExtracurricularsPublic,
         extracurricularExtras,
         customExtracurriculars: customExtracurriculars
-          .map((ex) => ({
-            ...ex,
-            id: ex.id.trim() || `ex-${Date.now()}`,
-            name: ex.name.trim(),
-            coachName: ex.coachName.trim(),
-            schedule: ex.schedule.trim(),
-            description: ex.description.trim(),
-            photoUrl: ex.photoUrl?.trim() || null,
-          }))
+          .map((ex) => ({ ...ex, id: ex.id.trim() || `ex-${Date.now()}`, name: ex.name.trim(), coachName: ex.coachName.trim(), schedule: ex.schedule.trim(), description: ex.description.trim(), photoUrl: ex.photoUrl?.trim() || null }))
           .filter((ex) => ex.name.length > 0),
         achievements: achievements
-          .map((ac) => ({
-            ...ac,
-            id: ac.id.trim() || `ac-${Date.now()}`,
-            title: ac.title.trim(),
-            studentOrTeam: ac.studentOrTeam.trim(),
-            year: ac.year.trim(),
-            category: ac.category.trim(),
-            description: ac.description.trim(),
-            photoUrl: ac.photoUrl?.trim() || null,
-          }))
+          .map((ac) => ({ ...ac, id: ac.id.trim() || `ac-${Date.now()}`, title: ac.title.trim(), studentOrTeam: ac.studentOrTeam.trim(), year: ac.year.trim(), category: ac.category.trim(), description: ac.description.trim(), photoUrl: ac.photoUrl?.trim() || null }))
           .filter((ac) => ac.title.length > 0),
         downloads: downloads
-          .map((dl) => ({
-            ...dl,
-            id: dl.id.trim() || `dl-${Date.now()}`,
-            title: dl.title.trim(),
-            category: dl.category.trim(),
-            url: dl.url.trim(),
-            description: dl.description.trim(),
-            publishedDate: dl.publishedDate.trim(),
-          }))
+          .map((dl) => ({ ...dl, id: dl.id.trim() || `dl-${Date.now()}`, title: dl.title.trim(), category: dl.category.trim(), url: dl.url.trim(), description: dl.description.trim(), publishedDate: dl.publishedDate.trim() }))
           .filter((dl) => dl.title.length > 0 && dl.url.length > 0),
+        partnersTitle: partnersTitle.trim(),
+        partners: partners
+          .map((p) => ({ id: p.id.trim() || `pt-${Date.now()}`, name: p.name.trim(), logoUrl: p.logoUrl?.trim() || null, category: p.category.trim(), websiteUrl: p.websiteUrl.trim() }))
+          .filter((p) => p.name.length > 0),
         customHtml,
         customCss,
         customHeaderHtml,
@@ -389,6 +355,7 @@ export function useWebsiteSettingsForm({
     customHeaderHtml !== (initialConfig.customHeaderHtml ?? '') ||
     customFooterHtml !== (initialConfig.customFooterHtml ?? '') ||
     JSON.stringify(highlights) !== JSON.stringify(initialConfig.highlights ?? []) ||
+    JSON.stringify(heroImages) !== JSON.stringify(initialConfig.heroImages ?? []) ||
     JSON.stringify(programs) !== JSON.stringify(initialConfig.programs ?? []) ||
     JSON.stringify(pages) !== JSON.stringify(initialConfig.pages ?? []) ||
     JSON.stringify(albums) !== JSON.stringify(initialConfig.albums ?? []) ||
@@ -403,6 +370,8 @@ export function useWebsiteSettingsForm({
       JSON.stringify(initialConfig.customExtracurriculars ?? []) ||
     JSON.stringify(achievements) !== JSON.stringify(initialConfig.achievements ?? []) ||
     JSON.stringify(downloads) !== JSON.stringify(initialConfig.downloads ?? []) ||
+    partnersTitle !== (initialConfig.partnersTitle ?? '') ||
+    JSON.stringify(partners) !== JSON.stringify(initialConfig.partners ?? []) ||
     JSON.stringify(installedThemes) !== JSON.stringify(initialConfig.installedThemes ?? []) ||
     majors.some((m) => {
       const cur = initialConfig.majorMedia?.[m.code];
@@ -455,6 +424,8 @@ export function useWebsiteSettingsForm({
     recommendedLayout,
     highlights,
     setHighlights,
+    heroImages,
+    setHeroImages,
     programs,
     setPrograms,
     pages,
@@ -479,6 +450,10 @@ export function useWebsiteSettingsForm({
     setAchievements,
     downloads,
     setDownloads,
+    partnersTitle,
+    setPartnersTitle,
+    partners,
+    setPartners,
     programsTitle,
     setProgramsTitle,
     programLabel,

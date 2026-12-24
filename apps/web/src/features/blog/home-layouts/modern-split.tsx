@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 import { leaderTitle } from '../site-terms';
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -49,6 +51,7 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const [firstPost, ...morePosts] = latestPosts;
   const surface = THEME_SURFACES['modern-split'];
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
@@ -59,13 +62,11 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
         id="beranda"
         className={`relative overflow-x-clip border-b ${surface.borderLight} bg-primary/[0.06]`}
       >
-        <div className="relative mx-auto grid min-h-[360px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[430px] md:grid-cols-12 md:py-14">
+        <div className="relative mx-auto grid min-h-[420px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[500px] md:grid-cols-12 md:py-14">
           <div className="flex flex-col gap-6 md:col-span-6">
             <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-6">
               <span className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-background/85 px-3.5 py-1 text-sm font-medium text-foreground shadow-xs">
-                {stats.activeAcademicYear
-                  ? `Tahun Ajaran ${stats.activeAcademicYear}`
-                  : website.tagline || school.name}
+                {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : terms.unit}
               </span>
               <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 {heroTitle}
@@ -73,7 +74,7 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
             </Reveal>
             <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-6">
               {website.heroSubtitle && (
-                <p className="max-w-lg text-lg leading-relaxed text-muted-foreground">
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
@@ -100,17 +101,20 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
           </div>
 
           <Reveal variant="classic" immediate delay={180} className="relative md:col-span-6">
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
-              className={`aspect-[16/10] rounded-2xl border ${surface.borderLight} bg-card shadow-xl`}
-              fallback={
-                <div className="flex size-full items-center justify-center bg-linear-to-br from-primary/20 to-sidebar-primary/30">
-                  <GraduationCap className="size-20 text-primary" aria-hidden="true" />
-                </div>
-              }
-            />
+            {heroSlides.length > 0 ? (
+              <HeroImageSlideshow
+                slides={heroSlides}
+                alt={heroTitle}
+                variant="framed"
+                className={`w-full aspect-[16/10] rounded-2xl border ${surface.borderLight} bg-card shadow-xl`}
+              />
+            ) : (
+              <div
+                className={`flex aspect-[16/10] items-center justify-center rounded-2xl border ${surface.borderLight} bg-linear-to-br from-primary/20 to-sidebar-primary/30 shadow-xl`}
+              >
+                <GraduationCap className="size-20 text-primary" aria-hidden="true" />
+              </div>
+            )}
           </Reveal>
         </div>
       </section>

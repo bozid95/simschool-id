@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -36,6 +38,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.nature;
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
   const principalBand = hasPrincipal(data) ? bands.next() : '';
@@ -49,63 +52,72 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
     <div className="bg-background text-emerald-950">
       <section
         id="beranda"
-        className="relative flex min-h-[360px] items-end overflow-hidden bg-emerald-950 md:min-h-[430px]"
+        className="relative flex min-h-[420px] items-end overflow-hidden bg-emerald-950 md:min-h-[520px] lg:min-h-[560px]"
       >
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className={`absolute inset-0 size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+        {heroSlides.length > 0 && (
+          <HeroImageSlideshow
+            slides={heroSlides}
+            alt={heroTitle}
+            variant="background"
+            className="absolute inset-0 size-full"
+            imageClassName={HERO_MEDIA_MOTION_CLASS}
           />
         )}
         <div
           aria-hidden="true"
           className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-t from-emerald-950/60 via-transparent to-emerald-950/20'
+            heroSlides.length > 0
+              ? 'absolute inset-0 bg-linear-to-t from-emerald-950/50 via-transparent to-emerald-950/10'
               : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
           }
         />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
           <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-4 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-6">
             <Reveal variant="spring" immediate delay={0}>
-              <span className="inline-flex w-fit items-center rounded-full bg-emerald-800/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase">
-                {website.tagline || school.name}
-              </span>
-              <h1 className="mt-4 text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
+              <h1 className="text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
                 {heroTitle}
               </h1>
               {website.heroSubtitle && (
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-emerald-950/75 sm:text-lg">
+                <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-emerald-950/75 sm:text-base">
                   {website.heroSubtitle}
                 </p>
               )}
             </Reveal>
             <Reveal variant="spring" immediate delay={120}>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen && (
+                {data.ppdbOpen ? (
+                  <>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
+                    >
+                      <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
+                    </Button>
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
+                    >
+                      <Link to={blogHref(school.slug)}>
+                        Berita {terms.unit}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </>
+                ) : (
                   <Button
                     asChild
                     size="lg"
                     className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
                   >
-                    <Link to={ppdbHref(school.slug)}>
-                      Daftar SPMB
+                    <Link to={blogHref(school.slug)}>
+                      Berita {terms.unit}
+                      <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                   </Button>
                 )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
-                >
-                  <Link to={blogHref(school.slug)}>
-                    Berita {terms.unit}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
               </div>
             </Reveal>
           </div>

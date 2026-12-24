@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -49,6 +51,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.pkbm;
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
   const statsBand = statItems.length > 0 ? bands.next() : '';
@@ -67,7 +70,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-sidebar-primary/20 blur-3xl"
         />
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:py-12 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:py-16 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-7">
             <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
               <div className="flex flex-wrap items-center gap-2">
@@ -85,11 +88,11 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 {heroTitle}
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-                {website.heroSubtitle ||
-                  website.tagline ||
-                  'Layanan pendidikan kesetaraan dan keterampilan yang fleksibel, setara, dan diakui negara bagi seluruh lapisan masyarakat.'}
-              </p>
+              {website.heroSubtitle && (
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+                  {website.heroSubtitle}
+                </p>
+              )}
             </Reveal>
 
             <Reveal variant="classic" immediate delay={120}>
@@ -105,35 +108,34 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     </Link>
                   </Button>
                 )}
-                <Button asChild size="lg" className="h-11 bg-white text-slate-950 hover:bg-white/90">
+                <Button
+                  asChild
+                  size="lg"
+                  variant={data.ppdbOpen ? 'outline' : 'default'}
+                  className={
+                    data.ppdbOpen
+                      ? 'h-11 border-white/35 bg-white/5 text-white hover:bg-white/15 hover:text-white'
+                      : 'h-11 bg-white text-slate-950 hover:bg-white/90'
+                  }
+                >
                   <a href="#program">
                     Lihat {terms.program}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </a>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-11 border-white/35 bg-white/5 text-white hover:bg-white/15 hover:text-white"
-                >
-                  <Link to={blogHref(school.slug)}>
-                    Kabar {terms.unit}
-                  </Link>
                 </Button>
               </div>
             </Reveal>
           </div>
 
           <Reveal variant="classic" immediate delay={180} className="lg:col-span-5">
-            {website.heroImageUrl ? (
+            {heroSlides.length > 0 ? (
               <div className="overflow-hidden rounded-2xl border-2 border-white/20 bg-black/20 shadow-2xl">
-                <CoverImage
-                  src={website.heroImageUrl}
-                  alt={`Kegiatan ${school.name}`}
-                  eager
-                  className="aspect-[16/10]"
-                  imgClassName={HERO_MEDIA_MOTION_CLASS}
+                <HeroImageSlideshow
+                  slides={heroSlides}
+                  alt={heroTitle}
+                  variant="framed"
+                  className="w-full aspect-[16/10]"
+                  imageClassName={HERO_MEDIA_MOTION_CLASS}
                 />
               </div>
             ) : (

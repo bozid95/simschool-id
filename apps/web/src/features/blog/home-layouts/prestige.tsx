@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -51,6 +53,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const [featured, ...rest] = latestPosts;
   const surface = THEME_SURFACES.prestige;
   const bands = createBandPicker(surface.light, surface.tinted, 'light');
@@ -65,20 +68,20 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <div className="bg-background">
       <section
         id="beranda"
-        className="relative flex min-h-[360px] items-center overflow-hidden bg-slate-950 text-white md:min-h-[430px]"
+        className="relative flex min-h-[420px] items-center overflow-hidden bg-slate-950 text-white md:min-h-[520px] lg:min-h-[560px]"
       >
-        {website.heroImageUrl && (
+        {heroSlides.length > 0 && (
           <>
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
               className="absolute inset-0 bg-transparent"
-              imgClassName={`opacity-45 ${HERO_MEDIA_MOTION_CLASS}`}
+              imageClassName={HERO_MEDIA_MOTION_CLASS}
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/60 to-slate-950/30"
+              className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15"
             />
           </>
         )}
@@ -88,35 +91,41 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
           <Reveal variant="editorial" immediate delay={0} className="flex flex-col items-center gap-6">
-            <div className="text-xs tracking-[0.35em] text-sidebar-primary uppercase">
-              {website.tagline || school.name}
-            </div>
             <h1 className="font-serif text-[clamp(2.25rem,7vw,4rem)] leading-[1.08] text-balance">
               {heroTitle}
             </h1>
             <GoldRule />
             {website.heroSubtitle && (
-              <p className="max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+              <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
                 {website.heroSubtitle}
               </p>
             )}
           </Reveal>
           <Reveal variant="editorial" immediate delay={120}>
             <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              {data.ppdbOpen && (
+              {data.ppdbOpen ? (
+                <>
+                  <Link
+                    to={ppdbHref(school.slug)}
+                    className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
+                  >
+                    Pendaftaran Dibuka
+                  </Link>
+                  <Link
+                    to={blogHref(school.slug)}
+                    className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
+                  >
+                    Kabar {terms.unit}
+                  </Link>
+                </>
+              ) : (
                 <Link
-                  to={ppdbHref(school.slug)}
+                  to={blogHref(school.slug)}
                   className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
                 >
-                  Pendaftaran Dibuka
+                  Kabar {terms.unit}
                 </Link>
               )}
-              <Link
-                to={blogHref(school.slug)}
-                className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
-              >
-                Kabar {terms.unit}
-              </Link>
             </div>
           </Reveal>
         </div>

@@ -5,6 +5,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+import { HeroImageSlideshow } from '../components/hero-image-slideshow';
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
@@ -79,6 +81,7 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
+  const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.bento;
   const bands = createBandPicker(surface.light, surface.tinted, 'light');
 
@@ -109,11 +112,11 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               </Reveal>
 
               <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-6">
-                <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-                  {website.heroSubtitle ||
-                    website.tagline ||
-                    `Portal resmi informasi akademik, program unggulan, dan berita terbaru ${school.name}.`}
-                </p>
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center gap-3">
                   {data.ppdbOpen && (
                     <Button asChild size="lg" className="h-11 rounded-full px-6 font-semibold">
@@ -126,8 +129,8 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   <Button
                     asChild
                     size="lg"
-                    variant="outline"
-                    className="h-11 rounded-full border-white/20 bg-white/[0.05] px-6 text-white hover:bg-white/12 hover:text-white"
+                    variant={data.ppdbOpen ? 'outline' : 'default'}
+                    className={cn('h-11 rounded-full px-6', data.ppdbOpen ? 'border-white/20 bg-white/[0.05] text-white hover:bg-white/12 hover:text-white' : 'font-semibold')}
                   >
                     <Link to={blogHref(school.slug)}>
                       Berita &amp; Info
@@ -138,25 +141,21 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               </Reveal>
             </div>
 
-            <div className="relative min-h-48 overflow-hidden rounded-3xl border border-white/12 bg-white/[0.04] sm:min-h-56 lg:col-span-5">
+            <div className="relative min-h-60 overflow-hidden rounded-3xl border border-white/12 bg-white/[0.04] sm:min-h-72 lg:col-span-5 lg:min-h-[340px]">
               <Reveal variant="classic" immediate delay={180} className="h-full">
-                <CoverImage
-                  src={website.heroImageUrl}
-                  alt={school.name}
-                  eager
-                  className="size-full min-h-48 bg-zinc-900 sm:min-h-56"
-                  imgClassName={HERO_MEDIA_MOTION_CLASS}
-                  fallback={
-                    <div
-                      className="flex size-full min-h-48 items-center justify-center p-6 text-center sm:min-h-56"
-                      style={HERO_FALLBACK_STYLE}
-                    >
-                      <span className="text-2xl font-bold tracking-tight text-white/90">
-                        {school.name}
-                      </span>
-                    </div>
-                  }
-                />
+                {heroSlides.length > 0 ? (
+                  <HeroImageSlideshow
+                    slides={heroSlides}
+                    alt={heroTitle}
+                    variant="framed"
+                    className="size-full min-h-60 bg-zinc-900 sm:min-h-72 lg:min-h-[340px]"
+                    imageClassName={HERO_MEDIA_MOTION_CLASS}
+                  />
+                ) : (
+                  <div className="flex size-full min-h-60 items-center justify-center p-6 text-center sm:min-h-72 lg:min-h-[340px]" style={HERO_FALLBACK_STYLE}>
+                    <span className="text-2xl font-bold tracking-tight text-white/90">{school.name}</span>
+                  </div>
+                )}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-zinc-950/80 to-transparent"

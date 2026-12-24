@@ -14,6 +14,7 @@ import { uploadBlogImageFile } from '../blog-media';
 import { normalizeImageUrl } from '../types';
 import { BlogMediaLibraryDialog } from './blog-media-library-dialog';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
+import { WebsiteHeroSlideshowEditor } from './website-hero-slideshow-editor';
 
 export function HeroTab({
   settings,
@@ -188,29 +189,22 @@ export function HeroTab({
             )}
             {isUploadedDataUrl ? (
               <p className="text-xs text-muted-foreground">
-                Foto tersimpan dalam format WebP terkompresi. Klik &ldquo;Unggah Foto&rdquo; untuk
-                mengganti atau &ldquo;Hapus&rdquo; untuk memakai URL.
+                Foto tersimpan dalam format WebP terkompresi. Klik &ldquo;Unggah Foto&rdquo; untuk mengganti atau &ldquo;Hapus&rdquo; untuk memakai URL.
               </p>
             ) : (
-              <Input
-                id="ws-hero-img"
-                placeholder="Atau tempel URL gambar (https://...)"
-                disabled={!canManage}
-                {...register('heroImageUrl')}
-              />
+              <Input id="ws-hero-img" placeholder="Atau tempel URL gambar (https://...)" disabled={!canManage} {...register('heroImageUrl')} />
             )}
-            {errors.heroImageUrl && (
-              <p className="text-xs text-destructive">{errors.heroImageUrl.message}</p>
-            )}
+            {errors.heroImageUrl && <p className="text-xs text-destructive">{errors.heroImageUrl.message}</p>}
           </div>
+          <WebsiteHeroSlideshowEditor
+            heroImages={settings.heroImages}
+            hasPrimaryImage={Boolean(previewSrc)}
+            canManage={canManage}
+            onChange={settings.setHeroImages}
+          />
           <div className="flex flex-col gap-1.5 md:col-span-2">
             <Label htmlFor="ws-hero-sub">Deskripsi Singkat Hero</Label>
-            <Textarea
-              id="ws-hero-sub"
-              rows={2}
-              disabled={!canManage}
-              {...register('heroSubtitle')}
-            />
+            <Textarea id="ws-hero-sub" rows={2} disabled={!canManage} {...register('heroSubtitle')} />
           </div>
         </CardContent>
       </Card>
@@ -252,57 +246,24 @@ export function HeroTab({
               <Label htmlFor="ws-ann-text">Teks Pengumuman</Label>
               <span className="text-xs text-muted-foreground">{announcementText.length}/200</span>
             </div>
-            <Input
-              id="ws-ann-text"
-              maxLength={200}
-              placeholder="Contoh: Pendaftaran Murid Baru Tahun Ajaran 2026/2027 telah dibuka!"
-              disabled={!canManage}
-              {...register('announcement.text')}
-            />
-            {errors.announcement?.text && (
-              <p className="text-xs text-destructive">{errors.announcement.text.message}</p>
-            )}
+            <Input id="ws-ann-text" maxLength={200} placeholder="Contoh: Pendaftaran Murid Baru Tahun Ajaran 2026/2027 telah dibuka!" disabled={!canManage} {...register('announcement.text')} />
+            {errors.announcement?.text && <p className="text-xs text-destructive">{errors.announcement.text.message}</p>}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="ws-ann-link-label">Teks Tombol Tautan (opsional)</Label>
-            <Input
-              id="ws-ann-link-label"
-              maxLength={60}
-              placeholder="Contoh: Daftar Sekarang"
-              disabled={!canManage}
-              {...register('announcement.linkLabel')}
-            />
-            {errors.announcement?.linkLabel && (
-              <p className="text-xs text-destructive">{errors.announcement.linkLabel.message}</p>
-            )}
+            <Input id="ws-ann-link-label" maxLength={60} placeholder="Contoh: Daftar Sekarang" disabled={!canManage} {...register('announcement.linkLabel')} />
+            {errors.announcement?.linkLabel && <p className="text-xs text-destructive">{errors.announcement.linkLabel.message}</p>}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="ws-ann-link-url">URL Tautan (opsional)</Label>
-            <Input
-              id="ws-ann-link-url"
-              maxLength={300}
-              placeholder="Mis. /ppdb, /blog, atau https://..."
-              disabled={!canManage}
-              {...register('announcement.linkUrl')}
-            />
-            {errors.announcement?.linkUrl && (
-              <p className="text-xs text-destructive">{errors.announcement.linkUrl.message}</p>
-            )}
+            <Input id="ws-ann-link-url" maxLength={300} placeholder="Mis. /ppdb, /blog, atau https://..." disabled={!canManage} {...register('announcement.linkUrl')} />
+            {errors.announcement?.linkUrl && <p className="text-xs text-destructive">{errors.announcement.linkUrl.message}</p>}
           </div>
           <div className="flex flex-col gap-1.5 md:col-span-1">
             <Label htmlFor="ws-ann-expires">Tanggal Kedaluwarsa (opsional)</Label>
-            <Input
-              id="ws-ann-expires"
-              type="date"
-              disabled={!canManage}
-              {...register('announcement.expiresAt')}
-            />
-            <p className="text-xs text-muted-foreground">
-              Kosongkan agar pengumuman tampil terus sampai dimatikan.
-            </p>
-            {errors.announcement?.expiresAt && (
-              <p className="text-xs text-destructive">{errors.announcement.expiresAt.message}</p>
-            )}
+            <Input id="ws-ann-expires" type="date" disabled={!canManage} {...register('announcement.expiresAt')} />
+            <p className="text-xs text-muted-foreground">Kosongkan agar pengumuman tampil terus sampai dimatikan.</p>
+            {errors.announcement?.expiresAt && <p className="text-xs text-destructive">{errors.announcement.expiresAt.message}</p>}
           </div>
         </CardContent>
       </Card>
