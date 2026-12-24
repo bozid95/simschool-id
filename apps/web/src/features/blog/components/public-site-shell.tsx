@@ -27,6 +27,7 @@ import {
 } from './site-shell-themes';
 import { getInstitutionTerms, leaderTitle, resolvePrograms } from '../site-terms';
 import type { WebsiteConfig, WebsiteLayoutPreset } from '../types';
+import { BentoHeader, BentoFooter } from '../site/bento-shell';
 import { ClassicHeader, ClassicFooter } from '../site/classic-shell';
 import { MadrasahHeader, MadrasahFooter } from '../site/madrasah-shell';
 import { ModernHeader, ModernFooter } from '../site/modern-shell';
@@ -67,6 +68,7 @@ const SHELL_VARIANTS: Record<
   nature: { Header: NatureHeader, Footer: NatureFooter, page: 'bg-[#f6f4ec]' },
   gradient: { Header: GradientHeader, Footer: GradientFooter, page: 'bg-slate-50' },
   pkbm: { Header: ClassicHeader, Footer: ClassicFooter, page: 'bg-[#f3f8f9]' },
+  bento: { Header: BentoHeader, Footer: BentoFooter, page: 'bg-background' },
 };
 
 export function PublicSiteShell({
@@ -274,6 +276,20 @@ export function PublicSiteShell({
         })()
       : null;
 
+  const navFallback =
+    defaultNavItems.length > 6
+      ? [
+          ...defaultNavItems.slice(0, 5),
+          {
+            to: '#menu-group',
+            label: 'Lainnya',
+            active: defaultNavItems.slice(5).some((i) => i.active),
+            isGroup: true,
+            children: defaultNavItems.slice(5),
+          },
+        ]
+      : defaultNavItems;
+
   const ctx: ShellContext = {
     base,
     home,
@@ -289,7 +305,7 @@ export function PublicSiteShell({
     leader: website ? leaderTitle(website, terms) : terms.leader,
     hasPrincipal,
     hasVisionMission,
-    navItems: customNavItems ?? defaultNavItems,
+    navItems: customNavItems ?? navFallback,
     onNavigate,
     menuOpen,
     setMenuOpen,

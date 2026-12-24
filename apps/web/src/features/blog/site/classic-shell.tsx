@@ -1,10 +1,17 @@
-import { Calendar, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Calendar, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { SiteCopyright } from '../components/site-copyright';
 import { footerGroups, loginHref, portalHref } from '../site-shell-utils';
-import { LogoMark, NavLinks, MobileMenu, LinkColumn, ContactList } from './shell-parts';
-import type { ShellContext } from './shell-types';
+import {
+  LogoMark,
+  NavLinks,
+  MobileMenu,
+  LinkColumn,
+  ContactList,
+  SearchButton,
+} from './shell-parts';
+import { type ShellContext, telHref } from './shell-types';
 
 export function ClassicHeader({ ctx }: { ctx: ShellContext }) {
   const w = ctx.website;
@@ -15,16 +22,22 @@ export function ClassicHeader({ ctx }: { ctx: ShellContext }) {
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
             <div className="flex min-w-0 items-center gap-5">
               {w?.phone && (
-                <span className="inline-flex items-center gap-1.5">
+                <a
+                  href={telHref(w.phone)}
+                  className="inline-flex items-center gap-1.5 hover:text-white hover:underline"
+                >
                   <Phone className="size-3.5 text-sidebar-primary" aria-hidden="true" />
                   {w.phone}
-                </span>
+                </a>
               )}
               {w?.email && (
-                <span className="inline-flex items-center gap-1.5">
+                <a
+                  href={`mailto:${w.email}`}
+                  className="inline-flex items-center gap-1.5 hover:text-white hover:underline"
+                >
                   <Mail className="size-3.5 text-sidebar-primary" aria-hidden="true" />
                   {w.email}
-                </span>
+                </a>
               )}
               {w?.address && (
                 <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -55,7 +68,7 @@ export function ClassicHeader({ ctx }: { ctx: ShellContext }) {
               </div>
             </div>
           </Link>
-          <nav aria-label="Navigasi utama" className="hidden shrink-0 items-center gap-5 xl:flex">
+          <nav aria-label="Navigasi utama" className="hidden shrink-0 items-center gap-4 xl:flex">
             <NavLinks
               ctx={ctx}
               className="flex items-center gap-5"
@@ -65,17 +78,18 @@ export function ClassicHeader({ ctx }: { ctx: ShellContext }) {
                 }`
               }
             />
+            <SearchButton ctx={ctx} className="text-muted-foreground hover:text-foreground" />
             <Button asChild variant="outline" size="sm">
               <Link to={portalHref(ctx)}>Portal Siswa</Link>
             </Button>
             <Button asChild size="sm">
-              <Link to={loginHref(ctx)}>
-                Portal Admin
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </Link>
+              <Link to={loginHref(ctx)}>Portal Admin</Link>
             </Button>
           </nav>
-          <MobileMenu ctx={ctx} triggerClassName="md:inline-flex xl:hidden" />
+          <div className="flex shrink-0 items-center gap-1.5 xl:hidden">
+            <SearchButton ctx={ctx} className="text-muted-foreground hover:text-foreground" />
+            <MobileMenu ctx={ctx} triggerClassName="md:inline-flex xl:hidden" />
+          </div>
         </div>
       </header>
     </>
@@ -84,30 +98,47 @@ export function ClassicHeader({ ctx }: { ctx: ShellContext }) {
 
 export function ClassicFooter({ ctx }: { ctx: ShellContext }) {
   const groups = footerGroups(ctx);
-  const link = 'text-sidebar-foreground/75 hover:text-white';
+  const link = 'text-sidebar-foreground/80 hover:text-white';
   return (
-    <footer id="kontak" className="scroll-mt-20 bg-sidebar text-sidebar-foreground/80">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-3">
+    <footer
+      id="kontak"
+      className="scroll-mt-20 border-t border-white/10 bg-sidebar text-sidebar-foreground/85"
+    >
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="flex flex-col gap-3 lg:col-span-3">
           <div className="flex items-center gap-2.5 text-base font-bold text-white">
             <LogoMark ctx={ctx} className="size-9 rounded-md bg-white/10" />
             {ctx.schoolName}
           </div>
-          <p className="text-sm leading-relaxed text-sidebar-foreground/70">{ctx.tagline}</p>
+          <p className="text-sm leading-relaxed text-sidebar-foreground/80">{ctx.tagline}</p>
         </div>
-        <LinkColumn
-          title="Navigasi"
-          links={groups.pages}
-          titleClassName="text-white"
-          linkClassName={link}
-        />
-        <LinkColumn
-          title={ctx.majors.length > 0 ? ctx.terms.program : 'Layanan'}
-          links={groups.services}
-          titleClassName="text-white"
-          linkClassName={link}
-        />
-        <div className="flex flex-col gap-2.5">
+        <div className="lg:col-span-2">
+          <LinkColumn
+            title="Profil"
+            links={groups.profile}
+            titleClassName="text-white"
+            linkClassName={link}
+          />
+        </div>
+        {groups.directory.length > 0 && (
+          <div className="lg:col-span-2">
+            <LinkColumn
+              title="Direktori"
+              links={groups.directory}
+              titleClassName="text-white"
+              linkClassName={link}
+            />
+          </div>
+        )}
+        <div className="lg:col-span-2">
+          <LinkColumn
+            title="Layanan"
+            links={groups.services}
+            titleClassName="text-white"
+            linkClassName={link}
+          />
+        </div>
+        <div className="flex flex-col gap-2.5 lg:col-span-3">
           <div className="text-sm font-semibold text-white">Kontak {ctx.terms.unit}</div>
           <ContactList
             ctx={ctx}
@@ -116,7 +147,7 @@ export function ClassicFooter({ ctx }: { ctx: ShellContext }) {
           />
         </div>
       </div>
-      <div className="border-t border-white/10 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-xs text-sidebar-foreground/60">
+      <div className="border-t border-white/10 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-xs text-sidebar-foreground/80">
         <SiteCopyright ctx={ctx} />
       </div>
     </footer>

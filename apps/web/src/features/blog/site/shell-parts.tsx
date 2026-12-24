@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronDown,
   ExternalLink,
@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   Phone,
   Search,
 } from 'lucide-react';
@@ -170,6 +171,23 @@ export function MobileMenu({
   );
 }
 
+export function SearchButton({ ctx, className }: { ctx: ShellContext; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Cari di website"
+      title="Cari di website (Ctrl+K)"
+      onClick={ctx.openSearch}
+      className={cn(
+        'inline-flex size-9 shrink-0 items-center justify-center rounded-md opacity-80 transition-opacity hover:opacity-100',
+        className,
+      )}
+    >
+      <Search className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
 export function NavLinks({
   ctx,
   className,
@@ -181,54 +199,94 @@ export function NavLinks({
   linkClassName: (active: boolean) => string;
   separator?: ReactNode;
 }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (!openKey) return;
+    const onDown = (e: MouseEvent) => {
+      if (listRef.current && !listRef.current.contains(e.target as Node)) setOpenKey(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenKey(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openKey]);
+
   return (
-    <ul className={className}>
+    <ul ref={listRef} className={className}>
       {ctx.navItems.map((item, idx) => {
+        const key = `${item.label}-${item.to}`;
         const hasKids = Boolean(item.children && item.children.length > 0);
+        const isOpen = hasKids && openKey === key;
+        const chevron = hasKids && (
+          <ChevronDown
+            className={cn(
+              'size-3.5 opacity-70 transition-transform group-hover:rotate-180',
+              isOpen && 'rotate-180',
+            )}
+            aria-hidden="true"
+          />
+        );
         return (
-          <li
-            key={`${item.label}-${item.to}`}
-            className={cn('relative flex items-center', hasKids && 'group')}
-          >
+          <li key={key} className={cn('relative flex items-center', hasKids && 'group')}>
             {idx > 0 && separator}
             {item.isGroup ? (
               <button
                 type="button"
+                aria-haspopup={hasKids ? 'menu' : undefined}
+                aria-expanded={hasKids ? isOpen : undefined}
+                onClick={() => hasKids && setOpenKey(isOpen ? null : key)}
                 className={cn(
                   'inline-flex items-center gap-1 whitespace-nowrap',
-                  linkClassName(false),
+                  linkClassName(item.active),
                 )}
               >
                 {item.label}
-                {hasKids && (
-                  <ChevronDown
-                    className="size-3.5 opacity-70 transition-transform group-hover:rotate-180"
-                    aria-hidden="true"
-                  />
-                )}
+                {chevron}
               </button>
             ) : item.external ? (
               <a
                 href={item.to}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-haspopup={hasKids ? 'menu' : undefined}
+                aria-expanded={hasKids ? isOpen : undefined}
+                onClick={(e) => {
+                  if (hasKids && !isOpen) {
+                    e.preventDefault();
+                    setOpenKey(key);
+                  } else {
+                    setOpenKey(null);
+                  }
+                }}
                 className={cn(
                   'inline-flex items-center gap-1 whitespace-nowrap',
                   linkClassName(false),
                 )}
               >
                 {item.label}
-                {hasKids && (
-                  <ChevronDown
-                    className="size-3.5 opacity-70 transition-transform group-hover:rotate-180"
-                    aria-hidden="true"
-                  />
-                )}
+                {chevron}
               </a>
             ) : (
               <Link
                 to={item.to}
-                onClick={() => ctx.onNavigate(item.to)}
+                aria-haspopup={hasKids ? 'menu' : undefined}
+                aria-expanded={hasKids ? isOpen : undefined}
+                onClick={(e) => {
+                  if (hasKids && !isOpen) {
+                    e.preventDefault();
+                    setOpenKey(key);
+                  } else {
+                    setOpenKey(null);
+                    ctx.onNavigate(item.to);
+                  }
+                }}
                 aria-current={item.active ? 'page' : undefined}
                 className={cn(
                   'inline-flex items-center gap-1 whitespace-nowrap',
@@ -236,24 +294,29 @@ export function NavLinks({
                 )}
               >
                 {item.label}
-                {hasKids && (
-                  <ChevronDown
-                    className="size-3.5 opacity-70 transition-transform group-hover:rotate-180"
-                    aria-hidden="true"
-                  />
-                )}
+                {chevron}
               </Link>
             )}
             {hasKids && (
-              <div className="invisible absolute top-full left-0 z-50 min-w-48 pt-1.5 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                <ul className="flex flex-col rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg">
+              <div
+                className={cn(
+                  'absolute top-full left-0 z-50 min-w-48 pt-1.5 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100',
+                  isOpen ? 'visible opacity-100' : 'invisible opacity-0',
+                )}
+              >
+                <ul
+                  role="menu"
+                  className="flex flex-col rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg"
+                >
                   {item.children!.map((child) => (
-                    <li key={`${child.label}-${child.to}`}>
+                    <li key={`${child.label}-${child.to}`} role="none">
                       {child.external ? (
                         <a
+                          role="menuitem"
                           href={child.to}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => setOpenKey(null)}
                           className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-popover-foreground transition-colors hover:bg-muted"
                         >
                           <span>{child.label}</span>
@@ -261,8 +324,12 @@ export function NavLinks({
                         </a>
                       ) : (
                         <Link
+                          role="menuitem"
                           to={child.to}
-                          onClick={() => ctx.onNavigate(child.to)}
+                          onClick={() => {
+                            setOpenKey(null);
+                            ctx.onNavigate(child.to);
+                          }}
                           className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted ${
                             child.active
                               ? 'bg-muted/70 font-medium text-primary'
@@ -280,86 +347,23 @@ export function NavLinks({
           </li>
         );
       })}
-      <li className="flex items-center">
-        <button
-          type="button"
-          aria-label="Cari di website"
-          title="Cari di website (Ctrl+K)"
-          onClick={ctx.openSearch}
-          className={cn(
-            'inline-flex size-8 items-center justify-center rounded-md opacity-80 transition-opacity hover:opacity-100',
-            separator && 'ml-1',
-          )}
-        >
-          <Search className="size-4" aria-hidden="true" />
-        </button>
-      </li>
     </ul>
   );
 }
 
 type SocialKey = 'instagram' | 'youtube' | 'tiktok' | 'facebook';
 
+const SOCIAL_PATHS: Record<SocialKey, ReactNode> = {
+  instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></>,
+  youtube: <><rect x="2.5" y="5" width="19" height="14" rx="4" /><path d="M10 9.5 15 12l-5 2.5v-5Z" fill="currentColor" stroke="none" /></>,
+  tiktok: <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />,
+  facebook: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
+};
+
 function SocialSvg({ kind }: { kind: SocialKey }) {
-  if (kind === 'instagram') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        className="size-4"
-        aria-hidden="true"
-      >
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (kind === 'youtube') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        className="size-4"
-        aria-hidden="true"
-      >
-        <rect x="2.5" y="5" width="19" height="14" rx="4" />
-        <path d="M10 9.5 15 12l-5 2.5v-5Z" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (kind === 'tiktok') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-4"
-        aria-hidden="true"
-      >
-        <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-      </svg>
-    );
-  }
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-4"
-      aria-hidden="true"
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
+      {SOCIAL_PATHS[kind]}
     </svg>
   );
 }
@@ -376,24 +380,24 @@ export function ContactList({
   linkClassName?: string;
 }) {
   const w = ctx.website;
-  const socials: { kind: SocialKey; label: string; url: string }[] = [];
-  if (w?.socialInstagram?.trim()) {
-    socials.push({ kind: 'instagram', label: 'Instagram', url: w.socialInstagram.trim() });
-  }
-  if (w?.socialYoutube?.trim()) {
-    socials.push({ kind: 'youtube', label: 'YouTube', url: w.socialYoutube.trim() });
-  }
-  if (w?.socialTiktok?.trim()) {
-    socials.push({ kind: 'tiktok', label: 'TikTok', url: w.socialTiktok.trim() });
-  }
-  if (w?.socialFacebook?.trim()) {
-    socials.push({ kind: 'facebook', label: 'Facebook', url: w.socialFacebook.trim() });
-  }
+  const waDigits = (w?.whatsappNumber ?? '').replace(/\D/g, '');
+  const waNormalized = waDigits.startsWith('0') ? `62${waDigits.slice(1)}` : waDigits;
+  const waHref = waNormalized ? `https://wa.me/${waNormalized}` : '';
+  const socials = (
+    [
+      ['instagram', 'Instagram', w?.socialInstagram],
+      ['youtube', 'YouTube', w?.socialYoutube],
+      ['tiktok', 'TikTok', w?.socialTiktok],
+      ['facebook', 'Facebook', w?.socialFacebook],
+    ] as [SocialKey, string, string | undefined][]
+  )
+    .filter((entry): entry is [SocialKey, string, string] => Boolean(entry[2]?.trim()))
+    .map(([kind, label, url]) => ({ kind, label, url: url.trim() }));
 
-  if (!w || !(w.address || w.phone || w.email || socials.length > 0)) return null;
+  if (!w || !(w.address || w.phone || waHref || w.email || socials.length > 0)) return null;
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      {(w.address || w.phone || w.email) && (
+      {(w.address || w.phone || waHref || w.email) && (
         <ul className="flex flex-col gap-2.5 text-sm">
           {w.address && (
             <li className="flex items-start gap-2">
@@ -406,6 +410,19 @@ export function ContactList({
               <Phone className={cn('size-4 shrink-0', iconClassName)} aria-hidden="true" />
               <a href={telHref(w.phone)} className={cn('hover:underline', linkClassName)}>
                 {w.phone}
+              </a>
+            </li>
+          )}
+          {waHref && (
+            <li className="flex items-center gap-2">
+              <MessageCircle className={cn('size-4 shrink-0', iconClassName)} aria-hidden="true" />
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('hover:underline', linkClassName)}
+              >
+                WhatsApp: {w.whatsappNumber}
               </a>
             </li>
           )}
@@ -432,7 +449,7 @@ export function ContactList({
               rel="noopener noreferrer"
               aria-label={s.label}
               title={s.label}
-              className="inline-flex size-8 items-center justify-center rounded-full border border-current/20 opacity-85 transition-all hover:scale-105 hover:border-current/50 hover:opacity-100"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-current/30 opacity-90 transition-all hover:scale-105 hover:border-current/70 hover:bg-current/10 hover:opacity-100"
             >
               <SocialSvg kind={s.kind} />
             </a>
@@ -456,13 +473,16 @@ export function LinkColumn({
 }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <div className={cn('font-semibold', titleClassName)}>{title}</div>
-      <ul className="flex flex-col">
+      <div className={cn('mb-1 font-semibold', titleClassName)}>{title}</div>
+      <ul className="flex flex-col gap-1.5">
         {links.map((l) => (
-          <li key={l.label}>
+          <li key={l.to + l.label}>
             <Link
               to={l.to}
-              className={cn('inline-flex min-h-10 items-center md:min-h-8', linkClassName)}
+              className={cn(
+                'inline-flex min-h-9 items-center transition-opacity hover:underline md:min-h-7',
+                linkClassName,
+              )}
             >
               {l.label}
             </Link>
