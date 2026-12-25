@@ -43,20 +43,20 @@ export function InstitutionSchoolCard({
       <div className="h-1 w-full" style={{ backgroundColor: accent }} />
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex items-start gap-3.5">
-          <div
-            className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 text-white"
-            style={{ backgroundColor: school.logoUrl ? '#ffffff' : accent }}
-          >
-            {school.logoUrl ? (
-              <img
-                src={school.logoUrl}
-                alt={school.name}
-                className="size-full object-contain p-1"
-              />
-            ) : (
+          {school.logoUrl ? (
+            <img
+              src={school.logoUrl}
+              alt={school.name}
+              className="size-12 shrink-0 object-contain"
+            />
+          ) : (
+            <div
+              className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg text-white"
+              style={{ backgroundColor: accent }}
+            >
               <School className="size-5" aria-hidden="true" />
-            )}
-          </div>
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <div
               className="text-[11px] font-bold tracking-wider uppercase"
@@ -200,7 +200,7 @@ export function InstitutionFooter({
                 <img
                   src={settings.logoUrl}
                   alt={title}
-                  className="size-8 rounded-lg bg-white object-contain p-0.5"
+                  className="size-8 shrink-0 object-contain"
                 />
               ) : (
                 <span

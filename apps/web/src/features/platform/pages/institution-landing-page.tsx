@@ -83,11 +83,7 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <a href="#" className="flex min-w-0 items-center gap-3">
             {settings.logoUrl ? (
-              <img
-                src={settings.logoUrl}
-                alt={title}
-                className="size-9 shrink-0 rounded-lg object-contain"
-              />
+              <img src={settings.logoUrl} alt={title} className="size-9 shrink-0 object-contain" />
             ) : (
               <span
                 className="flex size-9 shrink-0 items-center justify-center rounded-lg text-white"
@@ -197,7 +193,7 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
             <img
               src={settings.logoUrl}
               alt={title}
-              className="mb-6 size-16 rounded-xl bg-white object-contain p-1.5 shadow-md"
+              className="mb-6 size-16 object-contain drop-shadow-md"
             />
           )}
 
