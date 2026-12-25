@@ -140,7 +140,14 @@ export function Component() {
           <div className="text-base font-semibold tracking-tight">{siteHome.school.name}</div>
         )}
       </div>
-      <Card>
+      <Card
+        className={
+          isCbtDirect
+            ? 'overflow-hidden rounded-2xl border-border/70 bg-card/95 shadow-xl shadow-slate-950/[0.06] backdrop-blur-sm'
+            : undefined
+        }
+      >
+        {isCbtDirect && <div className="h-1 w-full bg-primary" />}
         <CardHeader>
           <CardTitle className="text-xl">
             {isCbtDirect ? 'Masuk Ruang Ujian' : 'Portal Siswa'}
@@ -276,60 +283,77 @@ export function Component() {
         <section className="cbt-flow-bg relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
           <div
             aria-hidden="true"
-            className="cbt-flow-orb pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-[var(--sidebar-primary)]/25 blur-3xl"
+            className="cbt-grid-pattern pointer-events-none absolute inset-0"
           />
           <div
             aria-hidden="true"
-            className="cbt-flow-orb pointer-events-none absolute -right-24 -bottom-24 size-[28rem] rounded-full bg-white/15 blur-3xl [animation-delay:-6s]"
+            className="cbt-flow-orb pointer-events-none absolute -top-32 -left-24 size-[30rem] rounded-full bg-primary/50 blur-[110px]"
+          />
+          <div
+            aria-hidden="true"
+            className="cbt-flow-orb pointer-events-none absolute -right-28 -bottom-28 size-[26rem] rounded-full bg-[var(--sidebar-primary)]/25 blur-[120px] [animation-delay:-7s]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent"
           />
 
-          <div className="relative z-10 flex items-center gap-3.5">
-            {schoolLogo ? (
-              <img
-                src={schoolLogo}
-                alt={schoolName}
-                className="size-11 rounded-2xl bg-white p-1.5 object-contain shadow-lg ring-1 ring-white/20"
-              />
-            ) : (
-              <div className="flex size-11 items-center justify-center rounded-2xl bg-white/15 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
-                <MonitorCheck className="size-6 text-white" aria-hidden="true" />
-              </div>
-            )}
-            <div>
-              <div className="text-[11px] font-semibold tracking-[0.2em] text-white/75 uppercase">
-                Computer-Based Test
-              </div>
-              <div className="text-base font-semibold text-white">
-                {siteHome ? siteHome.school.name : 'Ujian Online Sekolah'}
+          <div className="relative z-10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              {schoolLogo ? (
+                <img
+                  src={schoolLogo}
+                  alt={schoolName}
+                  className="size-11 rounded-2xl bg-white p-1.5 object-contain shadow-xl shadow-black/25 ring-1 ring-white/25"
+                />
+              ) : (
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-white/12 shadow-xl shadow-black/20 ring-1 ring-white/20 backdrop-blur-md">
+                  <MonitorCheck className="size-6 text-white" aria-hidden="true" />
+                </div>
+              )}
+              <div>
+                <div className="text-[11px] font-semibold tracking-[0.2em] text-white/65 uppercase">
+                  Computer-Based Test
+                </div>
+                <div className="text-base font-semibold tracking-tight text-white">
+                  {siteHome ? siteHome.school.name : 'Ujian Online Sekolah'}
+                </div>
               </div>
             </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md">
+              <span className="size-1.5 animate-pulse rounded-full bg-[var(--sidebar-primary)]" />
+              Exambrowser Ready
+            </span>
           </div>
 
           <div className="relative z-10 max-w-lg space-y-6">
-            <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">
-              Ruang Ujian{' '}
-              <span className="bg-gradient-to-r from-white via-white/95 to-white/75 bg-clip-text text-transparent">
-                Berbasis Komputer
-              </span>
-            </h1>
+            <div className="space-y-3">
+              <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-white">
+                Ruang Ujian <span className="block text-white/75">Berbasis Komputer</span>
+              </h1>
+              <p className="max-w-md text-sm leading-relaxed text-white/65">
+                Lingkungan ujian fokus, stabil, dan tersimpan otomatis untuk kelancaran pelaksanaan
+                asesmen sekolah.
+              </p>
+            </div>
 
-            <ul className="grid grid-cols-2 gap-2">
+            <ul className="grid grid-cols-2 gap-2.5">
               {[
-                { label: '6 Tipe Soal AKM & ANBK', delay: '0ms', badgeDelay: '80ms' },
-                { label: 'Gambar & Audio Listening', delay: '320ms', badgeDelay: '400ms' },
-                { label: 'Simpan Otomatis & Offline', delay: '640ms', badgeDelay: '720ms' },
-                { label: 'Token & Kunci 1 Perangkat', delay: '960ms', badgeDelay: '1040ms' },
-                { label: 'Auto Layar Penuh Exambro', delay: '1280ms', badgeDelay: '1360ms' },
-                { label: 'Acak Soal & Tanda Ragu', delay: '1600ms', badgeDelay: '1680ms' },
+                { label: '6 Tipe Soal AKM & ANBK', delay: '0s' },
+                { label: 'Gambar & Audio Listening', delay: '1.2s' },
+                { label: 'Simpan Otomatis & Offline', delay: '2.4s' },
+                { label: 'Token & Kunci 1 Perangkat', delay: '3.6s' },
+                { label: 'Auto Layar Penuh Exambro', delay: '4.8s' },
+                { label: 'Acak Soal & Tanda Ragu', delay: '6s' },
               ].map((item) => (
                 <li
                   key={item.label}
                   style={{ animationDelay: item.delay }}
-                  className="cbt-check-item inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pr-3 pl-2 text-xs font-medium text-white/95 ring-1 ring-white/15 backdrop-blur-sm"
+                  className="cbt-check-item inline-flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-white/90 backdrop-blur-md"
                 >
                   <span
-                    style={{ animationDelay: item.badgeDelay }}
-                    className="cbt-check-badge flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-primary)] text-[var(--sidebar-primary-foreground)]"
+                    style={{ animationDelay: item.delay }}
+                    className="cbt-check-badge flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-primary)] text-[var(--sidebar-primary-foreground)]"
                   >
                     <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
                   </span>
@@ -339,12 +363,12 @@ export function Component() {
             </ul>
           </div>
 
-          <div className="relative z-10 text-xs text-white/55">
-            Siapkan kartu peserta & token dari pengawas ruangan.
+          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-white/55">
+            <span>Siapkan kartu peserta & token dari pengawas ruangan.</span>
           </div>
         </section>
 
-        <section className="relative flex items-center justify-center bg-gradient-to-b from-background via-muted/20 to-muted/40 p-6 sm:p-10">
+        <section className="relative flex items-center justify-center bg-background bg-[radial-gradient(ellipse_80%_45%_at_50%_0%,color-mix(in_srgb,var(--primary)_8%,transparent),transparent)] p-6 sm:p-10">
           {loginCard}
         </section>
       </main>
