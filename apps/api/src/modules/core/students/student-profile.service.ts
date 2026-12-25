@@ -163,12 +163,10 @@ export class StudentProfileService {
         enrollments: {
           where: {
             status: 'ACTIVE',
-            ...(q.academicYearId
-              ? { academicYearId: q.academicYearId }
-              : { academicYear: { isActive: true } }),
+            ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
           },
           select: { classroom: { select: { name: true } } },
-          orderBy: { startDate: 'desc' },
+          orderBy: [{ academicYear: { isActive: 'desc' } }, { startDate: 'desc' }],
           take: 1,
         },
       },
