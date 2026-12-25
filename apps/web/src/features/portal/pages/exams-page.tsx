@@ -1,36 +1,19 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Loader2, MonitorCheck } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Clock, KeyRound, MonitorCheck } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useConfirm } from '@/hooks/use-confirm';
 import { formatDateTime } from '@/lib/format';
 
-import { getPortalExams, startExam, type PortalExam } from '../portal-modules-api';
 import { PortalError, PortalLoading } from '../components/portal-query-state';
 import { PortalEmpty, PortalPageHeader } from '../components/portal-ui';
+import { getPortalExams, type PortalExam } from '../portal-modules-api';
 import { softCard } from '../styles';
 
 function ExamItem({ exam }: { exam: PortalExam }) {
   const navigate = useNavigate();
-  const confirm = useConfirm();
-  const start = useMutation({
-    mutationFn: () => startExam(exam.id),
-    onSuccess: () => void navigate(`/portal/exams/${exam.id}`),
-    onError: (e) => toast.error(e.message),
-  });
   const a = exam.attempt;
-
-  const begin = async () => {
-    const ok = await confirm({
-      title: `Mulai ${exam.title}?`,
-      description: `${exam.questionCount} soal, waktu ${exam.durationMinutes} menit. Waktu terus berjalan walau halaman ditutup.`,
-      confirmLabel: 'Mulai',
-    });
-    if (ok) start.mutate();
-  };
 
   return (
     <Card size="sm" className={`${softCard} gap-3 p-4`}>
@@ -41,12 +24,20 @@ function ExamItem({ exam }: { exam: PortalExam }) {
             {exam.subject} · {exam.questionCount} soal · {exam.durationMinutes} menit
           </div>
         </div>
-        {a?.status === 'SUBMITTED' && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-700">
-            <CheckCircle2 className="size-3" aria-hidden="true" />
-            Selesai
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {exam.requireToken && a?.status !== 'SUBMITTED' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-800">
+              <KeyRound className="size-3" aria-hidden="true" />
+              Token
+            </span>
+          )}
+          {a?.status === 'SUBMITTED' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-700">
+              <CheckCircle2 className="size-3" aria-hidden="true" />
+              Selesai
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Clock className="size-3.5" aria-hidden="true" />
@@ -70,12 +61,9 @@ function ExamItem({ exam }: { exam: PortalExam }) {
           )}
         </div>
       ) : a?.status === 'IN_PROGRESS' ? (
-        <Button onClick={() => void navigate(`/portal/exams/${exam.id}`)}>Lanjutkan</Button>
+        <Button onClick={() => void navigate(`/portal/exams/${exam.id}`)}>Lanjutkan Ujian</Button>
       ) : exam.phase === 'OPEN' ? (
-        <Button disabled={start.isPending} onClick={() => void begin()}>
-          {start.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Mulai ujian
-        </Button>
+        <Button onClick={() => void navigate(`/portal/exams/${exam.id}`)}>Mulai Ujian</Button>
       ) : exam.phase === 'CLOSED' ? (
         <p className="text-sm text-muted-foreground">
           Ujian sudah ditutup. Kamu tidak mengerjakan.

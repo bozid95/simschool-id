@@ -177,6 +177,10 @@ const appRoutes: RouteObject[] = [
         lazy: () => import('@/features/portal/pages/change-password-page'),
       },
       {
+        path: '/portal/exams/:examId',
+        lazy: () => import('@/features/portal/pages/exam-take-page'),
+      },
+      {
         path: '/portal',
         element: <PortalLayout />,
         children: [
@@ -192,7 +196,6 @@ const appRoutes: RouteObject[] = [
           { path: 'library', lazy: () => import('@/features/portal/pages/library-page') },
           { path: 'voting', lazy: () => import('@/features/portal/pages/voting-page') },
           { path: 'exams', lazy: () => import('@/features/portal/pages/exams-page') },
-          { path: 'exams/:examId', lazy: () => import('@/features/portal/pages/exam-take-page') },
           { path: 'report-cards', lazy: () => import('@/features/portal/pages/report-cards-page') },
           {
             path: 'report-cards/:termId',

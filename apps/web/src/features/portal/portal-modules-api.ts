@@ -76,6 +76,7 @@ export type PortalExam = {
   endsAt: string;
   durationMinutes: number;
   questionCount: number;
+  requireToken?: boolean;
   phase: 'UPCOMING' | 'OPEN' | 'CLOSED';
   attempt: {
     status: 'IN_PROGRESS' | 'SUBMITTED';
@@ -87,10 +88,13 @@ export type PortalExam = {
   } | null;
 };
 
+export type PortalExamSummary = PortalExam;
+
 export type PortalAttempt = {
   examId: string;
   title: string;
   subject: string;
+  student?: { name: string; nis: string; classroom: string | null } | null;
   startedAt: string;
   deadlineAt: string;
   serverNow: string;
@@ -99,6 +103,12 @@ export type PortalAttempt = {
   score: number | null;
   correctCount: number | null;
   gradingPending: boolean;
+  flagged?: string[];
+  singleDevice?: boolean;
+  maxViolations?: number;
+  violationCount?: number;
+  locked?: boolean;
+  extraMinutes?: number;
   answers: Record<string, ExamAnswer>;
   questions: PortalExamQuestion[];
 };
@@ -110,6 +120,7 @@ export type PortalExamQuestion = {
   number: number;
   prompt: string;
   type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'MATCHING' | 'SHORT' | 'ESSAY';
+  points?: number;
   options?: string[];
   statements?: string[];
   premises?: string[];
@@ -121,6 +132,12 @@ export type PortalExamQuestion = {
   };
 };
 
+export type ViolationResult = {
+  violationCount: number;
+  maxViolations: number;
+  locked: boolean;
+};
+
 export const playExamAudio = (examId: string, mediaId: string) =>
   api.post<{ played: number; maxPlays: number }>(
     `/portal/exams/${examId}/media/${mediaId}/play`,
@@ -129,11 +146,22 @@ export const playExamAudio = (examId: string, mediaId: string) =>
 
 export const getPortalExams = () => api.get<PortalExam[]>('/portal/exams');
 
-export const startExam = (id: string) => api.post<PortalAttempt>(`/portal/exams/${id}/start`, {});
+export const startExam = (examId: string, token?: string) =>
+  api.post<PortalAttempt>(`/portal/exams/${examId}/start`, token ? { token } : {});
 
-export const getAttempt = (id: string) => api.get<PortalAttempt>(`/portal/exams/${id}/attempt`);
+export const getAttempt = (examId: string) =>
+  api.get<PortalAttempt>(`/portal/exams/${examId}/attempt`);
 
-export const saveExamAnswers = (id: string, answers: Record<string, ExamAnswer | null>) =>
-  api.put<{ saved: number; savedAt: string }>(`/portal/exams/${id}/answers`, { answers });
+export const saveExamAnswers = (
+  examId: string,
+  payload: { answers?: Record<string, unknown>; flagged?: string[] },
+) => api.put<{ saved: number; savedAt: string }>(`/portal/exams/${examId}/answers`, payload);
 
-export const submitExam = (id: string) => api.post<PortalAttempt>(`/portal/exams/${id}/submit`, {});
+export const recordExamViolation = (examId: string, type: string, detail?: string) =>
+  api.post<ViolationResult>(`/portal/exams/${examId}/violation`, {
+    type,
+    ...(detail ? { detail } : {}),
+  });
+
+export const submitExam = (examId: string) =>
+  api.post<PortalAttempt>(`/portal/exams/${examId}/submit`, {});
