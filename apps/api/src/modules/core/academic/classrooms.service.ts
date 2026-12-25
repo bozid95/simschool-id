@@ -24,6 +24,7 @@ export interface CopyClassroomsResult {
 export interface ClassroomView {
   id: string;
   name: string;
+  curriculum: string | null;
   gradeLevel: { id: string; name: string };
   major: { id: string; code: string; name: string } | null;
   academicYear: { id: string; name: string };
@@ -44,6 +45,7 @@ type ClassroomRow = Prisma.ClassroomGetPayload<{ include: typeof classroomInclud
 const view = (c: ClassroomRow): ClassroomView => ({
   id: c.id,
   name: c.name,
+  curriculum: c.curriculum,
   gradeLevel: c.gradeLevel,
   major: c.major,
   academicYear: c.academicYear,
@@ -54,6 +56,7 @@ const view = (c: ClassroomRow): ClassroomView => ({
 const auditView = (c: ClassroomRow): Record<string, unknown> => ({
   id: c.id,
   name: c.name,
+  curriculum: c.curriculum,
   academicYearId: c.academicYearId,
   gradeLevelId: c.gradeLevelId,
   majorId: c.majorId,
@@ -125,6 +128,7 @@ export class ClassroomsService {
           majorId: dto.majorId ?? null,
           homeroomTeacherId: dto.homeroomTeacherId ?? null,
           name: dto.name,
+          curriculum: dto.curriculum || null,
         },
         include: classroomInclude,
       });
@@ -155,6 +159,7 @@ export class ClassroomsService {
           ...(dto.homeroomTeacherId !== undefined && {
             homeroomTeacherId: dto.homeroomTeacherId,
           }),
+          ...(dto.curriculum !== undefined && { curriculum: dto.curriculum || null }),
         },
         include: classroomInclude,
       });
@@ -233,9 +238,11 @@ export class ClassroomsService {
           where: { schoolId, academicYearId: sourceYear.id },
           select: {
             name: true,
+            curriculum: true,
             gradeLevelId: true,
             majorId: true,
             homeroomTeacherId: true,
+            homeroomTeacher: { select: { status: true } },
           },
           orderBy: { name: 'asc' },
         }),
@@ -262,8 +269,12 @@ export class ClassroomsService {
             academicYearId: targetYear.id,
             gradeLevelId: c.gradeLevelId,
             majorId: c.majorId,
-            homeroomTeacherId: includeTeacher ? c.homeroomTeacherId : null,
+            homeroomTeacherId:
+              includeTeacher && c.homeroomTeacher?.status === 'ACTIVE'
+                ? c.homeroomTeacherId
+                : null,
             name: c.name,
+            curriculum: c.curriculum,
           },
         });
         existingNames.add(c.name.trim().toLowerCase());

@@ -61,7 +61,18 @@ export function StudentEnrollmentsSection({
             variant="outline"
             size="sm"
             disabled={portalMut.isPending}
-            onClick={() => portalMut.mutate(student.id)}
+            onClick={async () => {
+              if (student.hasPortalAccount) {
+                const ok = await confirm({
+                  title: `Reset sandi portal ${student.name}?`,
+                  description:
+                    'Sandi portal siswa saat ini akan diganti dengan sandi sementara baru.',
+                  confirmLabel: 'Reset sandi',
+                });
+                if (!ok) return;
+              }
+              portalMut.mutate(student.id);
+            }}
           >
             {portalMut.isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

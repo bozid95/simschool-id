@@ -160,9 +160,9 @@ export function TeachersTab({
             </CardTitle>
             <CardDescription>
               Data diambil otomatis dari guru aktif sekolah dan ditampilkan di halaman{' '}
-              <code>/guru</code>. Sesuai prinsip perlindungan data pribadi (UU PDP), hanya
-              tampilkan nama, foto, dan jabatan publik yang telah disetujui—jangan mencantumkan NIK,
-              NUPTK, alamat, atau nomor telepon pribadi.
+              <code>/guru</code>. Sesuai prinsip perlindungan data pribadi (UU PDP), hanya tampilkan
+              nama, foto, dan jabatan publik yang telah disetujui—jangan mencantumkan NIK, NUPTK,
+              alamat, atau nomor telepon pribadi.
             </CardDescription>
           </div>
           <label className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border bg-muted/30 px-3.5 py-2.5 text-sm font-medium">
@@ -247,7 +247,10 @@ export function TeachersTab({
                         <div className="truncate text-xs text-muted-foreground">{subtitle}</div>
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {usingMasterPhoto && (
-                            <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground">
+                            <Badge
+                              variant="outline"
+                              className="text-[11px] font-normal text-muted-foreground"
+                            >
                               Dari Master Guru
                             </Badge>
                           )}
@@ -350,8 +353,8 @@ export function TeachersTab({
                 )}
                 {draftUsingMaster && (
                   <p className="w-full text-center text-[11px] text-muted-foreground sm:text-left">
-                    Menampilkan pasfoto dari Master Guru. Unggah foto baru untuk mengganti khusus
-                    di website.
+                    Menampilkan pasfoto dari Master Guru. Unggah foto baru untuk mengganti khusus di
+                    website.
                   </p>
                 )}
               </div>
@@ -387,11 +390,7 @@ export function TeachersTab({
             <Button type="button" variant="outline" disabled={saving} onClick={closeDialog}>
               Batal
             </Button>
-            <Button
-              type="button"
-              onClick={() => void handleApply()}
-              disabled={uploading || saving}
-            >
+            <Button type="button" onClick={() => void handleApply()} disabled={uploading || saving}>
               {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
               Simpan
             </Button>

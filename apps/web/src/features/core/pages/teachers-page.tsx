@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useUrlState, useUrlNumber, useUrlSearch } from '@/hooks/use-url-state';
 import { RowActions, RowActionButton } from '@/components/row-actions';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
-import { KeyRound, Pencil, Plus, UserCheck } from 'lucide-react';
+import { Download, KeyRound, Loader2, Pencil, Plus, UserCheck } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { useMemo, useState } from 'react';
 
@@ -23,6 +24,7 @@ import { usePermission } from '@/features/auth/use-me';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import { api } from '@/lib/api';
+import { exportTeachersExcel } from '../api';
 import { TeacherAccountDialog } from '../components/teacher-account-dialog';
 import { TeacherFormDialog } from '../components/teacher-form-dialog';
 import type { TeacherRow, PaginatedTeachers } from '../types';
@@ -42,6 +44,22 @@ export function Component() {
 
   const [acctTarget, setAcctTarget] = useState<TeacherRow | null>(null);
   const [acctKey, setAcctKey] = useState(0);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await exportTeachersExcel({
+        status: statusFilter !== 'ALL' ? statusFilter : undefined,
+        search: debouncedSearch || undefined,
+      });
+      toast.success('Data guru berhasil diekspor');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengekspor data guru');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['core', 'teachers', page, pageSize, statusFilter, debouncedSearch],
@@ -198,22 +216,37 @@ export function Component() {
         title="Data Guru"
         description="Kelola data induk guru sekolah dan tautkan akun login beserta role (seperti Wali Kelas)."
         actions={
-          canManage && (
-            <div className="flex flex-wrap gap-2">
-              <ExcelImportButton
-                title="Import Data Guru (Excel)"
-                description="Unggah file Excel sesuai template untuk menambahkan banyak guru/pegawai sekaligus."
-                templatePath="/core/teachers/import/template"
-                templateFilename="template-import-guru.xlsx"
-                importPath="/core/teachers/import"
-                invalidateKey={['core', 'teachers']}
-              />
-              <Button type="button" onClick={() => openForm(null)}>
-                <Plus className="size-4" aria-hidden="true" />
-                Tambah Guru
-              </Button>
-            </div>
-          )
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={exporting}
+              onClick={() => void handleExport()}
+            >
+              {exporting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="size-4" aria-hidden="true" />
+              )}
+              Ekspor Excel
+            </Button>
+            {canManage && (
+              <>
+                <ExcelImportButton
+                  title="Import Data Guru (Excel)"
+                  description="Unggah file Excel sesuai template untuk menambahkan banyak guru/pegawai sekaligus."
+                  templatePath="/core/teachers/import/template"
+                  templateFilename="template-import-guru.xlsx"
+                  importPath="/core/teachers/import"
+                  invalidateKey={['core', 'teachers']}
+                />
+                <Button type="button" onClick={() => openForm(null)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  Tambah Guru
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
 

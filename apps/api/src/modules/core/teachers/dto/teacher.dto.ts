@@ -11,6 +11,7 @@ import {
   MaxLength,
   Matches,
   MinLength,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../../common/pagination/pagination.js';
@@ -19,7 +20,7 @@ import {
   PASSWORD_PATTERN,
   PASSWORD_RULE_MESSAGE,
 } from '../../../auth/session/password.js';
-import { Trim } from '../../../../common/utils/transforms.js';
+import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
 
 export class ListTeachersQueryDto extends PaginationQueryDto {
   @IsOptional()
@@ -50,10 +51,32 @@ export class CreateTeacherDto {
   nip?: string | null;
 
   @IsOptional()
-  @Trim()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
   @IsString()
   @MaxLength(40)
+  @Matches(/^\d{16}$/, { message: 'NUPTK harus terdiri dari 16 digit angka' })
   nuptk?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(20)
+  @Matches(/^\d{16}$/, { message: 'NIK harus terdiri dari 16 digit angka' })
+  nik?: string | null;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(30)
+  pegId?: string | null;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  ptkType?: string | null;
 
   @IsOptional()
   @Trim()
@@ -62,7 +85,7 @@ export class CreateTeacherDto {
   phone?: string | null;
 
   @IsOptional()
-  @Trim()
+  @BlankToNull()
   @IsEmail({}, { message: 'Format email tidak valid' })
   @MaxLength(120)
   email?: string | null;

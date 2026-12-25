@@ -47,13 +47,55 @@ export class InvoiceOpeningImportService {
     return buildImportTemplate(
       'Tunggakan awal',
       [
-        { header: 'nis', key: 'nis', width: 14 },
-        { header: 'kode_biaya', key: 'kode_biaya', width: 14 },
-        { header: 'periode', key: 'periode', width: 14 },
-        { header: 'nominal', key: 'nominal', width: 16 },
-        { header: 'tanggal_tagihan', key: 'tanggal_tagihan', width: 16 },
-        { header: 'jatuh_tempo', key: 'jatuh_tempo', width: 14 },
-        { header: 'keterangan', key: 'keterangan', width: 32 },
+        {
+          header: 'nis',
+          key: 'nis',
+          width: 14,
+          required: true,
+          description: 'NIS siswa yang terdaftar di sekolah.',
+        },
+        {
+          header: 'kode_biaya',
+          key: 'kode_biaya',
+          width: 14,
+          required: true,
+          description: 'Kode jenis biaya yang sudah terdaftar di sistem.',
+        },
+        {
+          header: 'periode',
+          key: 'periode',
+          width: 14,
+          required: false,
+          description: 'Periode tagihan, mis. 2026-05 (default SALDO-AWAL, maks. 30 karakter).',
+        },
+        {
+          header: 'nominal',
+          key: 'nominal',
+          width: 16,
+          required: true,
+          description: 'Nominal tunggakan, angka lebih dari 0 (maks. 2 desimal).',
+        },
+        {
+          header: 'tanggal_tagihan',
+          key: 'tanggal_tagihan',
+          width: 18,
+          required: false,
+          description: 'Format YYYY-MM-DD, tidak boleh di masa depan (default hari ini).',
+        },
+        {
+          header: 'jatuh_tempo',
+          key: 'jatuh_tempo',
+          width: 14,
+          required: false,
+          description: 'Format YYYY-MM-DD, minimal tanggal tagihan (default = tanggal tagihan).',
+        },
+        {
+          header: 'keterangan',
+          key: 'keterangan',
+          width: 32,
+          required: false,
+          description: 'Catatan tambahan tagihan (maks. 200 karakter).',
+        },
       ],
       [
         {

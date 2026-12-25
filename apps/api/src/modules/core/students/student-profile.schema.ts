@@ -28,6 +28,15 @@ const count = (max: number) =>
     .nullish()
     .transform((v) => v ?? null);
 
+const year = () =>
+  z
+    .number()
+    .int()
+    .min(1900, 'Tahun minimal 1900')
+    .max(2100, 'Tahun maksimal 2100')
+    .nullish()
+    .transform((v) => v ?? null);
+
 export const RELIGIONS = [
   'Islam',
   'Kristen',
@@ -46,6 +55,7 @@ export const studentProfileSchema = z.object({
     .enum(RELIGIONS)
     .nullish()
     .transform((v) => v ?? null),
+  nationality: text(40),
   address: text(300),
   rt: text(5),
   rw: text(5),
@@ -63,14 +73,20 @@ export const studentProfileSchema = z.object({
   heightCm: count(250),
   weightKg: count(250),
   kipNumber: text(30),
+  pkhNumber: text(40),
+  kksNumber: text(40),
   previousSchool: text(150),
   fatherName: text(150),
   fatherNik: digits(16, 'NIK ayah'),
+  fatherBirthYear: year(),
+  fatherPhone: text(30),
   fatherEducation: text(50),
   fatherJob: text(100),
   fatherIncome: text(50),
   motherName: text(150),
   motherNik: digits(16, 'NIK ibu'),
+  motherBirthYear: year(),
+  motherPhone: text(30),
   motherEducation: text(50),
   motherJob: text(100),
   motherIncome: text(50),

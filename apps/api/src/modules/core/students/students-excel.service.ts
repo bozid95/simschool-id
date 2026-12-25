@@ -6,8 +6,13 @@ import type { Gender, GuardianRelation } from '../../../generated/prisma/enums.j
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
-import { parseYmd, todayIn, ymd, YMD_RE } from '../../../common/utils/dates.js';
+import { parseYmd, todayIn, tryParseYmd, ymd } from '../../../common/utils/dates.js';
 import type { ListStudentsQueryDto } from './dto/student.dto.js';
+import {
+  STUDENT_IMPORT_COLUMNS,
+  STUDENT_IMPORT_GUIDE_ROWS,
+  STUDENT_STATUS_ID,
+} from './students-excel.template.js';
 
 export interface ExcelImportResult {
   dryRun: boolean;
@@ -58,23 +63,14 @@ export class StudentsExcelService {
     return buildWorkbookBuffer([
       {
         name: 'Data Siswa',
-        columns: [
-          { header: 'nis', key: 'nis', width: 16 },
-          { header: 'nisn', key: 'nisn', width: 18 },
-          { header: 'nama', key: 'nama', width: 28 },
-          { header: 'jenis_kelamin', key: 'jenis_kelamin', width: 15 },
-          { header: 'tanggal_lahir', key: 'tanggal_lahir', width: 16 },
-          { header: 'kelas', key: 'kelas', width: 18 },
-          { header: 'nama_wali', key: 'nama_wali', width: 24 },
-          { header: 'telepon_wali', key: 'telepon_wali', width: 18 },
-          { header: 'hubungan_wali', key: 'hubungan_wali', width: 16 },
-        ],
+        columns: STUDENT_IMPORT_COLUMNS,
         rows: [
           {
             nis: '269001',
             nisn: '0091234567',
             nama: 'Contoh Nama Siswa',
             jenis_kelamin: 'L',
+            tempat_lahir: 'Bandung',
             tanggal_lahir: '2010-05-14',
             kelas: classrooms[0]?.name ?? '',
             nama_wali: 'Bapak Contoh',
@@ -100,36 +96,25 @@ export class StudentsExcelService {
         name: 'Petunjuk',
         columns: [
           { header: 'Kolom', key: 'col', width: 18 },
-          { header: 'Wajib', key: 'req', width: 10 },
+          { header: 'Status', key: 'status', width: 12 },
           { header: 'Keterangan', key: 'desc', width: 64 },
         ],
-        rows: [
-          { col: 'nis', req: 'Ya', desc: 'Nomor Induk Siswa, harus unik di sekolah.' },
-          {
-            col: 'nisn',
-            req: 'Tidak',
-            desc: 'Nomor Induk Siswa Nasional (opsional, unik bila diisi).',
-          },
-          { col: 'nama', req: 'Ya', desc: 'Nama lengkap siswa.' },
-          { col: 'jenis_kelamin', req: 'Ya', desc: 'Isi L (Laki-laki) atau P (Perempuan).' },
-          { col: 'tanggal_lahir', req: 'Tidak', desc: 'Format YYYY-MM-DD, contoh 2010-05-14.' },
-          { col: 'kelas', req: 'Tidak', desc: 'Harus sama persis dengan sheet Referensi Kelas.' },
-          { col: 'nama_wali', req: 'Tidak', desc: 'Nama orang tua / wali murid (opsional).' },
-          { col: 'telepon_wali', req: 'Tidak', desc: 'Nomor telepon wali murid.' },
-          { col: 'hubungan_wali', req: 'Tidak', desc: 'Isi AYAH, IBU, atau WALI (default WALI).' },
-        ],
+        rows: STUDENT_IMPORT_GUIDE_ROWS,
       },
     ]);
   }
 
   async exportExcel(access: Access, q: ListStudentsQueryDto): Promise<Buffer> {
+    const enrollmentFilter: Prisma.EnrollmentWhereInput = {
+      status: 'ACTIVE',
+      ...(q.classroomId ? { classroomId: q.classroomId } : {}),
+      ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
+    };
     const where: Prisma.StudentWhereInput = {
       schoolId: access.schoolId,
       AND: [studentScopeWhere(access, 'core.student.read')],
       ...(q.status ? { status: q.status } : {}),
-      ...(q.classroomId
-        ? { enrollments: { some: { classroomId: q.classroomId, status: 'ACTIVE' } } }
-        : {}),
+      ...(q.classroomId || q.academicYearId ? { enrollments: { some: enrollmentFilter } } : {}),
       ...(q.search
         ? {
             OR: [
@@ -150,8 +135,14 @@ export class StudentsExcelService {
         gender: true,
         birthDate: true,
         status: true,
+        profile: { select: { birthPlace: true } },
         enrollments: {
-          where: { status: 'ACTIVE' },
+          where: {
+            status: 'ACTIVE',
+            ...(q.academicYearId
+              ? { academicYearId: q.academicYearId }
+              : { academicYear: { isActive: true } }),
+          },
           select: { classroom: { select: { name: true } } },
           orderBy: { startDate: 'desc' },
           take: 1,
@@ -168,13 +159,6 @@ export class StudentsExcelService {
       take: 5000,
     });
 
-    const STATUS_ID: Record<string, string> = {
-      ACTIVE: 'Aktif',
-      GRADUATED: 'Lulus',
-      TRANSFERRED: 'Pindah',
-      DROPPED: 'Keluar',
-    };
-
     return buildWorkbookBuffer([
       {
         name: 'Daftar Siswa',
@@ -183,6 +167,7 @@ export class StudentsExcelService {
           { header: 'NISN', key: 'nisn', width: 18 },
           { header: 'Nama Lengkap', key: 'name', width: 30 },
           { header: 'L/P', key: 'gender', width: 10 },
+          { header: 'Tempat Lahir', key: 'birthPlace', width: 18 },
           { header: 'Tanggal Lahir', key: 'birthDate', width: 15 },
           { header: 'Kelas Aktif', key: 'classroom', width: 18 },
           { header: 'Status', key: 'status', width: 14 },
@@ -194,9 +179,10 @@ export class StudentsExcelService {
           nisn: s.nisn ?? '',
           name: s.name,
           gender: s.gender === 'MALE' ? 'L' : 'P',
+          birthPlace: s.profile?.birthPlace ?? '',
           birthDate: s.birthDate ? ymd(s.birthDate) : '',
           classroom: s.enrollments[0]?.classroom.name ?? '',
-          status: STATUS_ID[s.status] ?? s.status,
+          status: STUDENT_STATUS_ID[s.status] ?? s.status,
           guardian: s.guardians[0]?.guardian.name ?? '',
           guardianPhone: s.guardians[0]?.guardian.phone ?? '',
         })),
@@ -246,6 +232,7 @@ export class StudentsExcelService {
       nisn: string | null;
       name: string;
       gender: Gender;
+      birthPlace: string | null;
       birthDate: Date | null;
       classroomId: string | null;
       guardianName: string | null;
@@ -258,6 +245,7 @@ export class StudentsExcelService {
       const nisn = (r.values.nisn ?? '').trim() || null;
       const name = (r.values.nama ?? r.values.name ?? '').trim();
       const genderRaw = r.values.jenis_kelamin ?? r.values.gender ?? r.values.lp ?? '';
+      const birthPlace = (r.values.tempat_lahir ?? r.values.birth_place ?? '').trim() || null;
       const birthRaw = (r.values.tanggal_lahir ?? r.values.birth_date ?? '').trim();
       const classRaw = (r.values.kelas ?? r.values.classroom ?? '').trim();
       const guardianName = (r.values.nama_wali ?? r.values.guardian_name ?? '').trim() || null;
@@ -281,10 +269,16 @@ export class StudentsExcelService {
       const gender = parseGender(genderRaw);
       if (!gender) rowErrs.push('Jenis kelamin harus L atau P');
 
+      if (birthPlace && birthPlace.length > 100) {
+        rowErrs.push('Tempat lahir maksimal 100 karakter');
+      }
+
       let birthDate: Date | null = null;
       if (birthRaw) {
-        if (!YMD_RE.test(birthRaw)) rowErrs.push('Format tanggal_lahir harus YYYY-MM-DD');
-        else birthDate = parseYmd(birthRaw);
+        birthDate = tryParseYmd(birthRaw);
+        if (!birthDate) {
+          rowErrs.push('Format tanggal_lahir harus YYYY-MM-DD dan merupakan tanggal kalender valid');
+        }
       }
 
       let classroomId: string | null = null;
@@ -309,6 +303,7 @@ export class StudentsExcelService {
         nisn,
         name,
         gender: gender!,
+        birthPlace,
         birthDate,
         classroomId,
         guardianName,
@@ -340,6 +335,9 @@ export class StudentsExcelService {
               gender: item.gender,
               birthDate: item.birthDate,
               status: 'ACTIVE',
+              ...(item.birthPlace
+                ? { profile: { create: { schoolId: access.schoolId, birthPlace: item.birthPlace } } }
+                : {}),
             },
             select: { id: true },
           });

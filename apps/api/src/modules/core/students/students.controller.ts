@@ -3,7 +3,9 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
+  Param,
   Patch,
   Post,
   Put,
@@ -14,6 +16,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
+import { Public } from '../../../common/decorators/public.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import {
@@ -44,6 +47,11 @@ import {
   type PromotionClassroomSummary,
 } from './promotion.service.js';
 import { GuardiansService, type GuardianView } from './guardians.service.js';
+import {
+  MAX_STUDENT_PHOTO_BYTES,
+  StudentPhotoService,
+  type UploadedStudentPhoto,
+} from './student-photo.service.js';
 import { StudentProfileService } from './student-profile.service.js';
 import { type ExcelImportResult, StudentsExcelService } from './students-excel.service.js';
 import { StudentsService, type StudentDetail, type StudentListItem } from './students.service.js';
@@ -58,6 +66,7 @@ export class StudentsController {
     private readonly promotion: PromotionService,
     private readonly guardians: GuardiansService,
     private readonly profiles: StudentProfileService,
+    private readonly photoService: StudentPhotoService,
   ) {}
 
   @RequirePermission('core.student.read')
@@ -222,6 +231,23 @@ export class StudentsController {
   }
 
   @RequirePermission('core.student.update')
+  @Post(':id/photo')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_STUDENT_PHOTO_BYTES } }))
+  uploadPhoto(
+    @CurrentAccess() access: Access,
+    @UuidParam() id: string,
+    @UploadedFile() file: UploadedStudentPhoto | undefined,
+  ): Promise<{ photoUrl: string }> {
+    return this.photoService.upload(access, id, file);
+  }
+
+  @RequirePermission('core.student.update')
+  @Delete(':id/photo')
+  deletePhoto(@CurrentAccess() access: Access, @UuidParam() id: string): Promise<{ ok: true }> {
+    return this.photoService.remove(access, id);
+  }
+
+  @RequirePermission('core.student.update')
   @HttpCode(204)
   @Delete(':id/guardians/:guardianId')
   unlinkGuardian(
@@ -230,5 +256,22 @@ export class StudentsController {
     @CurrentAccess() access: Access,
   ): Promise<void> {
     return this.guardians.unlink(access, id, guardianId);
+  }
+}
+
+@Public()
+@Controller('public/students/photo')
+export class PublicStudentPhotoController {
+  constructor(private readonly photoService: StudentPhotoService) {}
+
+  @Get(':schoolId/:filename')
+  @RateLimit({ limit: 120, ttlSeconds: 60, keyBy: 'ip' })
+  @Header('Cache-Control', 'private, max-age=3600, must-revalidate')
+  async file(
+    @Param('schoolId') schoolId: string,
+    @Param('filename') filename: string,
+  ): Promise<StreamableFile> {
+    const { buffer, mimeType } = await this.photoService.readPublicFile(schoolId, filename);
+    return new StreamableFile(buffer, { type: mimeType, disposition: 'inline' });
   }
 }

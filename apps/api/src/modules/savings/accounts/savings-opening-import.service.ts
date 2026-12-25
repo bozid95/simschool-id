@@ -38,10 +38,34 @@ export class SavingsOpeningImportService {
     return buildImportTemplate(
       'Saldo awal',
       [
-        { header: 'nis', key: 'nis', width: 14 },
-        { header: 'saldo', key: 'saldo', width: 16 },
-        { header: 'tanggal', key: 'tanggal', width: 14 },
-        { header: 'keterangan', key: 'keterangan', width: 32 },
+        {
+          header: 'nis',
+          key: 'nis',
+          width: 14,
+          required: true,
+          description: 'NIS siswa aktif yang belum memiliki transaksi tabungan.',
+        },
+        {
+          header: 'saldo',
+          key: 'saldo',
+          width: 16,
+          required: true,
+          description: 'Nominal saldo awal, angka lebih dari 0 (maks. 2 desimal).',
+        },
+        {
+          header: 'tanggal',
+          key: 'tanggal',
+          width: 14,
+          required: false,
+          description: 'Format YYYY-MM-DD, tidak boleh di masa depan (default hari ini).',
+        },
+        {
+          header: 'keterangan',
+          key: 'keterangan',
+          width: 32,
+          required: false,
+          description: 'Keterangan tambahan (maks. 250 karakter).',
+        },
       ],
       [{ nis: '2024001', saldo: 150000, tanggal: '2026-07-01', keterangan: 'Pindahan buku lama' }],
     );

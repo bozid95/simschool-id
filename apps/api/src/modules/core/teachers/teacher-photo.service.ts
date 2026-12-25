@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
+import { AuditService } from '../../audit/logs/audit.service.js';
 
 export const MAX_TEACHER_PHOTO_BYTES = 2 * 1024 * 1024;
 
@@ -63,7 +64,10 @@ function extractLocalFilename(schoolId: string, photoUrl: string | null): string
 
 @Injectable()
 export class TeacherPhotoService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   private async tryRemoveLocalFile(schoolId: string, photoUrl: string | null): Promise<void> {
     const filename = extractLocalFilename(schoolId, photoUrl);
@@ -99,14 +103,29 @@ export class TeacherPhotoService {
 
     const schoolDir = path.join(STORAGE_ROOT, access.schoolId);
     const filename = `${randomUUID()}.${ext}`;
+    const filePath = path.join(schoolDir, filename);
     await mkdir(schoolDir, { recursive: true });
-    await writeFile(path.join(schoolDir, filename), file.buffer);
+    await writeFile(filePath, file.buffer);
 
     const photoUrl = `${TEACHER_PHOTO_URL_PREFIX}${access.schoolId}/${filename}`;
-    await this.prisma.teacher.update({
-      where: { id: teacher.id },
-      data: { photoUrl },
-    });
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.teacher.update({
+          where: { id: teacher.id },
+          data: { photoUrl },
+        });
+        await this.audit.logAccess(tx, access, {
+          action: 'core.teacher.photo.upload',
+          entity: 'teacher',
+          entityId: teacher.id,
+          before: { photoUrl: teacher.photoUrl },
+          after: { photoUrl },
+        });
+      });
+    } catch (err) {
+      await unlink(filePath).catch(() => {});
+      throw err;
+    }
 
     await this.tryRemoveLocalFile(access.schoolId, teacher.photoUrl);
 
@@ -120,9 +139,18 @@ export class TeacherPhotoService {
     });
     if (!teacher) throw new NotFoundException('Data guru tidak ditemukan');
 
-    await this.prisma.teacher.update({
-      where: { id: teacher.id },
-      data: { photoUrl: null },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.teacher.update({
+        where: { id: teacher.id },
+        data: { photoUrl: null },
+      });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.teacher.photo.remove',
+        entity: 'teacher',
+        entityId: teacher.id,
+        before: { photoUrl: teacher.photoUrl },
+        after: { photoUrl: null },
+      });
     });
 
     await this.tryRemoveLocalFile(access.schoolId, teacher.photoUrl);

@@ -46,12 +46,13 @@ export class CoreDashboardService {
         id: true,
         name: true,
         terms: {
-          select: { id: true, name: true, startDate: true, endDate: true },
+          select: { id: true, name: true, startDate: true, endDate: true, isActive: true },
           orderBy: { startDate: 'asc' },
         },
       },
     });
     const currentTerm =
+      activeYear?.terms.find((t) => t.isActive) ??
       activeYear?.terms.find((t) => t.startDate <= now && t.endDate >= now) ??
       activeYear?.terms[0] ??
       null;
@@ -87,6 +88,7 @@ export class CoreDashboardService {
               schoolId,
               classroomId: { in: scopedIds },
               status: 'ACTIVE',
+              ...(activeYear ? { academicYearId: activeYear.id } : {}),
             },
           },
         }
@@ -143,60 +145,68 @@ export class CoreDashboardService {
             : {}),
         },
       }),
-      scopedIds
-        ? this.prisma.$queryRaw<{ name: string; count: bigint }[]>`
-            SELECT gl.name, COUNT(DISTINCT se.student_id) AS count
-            FROM enrollments se
-            JOIN classrooms c ON c.id = se.classroom_id
-            JOIN grade_levels gl ON gl.id = c.grade_level_id
-            JOIN students s ON s.id = se.student_id
-            WHERE se.school_id = ${schoolId}::uuid
-              AND se.status = 'ACTIVE'
-              AND s.status = 'ACTIVE'
-              AND c.id = ANY(${scopedIds}::uuid[])
-            GROUP BY gl.id, gl.name, gl."order"
-            ORDER BY gl."order" ASC, gl.name ASC
-          `
-        : this.prisma.$queryRaw<{ name: string; count: bigint }[]>`
-            SELECT gl.name, COUNT(DISTINCT se.student_id) AS count
-            FROM enrollments se
-            JOIN classrooms c ON c.id = se.classroom_id
-            JOIN grade_levels gl ON gl.id = c.grade_level_id
-            JOIN students s ON s.id = se.student_id
-            WHERE se.school_id = ${schoolId}::uuid
-              AND se.status = 'ACTIVE'
-              AND s.status = 'ACTIVE'
-            GROUP BY gl.id, gl.name, gl."order"
-            ORDER BY gl."order" ASC, gl.name ASC
-          `,
-      scopedIds
-        ? this.prisma.$queryRaw<{ code: string; name: string; count: bigint }[]>`
-            SELECT m.code, m.name, COUNT(DISTINCT se.student_id) AS count
-            FROM enrollments se
-            JOIN classrooms c ON c.id = se.classroom_id
-            JOIN majors m ON m.id = c.major_id
-            JOIN students s ON s.id = se.student_id
-            WHERE se.school_id = ${schoolId}::uuid
-              AND se.status = 'ACTIVE'
-              AND s.status = 'ACTIVE'
-              AND c.id = ANY(${scopedIds}::uuid[])
-            GROUP BY m.id, m.code, m.name
-            ORDER BY count DESC, m.code ASC
-            LIMIT 10
-          `
-        : this.prisma.$queryRaw<{ code: string; name: string; count: bigint }[]>`
-            SELECT m.code, m.name, COUNT(DISTINCT se.student_id) AS count
-            FROM enrollments se
-            JOIN classrooms c ON c.id = se.classroom_id
-            JOIN majors m ON m.id = c.major_id
-            JOIN students s ON s.id = se.student_id
-            WHERE se.school_id = ${schoolId}::uuid
-              AND se.status = 'ACTIVE'
-              AND s.status = 'ACTIVE'
-            GROUP BY m.id, m.code, m.name
-            ORDER BY count DESC, m.code ASC
-            LIMIT 10
-          `,
+      !activeYear
+        ? Promise.resolve([])
+        : scopedIds
+          ? this.prisma.$queryRaw<{ name: string; count: bigint }[]>`
+              SELECT gl.name, COUNT(DISTINCT se.student_id) AS count
+              FROM enrollments se
+              JOIN classrooms c ON c.id = se.classroom_id
+              JOIN grade_levels gl ON gl.id = c.grade_level_id
+              JOIN students s ON s.id = se.student_id
+              WHERE se.school_id = ${schoolId}::uuid
+                AND se.academic_year_id = ${activeYear.id}::uuid
+                AND se.status = 'ACTIVE'
+                AND s.status = 'ACTIVE'
+                AND c.id = ANY(${scopedIds}::uuid[])
+              GROUP BY gl.id, gl.name, gl."order"
+              ORDER BY gl."order" ASC, gl.name ASC
+            `
+          : this.prisma.$queryRaw<{ name: string; count: bigint }[]>`
+              SELECT gl.name, COUNT(DISTINCT se.student_id) AS count
+              FROM enrollments se
+              JOIN classrooms c ON c.id = se.classroom_id
+              JOIN grade_levels gl ON gl.id = c.grade_level_id
+              JOIN students s ON s.id = se.student_id
+              WHERE se.school_id = ${schoolId}::uuid
+                AND se.academic_year_id = ${activeYear.id}::uuid
+                AND se.status = 'ACTIVE'
+                AND s.status = 'ACTIVE'
+              GROUP BY gl.id, gl.name, gl."order"
+              ORDER BY gl."order" ASC, gl.name ASC
+            `,
+      !activeYear
+        ? Promise.resolve([])
+        : scopedIds
+          ? this.prisma.$queryRaw<{ code: string; name: string; count: bigint }[]>`
+              SELECT m.code, m.name, COUNT(DISTINCT se.student_id) AS count
+              FROM enrollments se
+              JOIN classrooms c ON c.id = se.classroom_id
+              JOIN majors m ON m.id = c.major_id
+              JOIN students s ON s.id = se.student_id
+              WHERE se.school_id = ${schoolId}::uuid
+                AND se.academic_year_id = ${activeYear.id}::uuid
+                AND se.status = 'ACTIVE'
+                AND s.status = 'ACTIVE'
+                AND c.id = ANY(${scopedIds}::uuid[])
+              GROUP BY m.id, m.code, m.name
+              ORDER BY count DESC, m.code ASC
+              LIMIT 10
+            `
+          : this.prisma.$queryRaw<{ code: string; name: string; count: bigint }[]>`
+              SELECT m.code, m.name, COUNT(DISTINCT se.student_id) AS count
+              FROM enrollments se
+              JOIN classrooms c ON c.id = se.classroom_id
+              JOIN majors m ON m.id = c.major_id
+              JOIN students s ON s.id = se.student_id
+              WHERE se.school_id = ${schoolId}::uuid
+                AND se.academic_year_id = ${activeYear.id}::uuid
+                AND se.status = 'ACTIVE'
+                AND s.status = 'ACTIVE'
+              GROUP BY m.id, m.code, m.name
+              ORDER BY count DESC, m.code ASC
+              LIMIT 10
+            `,
       this.prisma.student.findMany({
         where: { schoolId, ...scopedStudentWhere },
         orderBy: { createdAt: 'desc' },
@@ -208,7 +218,10 @@ export class CoreDashboardService {
           gender: true,
           createdAt: true,
           enrollments: {
-            where: { status: 'ACTIVE' },
+            where: {
+              status: 'ACTIVE',
+              ...(activeYear ? { academicYearId: activeYear.id } : {}),
+            },
             take: 1,
             select: { classroom: { select: { name: true } } },
           },

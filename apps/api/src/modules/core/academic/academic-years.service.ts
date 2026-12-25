@@ -28,6 +28,7 @@ export interface TermView {
   name: string;
   startDate: string;
   endDate: string;
+  isActive: boolean;
 }
 
 export interface AcademicYearView {
@@ -45,6 +46,7 @@ const termView = (t: Term): TermView => ({
   name: t.name,
   startDate: ymd(t.startDate),
   endDate: ymd(t.endDate),
+  isActive: t.isActive,
 });
 
 const yearView = (y: AcademicYear & { terms?: Term[] }): AcademicYearView => ({
@@ -114,6 +116,20 @@ export class AcademicYearsService {
       const startDate = dto.startDate ?? ymd(current.startDate);
       const endDate = dto.endDate ?? ymd(current.endDate);
       assertRange(startDate, endDate, 'tahun ajaran');
+      const outOfRangeTerm = await tx.term.findFirst({
+        where: {
+          schoolId: access.schoolId,
+          academicYearId: id,
+          OR: [{ startDate: { lt: parseYmd(startDate) } }, { endDate: { gt: parseYmd(endDate) } }],
+        },
+        select: { name: true },
+      });
+      if (outOfRangeTerm) {
+        throw new BadRequestException({
+          code: 'TERM_OUT_OF_RANGE',
+          message: `Rentang tahun ajaran tidak dapat dipersempit karena semester ${outOfRangeTerm.name} berada di luar rentang tanggal baru`,
+        });
+      }
       const updated = await tx.academicYear.update({
         where: { id },
         data: { name: dto.name, startDate: parseYmd(startDate), endDate: parseYmd(endDate) },
@@ -166,17 +182,52 @@ export class AcademicYearsService {
       }
 
       const schoolId = access.schoolId;
-      const [classrooms, enrollments, feeRules, discounts, ppdbPeriods] = await Promise.all([
+      const [
+        classrooms,
+        enrollments,
+        feeRules,
+        discounts,
+        ppdbPeriods,
+        pklPeriods,
+        activeTerms,
+        grades,
+        reportCards,
+        extracurricularMembers,
+      ] = await Promise.all([
         tx.classroom.count({ where: { schoolId, academicYearId: id } }),
         tx.enrollment.count({ where: { schoolId, academicYearId: id } }),
         tx.feeRule.count({ where: { schoolId, academicYearId: id } }),
         tx.studentDiscount.count({ where: { schoolId, academicYearId: id } }),
         tx.ppdbPeriod.count({ where: { schoolId, academicYearId: id } }),
+        tx.pklPeriod.count({ where: { schoolId, academicYearId: id } }),
+        tx.term.count({ where: { schoolId, academicYearId: id, isActive: true } }),
+        tx.academicGrade.count({ where: { schoolId, term: { academicYearId: id } } }),
+        tx.academicReportCard.count({ where: { schoolId, term: { academicYearId: id } } }),
+        tx.academicExtracurricularMember.count({
+          where: { schoolId, term: { academicYearId: id } },
+        }),
       ]);
 
-      if (classrooms + enrollments + feeRules + discounts + ppdbPeriods > 0) {
+      if (activeTerms > 0) {
         throw new ConflictException(
-          'Tahun ajaran tidak dapat dihapus karena masih memiliki data terkait (kelas, siswa, tarif, atau SPMB)',
+          'Tahun ajaran tidak dapat dihapus karena masih memiliki semester yang sedang aktif',
+        );
+      }
+
+      if (
+        classrooms +
+          enrollments +
+          feeRules +
+          discounts +
+          ppdbPeriods +
+          pklPeriods +
+          grades +
+          reportCards +
+          extracurricularMembers >
+        0
+      ) {
+        throw new ConflictException(
+          'Tahun ajaran tidak dapat dihapus karena masih memiliki data terkait (kelas, siswa, tarif, SPMB, PKL, nilai, rapor, atau ekstrakurikuler)',
         );
       }
 
@@ -241,6 +292,77 @@ export class AcademicYearsService {
         after: termView(updated),
       });
       return termView(updated);
+    });
+  }
+
+  activateTerm(access: Access, yearId: string, termId: string): Promise<TermView> {
+    return this.prisma.$transaction(async (tx) => {
+      const year = await this.findYear(tx, access, yearId);
+      if (!year.isActive) {
+        throw new ConflictException(
+          'Hanya semester pada tahun ajaran aktif yang dapat diaktifkan',
+        );
+      }
+      const term = await tx.term.findFirst({
+        where: { id: termId, academicYearId: yearId, schoolId: access.schoolId },
+      });
+      if (!term) throw new NotFoundException('Semester tidak ditemukan');
+
+      const others = { schoolId: access.schoolId, isActive: true, id: { not: termId } };
+      const previouslyActive = await tx.term.findMany({
+        where: others,
+        select: { id: true },
+      });
+      await tx.term.updateMany({ where: others, data: { isActive: false } });
+      const updated = await tx.term.update({
+        where: { id: termId },
+        data: { isActive: true },
+      });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.term.activate',
+        entity: 'term',
+        entityId: termId,
+        before: {
+          isActive: term.isActive,
+          deactivatedTermIds: previouslyActive.map((t) => t.id),
+        },
+        after: { isActive: true },
+      });
+      return termView(updated);
+    });
+  }
+
+  removeTerm(access: Access, yearId: string, termId: string): Promise<void> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.findYear(tx, access, yearId);
+      const term = await tx.term.findFirst({
+        where: { id: termId, academicYearId: yearId, schoolId: access.schoolId },
+      });
+      if (!term) throw new NotFoundException('Semester tidak ditemukan');
+      if (term.isActive) {
+        throw new ConflictException('Semester yang sedang aktif tidak dapat dihapus');
+      }
+
+      const schoolId = access.schoolId;
+      const [grades, reportCards, extracurricularMembers] = await Promise.all([
+        tx.academicGrade.count({ where: { schoolId, termId } }),
+        tx.academicReportCard.count({ where: { schoolId, termId } }),
+        tx.academicExtracurricularMember.count({ where: { schoolId, termId } }),
+      ]);
+
+      if (grades + reportCards + extracurricularMembers > 0) {
+        throw new ConflictException(
+          'Semester tidak dapat dihapus karena masih memiliki data terkait (nilai, rapor, atau ekstrakurikuler)',
+        );
+      }
+
+      await tx.term.delete({ where: { id: termId } });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.term.delete',
+        entity: 'term',
+        entityId: termId,
+        before: termView(term),
+      });
     });
   }
 

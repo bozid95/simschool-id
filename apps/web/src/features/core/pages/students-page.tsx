@@ -355,6 +355,10 @@ export function Component() {
           importPath="/core/students/import"
           onImported={() => {
             void qc.invalidateQueries({ queryKey: ['core', 'students'] });
+            void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
+            void qc.invalidateQueries({ queryKey: ['core', 'guardians'] });
+            void qc.invalidateQueries({ queryKey: ['core', 'promotion-classrooms'] });
+            void qc.invalidateQueries({ queryKey: ['core', 'dashboard'] });
           }}
         />
       )}

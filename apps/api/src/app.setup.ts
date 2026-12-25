@@ -37,6 +37,7 @@ export function jsonOnlyGuard(req: Request, res: Response, next: NextFunction): 
       type === 'multipart/form-data' &&
       (req.path.endsWith('/import') ||
         req.path.endsWith('/logo') ||
+        req.path.endsWith('/photo') ||
         req.path.endsWith('/documents') ||
         req.path.endsWith('/media')) &&
       req.headers['x-requested-with'] === 'XMLHttpRequest';

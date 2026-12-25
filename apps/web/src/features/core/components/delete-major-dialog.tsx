@@ -1,4 +1,5 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,11 @@ export function DeleteMajorDialog({
   setDeletingMajor: React.Dispatch<React.SetStateAction<Major | null>>;
 }) {
   const deleteMajorMut = useDeleteMajor();
+
+  useEffect(() => {
+    deleteMajorMut.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deletingMajor?.id]);
 
   return (
     <Dialog
@@ -50,7 +56,10 @@ export function DeleteMajorDialog({
           <Button
             type="button"
             variant="outline"
-            onClick={() => setDeletingMajor(null)}
+            onClick={() => {
+              deleteMajorMut.reset();
+              setDeletingMajor(null);
+            }}
             disabled={deleteMajorMut.isPending}
           >
             Batal

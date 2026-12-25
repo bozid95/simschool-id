@@ -111,13 +111,14 @@ export class PromotionService {
           })
         : [];
 
-    const arrearsMap = new Map<string, { count: number; amount: number }>();
+    const arrearsMap = new Map<string, { count: number; cents: number }>();
     for (const inv of unpaidInvoices) {
-      const remaining = Number(inv.total) - Number(inv.paidAmount);
-      if (remaining <= 0) continue;
-      const cur = arrearsMap.get(inv.studentId) ?? { count: 0, amount: 0 };
+      const remainingCents =
+        Math.round(Number(inv.total) * 100) - Math.round(Number(inv.paidAmount) * 100);
+      if (remainingCents <= 0) continue;
+      const cur = arrearsMap.get(inv.studentId) ?? { count: 0, cents: 0 };
       cur.count += 1;
-      cur.amount += remaining;
+      cur.cents += remainingCents;
       arrearsMap.set(inv.studentId, cur);
     }
 
@@ -138,7 +139,11 @@ export class PromotionService {
           name: e.student.name,
           gender: e.student.gender,
           unpaidCount: arr?.count ?? 0,
-          unpaidAmount: String(arr?.amount ?? 0),
+          unpaidAmount: arr
+            ? arr.cents % 100 === 0
+              ? String(arr.cents / 100)
+              : (arr.cents / 100).toFixed(2)
+            : '0',
         };
       }),
     };
@@ -216,9 +221,8 @@ export class PromotionService {
             classroomId: source.id,
             studentId: { in: validIds },
             status: 'ACTIVE',
-            endDate: null,
           },
-          data: { endDate: startDate },
+          data: { status: 'ENDED', endDate: startDate },
         });
         await this.audit.logAccess(tx, access, {
           action: 'core.student.bulk_graduate',
@@ -257,6 +261,12 @@ export class PromotionService {
         },
       });
       if (!target) throw new NotFoundException('Kelas tujuan tidak ditemukan');
+
+      if (dto.mode === 'TRANSFER' && target.academicYearId !== source.academicYearId) {
+        throw new BadRequestException(
+          'Pada mode Pindah rombel, kelas tujuan harus berada pada tahun ajaran yang sama dengan kelas asal.',
+        );
+      }
 
       if (dto.mode === 'PROMOTE') {
         if (target.academicYear.startDate <= source.academicYear.startDate) {

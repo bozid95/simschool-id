@@ -1,5 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+import { YMD_RE } from '../../../../common/utils/dates.js';
 import { Trim } from '../../../../common/utils/transforms.js';
 
 export class CreateAcademicYearDto {
@@ -9,9 +10,11 @@ export class CreateAcademicYearDto {
   @MaxLength(50)
   name!: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   startDate!: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   endDate!: string;
 }
@@ -25,9 +28,11 @@ export class CreateTermDto {
   @MaxLength(50)
   name!: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   startDate!: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   endDate!: string;
 }

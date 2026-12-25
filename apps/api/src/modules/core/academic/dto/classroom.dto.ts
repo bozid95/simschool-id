@@ -23,6 +23,12 @@ export class CreateClassroomDto {
   @IsNotEmpty()
   @MaxLength(100)
   name!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  curriculum?: string | null;
 }
 
 class ClassroomFieldsDto {
@@ -42,6 +48,12 @@ class ClassroomFieldsDto {
   @IsNotEmpty()
   @MaxLength(100)
   name!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(60)
+  curriculum?: string | null;
 }
 
 export class UpdateClassroomDto extends PartialType(ClassroomFieldsDto) {}

@@ -8,16 +8,21 @@ import {
   IsEmail,
   IsEnum,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../../common/pagination/pagination.js';
 import { Gender, GuardianRelation, StudentStatus } from '../../../../generated/prisma/enums.js';
+import { YMD_RE } from '../../../../common/utils/dates.js';
 import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
 
 export class GuardianInputDto {
@@ -38,6 +43,43 @@ export class GuardianInputDto {
   @IsEmail()
   @MaxLength(150)
   email?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(20)
+  @Matches(/^\d{16}$/, { message: 'NIK harus 16 digit' })
+  nik?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  birthYear?: number | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(60)
+  education?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(80)
+  occupation?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(60)
+  income?: string | null;
 }
 
 export class NewGuardianDto extends GuardianInputDto {
@@ -68,6 +110,15 @@ export class CreateStudentDto {
   gender!: Gender;
 
   @IsOptional()
+  @BlankToNull()
+  @Trim()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(100)
+  birthPlace?: string | null;
+
+  @IsOptional()
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   birthDate?: string | null;
 
@@ -76,6 +127,7 @@ export class CreateStudentDto {
   classroomId?: string;
 
   @IsOptional()
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   enrollmentStartDate?: string;
 
@@ -110,6 +162,15 @@ class StudentFieldsDto {
   gender!: Gender;
 
   @IsOptional()
+  @BlankToNull()
+  @Trim()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(100)
+  birthPlace?: string | null;
+
+  @IsOptional()
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   birthDate?: string | null;
 
@@ -143,6 +204,7 @@ export class CreateEnrollmentDto {
   @IsUUID()
   classroomId!: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   startDate!: string;
 }
@@ -168,6 +230,7 @@ export class BulkPromoteStudentsDto {
   @IsUUID()
   targetClassroomId?: string;
 
+  @Matches(YMD_RE, { message: 'Format tanggal harus YYYY-MM-DD' })
   @IsDateString({ strict: true })
   startDate!: string;
 

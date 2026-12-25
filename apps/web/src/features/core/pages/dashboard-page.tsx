@@ -85,17 +85,23 @@ export function Component() {
         title={t('Dashboard Data Sekolah')}
         description={data ? yearInfo : t('Ringkasan siswa, kelas, dan wali murid')}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline">
-              <Link to="/core/classrooms">{t('Kelola Kelas')}</Link>
-            </Button>
-            <Button asChild>
-              <Link to="/core/students">
-                {t('Data Siswa')}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
+          (canReadClassrooms || canReadStudents) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {canReadClassrooms && (
+                <Button asChild variant="outline">
+                  <Link to="/core/classrooms">{t('Kelola Kelas')}</Link>
+                </Button>
+              )}
+              {canReadStudents && (
+                <Button asChild>
+                  <Link to="/core/students">
+                    {t('Data Siswa')}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )
         }
       />
 
@@ -125,9 +131,11 @@ export function Component() {
                   </strong>{' '}
                   {t('yang belum ditempatkan ke kelas pada tahun ajaran berjalan.')}
                 </span>
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/core/students">{t('Lihat Siswa')}</Link>
-                </Button>
+                {canReadStudents && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/core/students">{t('Lihat Siswa')}</Link>
+                  </Button>
+                )}
               </AlertDescription>
             </Alert>
           )}
@@ -214,9 +222,11 @@ export function Component() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-base">{t('Siswa Terbaru')}</CardTitle>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/core/students">Semua</Link>
-                </Button>
+                {canReadStudents && (
+                  <Button asChild variant="ghost" size="sm">
+                    <Link to="/core/students">Semua</Link>
+                  </Button>
+                )}
               </CardHeader>
               <CardContent>
                 {data.recentStudents.length === 0 ? (

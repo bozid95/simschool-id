@@ -174,6 +174,8 @@ model School {
   name                    String
   slug                    String?      @unique
   npsn                    String?      @unique
+  nsm                     String?
+  ownershipStatus         String?      @map("ownership_status")
   timezone                String       @default("Asia/Jakarta")
   institutionType         String       @default("smk") @map("institution_type")
   logoUrl                 String?      @map("logo_url")
@@ -567,6 +569,7 @@ model Term {
   name           String
   startDate      DateTime @map("start_date") @db.Date
   endDate        DateTime @map("end_date") @db.Date
+  isActive       Boolean  @default(false) @map("is_active")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -586,6 +589,7 @@ model GradeLevel {
   schoolId  String   @map("school_id") @db.Uuid
   name      String
   order     Int
+  phase     String?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -622,6 +626,7 @@ model Classroom {
   majorId           String?  @map("major_id") @db.Uuid
   homeroomTeacherId String?  @map("homeroom_teacher_id") @db.Uuid
   name              String
+  curriculum        String?
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -648,11 +653,14 @@ model Teacher {
   userId           String?       @map("user_id") @db.Uuid
   nip              String?
   nuptk            String?
+  nik              String?
+  pegId            String?       @map("peg_id")
   name             String
   gender           Gender
   phone            String?
   email            String?
   employmentType   String?       @map("employment_type")
+  ptkType          String?       @map("ptk_type")
   subjectSpecialty String?       @map("subject_specialty")
   photoUrl         String?       @map("photo_url")
   status           TeacherStatus @default(ACTIVE)
@@ -684,6 +692,7 @@ model StudentProfile {
   familyCardNo    String?  @map("family_card_no")
   birthPlace      String?  @map("birth_place")
   religion        String?
+  nationality     String?
   address         String?
   rt              String?
   rw              String?
@@ -701,14 +710,20 @@ model StudentProfile {
   heightCm        Int?     @map("height_cm")
   weightKg        Int?     @map("weight_kg")
   kipNumber       String?  @map("kip_number")
+  pkhNumber       String?  @map("pkh_number")
+  kksNumber       String?  @map("kks_number")
   previousSchool  String?  @map("previous_school")
   fatherName      String?  @map("father_name")
   fatherNik       String?  @map("father_nik")
+  fatherBirthYear Int?     @map("father_birth_year")
+  fatherPhone     String?  @map("father_phone")
   fatherEducation String?  @map("father_education")
   fatherJob       String?  @map("father_job")
   fatherIncome    String?  @map("father_income")
   motherName      String?  @map("mother_name")
   motherNik       String?  @map("mother_nik")
+  motherBirthYear Int?     @map("mother_birth_year")
+  motherPhone     String?  @map("mother_phone")
   motherEducation String?  @map("mother_education")
   motherJob       String?  @map("mother_job")
   motherIncome    String?  @map("mother_income")
@@ -729,6 +744,7 @@ model Student {
   name       String
   gender     Gender
   birthDate  DateTime?     @map("birth_date") @db.Date
+  photoUrl   String?       @map("photo_url")
   status     StudentStatus @default(ACTIVE)
   customData Json          @default("{}") @map("custom_data")
   createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -772,9 +788,14 @@ model Guardian {
   id        String   @id @default(uuid(7)) @db.Uuid
   schoolId  String   @map("school_id") @db.Uuid
   name      String
-  phone     String?
-  email     String?
-  userId    String?  @map("user_id") @db.Uuid
+  phone      String?
+  email      String?
+  nik        String?
+  birthYear  Int?     @map("birth_year")
+  education  String?
+  occupation String?
+  income     String?
+  userId     String?  @map("user_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

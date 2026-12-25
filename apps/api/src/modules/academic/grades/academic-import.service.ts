@@ -42,11 +42,39 @@ export class AcademicImportService {
     return buildImportTemplate(
       'Mapel',
       [
-        { header: 'kode', key: 'kode', width: 12 },
-        { header: 'nama', key: 'nama', width: 32 },
-        { header: 'kelompok', key: 'kelompok', width: 22 },
-        { header: 'kkm', key: 'kkm' },
-        { header: 'urutan', key: 'urutan' },
+        {
+          header: 'kode',
+          key: 'kode',
+          width: 12,
+          required: true,
+          description: 'Kode unik mata pelajaran (maks. 20 karakter), contoh MTK.',
+        },
+        {
+          header: 'nama',
+          key: 'nama',
+          width: 32,
+          required: true,
+          description: 'Nama mata pelajaran (maks. 100 karakter).',
+        },
+        {
+          header: 'kelompok',
+          key: 'kelompok',
+          width: 22,
+          required: false,
+          description: 'Kelompok mapel, mis. Umum atau Peminatan (maks. 60 karakter).',
+        },
+        {
+          header: 'kkm',
+          key: 'kkm',
+          required: false,
+          description: 'Kriteria Ketuntasan Minimal, angka bulat 0–100 (default 75).',
+        },
+        {
+          header: 'urutan',
+          key: 'urutan',
+          required: false,
+          description: 'Urutan tampil di rapor, angka bulat 0–999 (default 0).',
+        },
       ],
       [
         { kode: 'MTK', nama: 'Matematika', kelompok: 'Umum', kkm: 75, urutan: 1 },
@@ -111,11 +139,41 @@ export class AcademicImportService {
     const buffer = await buildImportTemplate(
       'Nilai',
       [
-        { header: 'nis', key: 'nis', width: 14 },
-        { header: 'nama', key: 'nama', width: 30 },
-        { header: 'pengetahuan', key: 'pengetahuan', width: 14 },
-        { header: 'keterampilan', key: 'keterampilan', width: 14 },
-        { header: 'deskripsi', key: 'deskripsi', width: 48 },
+        {
+          header: 'nis',
+          key: 'nis',
+          width: 14,
+          required: true,
+          description: 'NIS siswa aktif di kelas ini.',
+        },
+        {
+          header: 'nama',
+          key: 'nama',
+          width: 30,
+          required: false,
+          description: 'Nama siswa (referensi saja, tidak diubah saat impor).',
+        },
+        {
+          header: 'pengetahuan',
+          key: 'pengetahuan',
+          width: 14,
+          required: false,
+          description: 'Nilai pengetahuan 0–100 (kosongkan jika belum dinilai).',
+        },
+        {
+          header: 'keterampilan',
+          key: 'keterampilan',
+          width: 14,
+          required: false,
+          description: 'Nilai keterampilan 0–100 (kosongkan jika belum dinilai).',
+        },
+        {
+          header: 'deskripsi',
+          key: 'deskripsi',
+          width: 48,
+          required: false,
+          description: 'Deskripsi capaian kompetensi (maks. 500 karakter).',
+        },
       ],
       ctx.students.map((s) => {
         const g = byStudent.get(s.id);

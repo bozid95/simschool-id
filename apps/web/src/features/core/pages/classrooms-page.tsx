@@ -1,59 +1,47 @@
-import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
-
-import { useUrlState, useUrlNumber, useUrlSearch } from '@/hooks/use-url-state';
-import { RowActions, RowActionButton } from '@/components/row-actions';
-import { FilterBar, FilterField, SearchFilter } from '@/components/filter-bar';
+import { Copy, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { useSearchParams } from 'react-router';
-
-import { DataTable, type DataTableColumn } from '@/components/data-table';
-
+import { DataTable } from '@/components/data-table';
+import { FilterBar, FilterField, SearchFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
-
 import { SearchableSelect } from '@/components/searchable-select';
-
 import { Badge } from '@/components/ui/badge';
-
 import { Button } from '@/components/ui/button';
-
 import { Card, CardContent } from '@/components/ui/card';
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-import { useMe } from '@/features/auth/use-me';
-
 import { useInstitutionTerms } from '@/features/auth/use-institution-terms';
-
+import { useMe } from '@/features/auth/use-me';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useUrlNumber, useUrlSearch, useUrlState } from '@/hooks/use-url-state';
+import { ALL } from '@/lib/select-values';
 
+import {
+  buildClassroomColumns,
+  buildGradeColumns,
+  buildMajorColumns,
+} from '../components/classroom-columns';
+import { ClassroomFormSheet } from '../components/classroom-form-sheet';
+import { CopyClassroomsDialog } from '../components/copy-classrooms-dialog';
+import { DeleteMajorDialog } from '../components/delete-major-dialog';
+import { GradeLevelFormSheet } from '../components/grade-level-form-sheet';
+import { MajorFormSheet } from '../components/major-form-sheet';
 import {
   useAcademicYears,
   useClassrooms,
-  useDeleteMajor,
   useGradeLevels,
   useMajors,
 } from '../hooks';
-
 import type { Classroom, GradeLevel, Major } from '../types';
-import { ALL } from '@/lib/select-values';
-import { ClassroomFormSheet } from '../components/classroom-form-sheet';
-import { GradeLevelFormSheet } from '../components/grade-level-form-sheet';
-import { MajorFormSheet } from '../components/major-form-sheet';
-import { CopyClassroomsDialog } from '../components/copy-classrooms-dialog';
-import { DeleteMajorDialog } from '../components/delete-major-dialog';
 
 export function Component() {
   const { data: me } = useMe();
   const canManage = (me?.permissions ?? []).includes('core.classroom.manage');
   const terms = useInstitutionTerms();
 
-  const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab');
-  const [tab, setTab] = useState(
-    initialTab === 'grades' || initialTab === 'majors' ? initialTab : 'classrooms',
-  );
+  const [tab, setTab] = useUrlState('tab', 'classrooms', ['classrooms', 'grades', 'majors']);
   const [yearFilter, setYearFilter] = useUrlState('year', ALL);
+  const [gradeFilter, setGradeFilter] = useUrlState('grade', ALL);
+  const [majorFilter, setMajorFilter] = useUrlState('major', ALL);
   const [search, setSearch] = useUrlSearch();
   const [page, setPage] = useUrlNumber('page', 1);
   const [pageSize, setPageSize] = useUrlNumber('size', 20);
@@ -68,7 +56,6 @@ export function Component() {
   const [majorSheetOpen, setMajorSheetOpen] = useState(false);
   const [editingMajor, setEditingMajor] = useState<Major | null>(null);
   const [deletingMajor, setDeletingMajor] = useState<Major | null>(null);
-  const deleteMajorMut = useDeleteMajor();
   const [copyOpen, setCopyOpen] = useState(false);
   const [copyKey, setCopyKey] = useState(0);
 
@@ -86,6 +73,8 @@ export function Component() {
     page,
     pageSize,
     academicYearId: yearFilter !== ALL ? yearFilter : undefined,
+    gradeLevelId: gradeFilter !== ALL ? gradeFilter : undefined,
+    majorId: majorFilter !== ALL ? majorFilter : undefined,
     search: debouncedSearch || undefined,
   });
 
@@ -107,186 +96,56 @@ export function Component() {
 
   const classrooms = classroomsRes?.data ?? [];
   const classroomMeta = classroomsRes?.meta ?? { page: 1, pageSize, total: 0 };
-  const hasActiveFilters = !!debouncedSearch || yearFilter !== ALL;
+  const hasActiveFilters =
+    !!debouncedSearch || yearFilter !== ALL || gradeFilter !== ALL || majorFilter !== ALL;
 
   const resetFilters = () => {
     setSearch('');
     setYearFilter(ALL);
+    setGradeFilter(ALL);
+    setMajorFilter(ALL);
     setPage(1);
   };
 
-  const classroomColumns = useMemo<DataTableColumn<Classroom>[]>(
-    () => [
-      {
-        id: 'name',
-        header: 'Nama kelas',
-        sortValue: (c) => c.name,
-        className: 'font-medium',
-        hideable: false,
-        cell: (c) => c.name,
-      },
-      {
-        id: 'gradeLevel',
-        header: 'Tingkat',
-        sortValue: (c) => c.gradeLevel.name,
-        cell: (c) => c.gradeLevel.name,
-      },
-      ...(showMajors
-        ? [
-            {
-              id: 'major',
-              header: terms.major,
-              sortValue: (c: Classroom) => (c.major ? `${c.major.code} — ${c.major.name}` : ''),
-              cell: (c: Classroom) => (c.major ? `${c.major.code} — ${c.major.name}` : '—'),
-            },
-          ]
-        : []),
-      {
-        id: 'homeroomTeacher',
-        header: 'Wali kelas',
-        sortValue: (c) => c.homeroomTeacher?.name ?? '',
-        cell: (c) => c.homeroomTeacher?.name ?? '—',
-      },
-      {
-        id: 'academicYear',
-        header: 'Tahun ajaran',
-        sortValue: (c) => c.academicYear.name,
-        cell: (c) => c.academicYear.name,
-      },
-      {
-        id: 'studentCount',
-        header: 'Siswa aktif',
-        align: 'right',
-        sortValue: (c) => c.studentCount,
-        cell: (c) => <Badge variant="secondary">{c.studentCount}</Badge>,
-      },
-      ...(canManage
-        ? [
-            {
-              id: 'actions',
-              header: 'Aksi',
-              align: 'right' as const,
-              hideable: false,
-              cell: (c: Classroom) => (
-                <RowActions label={c.name}>
-                  <RowActionButton
-                    icon={Pencil}
-                    onClick={() => {
-                      setEditingClassroom(c);
-                      setClassroomSheetOpen(true);
-                    }}
-                  >
-                    Ubah
-                  </RowActionButton>
-                </RowActions>
-              ),
-            },
-          ]
-        : []),
-    ],
+  const classroomColumns = useMemo(
+    () =>
+      buildClassroomColumns({
+        canManage,
+        showMajors,
+        majorLabel: terms.major,
+        onEdit: (c) => {
+          setEditingClassroom(c);
+          setClassroomSheetOpen(true);
+        },
+      }),
     [canManage, showMajors, terms.major],
   );
 
-  const gradeColumns = useMemo<DataTableColumn<GradeLevel>[]>(
-    () => [
-      {
-        id: 'order',
-        header: 'Urutan',
-        sortValue: (g) => g.order,
-        className: 'w-24 font-mono text-xs',
-        cell: (g) => g.order,
-      },
-      {
-        id: 'name',
-        header: 'Nama tingkat',
-        sortValue: (g) => g.name,
-        className: 'font-medium',
-        hideable: false,
-        cell: (g) => g.name,
-      },
-      ...(canManage
-        ? [
-            {
-              id: 'actions',
-              header: 'Aksi',
-              align: 'right' as const,
-              hideable: false,
-              cell: (g: GradeLevel) => (
-                <RowActions label={g.name}>
-                  <RowActionButton
-                    icon={Pencil}
-                    onClick={() => {
-                      setEditingGrade(g);
-                      setGradeSheetOpen(true);
-                    }}
-                  >
-                    Ubah
-                  </RowActionButton>
-                </RowActions>
-              ),
-            },
-          ]
-        : []),
-    ],
+  const gradeColumns = useMemo(
+    () =>
+      buildGradeColumns({
+        canManage,
+        onEdit: (g) => {
+          setEditingGrade(g);
+          setGradeSheetOpen(true);
+        },
+      }),
     [canManage],
   );
 
-  const majorColumns = useMemo<DataTableColumn<Major>[]>(
-    () => [
-      {
-        id: 'code',
-        header: 'Kode',
-        sortValue: (m) => m.code,
-        className: 'w-28 font-mono text-xs',
-        hideable: false,
-        cell: (m) => m.code,
-      },
-      {
-        id: 'name',
-        header: 'Nama jurusan',
-        sortValue: (m) => m.name,
-        className: 'font-medium',
-        hideable: false,
-        cell: (m) => m.name,
-      },
-      ...(canManage
-        ? [
-            {
-              id: 'actions',
-              header: 'Aksi',
-              align: 'right' as const,
-              hideable: false,
-              cell: (m: Major) => (
-                <RowActions
-                  label={m.code}
-                  items={[
-                    {
-                      label: 'Hapus',
-                      icon: Trash2,
-                      destructive: true,
-                      onSelect: () => {
-                        deleteMajorMut.reset();
-                        setDeletingMajor(m);
-                      },
-                    },
-                  ]}
-                >
-                  <RowActionButton
-                    icon={Pencil}
-                    onClick={() => {
-                      setEditingMajor(m);
-                      setMajorSheetOpen(true);
-                    }}
-                  >
-                    Ubah
-                  </RowActionButton>
-                </RowActions>
-              ),
-            },
-          ]
-        : []),
-    ],
-    [canManage, deleteMajorMut],
+  const majorColumns = useMemo(
+    () =>
+      buildMajorColumns({
+        canManage,
+        onEdit: (m) => {
+          setEditingMajor(m);
+          setMajorSheetOpen(true);
+        },
+        onDelete: (m) => {
+          setDeletingMajor(m);
+        },
+      }),
+    [canManage],
   );
 
   const openNewClassroom = () => {
@@ -301,6 +160,7 @@ export function Component() {
     setEditingMajor(null);
     setMajorSheetOpen(true);
   };
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -407,6 +267,48 @@ export function Component() {
                         emptyMessage="Tahun ajaran tidak ditemukan."
                       />
                     </FilterField>
+                    <FilterField id="classroom-filter-grade" label="Tingkat">
+                      <SearchableSelect
+                        id="classroom-filter-grade"
+                        value={gradeFilter}
+                        onValueChange={(v) => {
+                          setGradeFilter(v);
+                          setPage(1);
+                        }}
+                        options={[
+                          { value: ALL, label: 'Semua tingkat' },
+                          ...(gradesRes?.data ?? []).map((g) => ({
+                            value: g.id,
+                            label: g.name,
+                          })),
+                        ]}
+                        placeholder="Semua tingkat"
+                        searchPlaceholder="Cari tingkat..."
+                        emptyMessage="Tingkat tidak ditemukan."
+                      />
+                    </FilterField>
+                    {showMajors && (
+                      <FilterField id="classroom-filter-major" label={terms.major}>
+                        <SearchableSelect
+                          id="classroom-filter-major"
+                          value={majorFilter}
+                          onValueChange={(v) => {
+                            setMajorFilter(v);
+                            setPage(1);
+                          }}
+                          options={[
+                            { value: ALL, label: `Semua ${terms.major.toLowerCase()}` },
+                            ...(majorsRes?.data ?? []).map((m) => ({
+                              value: m.id,
+                              label: `${m.code} — ${m.name}`,
+                            })),
+                          ]}
+                          placeholder={`Semua ${terms.major.toLowerCase()}`}
+                          searchPlaceholder="Cari kode atau nama..."
+                          emptyMessage="Data tidak ditemukan."
+                        />
+                      </FilterField>
+                    )}
                   </FilterBar>
                 }
                 renderMobileCard={(c) => (
@@ -486,6 +388,14 @@ export function Component() {
                 onRetry={() => void refetchMajors()}
                 onRefresh={() => void refetchMajors()}
                 isRefreshing={fetchingMajors && !loadingMajors}
+                emptyAction={
+                  canManage ? (
+                    <Button type="button" size="sm" onClick={openNewMajor}>
+                      <Plus className="size-4" aria-hidden="true" />
+                      Tambah {terms.major.toLowerCase()}
+                    </Button>
+                  ) : undefined
+                }
                 emptyMessage={`Belum ada data ${terms.major.toLowerCase()}.`}
               />
             </CardContent>

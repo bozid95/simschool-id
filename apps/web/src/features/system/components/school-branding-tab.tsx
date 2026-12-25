@@ -29,12 +29,17 @@ type SchoolBranding = {
   id: string;
   name: string;
   npsn: string | null;
+  nsm?: string | null;
+  schoolStatus?: string | null;
   timezone: string;
   logoUrl: string | null;
   primaryColor: string | null;
   accentColor: string | null;
   institutionType: InstitutionType;
 };
+
+const MADRASAH_TYPES = new Set<string>(['ra', 'mi', 'mts', 'ma', 'mak', 'pesantren']);
+const SCHOOL_STATUS_NONE = '__none__';
 
 const TIMEZONE_OPTIONS = [
   { value: 'Asia/Jakarta', label: 'WIB — Waktu Indonesia Barat (Asia/Jakarta)' },
@@ -49,10 +54,13 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
 
   const [name, setName] = useState(data.name);
   const [npsn, setNpsn] = useState(data.npsn ?? '');
+  const [nsm, setNsm] = useState(data.nsm ?? '');
+  const [schoolStatus, setSchoolStatus] = useState(data.schoolStatus ?? SCHOOL_STATUS_NONE);
   const [timezone, setTimezone] = useState(data.timezone || 'Asia/Jakarta');
   const [institutionType, setInstitutionType] = useState<InstitutionType>(
     data.institutionType ?? 'smk',
   );
+  const showNsm = MADRASAH_TYPES.has(institutionType);
   const terms = getInstitutionTerms(institutionType);
   const [primaryColor, setPrimaryColor] = useState(data.primaryColor ?? DEFAULT_PRIMARY);
   const [accentColor, setAccentColor] = useState(data.accentColor ?? DEFAULT_ACCENT);
@@ -62,6 +70,8 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
     mutationFn: (payload: {
       name: string;
       npsn: string | null;
+      nsm: string | null;
+      schoolStatus: string | null;
       timezone: string;
       institutionType: InstitutionType;
       primaryColor: string | null;
@@ -211,6 +221,31 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 placeholder="Contoh: 20101234 atau P2960123"
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="brand-school-status">Status Sekolah (opsional)</Label>
+              <Select value={schoolStatus} onValueChange={setSchoolStatus}>
+                <SelectTrigger id="brand-school-status" className="w-full">
+                  <SelectValue placeholder="Belum diisi" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={SCHOOL_STATUS_NONE}>Belum diisi</SelectItem>
+                  <SelectItem value="Negeri">Negeri</SelectItem>
+                  <SelectItem value="Swasta">Swasta</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {showNsm && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="brand-nsm">NSM (Nomor Statistik Madrasah / EMIS)</Label>
+                <Input
+                  id="brand-nsm"
+                  maxLength={32}
+                  value={nsm}
+                  onChange={(e) => setNsm(e.target.value)}
+                  placeholder="Contoh: 111232010001"
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               <Label htmlFor="brand-timezone">Zona Waktu Sekolah</Label>
               <Select value={timezone} onValueChange={setTimezone}>
@@ -374,6 +409,8 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 saveMut.mutate({
                   name: name.trim(),
                   npsn: npsn.trim() || null,
+                  nsm: showNsm ? nsm.trim() || null : null,
+                  schoolStatus: schoolStatus === SCHOOL_STATUS_NONE ? null : schoolStatus,
                   timezone,
                   institutionType,
                   primaryColor: null,
@@ -392,6 +429,8 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
                 saveMut.mutate({
                   name: name.trim(),
                   npsn: npsn.trim() || null,
+                  nsm: showNsm ? nsm.trim() || null : null,
+                  schoolStatus: schoolStatus === SCHOOL_STATUS_NONE ? null : schoolStatus,
                   timezone,
                   institutionType,
                   primaryColor,
@@ -426,7 +465,7 @@ export function SchoolBrandingTab() {
 
   return (
     <SchoolBrandingForm
-      key={`${data.name}-${data.npsn ?? ''}-${data.institutionType}-${data.primaryColor ?? ''}-${data.accentColor ?? ''}`}
+      key={`${data.name}-${data.npsn ?? ''}-${data.nsm ?? ''}-${data.schoolStatus ?? ''}-${data.institutionType}-${data.primaryColor ?? ''}-${data.accentColor ?? ''}`}
       data={data}
     />
   );

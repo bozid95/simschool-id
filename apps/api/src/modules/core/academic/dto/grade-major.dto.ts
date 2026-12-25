@@ -1,5 +1,5 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { Trim } from '../../../../common/utils/transforms.js';
 
 export class CreateGradeLevelDto {
@@ -13,6 +13,12 @@ export class CreateGradeLevelDto {
   @Min(1)
   @Max(100)
   order!: number;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(20)
+  phase?: string | null;
 }
 
 export class UpdateGradeLevelDto extends PartialType(CreateGradeLevelDto) {}

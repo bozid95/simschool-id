@@ -72,7 +72,17 @@ export function CopyClassroomsDialog({
           )}
           <div className="flex flex-col gap-2">
             <Label htmlFor="copy-source-year">Dari tahun ajaran</Label>
-            <Select value={copySourceYearId} onValueChange={setCopySourceYearId}>
+            <Select
+              value={copySourceYearId}
+              onValueChange={(nextSourceId) => {
+                setCopySourceYearId(nextSourceId);
+                if (nextSourceId === copyTargetYearId) {
+                  const fallback =
+                    (yearsRes?.data ?? []).find((y) => y.id !== nextSourceId)?.id ?? '';
+                  setCopyTargetYearId(fallback);
+                }
+              }}
+            >
               <SelectTrigger id="copy-source-year">
                 <SelectValue placeholder="Pilih tahun ajaran sumber" />
               </SelectTrigger>

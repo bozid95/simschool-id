@@ -23,6 +23,7 @@ const DAPODIK_COLUMNS: [string, string, number][] = [
   ['tanggal_lahir', 'Tanggal Lahir', 13],
   ['nik', 'NIK', 19],
   ['agama', 'Agama', 12],
+  ['kewarganegaraan', 'Kewarganegaraan', 14],
   ['alamat', 'Alamat', 30],
   ['rt', 'RT', 5],
   ['rw', 'RW', 5],
@@ -41,15 +42,21 @@ const DAPODIK_COLUMNS: [string, string, number][] = [
   ['tinggi', 'Tinggi Badan', 8],
   ['berat', 'Berat Badan', 8],
   ['kip', 'No KIP', 14],
+  ['pkh', 'No PKH', 16],
+  ['kks', 'No KKS', 16],
   ['sekolah_asal', 'Sekolah Asal', 22],
   ['rombel', 'Rombel Saat Ini', 12],
   ['ayah_nama', 'Nama Ayah', 22],
   ['ayah_nik', 'NIK Ayah', 19],
+  ['ayah_tahun_lahir', 'Tahun Lahir Ayah', 12],
+  ['ayah_hp', 'HP Ayah', 15],
   ['ayah_pendidikan', 'Jenjang Pendidikan Ayah', 12],
   ['ayah_pekerjaan', 'Pekerjaan Ayah', 16],
   ['ayah_penghasilan', 'Penghasilan Ayah', 16],
   ['ibu_nama', 'Nama Ibu', 22],
   ['ibu_nik', 'NIK Ibu', 19],
+  ['ibu_tahun_lahir', 'Tahun Lahir Ibu', 12],
+  ['ibu_hp', 'HP Ibu', 15],
   ['ibu_pendidikan', 'Jenjang Pendidikan Ibu', 12],
   ['ibu_pekerjaan', 'Pekerjaan Ibu', 16],
   ['ibu_penghasilan', 'Penghasilan Ibu', 16],
@@ -75,16 +82,24 @@ export class StudentProfileService {
     return Object.fromEntries(PROFILE_FIELDS.map((k) => [k, row[k] ?? null])) as StudentProfileData;
   }
 
-  async get(access: Access, id: string) {
-    await this.student(access, id);
+  private async buildProfileResponse(id: string) {
     const row = await this.prisma.studentProfile.findUnique({ where: { studentId: id } });
     const data = this.pick(row);
     const filled = PROFILE_FIELDS.filter((k) => data[k] !== null).length;
     return { ...data, completeness: Math.round((filled / PROFILE_FIELDS.length) * 100) };
   }
 
-  async update(access: Access, id: string, body: unknown) {
+  async get(access: Access, id: string) {
     await this.student(access, id);
+    return this.buildProfileResponse(id);
+  }
+
+  async update(access: Access, id: string, body: unknown) {
+    const found = await this.prisma.student.findFirst({
+      where: { id, schoolId: access.schoolId },
+      select: { id: true },
+    });
+    if (!found) throw new NotFoundException('Siswa tidak ditemukan');
     const parsed = studentProfileSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -112,15 +127,27 @@ export class StudentProfileService {
         after: data,
       });
     });
-    return this.get(access, id);
+    return this.buildProfileResponse(id);
   }
 
   async exportDapodik(access: Access, q: ListStudentsQueryDto): Promise<Buffer> {
+    const enrollmentFilter: Prisma.EnrollmentWhereInput = {
+      status: 'ACTIVE',
+      ...(q.classroomId ? { classroomId: q.classroomId } : {}),
+      ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
+    };
     const where: Prisma.StudentWhereInput = {
       schoolId: access.schoolId,
       ...(q.status ? { status: q.status } : { status: 'ACTIVE' }),
-      ...(q.classroomId
-        ? { enrollments: { some: { classroomId: q.classroomId, status: 'ACTIVE' } } }
+      ...(q.classroomId || q.academicYearId ? { enrollments: { some: enrollmentFilter } } : {}),
+      ...(q.search
+        ? {
+            OR: [
+              { name: { contains: q.search, mode: 'insensitive' } },
+              { nis: { contains: q.search, mode: 'insensitive' } },
+              { nisn: { contains: q.search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
       AND: [studentScopeWhere(access, 'core.student.read')],
     };
@@ -134,7 +161,12 @@ export class StudentProfileService {
         birthDate: true,
         profile: true,
         enrollments: {
-          where: { status: 'ACTIVE' },
+          where: {
+            status: 'ACTIVE',
+            ...(q.academicYearId
+              ? { academicYearId: q.academicYearId }
+              : { academicYear: { isActive: true } }),
+          },
           select: { classroom: { select: { name: true } } },
           orderBy: { startDate: 'desc' },
           take: 1,
@@ -154,6 +186,7 @@ export class StudentProfileService {
         tanggal_lahir: s.birthDate ? s.birthDate.toISOString().slice(0, 10) : null,
         nik: p.nik,
         agama: p.religion,
+        kewarganegaraan: p.nationality,
         alamat: p.address,
         rt: p.rt,
         rw: p.rw,
@@ -172,15 +205,21 @@ export class StudentProfileService {
         tinggi: p.heightCm,
         berat: p.weightKg,
         kip: p.kipNumber,
+        pkh: p.pkhNumber,
+        kks: p.kksNumber,
         sekolah_asal: p.previousSchool,
         rombel: s.enrollments[0]?.classroom.name ?? null,
         ayah_nama: p.fatherName,
         ayah_nik: p.fatherNik,
+        ayah_tahun_lahir: p.fatherBirthYear,
+        ayah_hp: p.fatherPhone,
         ayah_pendidikan: p.fatherEducation,
         ayah_pekerjaan: p.fatherJob,
         ayah_penghasilan: p.fatherIncome,
         ibu_nama: p.motherName,
         ibu_nik: p.motherNik,
+        ibu_tahun_lahir: p.motherBirthYear,
+        ibu_hp: p.motherPhone,
         ibu_pendidikan: p.motherEducation,
         ibu_pekerjaan: p.motherJob,
         ibu_penghasilan: p.motherIncome,

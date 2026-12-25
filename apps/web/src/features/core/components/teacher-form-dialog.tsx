@@ -20,9 +20,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useInstitutionTerms } from '@/features/auth/use-institution-terms';
+import { useConfirm } from '@/hooks/use-confirm';
 import { api } from '@/lib/api';
 import { deleteTeacherPhoto, uploadTeacherPhoto } from '../api';
 import type { TeacherRow } from '../types';
+
+const PTK_TYPE_SUGGESTIONS = [
+  'Guru Mapel',
+  'Guru Kelas',
+  'Kepala Sekolah',
+  'Tenaga Administrasi',
+  'Pustakawan',
+  'Laboran',
+  'Guru BK',
+];
+
+const EMPLOYMENT_SUGGESTIONS = [
+  'PNS',
+  'PPPK',
+  'GTY',
+  'GTT',
+  'Guru Honor Sekolah',
+  'Tendik',
+];
 
 function getInitials(name: string) {
   return (
@@ -46,11 +67,17 @@ export function TeacherFormDialog({
   setFormOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const qc = useQueryClient();
+  const confirm = useConfirm();
+  const terms = useInstitutionTerms();
+  const showPegId = terms.isMadrasah || (terms.type as string) === 'pesantren';
   const fileRef = useRef<HTMLInputElement>(null);
   const [fName, setFName] = useState(editing?.name ?? '');
   const [fGender, setFGender] = useState<'MALE' | 'FEMALE'>(editing?.gender ?? 'MALE');
   const [fNip, setFNip] = useState(editing?.nip ?? '');
   const [fNuptk, setFNuptk] = useState(editing?.nuptk ?? '');
+  const [fNik, setFNik] = useState(editing?.nik ?? '');
+  const [fPegId, setFPegId] = useState(editing?.pegId ?? '');
+  const [fPtkType, setFPtkType] = useState(editing?.ptkType ?? '');
   const [fPhone, setFPhone] = useState(editing?.phone ?? '');
   const [fEmail, setFEmail] = useState(editing?.email ?? '');
   const [fEmployment, setFEmployment] = useState(editing?.employmentType ?? '');
@@ -96,6 +123,13 @@ export function TeacherFormDialog({
 
   const handlePhotoDelete = async () => {
     if (editing && photoUrl) {
+      const ok = await confirm({
+        title: `Hapus pasfoto ${editing.name}?`,
+        description: 'Pasfoto guru akan dihapus dari profil.',
+        confirmLabel: 'Hapus Foto',
+        destructive: true,
+      });
+      if (!ok) return;
       setPhotoBusy(true);
       try {
         await deleteTeacherPhoto(editing.id);
@@ -161,11 +195,18 @@ export function TeacherFormDialog({
           className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!fName.trim()) {
+              toast.error('Nama lengkap guru wajib diisi.');
+              return;
+            }
             saveMut.mutate({
               name: fName.trim(),
               gender: fGender,
               nip: fNip.trim() || null,
               nuptk: fNuptk.trim() || null,
+              nik: fNik.trim() || null,
+              ...(showPegId ? { pegId: fPegId.trim() || null } : {}),
+              ptkType: fPtkType.trim() || null,
               phone: fPhone.trim() || null,
               email: fEmail.trim() || null,
               employmentType: fEmployment.trim() || null,
@@ -179,10 +220,10 @@ export function TeacherFormDialog({
               <img
                 src={displayPhoto}
                 alt={fName || 'Pasfoto guru'}
-                className="size-16 shrink-0 rounded-full border object-cover"
+                className="aspect-[3/4] w-16 shrink-0 rounded-lg border object-cover object-top"
               />
             ) : (
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-full border bg-primary/10 text-base font-bold text-primary">
+              <div className="flex aspect-[3/4] w-16 shrink-0 items-center justify-center rounded-lg border bg-primary/10 text-base font-bold text-primary">
                 {getInitials(fName)}
               </div>
             )}
@@ -272,13 +313,57 @@ export function TeacherFormDialog({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
+              <Label htmlFor="t-nik">NIK (opsional)</Label>
+              <Input
+                id="t-nik"
+                maxLength={16}
+                placeholder="16 digit"
+                value={fNik}
+                onChange={(e) => setFNik(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="t-ptk-type">Jenis PTK (opsional)</Label>
+              <Input
+                id="t-ptk-type"
+                list="t-ptk-type-list"
+                placeholder="Guru Mapel"
+                value={fPtkType}
+                onChange={(e) => setFPtkType(e.target.value)}
+              />
+              <datalist id="t-ptk-type-list">
+                {PTK_TYPE_SUGGESTIONS.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+          {showPegId && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="t-pegid">PegID (EMIS) (opsional)</Label>
+              <Input
+                id="t-pegid"
+                value={fPegId}
+                onChange={(e) => setFPegId(e.target.value)}
+                placeholder="Nomor PegID Kemenag / EMIS"
+              />
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="t-emp">Status Kepegawaian</Label>
               <Input
                 id="t-emp"
+                list="t-emp-list"
                 value={fEmployment}
                 onChange={(e) => setFEmployment(e.target.value)}
-                placeholder="PNS / PPPK / GTY / Honorer"
+                placeholder="PNS / PPPK / GTY / GTT"
               />
+              <datalist id="t-emp-list">
+                {EMPLOYMENT_SUGGESTIONS.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="t-subj">Bidang / Mapel</Label>
@@ -320,7 +405,12 @@ export function TeacherFormDialog({
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saveMut.isPending || photoBusy}
+              onClick={() => setFormOpen(false)}
+            >
               Batal
             </Button>
             <Button type="submit" disabled={saveMut.isPending || photoBusy}>

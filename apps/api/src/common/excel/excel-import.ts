@@ -1,4 +1,12 @@
-import { buildWorkbookBuffer, readFirstSheetRows, type ExcelColumnSpec } from './excel.util.js';
+import {
+  buildWorkbookBuffer,
+  readFirstSheetRows,
+  type ExcelColumnSpec,
+  type ExcelSheetSpec,
+} from './excel.util.js';
+
+export const IMPORT_TEMPLATE_LEGEND =
+  'Kolom bertanda (*) dan header biru tua WAJIB diisi. Header abu-abu bersifat Opsional (boleh dikosongkan).';
 
 export interface ExcelImportResult {
   dryRun: boolean;
@@ -41,8 +49,30 @@ export function buildImportTemplate(
   name: string,
   columns: ExcelColumnSpec[],
   samples: Record<string, string | number>[],
+  extraSheets: ExcelSheetSpec[] = [],
 ): Promise<Buffer> {
-  return buildWorkbookBuffer([{ name, columns, rows: samples }]);
+  const hasMeta = columns.some((c) => c.required !== undefined || c.description);
+  const hasGuide = extraSheets.some((s) => s.name.toLowerCase() === 'petunjuk');
+  const sheets: ExcelSheetSpec[] = [{ name, columns, rows: samples }, ...extraSheets];
+  if (hasMeta && !hasGuide) {
+    sheets.push({
+      name: 'Petunjuk',
+      columns: [
+        { header: 'Kolom', key: 'col', width: 22 },
+        { header: 'Status', key: 'status', width: 14 },
+        { header: 'Keterangan', key: 'desc', width: 64 },
+      ],
+      rows: [
+        { col: 'Panduan', status: 'INFO', desc: IMPORT_TEMPLATE_LEGEND },
+        ...columns.map((c) => ({
+          col: c.header,
+          status: c.required === true ? 'WAJIB' : 'Opsional',
+          desc: c.description ?? '',
+        })),
+      ],
+    });
+  }
+  return buildWorkbookBuffer(sheets);
 }
 
 export function cell(values: Record<string, string>, ...keys: string[]): string {

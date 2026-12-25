@@ -7,21 +7,37 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## Belum Dirilis
+
+### Fitur Baru
+
+- **Penyempurnaan Data Master Sekolah (Standar Dapodik & EMIS, Fleksibel):**
+  - **Siswa & Profil Dapodik:** kolom **Tempat Lahir** (`birthPlace`) kini tersedia langsung di form siswa & kolom Excel terpisah sebelum Tanggal Lahir, unggah **Pasfoto Siswa 3×4 (WebP)** di detail siswa, serta tambahan field opsional kewarganegaraan, no. PKH/KKS, dan tahun lahir/HP orang tua.
+  - **Guru & Tendik (PTK):** tambahan field opsional **NIK**, **Jenis PTK**, dan **PegID EMIS** (kontekstual untuk Madrasah/RA/Pesantren), bingkai pasfoto potret 3×4, serta tombol **Ekspor Excel PTK** (`GET /core/teachers/export`) mengikuti filter aktif.
+  - **Sekolah, Tahun Ajaran, Kelas, & Wali Murid:** dukungan **Status Sekolah** (Negeri/Swasta) & **NSM** kontekstual, penandaan **Semester Aktif** (`Term.isActive` dengan partial unique index per sekolah) + hapus semester aman, field **Fase** (Tingkat) & **Kurikulum** (Kelas) + filter Tingkat/Jurusan, serta field Dapodik opsional Wali Murid dan buat wali langsung dari detail siswa.
+- **Standarisasi 9 Template Impor Excel (`WAJIB *` vs `Opsional`):** semua template Excel (Siswa, Guru, Pengguna, Nilai Akademik, Soal CBT, Saldo Awal Tagihan, Inventaris, Buku Perpustakaan, Saldo Awal Tabungan) kini menandai kolom wajib dengan `*` & warna header berbeda, tooltip catatan sel, serta sheet **`Petunjuk`** otomatis.
+
+### Perbaikan & Keamanan (Audit Mendalam Modul Core)
+
+- **Upload Foto & Keamanan Akun Guru:** memperbaiki whitelist `multipart/form-data` untuk endpoint `/photo`, menambahkan proteksi _privilege escalation_, _cross-tenant email linking_, dan _admin role lockout_ pada `provisionAccount` guru, serta menambahkan `AuditLog`, _rate limit_, dan _cleanup_ file yatim.
+- **Integritas Data Akademik & Dashboard:** mencegah aktivasi semester di tahun ajaran non-aktif, mencegah hapus tahun ajaran/jurusan/enrollment yang masih berelasi, memperbaiki perhitungan dashboard & status enrollment lulus/pindah kelas agar bebas _double-counting_, serta validasi tanggal kalender ketat.
+- **Keandalan UI & Cache Frontend Core:** mencegah _wipe_ profil Dapodik saat gagal muat, memperbaiki invalidasi cache `birthPlace`/portal/import/wali kelas, menambahkan dialog konfirmasi untuk aksi destruktif, mendukung multi-kelas per peran guru, dan memperbaiki tampilan tab keuangan untuk izin baca pembayaran saja.
+
 ## [0.1.0-beta.12] - 2026-12-25
 
 ### Fitur Baru
 
-- **Mitra & Kerja Sama (Running Logo Marquee):** dukungan daftar mitra (hingga 24 instansi/perusahaan) dengan animasi *running logo* mulus (pause saat hover, kartu vertikal logo di atas & nama di bawah, tautan opsional) di semua 12 tema Website Sekolah serta **Portal Lembaga / Yayasan**, lengkap dengan modal **Dialog popup** tambah/edit di Admin dan 8 lambang resmi instansi Indonesia (WebP offline-safe) pada starter installer & seed demo.
-- **Hero Image Slideshow di 12 Tema:** dukungan hingga 5 foto hero dengan transisi *crossfade blend* 1,4 detik yang halus, auto-play, pause saat hover, swipe sentuh mobile, dan modal **Dialog popup** pengelolaan slide di **Admin → Profil Beranda → Hero & Banner** (100% *backward-compatible* untuk sekolah dengan 1 foto hero).
+- **Mitra & Kerja Sama (Running Logo Marquee):** dukungan daftar mitra (hingga 24 instansi/perusahaan) dengan animasi _running logo_ mulus (pause saat hover, kartu vertikal logo di atas & nama di bawah, tautan opsional) di semua 12 tema Website Sekolah serta **Portal Lembaga / Yayasan**, lengkap dengan modal **Dialog popup** tambah/edit di Admin dan 8 lambang resmi instansi Indonesia (WebP offline-safe) pada starter installer & seed demo.
+- **Hero Image Slideshow di 12 Tema:** dukungan hingga 5 foto hero dengan transisi _crossfade blend_ 1,4 detik yang halus, auto-play, pause saat hover, swipe sentuh mobile, dan modal **Dialog popup** pengelolaan slide di **Admin → Profil Beranda → Hero & Banner** (100% _backward-compatible_ untuk sekolah dengan 1 foto hero).
 - **Tema Baru Bento Modular (`bento`):** tema bawaan ke-12 bergaya grid Bento asimetris modern (Apple/Linear-inspired) dengan navbar pill kaca, footer gelap 5 kolom murni, dan pratinjau wireframe katalog tema.
-- **Animasi Tema & Galeri Interaktif:** tambahan *counting* angka statistik (`AnimatedCounter`), animasi Hero + *Ken Burns* halus, *scroll-reveal* sesuai karakter tema (ramah `prefers-reduced-motion`), **kolase Galeri Foto ala Telegram** di beranda, serta popup **GalleryLightbox** geser (*swipe*, tombol panah, keyboard, dan strip thumbnail).
+- **Animasi Tema & Galeri Interaktif:** tambahan _counting_ angka statistik (`AnimatedCounter`), animasi Hero + _Ken Burns_ halus, _scroll-reveal_ sesuai karakter tema (ramah `prefers-reduced-motion`), **kolase Galeri Foto ala Telegram** di beranda, serta popup **GalleryLightbox** geser (_swipe_, tombol panah, keyboard, dan strip thumbnail).
 
 ### Perbaikan & Peningkatan
 
 - **Perapian Modul SPMB:** sidebar SPMB dipecah menjadi **Dashboard**, **Gelombang & Jalur** (halaman baru `/ppdb/periods`, gelombang aktif di atas dan riwayat dilipat), serta **Pendaftar SPMB**, dilengkapi banner status buka/tutup SPMB.
 - **SPMB di Beranda Mengikuti Status Gelombang:** tombol dan banner SPMB di landing page hanya tampil saat ada gelombang berstatus **Dibuka** dan tampil publik; menu navigasi tidak berubah.
 - **Scroll Otomatis ke Atas di Website Publik:** berpindah halaman lewat menu atau footer (demo, self-host, maupun domain kustom) kini selalu membuka halaman dari bagian atas, bukan terbawa ke posisi scroll halaman sebelumnya.
-- **Evaluasi & Penyempurnaan 12 Tema Website:** alternasi warna permukaan dinamis per seksi (tidak lagi menyatu saat seksi kosong/SPMB tutup), penegasan kartu (`border`, `shadow-xs`, hover), penghapusan total *icon slop* (`PILLAR_ICONS`/`NATURE_ICONS`/ikon dekoratif), urutan konsisten **Visi & Misi tepat di bawah Sambutan**, hero lebih lega & ringkas (maks. 2 tombol CTA & overlay lebih cerah), serta layout **Mobile-First Card UX** (termasuk perbaikan overlap kontrol hero & kartu Direktori PTK di layar HP).
+- **Evaluasi & Penyempurnaan 12 Tema Website:** alternasi warna permukaan dinamis per seksi (tidak lagi menyatu saat seksi kosong/SPMB tutup), penegasan kartu (`border`, `shadow-xs`, hover), penghapusan total _icon slop_ (`PILLAR_ICONS`/`NATURE_ICONS`/ikon dekoratif), urutan konsisten **Visi & Misi tepat di bawah Sambutan**, hero lebih lega & ringkas (maks. 2 tombol CTA & overlay lebih cerah), serta layout **Mobile-First Card UX** (termasuk perbaikan overlap kontrol hero & kartu Direktori PTK di layar HP).
 - **Foto Guru & Tendik Pas-Foto 3×4:** mengubah avatar lingkaran menjadi bingkai potret 3×4 (`object-top`) di beranda dan halaman Direktori PTK (`/guru`) agar foto formal guru/tendik lebih rapi dan proporsional.
 - **Navigasi & Footer 3 Kolom Murni:** pemisahan tautan footer di semua 12 tema menjadi **Profil**, **Direktori**, dan **Layanan** (plus WhatsApp, `LogoMark`, dan kontras WCAG AA), dropdown klik + anti-overflow `"Lainnya"` pada navbar, serta tombol Search di tablet.
 - **Starter & Seed Demo 4 Program Keahlian:** menyeragamkan starter installer dan seed demo SMK ke 4 program keahlian inti (`TKJ`, `AKL`, `RPL`, `DKV`).

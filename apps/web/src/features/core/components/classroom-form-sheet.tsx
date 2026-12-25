@@ -31,11 +31,18 @@ import {
 import type { Classroom } from '../types';
 import { NONE } from '@/lib/select-values';
 
+const CURRICULUM_SUGGESTIONS = [
+  'Kurikulum Merdeka',
+  'Kurikulum 2013',
+  'Kurikulum Berbasis Cinta (KBC)',
+];
+
 const classroomSchema = z.object({
   academicYearId: z.string().min(1, 'Tahun ajaran wajib dipilih'),
   gradeLevelId: z.string().min(1, 'Tingkat wajib dipilih'),
   majorId: z.string().optional(),
   homeroomTeacherId: z.string().optional(),
+  curriculum: z.string().trim().max(60, 'Maksimal 60 karakter').optional(),
   name: z.string().trim().min(1, 'Nama kelas wajib diisi').max(100, 'Maksimal 100 karakter'),
 });
 
@@ -84,6 +91,7 @@ export function ClassroomFormSheet({
       gradeLevelId: '',
       majorId: NONE,
       homeroomTeacherId: NONE,
+      curriculum: '',
       name: '',
     },
   });
@@ -98,6 +106,7 @@ export function ClassroomFormSheet({
         gradeLevelId: classroom.gradeLevel.id,
         majorId: classroom.major?.id ?? NONE,
         homeroomTeacherId: classroom.homeroomTeacher?.id ?? NONE,
+        curriculum: classroom.curriculum ?? '',
         name: classroom.name,
       });
     } else {
@@ -106,6 +115,7 @@ export function ClassroomFormSheet({
         gradeLevelId: '',
         majorId: NONE,
         homeroomTeacherId: NONE,
+        curriculum: '',
         name: '',
       });
     }
@@ -118,6 +128,7 @@ export function ClassroomFormSheet({
       values.homeroomTeacherId && values.homeroomTeacherId !== NONE
         ? values.homeroomTeacherId
         : null;
+    const curriculum = values.curriculum ? values.curriculum : null;
     if (isEdit && classroom) {
       updateMutation.mutate(
         {
@@ -125,6 +136,7 @@ export function ClassroomFormSheet({
           gradeLevelId: values.gradeLevelId,
           majorId,
           homeroomTeacherId,
+          curriculum,
           name: values.name,
         },
         {
@@ -142,6 +154,7 @@ export function ClassroomFormSheet({
         gradeLevelId: values.gradeLevelId,
         majorId,
         homeroomTeacherId,
+        curriculum,
         name: values.name,
       },
       {
@@ -270,6 +283,24 @@ export function ClassroomFormSheet({
             {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
           </div>
 
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="classroom-curriculum">Kurikulum (opsional)</Label>
+            <Input
+              id="classroom-curriculum"
+              list="classroom-curriculum-list"
+              placeholder="Kurikulum Merdeka"
+              {...register('curriculum')}
+            />
+            <datalist id="classroom-curriculum-list">
+              {CURRICULUM_SUGGESTIONS.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+            {errors.curriculum && (
+              <p className="text-sm text-destructive">{errors.curriculum.message}</p>
+            )}
+          </div>
+
           {canReadTeachers && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="classroom-homeroom">Wali kelas (opsional)</Label>
@@ -281,13 +312,24 @@ export function ClassroomFormSheet({
                     id="classroom-homeroom"
                     value={field.value ?? NONE}
                     onValueChange={field.onChange}
-                    options={[
-                      { value: NONE, label: 'Belum ditentukan' },
-                      ...(teachersRes?.data ?? []).map((t) => ({
+                    options={(() => {
+                      const list = (teachersRes?.data ?? []).map((t) => ({
                         value: t.id,
                         label: t.nip ? `${t.name} (NIP ${t.nip})` : t.name,
-                      })),
-                    ]}
+                      }));
+                      if (
+                        classroom?.homeroomTeacher &&
+                        !list.some((opt) => opt.value === classroom.homeroomTeacher!.id)
+                      ) {
+                        list.unshift({
+                          value: classroom.homeroomTeacher.id,
+                          label: classroom.homeroomTeacher.nip
+                            ? `${classroom.homeroomTeacher.name} (NIP ${classroom.homeroomTeacher.nip})`
+                            : classroom.homeroomTeacher.name,
+                        });
+                      }
+                      return [{ value: NONE, label: 'Belum ditentukan' }, ...list];
+                    })()}
                     placeholder="Belum ditentukan"
                     searchPlaceholder="Cari nama atau NIP guru..."
                     emptyMessage="Guru tidak ditemukan."

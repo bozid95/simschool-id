@@ -89,7 +89,9 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   key={s.key}
                   className="flex flex-col-reverse gap-0.5 px-3 py-3 text-center sm:px-4 sm:not-last:border-r"
                 >
-                  <dt className="text-xs tracking-wide text-muted-foreground uppercase">{s.label}</dt>
+                  <dt className="text-xs tracking-wide text-muted-foreground uppercase">
+                    {s.label}
+                  </dt>
                   <dd className="font-serif text-2xl font-black tabular-nums sm:text-3xl">
                     <AnimatedCounter value={s.value} />
                   </dd>
@@ -169,207 +171,213 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         className={`scroll-mt-24 border-t ${surface.borderLight} ${bands.next()}`}
       >
         <Reveal variant="editorial">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:py-10">
-        <div className="flex items-end justify-between gap-3 border-b-2 border-foreground pb-1.5">
-          <h2 id="judul-berita" className="font-serif text-xl font-black tracking-tight uppercase">
-            Berita Utama
-          </h2>
-          <Link
-            to={blogHref(school.slug)}
-            className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-primary uppercase hover:underline"
-          >
-            Arsip berita
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {lead ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <article className="group border border-foreground/15 bg-card p-4 transition-colors hover:border-primary/50 lg:col-span-8">
-              <Link to={postHref(school.slug, lead.slug)} className="flex flex-col gap-3">
-                <CoverImage
-                  src={lead.coverImageUrl}
-                  alt={lead.title}
-                  className="h-44 w-full sm:h-52"
-                  imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
-                />
-                <PostMeta post={lead} className="tracking-wide text-primary uppercase" />
-                <h3 className="font-serif text-2xl leading-tight font-black text-balance group-hover:underline sm:text-3xl">
-                  {lead.title}
-                </h3>
-                {lead.excerpt && (
-                  <p className="font-serif text-lg leading-relaxed text-muted-foreground">
-                    {lead.excerpt}
-                  </p>
-                )}
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:py-10">
+            <div className="flex items-end justify-between gap-3 border-b-2 border-foreground pb-1.5">
+              <h2
+                id="judul-berita"
+                className="font-serif text-xl font-black tracking-tight uppercase"
+              >
+                Berita Utama
+              </h2>
+              <Link
+                to={blogHref(school.slug)}
+                className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-primary uppercase hover:underline"
+              >
+                Arsip berita
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
-            </article>
+            </div>
 
-            <aside className="flex flex-col lg:col-span-4 lg:border-l lg:pl-8">
-              <Rubric title="Terkini" />
-              <ol className="flex flex-col divide-y">
-                {recentList.map((post, idx) => (
-                  <li key={post.id} className="flex gap-3 py-3">
-                    <span className="font-serif text-3xl leading-none font-black text-primary/30 tabular-nums">
-                      {idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-base leading-snug font-bold">
+            {lead ? (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <article className="group border border-foreground/15 bg-card p-4 transition-colors hover:border-primary/50 lg:col-span-8">
+                  <Link to={postHref(school.slug, lead.slug)} className="flex flex-col gap-3">
+                    <CoverImage
+                      src={lead.coverImageUrl}
+                      alt={lead.title}
+                      className="h-44 w-full sm:h-52"
+                      imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
+                    />
+                    <PostMeta post={lead} className="tracking-wide text-primary uppercase" />
+                    <h3 className="font-serif text-2xl leading-tight font-black text-balance group-hover:underline sm:text-3xl">
+                      {lead.title}
+                    </h3>
+                    {lead.excerpt && (
+                      <p className="font-serif text-lg leading-relaxed text-muted-foreground">
+                        {lead.excerpt}
+                      </p>
+                    )}
+                  </Link>
+                </article>
+
+                <aside className="flex flex-col lg:col-span-4 lg:border-l lg:pl-8">
+                  <Rubric title="Terkini" />
+                  <ol className="flex flex-col divide-y">
+                    {recentList.map((post, idx) => (
+                      <li key={post.id} className="flex gap-3 py-3">
+                        <span className="font-serif text-3xl leading-none font-black text-primary/30 tabular-nums">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-base leading-snug font-bold">
+                            <Link
+                              to={postHref(school.slug, post.slug)}
+                              className="hover:text-primary hover:underline"
+                            >
+                              {post.title}
+                            </Link>
+                          </h3>
+                          <PostMeta post={post} className="mt-1 text-muted-foreground" />
+                        </div>
+                      </li>
+                    ))}
+                    {rest.length === 0 && (
+                      <li className="py-6 text-sm text-muted-foreground">
+                        Berita lain akan tampil di sini.
+                      </li>
+                    )}
+                  </ol>
+                </aside>
+              </div>
+            ) : (
+              <p className="border-y py-12 text-center font-serif text-lg text-muted-foreground italic">
+                Belum ada berita yang dipublikasikan.
+              </p>
+            )}
+
+            {secondary.length > 0 && (
+              <div className="grid grid-cols-1 gap-3 border-t-2 border-foreground pt-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {secondary.map((post) => (
+                  <article
+                    key={post.id}
+                    className="group flex flex-row items-center gap-3 border border-foreground/15 bg-card p-3 transition-colors hover:border-primary/50 sm:flex-col sm:items-stretch sm:gap-2 sm:p-4"
+                  >
+                    <CoverImage
+                      src={post.coverImageUrl}
+                      alt=""
+                      className="size-24 shrink-0 overflow-hidden rounded-none sm:h-36 sm:w-full"
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <PostMeta post={post} className="text-primary uppercase" />
+                      <h3 className="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
                         <Link
                           to={postHref(school.slug, post.slug)}
-                          className="hover:text-primary hover:underline"
+                          className="group-hover:underline"
                         >
                           {post.title}
                         </Link>
                       </h3>
-                      <PostMeta post={post} className="mt-1 text-muted-foreground" />
                     </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {categories.length > 0 && (
+              <ul className="flex flex-wrap gap-2 border-t pt-4">
+                {categories.map((cat) => (
+                  <li key={cat.slug}>
+                    <Link
+                      to={blogHref(school.slug, cat.slug)}
+                      className="inline-flex min-h-9 items-center border px-3 text-sm font-medium hover:border-foreground hover:bg-foreground hover:text-background"
+                    >
+                      {cat.name}
+                    </Link>
                   </li>
                 ))}
-                {rest.length === 0 && (
-                  <li className="py-6 text-sm text-muted-foreground">
-                    Berita lain akan tampil di sini.
-                  </li>
-                )}
-              </ol>
-            </aside>
+              </ul>
+            )}
           </div>
-        ) : (
-          <p className="border-y py-12 text-center font-serif text-lg text-muted-foreground italic">
-            Belum ada berita yang dipublikasikan.
-          </p>
-        )}
-
-        {secondary.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 border-t-2 border-foreground pt-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {secondary.map((post) => (
-              <article
-                key={post.id}
-                className="group flex flex-row items-center gap-3 border border-foreground/15 bg-card p-3 transition-colors hover:border-primary/50 sm:flex-col sm:items-stretch sm:gap-2 sm:p-4"
-              >
-                <CoverImage
-                  src={post.coverImageUrl}
-                  alt=""
-                  className="size-24 shrink-0 overflow-hidden rounded-none sm:h-36 sm:w-full"
-                />
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <PostMeta post={post} className="text-primary uppercase" />
-                  <h3 className="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
-                    <Link to={postHref(school.slug, post.slug)} className="group-hover:underline">
-                      {post.title}
-                    </Link>
-                  </h3>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {categories.length > 0 && (
-          <ul className="flex flex-wrap gap-2 border-t pt-4">
-            {categories.map((cat) => (
-              <li key={cat.slug}>
-                <Link
-                  to={blogHref(school.slug, cat.slug)}
-                  className="inline-flex min-h-9 items-center border px-3 text-sm font-medium hover:border-foreground hover:bg-foreground hover:text-background"
-                >
-                  {cat.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        </div>
         </Reveal>
       </section>
 
       {(majors.length > 0 || highlights.length > 0) && (
         <div className={`border-t ${surface.borderLight} ${bands.next()}`}>
           <Reveal variant="editorial">
-          <div
-            className={`mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-8 md:py-10 ${
-              majors.length > 0 && highlights.length > 0 ? 'lg:grid-cols-12 lg:gap-8' : ''
-            }`}
-          >
-            {majors.length > 0 && (
-              <section
-                id="program"
-                className={`scroll-mt-24 flex flex-col gap-5 ${
-                  highlights.length > 0 ? 'lg:col-span-8' : ''
-                }`}
-              >
-                <Rubric title={terms.program} />
-                <div
-                  className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
-                    highlights.length === 0 ? 'lg:grid-cols-3' : ''
+            <div
+              className={`mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-8 md:py-10 ${
+                majors.length > 0 && highlights.length > 0 ? 'lg:grid-cols-12 lg:gap-8' : ''
+              }`}
+            >
+              {majors.length > 0 && (
+                <section
+                  id="program"
+                  className={`scroll-mt-24 flex flex-col gap-5 ${
+                    highlights.length > 0 ? 'lg:col-span-8' : ''
                   }`}
                 >
-                  {majors.map((major) => (
-                    <article
-                      key={major.code}
-                      className="flex flex-row items-center gap-3 border border-foreground/15 bg-card p-3 transition-colors hover:border-primary/50 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
-                    >
-                      <CoverImage
-                        src={major.imageUrl}
-                        alt={major.name}
-                        className="size-20 shrink-0 overflow-hidden rounded-none sm:h-32 sm:w-full"
-                        fallback={
-                          <div className="flex size-full items-center justify-center bg-foreground font-mono text-sm font-bold text-background">
+                  <Rubric title={terms.program} />
+                  <div
+                    className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+                      highlights.length === 0 ? 'lg:grid-cols-3' : ''
+                    }`}
+                  >
+                    {majors.map((major) => (
+                      <article
+                        key={major.code}
+                        className="flex flex-row items-center gap-3 border border-foreground/15 bg-card p-3 transition-colors hover:border-primary/50 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
+                      >
+                        <CoverImage
+                          src={major.imageUrl}
+                          alt={major.name}
+                          className="size-20 shrink-0 overflow-hidden rounded-none sm:h-32 sm:w-full"
+                          fallback={
+                            <div className="flex size-full items-center justify-center bg-foreground font-mono text-sm font-bold text-background">
+                              {major.code}
+                            </div>
+                          }
+                        />
+                        <div className="min-w-0 flex-1 sm:p-4">
+                          <div className="font-mono text-xs font-bold text-primary">
                             {major.code}
                           </div>
-                        }
-                      />
-                      <div className="min-w-0 flex-1 sm:p-4">
-                        <div className="font-mono text-xs font-bold text-primary">
-                          {major.code}
-                        </div>
-                        <h3 className="font-serif text-base leading-snug font-bold">
-                          {major.name}
-                        </h3>
-                        {major.summary && (
-                          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                            {major.summary}
-                          </p>
-                        )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {highlights.length > 0 && (
-              <aside
-                className={`flex flex-col gap-10 ${
-                  majors.length > 0 ? 'lg:col-span-4 lg:border-l lg:border-border/85 lg:pl-8' : ''
-                }`}
-              >
-                <section className="flex flex-col gap-3">
-                  <Rubric title="Keunggulan" />
-                  <ul className="flex flex-col gap-3">
-                    {highlights.map((pillar, idx) => (
-                      <li
-                        key={`${pillar.title}-${idx}`}
-                        className="flex items-start gap-3 border border-foreground/15 bg-card p-4"
-                      >
-                        <span className="mt-0.5 shrink-0 font-mono text-sm font-bold text-primary tabular-nums">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-serif font-bold">{pillar.title}</h3>
-                          {pillar.description && (
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                              {pillar.description}
+                          <h3 className="font-serif text-base leading-snug font-bold">
+                            {major.name}
+                          </h3>
+                          {major.summary && (
+                            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                              {major.summary}
                             </p>
                           )}
                         </div>
-                      </li>
+                      </article>
                     ))}
-                  </ul>
+                  </div>
                 </section>
-              </aside>
-            )}
-          </div>
+              )}
+
+              {highlights.length > 0 && (
+                <aside
+                  className={`flex flex-col gap-10 ${
+                    majors.length > 0 ? 'lg:col-span-4 lg:border-l lg:border-border/85 lg:pl-8' : ''
+                  }`}
+                >
+                  <section className="flex flex-col gap-3">
+                    <Rubric title="Keunggulan" />
+                    <ul className="flex flex-col gap-3">
+                      {highlights.map((pillar, idx) => (
+                        <li
+                          key={`${pillar.title}-${idx}`}
+                          className="flex items-start gap-3 border border-foreground/15 bg-card p-4"
+                        >
+                          <span className="mt-0.5 shrink-0 font-mono text-sm font-bold text-primary tabular-nums">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-serif font-bold">{pillar.title}</h3>
+                            {pillar.description && (
+                              <p className="text-sm leading-relaxed text-muted-foreground">
+                                {pillar.description}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </aside>
+              )}
+            </div>
           </Reveal>
         </div>
       )}

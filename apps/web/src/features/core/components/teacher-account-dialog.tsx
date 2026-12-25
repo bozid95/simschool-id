@@ -15,13 +15,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { api } from '@/lib/api';
 import type { TeacherRow, ProvisionResult, TeacherOptions } from '../types';
 
@@ -41,10 +34,15 @@ export function TeacherAccountDialog({
     ...new Set((acctTarget?.roles ?? []).map((r) => r.roleId)),
   ]);
 
-  const [aScopes, setAScopes] = useState<Record<string, string>>(() => {
-    const scopeMap: Record<string, string> = {};
+  const [aScopes, setAScopes] = useState<Record<string, string[]>>(() => {
+    const scopeMap: Record<string, string[]> = {};
     for (const r of acctTarget?.roles ?? []) {
-      scopeMap[r.roleId] = r.scopeType === 'CLASSROOM' && r.classroomId ? r.classroomId : 'SCHOOL';
+      if (r.scopeType === 'CLASSROOM' && r.classroomId) {
+        const prev = scopeMap[r.roleId] ?? [];
+        if (!prev.includes(r.classroomId)) {
+          scopeMap[r.roleId] = [...prev, r.classroomId];
+        }
+      }
     }
     return scopeMap;
   });
@@ -54,7 +52,7 @@ export function TeacherAccountDialog({
   const { data: options } = useQuery({
     queryKey: ['core', 'teachers', 'options'],
     queryFn: () => api.get<TeacherOptions>('/core/teachers/options'),
-    enabled: canManage,
+    enabled: canManage && !!acctTarget,
   });
 
   const provisionMut = useMutation({
@@ -132,9 +130,11 @@ export function TeacherAccountDialog({
               }[] = [];
               for (const rid of aRoleIds) {
                 const r = roleMap.get(rid);
-                const sc = aScopes[rid] ?? 'SCHOOL';
-                if (r?.classroomScopable && sc !== 'SCHOOL') {
-                  assignments.push({ roleId: rid, scopeType: 'CLASSROOM', classroomId: sc });
+                const classroomIds = aScopes[rid] ?? [];
+                if (r?.classroomScopable && classroomIds.length > 0) {
+                  for (const classroomId of classroomIds) {
+                    assignments.push({ roleId: rid, scopeType: 'CLASSROOM', classroomId });
+                  }
                 } else {
                   roleIds.push(rid);
                 }
@@ -165,7 +165,7 @@ export function TeacherAccountDialog({
               <div className="flex flex-col gap-2 rounded-lg border p-3">
                 {(options?.roles ?? []).map((r) => {
                   const checked = aRoleIds.includes(r.id);
-                  const scopeVal = aScopes[r.id] ?? 'SCHOOL';
+                  const selectedIds = aScopes[r.id] ?? [];
                   return (
                     <div key={r.id} className="flex flex-col gap-1.5">
                       <label className="flex items-center gap-2 text-sm">
@@ -180,23 +180,53 @@ export function TeacherAccountDialog({
                         <span className="font-medium">{r.name}</span>
                       </label>
                       {checked && r.classroomScopable && (
-                        <div className="pl-6">
-                          <Select
-                            value={scopeVal}
-                            onValueChange={(v) => setAScopes((prev) => ({ ...prev, [r.id]: v }))}
-                          >
-                            <SelectTrigger className="h-8 w-full text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="SCHOOL">Semua kelas</SelectItem>
-                              {(options?.classrooms ?? []).map((c) => (
-                                <SelectItem key={c.id} value={c.id}>
-                                  Kelas: {c.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                        <div className="flex flex-col gap-1.5 pl-6">
+                          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                            <span>
+                              {selectedIds.length === 0
+                                ? 'Cakupan: Semua kelas'
+                                : `Cakupan: ${selectedIds.length} kelas dipilih`}
+                            </span>
+                            {selectedIds.length > 0 && (
+                              <button
+                                type="button"
+                                className="text-primary hover:underline"
+                                onClick={() => setAScopes((prev) => ({ ...prev, [r.id]: [] }))}
+                              >
+                                Semua kelas
+                              </button>
+                            )}
+                          </div>
+                          {(options?.classrooms ?? []).length > 0 && (
+                            <div className="grid max-h-36 grid-cols-2 gap-1.5 overflow-y-auto rounded-md border bg-muted/20 p-2">
+                              {(options?.classrooms ?? []).map((c) => {
+                                const isSelected = selectedIds.includes(c.id);
+                                return (
+                                  <label
+                                    key={c.id}
+                                    className="flex cursor-pointer items-center gap-1.5 text-xs"
+                                  >
+                                    <Checkbox
+                                      checked={isSelected}
+                                      onCheckedChange={(v) => {
+                                        setAScopes((prev) => {
+                                          const current = prev[r.id] ?? [];
+                                          const next =
+                                            v === true
+                                              ? current.includes(c.id)
+                                                ? current
+                                                : [...current, c.id]
+                                              : current.filter((id) => id !== c.id);
+                                          return { ...prev, [r.id]: next };
+                                        });
+                                      }}
+                                    />
+                                    <span className="truncate">{c.name}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -206,7 +236,12 @@ export function TeacherAccountDialog({
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAcctTarget(null)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={provisionMut.isPending}
+                onClick={() => setAcctTarget(null)}
+              >
                 Batal
               </Button>
               <Button type="submit" disabled={provisionMut.isPending}>

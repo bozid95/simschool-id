@@ -15,9 +15,15 @@ export interface GradeLevelView {
   id: string;
   name: string;
   order: number;
+  phase: string | null;
 }
 
-const view = (g: GradeLevel): GradeLevelView => ({ id: g.id, name: g.name, order: g.order });
+const view = (g: GradeLevel): GradeLevelView => ({
+  id: g.id,
+  name: g.name,
+  order: g.order,
+  phase: g.phase,
+});
 
 @Injectable()
 export class GradeLevelsService {
@@ -42,7 +48,12 @@ export class GradeLevelsService {
   create(access: Access, dto: CreateGradeLevelDto): Promise<GradeLevelView> {
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.gradeLevel.create({
-        data: { schoolId: access.schoolId, name: dto.name, order: dto.order },
+        data: {
+          schoolId: access.schoolId,
+          name: dto.name,
+          order: dto.order,
+          phase: dto.phase || null,
+        },
       });
       await this.audit.logAccess(tx, access, {
         action: 'core.grade_level.create',
@@ -60,7 +71,11 @@ export class GradeLevelsService {
       if (!current) throw new NotFoundException('Tingkat tidak ditemukan');
       const updated = await tx.gradeLevel.update({
         where: { id },
-        data: { name: dto.name, order: dto.order },
+        data: {
+          name: dto.name,
+          order: dto.order,
+          ...(dto.phase !== undefined ? { phase: dto.phase || null } : {}),
+        },
       });
       await this.audit.logAccess(tx, access, {
         action: 'core.grade_level.update',

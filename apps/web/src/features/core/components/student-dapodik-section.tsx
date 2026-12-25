@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ClipboardEdit } from 'lucide-react';
+import { AlertCircle, ClipboardEdit } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormDialog, type FormField, type FormValues } from '@/components/form-dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { api } from '@/lib/api';
+import { Skeleton } from '@/components/ui/skeleton';
+import { api, ApiError } from '@/lib/api';
 
-type Profile = Record<string, string | number | null> & { completeness: number };
+import type { StudentProfile } from '../types';
 
 const RELIGIONS = [
   'Islam',
@@ -18,11 +20,25 @@ const RELIGIONS = [
   'Konghucu',
   'Kepercayaan kepada Tuhan YME',
 ];
-const NUMBER_FIELDS = ['childOrder', 'siblings', 'heightCm', 'weightKg'];
+const NUMBER_FIELDS = [
+  'childOrder',
+  'siblings',
+  'heightCm',
+  'weightKg',
+  'fatherBirthYear',
+  'motherBirthYear',
+];
+const SIXTEEN_DIGIT_FIELDS: { name: string; label: string }[] = [
+  { name: 'nik', label: 'NIK' },
+  { name: 'familyCardNo', label: 'Nomor KK' },
+  { name: 'fatherNik', label: 'NIK ayah' },
+  { name: 'motherNik', label: 'NIK ibu' },
+];
 
 const FIELDS: FormField[] = [
   { name: 'nik', label: 'NIK', maxLength: 16, placeholder: '16 digit' },
-  { name: 'familyCardNo', label: 'Nomor KK', maxLength: 16 },
+  { name: 'familyCardNo', label: 'Nomor KK', maxLength: 16, placeholder: '16 digit' },
+  { name: 'nationality', label: 'Kewarganegaraan', maxLength: 40, placeholder: 'WNI' },
   { name: 'birthPlace', label: 'Tempat lahir', maxLength: 100 },
   {
     name: 'religion',
@@ -43,18 +59,24 @@ const FIELDS: FormField[] = [
   { name: 'transport', label: 'Alat transportasi', maxLength: 50 },
   { name: 'phone', label: 'HP siswa', maxLength: 30 },
   { name: 'kipNumber', label: 'Nomor KIP', maxLength: 30 },
+  { name: 'pkhNumber', label: 'No. PKH', maxLength: 40 },
+  { name: 'kksNumber', label: 'No. KKS', maxLength: 40 },
   { name: 'childOrder', label: 'Anak ke-', type: 'number' },
   { name: 'siblings', label: 'Jumlah saudara kandung', type: 'number' },
   { name: 'heightCm', label: 'Tinggi badan (cm)', type: 'number' },
   { name: 'weightKg', label: 'Berat badan (kg)', type: 'number' },
   { name: 'previousSchool', label: 'Sekolah asal', maxLength: 150, wide: true },
   { name: 'fatherName', label: 'Nama ayah', maxLength: 150 },
-  { name: 'fatherNik', label: 'NIK ayah', maxLength: 16 },
+  { name: 'fatherNik', label: 'NIK ayah', maxLength: 16, placeholder: '16 digit' },
+  { name: 'fatherBirthYear', label: 'Tahun lahir ayah', type: 'number', placeholder: '1980' },
+  { name: 'fatherPhone', label: 'HP ayah', maxLength: 30 },
   { name: 'fatherEducation', label: 'Pendidikan ayah', maxLength: 50 },
   { name: 'fatherJob', label: 'Pekerjaan ayah', maxLength: 100 },
   { name: 'fatherIncome', label: 'Penghasilan ayah', maxLength: 50 },
   { name: 'motherName', label: 'Nama ibu', maxLength: 150 },
-  { name: 'motherNik', label: 'NIK ibu', maxLength: 16 },
+  { name: 'motherNik', label: 'NIK ibu', maxLength: 16, placeholder: '16 digit' },
+  { name: 'motherBirthYear', label: 'Tahun lahir ibu', type: 'number', placeholder: '1982' },
+  { name: 'motherPhone', label: 'HP ibu', maxLength: 30 },
   { name: 'motherEducation', label: 'Pendidikan ibu', maxLength: 50 },
   { name: 'motherJob', label: 'Pekerjaan ibu', maxLength: 100 },
   { name: 'motherIncome', label: 'Penghasilan ibu', maxLength: 50 },
@@ -70,14 +92,18 @@ export function StudentDapodikSection({
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const key = ['core', 'student-profile', studentId];
-  const { data } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: key,
-    queryFn: () => api.get<Profile>(`/core/students/${studentId}/profile`),
+    queryFn: () => api.get<StudentProfile>(`/core/students/${studentId}/profile`),
   });
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
-      api.put<Profile>(`/core/students/${studentId}/profile`, body),
-    onSuccess: (res) => qc.setQueryData(key, res),
+      api.put<StudentProfile>(`/core/students/${studentId}/profile`, body),
+    onSuccess: (res) => {
+      qc.setQueryData(key, res);
+      void qc.invalidateQueries({ queryKey: ['core', 'students'] });
+      void qc.invalidateQueries({ queryKey: ['core', 'student', studentId] });
+    },
   });
   const initial: FormValues = Object.fromEntries(
     FIELDS.map((f) => [f.name, data?.[f.name] == null ? '' : String(data[f.name])]),
@@ -93,46 +119,66 @@ export function StudentDapodikSection({
           </p>
         </div>
         {canUpdate && (
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isLoading || !!error || !data}
+            onClick={() => setOpen(true)}
+          >
             <ClipboardEdit className="size-4" aria-hidden="true" />
             Lengkapi data
           </Button>
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/30 p-3 text-sm">
-        <div>
-          <dt className="text-muted-foreground">NIK</dt>
-          <dd className="font-medium">{filled('nik')}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Tempat lahir · Agama</dt>
-          <dd className="font-medium">
-            {filled('birthPlace')} · {filled('religion')}
-          </dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-muted-foreground">Alamat</dt>
-          <dd className="font-medium">
-            {[
-              data?.address,
-              data?.rt && `RT ${data.rt}`,
-              data?.rw && `RW ${data.rw}`,
-              data?.village,
-              data?.district,
-            ]
-              .filter(Boolean)
-              .join(', ') || '—'}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Ayah</dt>
-          <dd className="font-medium">{filled('fatherName')}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Ibu</dt>
-          <dd className="font-medium">{filled('motherName')}</dd>
-        </div>
-      </dl>
+      {isLoading ? (
+        <Skeleton className="h-28 w-full rounded-lg" />
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription className="flex items-center justify-between gap-2">
+            <span>{error.message}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <dl className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/30 p-3 text-sm">
+          <div>
+            <dt className="text-muted-foreground">NIK</dt>
+            <dd className="font-medium">{filled('nik')}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Tempat lahir · Agama</dt>
+            <dd className="font-medium">
+              {filled('birthPlace')} · {filled('religion')}
+            </dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-muted-foreground">Alamat</dt>
+            <dd className="font-medium">
+              {[
+                data?.address,
+                data?.rt && `RT ${data.rt}`,
+                data?.rw && `RW ${data.rw}`,
+                data?.village,
+                data?.district,
+              ]
+                .filter(Boolean)
+                .join(', ') || '—'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Ayah</dt>
+            <dd className="font-medium">{filled('fatherName')}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Ibu</dt>
+            <dd className="font-medium">{filled('motherName')}</dd>
+          </div>
+        </dl>
+      )}
       <FormDialog
         open={open}
         onOpenChange={setOpen}
@@ -141,6 +187,24 @@ export function StudentDapodikSection({
         fields={FIELDS}
         initial={initial}
         onSubmit={async (v) => {
+          const details: { field: string; messages: string[] }[] = [];
+          for (const item of SIXTEEN_DIGIT_FIELDS) {
+            const raw = String(v[item.name] ?? '').trim();
+            if (raw !== '' && !/^\d{16}$/.test(raw)) {
+              details.push({
+                field: item.name,
+                messages: [`${item.label} harus terdiri dari tepat 16 digit angka.`],
+              });
+            }
+          }
+          if (details.length > 0) {
+            throw new ApiError(
+              400,
+              'VALIDATION_ERROR',
+              'Periksa kembali nomor NIK/KK yang diisi.',
+              details,
+            );
+          }
           const body = Object.fromEntries(
             FIELDS.map((f) => {
               const raw = String(v[f.name] ?? '').trim();

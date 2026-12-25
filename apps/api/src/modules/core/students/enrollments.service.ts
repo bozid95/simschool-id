@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
@@ -26,9 +31,14 @@ export class EnrollmentsService {
     return this.prisma.$transaction(async (tx) => {
       const student = await tx.student.findFirst({
         where: { id: studentId, schoolId: access.schoolId },
-        select: { id: true },
+        select: { id: true, status: true },
       });
       if (!student) throw new NotFoundException('Siswa tidak ditemukan');
+      if (student.status !== 'ACTIVE') {
+        throw new BadRequestException(
+          'Hanya siswa berstatus aktif yang dapat ditempatkan ke kelas',
+        );
+      }
       const classroom = await tx.classroom.findFirst({
         where: { id: dto.classroomId, schoolId: access.schoolId },
         select: { id: true, academicYearId: true },
@@ -100,6 +110,34 @@ export class EnrollmentsService {
       if (current.status !== 'ACTIVE') {
         throw new BadRequestException(
           'Hanya penempatan kelas yang masih aktif yang dapat dibatalkan',
+        );
+      }
+      const [attendanceCount, gradeCount, reportCardCount] = await Promise.all([
+        tx.attendanceRecord.count({
+          where: {
+            schoolId: access.schoolId,
+            studentId,
+            attendanceDay: { classroomId: current.classroomId },
+          },
+        }),
+        tx.academicGrade.count({
+          where: {
+            schoolId: access.schoolId,
+            studentId,
+            classSubject: { classroomId: current.classroomId },
+          },
+        }),
+        tx.academicReportCard.count({
+          where: {
+            schoolId: access.schoolId,
+            studentId,
+            classroomId: current.classroomId,
+          },
+        }),
+      ]);
+      if (attendanceCount + gradeCount + reportCardCount > 0) {
+        throw new ConflictException(
+          'Penempatan kelas tidak dapat dibatalkan karena siswa sudah memiliki data absensi, nilai, atau rapor di kelas ini',
         );
       }
       await tx.enrollment.delete({ where: { id: enrollmentId } });

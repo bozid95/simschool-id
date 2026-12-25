@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import * as coreApi from './api';
+import type { GuardianInput } from './types';
 
 export const coreKeys = {
   all: ['core'] as const,
@@ -106,6 +107,24 @@ export function useUpdateTerm() {
   });
 }
 
+export function useActivateTerm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ academicYearId, termId }: { academicYearId: string; termId: string }) =>
+      coreApi.activateTerm(academicYearId, termId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['core', 'academic-years'] }),
+  });
+}
+
+export function useDeleteTerm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ academicYearId, termId }: { academicYearId: string; termId: string }) =>
+      coreApi.deleteTerm(academicYearId, termId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['core', 'academic-years'] }),
+  });
+}
+
 export function useGradeLevels(params: { page?: number; pageSize?: number } = {}, enabled = true) {
   return useQuery({
     queryKey: coreKeys.gradeLevels(params),
@@ -125,8 +144,15 @@ export function useCreateGradeLevel() {
 export function useUpdateGradeLevel() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...body }: { id: string; name?: string; order?: number }) =>
-      coreApi.updateGradeLevel(id, body),
+    mutationFn: ({
+      id,
+      ...body
+    }: {
+      id: string;
+      name?: string;
+      order?: number;
+      phase?: string | null;
+    }) => coreApi.updateGradeLevel(id, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['core', 'grade-levels'] });
       void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
@@ -185,7 +211,10 @@ export function useCreateClassroom() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coreApi.createClassroom,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['core', 'classrooms'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
+      void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
+    },
   });
 }
 
@@ -200,11 +229,13 @@ export function useUpdateClassroom() {
       gradeLevelId?: string;
       majorId?: string | null;
       homeroomTeacherId?: string | null;
+      curriculum?: string | null;
       name?: string;
     }) => coreApi.updateClassroom(id, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
       void qc.invalidateQueries({ queryKey: ['core', 'students'] });
+      void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
     },
   });
 }
@@ -216,6 +247,7 @@ export function useCopyClassrooms() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
       void qc.invalidateQueries({ queryKey: ['core', 'promotion-classrooms'] });
+      void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
     },
   });
 }
@@ -254,6 +286,7 @@ export function useUpdateStudent() {
     onSuccess: (_data, vars) => {
       void qc.invalidateQueries({ queryKey: ['core', 'students'] });
       void qc.invalidateQueries({ queryKey: coreKeys.student(vars.id) });
+      void qc.invalidateQueries({ queryKey: ['core', 'student-profile', vars.id] });
     },
   });
 }
@@ -373,15 +406,8 @@ export function useCreateGuardian() {
 export function useUpdateGuardian() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      ...body
-    }: {
-      id: string;
-      name?: string;
-      phone?: string | null;
-      email?: string | null;
-    }) => coreApi.updateGuardian(id, body),
+    mutationFn: ({ id, ...body }: { id: string } & Partial<GuardianInput>) =>
+      coreApi.updateGuardian(id, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['core', 'guardians'] });
       void qc.invalidateQueries({ queryKey: ['core', 'student'] });

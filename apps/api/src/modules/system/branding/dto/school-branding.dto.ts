@@ -20,6 +20,16 @@ export class UpdateSchoolBrandingDto {
   npsn?: string | null;
 
   @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(30)
+  nsm?: string | null;
+
+  @IsOptional()
+  @IsIn(['NEGERI', 'SWASTA'], { message: 'Status kepemilikan harus NEGERI atau SWASTA' })
+  ownershipStatus?: 'NEGERI' | 'SWASTA' | null;
+
+  @IsOptional()
   @IsString()
   @MaxLength(7)
   primaryColor?: string | null;

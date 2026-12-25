@@ -122,7 +122,12 @@ export function MajorFormSheet({
         </form>
 
         <DialogFooter className="border-t pt-4">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={mutation.isPending}
+            onClick={() => onOpenChange(false)}
+          >
             Batal
           </Button>
           <Button type="submit" form="major-form" disabled={mutation.isPending}>

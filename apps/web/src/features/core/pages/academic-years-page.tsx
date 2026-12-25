@@ -1,9 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Calendar, CheckCircle2, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { PaginationBar } from '@/components/pagination-bar';
@@ -19,285 +16,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useConfirm } from '@/hooks/use-confirm';
 
+import { AcademicYearFormSheet, TermFormSheet } from '../components/academic-year-dialogs';
 import {
   useAcademicYears,
   useActivateAcademicYear,
-  useCreateAcademicYear,
-  useCreateTerm,
+  useActivateTerm,
   useDeleteAcademicYear,
-  useUpdateAcademicYear,
-  useUpdateTerm,
+  useDeleteTerm,
 } from '../hooks';
 import { formatDateId, type AcademicYear, type Term } from '../types';
 
-const dateRangeSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Nama wajib diisi').max(50, 'Maksimal 50 karakter'),
-    startDate: z.string().min(1, 'Tanggal mulai wajib diisi'),
-    endDate: z.string().min(1, 'Tanggal selesai wajib diisi'),
-  })
-  .refine((v) => v.startDate < v.endDate, {
-    message: 'Tanggal selesai harus setelah tanggal mulai',
-    path: ['endDate'],
-  });
-
-type DateRangeForm = z.infer<typeof dateRangeSchema>;
-
-function AcademicYearFormSheet({
-  open,
-  onOpenChange,
-  year,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  year: AcademicYear | null;
-}) {
-  const isEdit = !!year;
-  const createMutation = useCreateAcademicYear();
-  const updateMutation = useUpdateAcademicYear();
-  const mutation = isEdit ? updateMutation : createMutation;
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<DateRangeForm>({
-    resolver: zodResolver(dateRangeSchema),
-    defaultValues: { name: '', startDate: '', endDate: '' },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    createMutation.reset();
-    updateMutation.reset();
-    reset(
-      year
-        ? { name: year.name, startDate: year.startDate, endDate: year.endDate }
-        : { name: '', startDate: '', endDate: '' },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, year, reset]);
-
-  const onSubmit = (values: DateRangeForm) => {
-    if (isEdit && year) {
-      updateMutation.mutate(
-        { id: year.id, ...values },
-        {
-          onSuccess: () => {
-            toast.success('Tahun ajaran berhasil diperbarui');
-            onOpenChange(false);
-          },
-        },
-      );
-      return;
-    }
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success('Tahun ajaran baru berhasil ditambahkan');
-        onOpenChange(false);
-      },
-    });
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? 'Ubah tahun ajaran' : 'Tambah tahun ajaran'}</DialogTitle>
-          <DialogDescription>Contoh: 2026/2027 (1 Juli 2026 s.d. 30 Juni 2027).</DialogDescription>
-        </DialogHeader>
-
-        <form
-          id="year-form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          {mutation.error && (
-            <Alert variant="destructive">
-              <AlertCircle aria-hidden="true" />
-              <AlertDescription>{mutation.error.message}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="year-name">Nama tahun ajaran</Label>
-            <Input id="year-name" placeholder="Contoh: 2026/2027" {...register('name')} />
-            {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="year-start">Tanggal mulai</Label>
-              <Input id="year-start" type="date" {...register('startDate')} />
-              {errors.startDate && (
-                <p className="text-sm text-destructive">{errors.startDate.message}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="year-end">Tanggal selesai</Label>
-              <Input id="year-end" type="date" {...register('endDate')} />
-              {errors.endDate && (
-                <p className="text-sm text-destructive">{errors.endDate.message}</p>
-              )}
-            </div>
-          </div>
-        </form>
-
-        <DialogFooter className="border-t pt-4">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Batal
-          </Button>
-          <Button type="submit" form="year-form" disabled={mutation.isPending}>
-            {mutation.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-            Simpan
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function TermFormSheet({
-  open,
-  onOpenChange,
-  academicYear,
-  term,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  academicYear: AcademicYear | null;
-  term: Term | null;
-}) {
-  const isEdit = !!term;
-  const createMutation = useCreateTerm();
-  const updateMutation = useUpdateTerm();
-  const mutation = isEdit ? updateMutation : createMutation;
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<DateRangeForm>({
-    resolver: zodResolver(dateRangeSchema),
-    defaultValues: { name: '', startDate: '', endDate: '' },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    createMutation.reset();
-    updateMutation.reset();
-    reset(
-      term
-        ? { name: term.name, startDate: term.startDate, endDate: term.endDate }
-        : {
-            name: '',
-            startDate: academicYear?.startDate ?? '',
-            endDate: academicYear?.endDate ?? '',
-          },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, term, academicYear, reset]);
-
-  const onSubmit = (values: DateRangeForm) => {
-    if (!academicYear) return;
-    if (isEdit && term) {
-      updateMutation.mutate(
-        { academicYearId: academicYear.id, termId: term.id, ...values },
-        {
-          onSuccess: () => {
-            toast.success('Semester berhasil diperbarui');
-            onOpenChange(false);
-          },
-        },
-      );
-      return;
-    }
-    createMutation.mutate(
-      { academicYearId: academicYear.id, ...values },
-      {
-        onSuccess: () => {
-          toast.success('Semester baru berhasil ditambahkan');
-          onOpenChange(false);
-        },
-      },
-    );
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? 'Ubah semester' : 'Tambah semester'}</DialogTitle>
-          <DialogDescription>
-            {academicYear
-              ? `Tahun ajaran ${academicYear.name} (${formatDateId(academicYear.startDate)} – ${formatDateId(academicYear.endDate)})`
-              : ''}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form
-          id="term-form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          {mutation.error && (
-            <Alert variant="destructive">
-              <AlertCircle aria-hidden="true" />
-              <AlertDescription>{mutation.error.message}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="term-name">Nama semester</Label>
-            <Input id="term-name" placeholder="Contoh: Ganjil" {...register('name')} />
-            {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="term-start">Tanggal mulai</Label>
-              <Input id="term-start" type="date" {...register('startDate')} />
-              {errors.startDate && (
-                <p className="text-sm text-destructive">{errors.startDate.message}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="term-end">Tanggal selesai</Label>
-              <Input id="term-end" type="date" {...register('endDate')} />
-              {errors.endDate && (
-                <p className="text-sm text-destructive">{errors.endDate.message}</p>
-              )}
-            </div>
-          </div>
-        </form>
-
-        <DialogFooter className="border-t pt-4">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Batal
-          </Button>
-          <Button type="submit" form="term-form" disabled={mutation.isPending}>
-            {mutation.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-            Simpan
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export function Component() {
+  const confirm = useConfirm();
   const [page, setPage] = useState(1);
   const { data: yearsRes, isLoading, error } = useAcademicYears({ page, pageSize: 20 });
   const activateMutation = useActivateAcademicYear();
   const deleteMutation = useDeleteAcademicYear();
+  const activateTermMutation = useActivateTerm();
+  const deleteTermMutation = useDeleteTerm();
 
   const [yearSheetOpen, setYearSheetOpen] = useState(false);
   const [editingYear, setEditingYear] = useState<AcademicYear | null>(null);
@@ -310,11 +49,51 @@ export function Component() {
   const years = yearsRes?.data ?? [];
   const meta = yearsRes?.meta ?? { page: 1, pageSize: 20, total: 0 };
 
-  const handleActivate = (year: AcademicYear) => {
+  const handleActivate = async (year: AcademicYear) => {
+    const ok = await confirm({
+      title: `Aktifkan tahun ajaran ${year.name}?`,
+      description:
+        'Tahun ajaran yang sedang aktif saat ini akan dinonaktifkan. Pastikan penempatan kelas dan tagihan sudah sesuai.',
+      confirmLabel: 'Ya, aktifkan',
+    });
+    if (!ok) return;
     activateMutation.mutate(year.id, {
       onSuccess: () => toast.success(`Tahun ajaran ${year.name} diaktifkan`),
       onError: (err) => toast.error(err.message),
     });
+  };
+
+  const handleActivateTerm = async (year: AcademicYear, term: Term) => {
+    const ok = await confirm({
+      title: `Aktifkan semester ${term.name}?`,
+      description: `Semester ${term.name} pada tahun ajaran ${year.name} akan diaktifkan dan semester yang sedang aktif akan dinonaktifkan.`,
+      confirmLabel: 'Ya, aktifkan',
+    });
+    if (!ok) return;
+    activateTermMutation.mutate(
+      { academicYearId: year.id, termId: term.id },
+      {
+        onSuccess: () => toast.success(`Semester ${term.name} (${year.name}) diaktifkan`),
+        onError: (err) => toast.error(err.message),
+      },
+    );
+  };
+
+  const handleDeleteTerm = async (year: AcademicYear, term: Term) => {
+    const ok = await confirm({
+      title: `Hapus semester ${term.name}?`,
+      description: `Semester ${term.name} pada tahun ajaran ${year.name} akan dihapus permanen jika belum dipakai oleh data akademik atau keuangan.`,
+      confirmLabel: 'Hapus semester',
+      destructive: true,
+    });
+    if (!ok) return;
+    deleteTermMutation.mutate(
+      { academicYearId: year.id, termId: term.id },
+      {
+        onSuccess: () => toast.success(`Semester ${term.name} dihapus`),
+        onError: (err) => toast.error(err.message),
+      },
+    );
   };
 
   return (
@@ -376,7 +155,7 @@ export function Component() {
                       variant="outline"
                       size="sm"
                       disabled={activateMutation.isPending}
-                      onClick={() => handleActivate(y)}
+                      onClick={() => void handleActivate(y)}
                     >
                       <CheckCircle2 className="size-4" aria-hidden="true" />
                       Aktifkan
@@ -429,26 +208,54 @@ export function Component() {
                     {(y.terms ?? []).map((t) => (
                       <div
                         key={t.id}
-                        className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2 text-sm"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2 text-sm"
                       >
                         <div>
-                          <div className="font-medium">{t.name}</div>
+                          <div className="flex items-center gap-2 font-medium">
+                            <span>{t.name}</span>
+                            {t.isActive && <Badge variant="secondary">Aktif</Badge>}
+                          </div>
                           <div className="text-xs text-muted-foreground">
                             {formatDateId(t.startDate)} – {formatDateId(t.endDate)}
                           </div>
                         </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setTermYear(y);
-                            setEditingTerm(t);
-                            setTermSheetOpen(true);
-                          }}
-                        >
-                          Ubah
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          {!t.isActive && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={activateTermMutation.isPending}
+                              onClick={() => void handleActivateTerm(y, t)}
+                            >
+                              Aktifkan
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setTermYear(y);
+                              setEditingTerm(t);
+                              setTermSheetOpen(true);
+                            }}
+                          >
+                            Ubah
+                          </Button>
+                          {!t.isActive && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:text-destructive"
+                              disabled={deleteTermMutation.isPending}
+                              onClick={() => void handleDeleteTerm(y, t)}
+                            >
+                              Hapus
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

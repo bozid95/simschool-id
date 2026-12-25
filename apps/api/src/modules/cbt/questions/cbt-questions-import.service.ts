@@ -1,5 +1,10 @@
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
-import { cell, parseIntCell, type ExcelImportResult } from '../../../common/excel/excel-import.js';
+import {
+  IMPORT_TEMPLATE_LEGEND,
+  cell,
+  parseIntCell,
+  type ExcelImportResult,
+} from '../../../common/excel/excel-import.js';
 import { buildWorkbookBuffer, readAllSheets } from '../../../common/excel/excel.util.js';
 import type { CbtQuestionType, Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
@@ -12,12 +17,19 @@ const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
 type Values = Record<string, string>;
 type Built = { content: Record<string, unknown>; answerKey: Record<string, unknown> };
 
+interface SheetColumnDef {
+  header: string;
+  width?: number;
+  required?: boolean;
+  description?: string;
+}
+
 interface SheetDef {
   type: CbtQuestionType;
   name: string;
   aliases: string[];
   pointsLabel: string;
-  columns: { header: string; width?: number }[];
+  columns: SheetColumnDef[];
   sample: Record<string, string | number>;
   build: (v: Values) => Built;
 }
@@ -62,8 +74,19 @@ const splitList = (raw: string, sep: RegExp) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-const range = (prefix: string, n: number, width = 18) =>
-  Array.from({ length: n }, (_, i) => ({ header: `${prefix}_${i + 1}`, width }));
+const range = (
+  prefix: string,
+  n: number,
+  width = 18,
+  requiredFirst = 0,
+  description?: string,
+): SheetColumnDef[] =>
+  Array.from({ length: n }, (_, i) => ({
+    header: `${prefix}_${i + 1}`,
+    width,
+    required: i < requiredFirst,
+    description,
+  }));
 
 const SHEETS: SheetDef[] = [
   {
@@ -72,8 +95,13 @@ const SHEETS: SheetDef[] = [
     aliases: ['pg', 'pilihanganda', 'soal'],
     pointsLabel: 'poin',
     columns: [
-      ...['a', 'b', 'c', 'd', 'e'].map((l) => ({ header: `pilihan_${l}`, width: 18 })),
-      { header: 'kunci' },
+      ...['a', 'b', 'c', 'd', 'e'].map((l, i) => ({
+        header: `pilihan_${l}`,
+        width: 18,
+        required: i < 2,
+        description: 'Isi berurutan dari A tanpa melompati kolom.',
+      })),
+      { header: 'kunci', required: true, description: 'Huruf jawaban benar (A–E).' },
     ],
     sample: {
       pertanyaan: 'Hasil dari 12 x 12 adalah ...',
@@ -93,7 +121,15 @@ const SHEETS: SheetDef[] = [
     name: 'PG Kompleks',
     aliases: ['pgkompleks', 'mcma'],
     pointsLabel: 'poin',
-    columns: [...LETTERS.map((l) => ({ header: `pilihan_${l}`, width: 16 })), { header: 'kunci' }],
+    columns: [
+      ...LETTERS.map((l, i) => ({
+        header: `pilihan_${l}`,
+        width: 16,
+        required: i < 2,
+        description: 'Isi berurutan dari A tanpa melompati kolom.',
+      })),
+      { header: 'kunci', required: true, description: 'Huruf jawaban benar dipisah koma, mis. A,C.' },
+    ],
     sample: {
       pertanyaan: 'Manakah yang termasuk bilangan prima?',
       pilihan_a: '2',
@@ -112,7 +148,10 @@ const SHEETS: SheetDef[] = [
     name: 'Benar-Salah',
     aliases: ['benarsalah', 'bs', 'pgkategori'],
     pointsLabel: 'poin',
-    columns: [...range('pernyataan', 5, 28), { header: 'kunci', width: 14 }],
+    columns: [
+      ...range('pernyataan', 5, 28, 1, 'Isi pernyataan berurutan dari 1.'),
+      { header: 'kunci', width: 14, required: true, description: 'Isi B atau S dipisah koma, mis. B,S,B.' },
+    ],
     sample: {
       pertanyaan: 'Tentukan benar atau salah pernyataan berikut.',
       pernyataan_1: 'Matahari terbit dari timur',
@@ -136,7 +175,11 @@ const SHEETS: SheetDef[] = [
     name: 'Menjodohkan',
     aliases: ['menjodohkan', 'jodoh'],
     pointsLabel: 'poin',
-    columns: [...range('kiri', 4), ...range('kanan', 4), ...range('pengecoh', 2)],
+    columns: [
+      ...range('kiri', 4, 18, 1, 'Pasangan sisi kiri (jumlah sama dengan kanan).'),
+      ...range('kanan', 4, 18, 1, 'Pasangan sisi kanan sesuai urutan kiri.'),
+      ...range('pengecoh', 2, 18, 0, 'Opsi pengecoh tambahan sisi kanan.'),
+    ],
     sample: {
       pertanyaan: 'Jodohkan provinsi dengan ibu kotanya.',
       kiri_1: 'Jawa Barat',
@@ -165,7 +208,14 @@ const SHEETS: SheetDef[] = [
     name: 'Isian',
     aliases: ['isian', 'isiansingkat'],
     pointsLabel: 'poin',
-    columns: [{ header: 'jawaban', width: 30 }],
+    columns: [
+      {
+        header: 'jawaban',
+        width: 30,
+        required: true,
+        description: 'Jawaban benar; pisahkan alternatif dengan tanda |.',
+      },
+    ],
     sample: { pertanyaan: 'Ibu kota Indonesia adalah ...', jawaban: 'Jakarta | DKI Jakarta' },
     build: (v) => ({ content: {}, answerKey: { accepted: splitList(cell(v, 'jawaban'), /\|/) } }),
   },
@@ -174,7 +224,14 @@ const SHEETS: SheetDef[] = [
     name: 'Uraian',
     aliases: ['uraian', 'esai', 'essay'],
     pointsLabel: 'skor_maks',
-    columns: [{ header: 'pedoman', width: 40 }],
+    columns: [
+      {
+        header: 'pedoman',
+        width: 40,
+        required: false,
+        description: 'Rubrik atau pedoman penskoran jawaban uraian.',
+      },
+    ],
     sample: {
       pertanyaan: 'Jelaskan proses fotosintesis.',
       pedoman: 'Menyebut cahaya matahari, klorofil, CO2, dan hasil glukosa',
@@ -193,18 +250,61 @@ export class CbtQuestionsImportService {
   ) {}
 
   template(): Promise<Buffer> {
-    return buildWorkbookBuffer(
-      SHEETS.map((s, i) => ({
+    return buildWorkbookBuffer([
+      ...SHEETS.map((s, i) => ({
         name: s.name,
         columns: [
-          { header: 'no', key: 'no', width: 6 },
-          { header: 'pertanyaan', key: 'pertanyaan', width: 44 },
-          ...s.columns.map((c) => ({ header: c.header, key: c.header, width: c.width })),
-          { header: s.pointsLabel, key: s.pointsLabel, width: 10 },
+          {
+            header: 'no',
+            key: 'no',
+            width: 8,
+            required: true,
+            description: 'Nomor urut soal unik antar sheet (1–9999).',
+          },
+          {
+            header: 'pertanyaan',
+            key: 'pertanyaan',
+            width: 44,
+            required: true,
+            description: 'Teks pertanyaan/soal (maks. 4000 karakter).',
+          },
+          ...s.columns.map((c) => ({
+            header: c.header,
+            key: c.header,
+            width: c.width,
+            required: c.required,
+            description: c.description,
+          })),
+          {
+            header: s.pointsLabel,
+            key: s.pointsLabel,
+            width: 12,
+            required: false,
+            description:
+              s.type === 'ESSAY'
+                ? 'Skor maksimal 1–100 (default 10).'
+                : 'Poin soal 1–100 (default 1).',
+          },
         ],
         rows: [{ no: i + 1, ...s.sample, [s.pointsLabel]: s.type === 'ESSAY' ? 10 : 1 }],
       })),
-    );
+      {
+        name: 'Petunjuk',
+        columns: [
+          { header: 'Sheet', key: 'sheet', width: 16 },
+          { header: 'Kolom Wajib', key: 'req', width: 32 },
+          { header: 'Keterangan', key: 'desc', width: 58 },
+        ],
+        rows: [
+          { sheet: 'Panduan', req: 'INFO', desc: IMPORT_TEMPLATE_LEGEND },
+          ...SHEETS.map((s) => ({
+            sheet: s.name,
+            req: ['no', 'pertanyaan', ...s.columns.filter((c) => c.required).map((c) => c.header)].join(', '),
+            desc: `Kolom lain bersifat opsional. ${s.pointsLabel} default ${s.type === 'ESSAY' ? 10 : 1}.`,
+          })),
+        ],
+      },
+    ]);
   }
 
   async import(

@@ -84,4 +84,26 @@ export class AcademicYearsController {
   ): Promise<TermView> {
     return this.service.updateTerm(access, id, termId, dto);
   }
+
+  @RequirePermission('core.academic_year.manage')
+  @HttpCode(200)
+  @Post(':yearId/terms/:termId/activate')
+  activateTerm(
+    @UuidParam('yearId') yearId: string,
+    @UuidParam('termId') termId: string,
+    @CurrentAccess() access: Access,
+  ): Promise<TermView> {
+    return this.service.activateTerm(access, yearId, termId);
+  }
+
+  @RequirePermission('core.academic_year.manage')
+  @HttpCode(204)
+  @Delete(':yearId/terms/:termId')
+  removeTerm(
+    @UuidParam('yearId') yearId: string,
+    @UuidParam('termId') termId: string,
+    @CurrentAccess() access: Access,
+  ): Promise<void> {
+    return this.service.removeTerm(access, yearId, termId);
+  }
 }

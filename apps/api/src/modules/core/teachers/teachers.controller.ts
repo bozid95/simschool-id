@@ -13,11 +13,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { excelStream } from '../../../common/excel/excel.util.js';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { Public } from '../../../common/decorators/public.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
+import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import type { Access } from '../../access/permissions/access.js';
 import {
   CreateTeacherDto,
@@ -50,6 +52,16 @@ export class TeachersController {
   @Get('options')
   listOptions(@CurrentAccess() access: Access) {
     return this.service.listOptions(access);
+  }
+
+  @RequirePermission('core.teacher.read')
+  @RateLimit({ limit: 20, ttlSeconds: 300, keyBy: 'user' })
+  @Get('export')
+  async export(
+    @CurrentAccess() access: Access,
+    @Query() query: ListTeachersQueryDto,
+  ): Promise<StreamableFile> {
+    return excelStream(await this.service.export(access, query), 'data-ptk-dapodik.xlsx');
   }
 
   @RequirePermission('core.teacher.manage')
@@ -98,6 +110,7 @@ export class PublicTeacherPhotoController {
   constructor(private readonly photoService: TeacherPhotoService) {}
 
   @Get(':schoolId/:filename')
+  @RateLimit({ limit: 120, ttlSeconds: 60, keyBy: 'ip' })
   @Header('Cache-Control', 'public, max-age=31536000, immutable')
   async file(
     @Param('schoolId') schoolId: string,

@@ -74,18 +74,20 @@ export class MajorsService {
       const current = await tx.major.findFirst({ where: { id, schoolId: access.schoolId } });
       if (!current) throw new NotFoundException('Jurusan tidak ditemukan');
 
-      const [classroomCount, feeRuleCount] = await Promise.all([
+      const [classroomCount, feeRuleCount, ppdbApplicantCount] = await Promise.all([
         tx.classroom.count({ where: { schoolId: access.schoolId, majorId: id } }),
         tx.feeRule.count({ where: { schoolId: access.schoolId, majorId: id } }),
+        tx.ppdbApplicant.count({ where: { schoolId: access.schoolId, majorId: id } }),
       ]);
 
-      if (classroomCount > 0 || feeRuleCount > 0) {
+      if (classroomCount > 0 || feeRuleCount > 0 || ppdbApplicantCount > 0) {
         const parts: string[] = [];
         if (classroomCount > 0) parts.push(`${classroomCount} kelas`);
         if (feeRuleCount > 0) parts.push(`${feeRuleCount} aturan tarif`);
+        if (ppdbApplicantCount > 0) parts.push(`${ppdbApplicantCount} pendaftar SPMB`);
         throw new ConflictException({
           code: 'MAJOR_IN_USE',
-          message: `Jurusan "${current.code}" tidak dapat dihapus karena masih digunakan oleh ${parts.join(' dan ')}`,
+          message: `Jurusan "${current.code}" tidak dapat dihapus karena masih digunakan oleh ${parts.join(', ')}`,
         });
       }
 

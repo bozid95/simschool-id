@@ -9,6 +9,8 @@ export interface ExcelColumnSpec {
   key: string;
   width?: number;
   numFmt?: string;
+  required?: boolean;
+  description?: string;
 }
 
 export interface ExcelSheetSpec {
@@ -26,22 +28,40 @@ export async function buildWorkbookBuffer(sheets: ExcelSheetSpec[]): Promise<Buf
     const ws = wb.addWorksheet(spec.name, {
       views: [{ state: 'frozen', ySplit: 1 }],
     });
-    ws.columns = spec.columns.map((c) => ({
-      header: c.header,
-      key: c.key,
-      width: c.width ?? Math.max(14, c.header.length + 4),
-      style: c.numFmt ? { numFmt: c.numFmt } : undefined,
-    }));
+    ws.columns = spec.columns.map((c) => {
+      const displayHeader =
+        c.required === true && !c.header.endsWith('*') ? `${c.header} *` : c.header;
+      return {
+        header: displayHeader,
+        key: c.key,
+        width: c.width ?? Math.max(14, displayHeader.length + 4),
+        style: c.numFmt ? { numFmt: c.numFmt } : undefined,
+      };
+    });
 
     const headerRow = ws.getRow(1);
-    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    headerRow.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FF1E3A5F' },
-    };
     headerRow.alignment = { vertical: 'middle', horizontal: 'left' };
     headerRow.height = 24;
+    spec.columns.forEach((c, idx) => {
+      const headerCell = headerRow.getCell(idx + 1);
+      const isOptional = c.required === false;
+      headerCell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      headerCell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: isOptional ? 'FF475569' : 'FF1E3A5F' },
+      };
+      if (c.required !== undefined || c.description) {
+        const prefix =
+          c.required === true
+            ? 'WAJIB DIISI'
+            : c.required === false
+              ? 'OPSIONAL (boleh dikosongkan)'
+              : '';
+        const sep = prefix && c.description ? ' — ' : '';
+        headerCell.note = `${prefix}${sep}${c.description ?? ''}`;
+      }
+    });
 
     for (const row of spec.rows) {
       const sanitized: Record<string, string | number | boolean | null | undefined> = {};
@@ -119,6 +139,9 @@ function sheetRows(ws: ExcelJS.Worksheet, maxRows: number) {
   const headers: string[] = [];
   ws.getRow(1).eachCell((cell, colNumber) => {
     const raw = cellToString(cell.value)
+      .replace(/\s*\((?:wajib|opsional)\)\s*$/i, '')
+      .replace(/\s*\*+\s*$/, '')
+      .trim()
       .toLowerCase()
       .replace(/\s+/g, '_')
       .replace(/[^a-z0-9_]/g, '');

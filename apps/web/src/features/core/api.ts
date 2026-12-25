@@ -1,4 +1,4 @@
-import { api, apiUpload, type Paginated } from '@/lib/api';
+import { api, apiDownload, apiUpload, type Paginated } from '@/lib/api';
 
 import type {
   AcademicYear,
@@ -6,6 +6,7 @@ import type {
   Gender,
   GradeLevel,
   Guardian,
+  GuardianInput,
   GuardianRelation,
   Major,
   StudentDetail,
@@ -61,15 +62,26 @@ export function updateTerm(
   return api.patch<Term>(`/core/academic-years/${academicYearId}/terms/${termId}`, body);
 }
 
+export function activateTerm(academicYearId: string, termId: string) {
+  return api.post<Term>(`/core/academic-years/${academicYearId}/terms/${termId}/activate`);
+}
+
+export function deleteTerm(academicYearId: string, termId: string) {
+  return api.delete<void>(`/core/academic-years/${academicYearId}/terms/${termId}`);
+}
+
 export function listGradeLevels(params: { page?: number; pageSize?: number } = {}) {
   return api.get<Paginated<GradeLevel>>(`/core/grade-levels${toQuery(params)}`);
 }
 
-export function createGradeLevel(body: { name: string; order: number }) {
+export function createGradeLevel(body: { name: string; order: number; phase?: string | null }) {
   return api.post<GradeLevel>('/core/grade-levels', body);
 }
 
-export function updateGradeLevel(id: string, body: { name?: string; order?: number }) {
+export function updateGradeLevel(
+  id: string,
+  body: { name?: string; order?: number; phase?: string | null },
+) {
   return api.patch<GradeLevel>(`/core/grade-levels/${id}`, body);
 }
 
@@ -107,6 +119,7 @@ export function createClassroom(body: {
   gradeLevelId: string;
   majorId?: string | null;
   homeroomTeacherId?: string | null;
+  curriculum?: string | null;
   name: string;
 }) {
   return api.post<Classroom>('/core/classrooms', body);
@@ -118,6 +131,7 @@ export function updateClassroom(
     gradeLevelId?: string;
     majorId?: string | null;
     homeroomTeacherId?: string | null;
+    curriculum?: string | null;
     name?: string;
   },
 ) {
@@ -159,6 +173,7 @@ export function createStudent(body: {
   nisn?: string | null;
   name: string;
   gender: Gender;
+  birthPlace?: string | null;
   birthDate?: string | null;
   classroomId?: string;
   enrollmentStartDate?: string;
@@ -173,6 +188,7 @@ export function updateStudent(
     nisn?: string | null;
     name?: string;
     gender?: Gender;
+    birthPlace?: string | null;
     birthDate?: string | null;
     status?: StudentStatus;
   },
@@ -276,22 +292,15 @@ export function listGuardians(params: ListGuardiansParams = {}) {
   return api.get<Paginated<Guardian>>(`/core/guardians${toQuery(params)}`);
 }
 
-export function createGuardian(body: {
-  name: string;
-  phone?: string | null;
-  email?: string | null;
-}) {
+export function createGuardian(body: GuardianInput) {
   return api.post<Guardian>('/core/guardians', body);
 }
 
-export function updateGuardian(
-  id: string,
-  body: { name?: string; phone?: string | null; email?: string | null },
-) {
+export function updateGuardian(id: string, body: Partial<GuardianInput>) {
   return api.patch<Guardian>(`/core/guardians/${id}`, body);
 }
 
-async function compressTeacherPhotoToWebp(
+async function compressPhotoToWebp(
   file: File,
   maxDimension = 400,
   quality = 0.84,
@@ -317,6 +326,28 @@ async function compressTeacherPhotoToWebp(
   return blob && blob.size > 0 ? blob : file;
 }
 
+export async function uploadStudentPhoto(
+  studentId: string,
+  file: File,
+): Promise<{ photoUrl: string }> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('File harus berupa gambar (JPG, PNG, atau WebP).');
+  }
+  const optimized = await compressPhotoToWebp(file);
+  if (optimized.size > 2 * 1024 * 1024) {
+    throw new Error('Ukuran gambar melebihi batas 2 MB.');
+  }
+  const ext =
+    optimized.type === 'image/webp' ? 'webp' : optimized.type === 'image/png' ? 'png' : 'jpg';
+  const fd = new FormData();
+  fd.append('file', optimized, `student-photo.${ext}`);
+  return apiUpload<{ photoUrl: string }>(`/core/students/${studentId}/photo`, fd);
+}
+
+export function deleteStudentPhoto(studentId: string): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/core/students/${studentId}/photo`);
+}
+
 export async function uploadTeacherPhoto(
   teacherId: string,
   file: File,
@@ -324,7 +355,7 @@ export async function uploadTeacherPhoto(
   if (!file.type.startsWith('image/')) {
     throw new Error('File harus berupa gambar (JPG, PNG, atau WebP).');
   }
-  const optimized = await compressTeacherPhotoToWebp(file);
+  const optimized = await compressPhotoToWebp(file);
   if (optimized.size > 2 * 1024 * 1024) {
     throw new Error('Ukuran gambar melebihi batas 2 MB.');
   }
@@ -337,4 +368,8 @@ export async function uploadTeacherPhoto(
 
 export function deleteTeacherPhoto(teacherId: string): Promise<{ ok: boolean }> {
   return api.delete<{ ok: boolean }>(`/core/teachers/${teacherId}/photo`);
+}
+
+export function exportTeachersExcel(params?: { status?: string; search?: string }) {
+  return apiDownload(`/core/teachers/export${toQuery(params ?? {})}`, 'data-guru.xlsx');
 }

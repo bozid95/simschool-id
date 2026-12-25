@@ -28,7 +28,9 @@ export interface StudentListItem {
   nisn: string | null;
   name: string;
   gender: string;
+  birthPlace: string | null;
   birthDate: string | null;
+  photoUrl: string | null;
   status: string;
   hasPortalAccount: boolean;
   currentEnrollment: CurrentEnrollmentView | null;
@@ -40,6 +42,11 @@ export interface StudentDetail extends StudentListItem {
     name: string;
     phone: string | null;
     email: string | null;
+    nik: string | null;
+    birthYear: number | null;
+    education: string | null;
+    occupation: string | null;
+    income: string | null;
     relation: string;
   }[];
   enrollments: {
@@ -60,7 +67,9 @@ const listSelect = (enrollmentYearId: string | null) =>
     name: true,
     gender: true,
     birthDate: true,
+    photoUrl: true,
     status: true,
+    profile: { select: { birthPlace: true } },
     portalAccount: { select: { id: true } },
     enrollments: {
       where: { status: 'ACTIVE', academicYearId: enrollmentYearId ?? undefined },
@@ -81,19 +90,24 @@ function listItem(s: ListRow, hasYear: boolean): StudentListItem {
     nisn: s.nisn,
     name: s.name,
     gender: s.gender,
+    birthPlace: s.profile?.birthPlace ?? null,
     birthDate: s.birthDate ? ymd(s.birthDate) : null,
+    photoUrl: s.photoUrl,
     status: s.status,
     hasPortalAccount: !!s.portalAccount,
     currentEnrollment: e ? { classroom: e.classroom, academicYear: e.academicYear } : null,
   };
 }
 
-type StudentRow = Prisma.StudentGetPayload<object>;
+type StudentRow = Prisma.StudentGetPayload<object> & {
+  profile?: { birthPlace: string | null } | null;
+};
 const auditView = (s: StudentRow): Record<string, unknown> => ({
   nis: s.nis,
   nisn: s.nisn,
   name: s.name,
   gender: s.gender,
+  birthPlace: s.profile?.birthPlace ?? null,
   birthDate: s.birthDate ? ymd(s.birthDate) : null,
   status: s.status,
 });
@@ -164,7 +178,9 @@ export class StudentsService {
                 schoolId: access.schoolId,
                 classroomId: scopedClassroomFilter,
                 status: 'ACTIVE',
-                ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
+                ...(q.academicYearId
+                  ? { academicYearId: q.academicYearId }
+                  : { academicYear: { isActive: true } }),
               },
             },
           }
@@ -191,6 +207,7 @@ export class StudentsService {
     const s = await this.prisma.student.findFirst({
       where: { id, schoolId: access.schoolId },
       include: {
+        profile: { select: { birthPlace: true } },
         portalAccount: { select: { id: true } },
         guardians: { include: { guardian: true }, orderBy: { createdAt: 'asc' } },
         enrollments: {
@@ -205,7 +222,12 @@ export class StudentsService {
     if (!s) throw new NotFoundException('Siswa tidak ditemukan');
     if (
       !scope.all &&
-      !s.enrollments.some((e) => e.status === 'ACTIVE' && scope.classroomIds.has(e.classroom.id))
+      !s.enrollments.some(
+        (e) =>
+          e.status === 'ACTIVE' &&
+          e.academicYear.isActive &&
+          scope.classroomIds.has(e.classroom.id),
+      )
     ) {
       throw new ForbiddenException('Anda tidak memiliki akses ke data siswa kelas lain');
     }
@@ -216,7 +238,9 @@ export class StudentsService {
       nisn: s.nisn,
       name: s.name,
       gender: s.gender,
+      birthPlace: s.profile?.birthPlace ?? null,
       birthDate: s.birthDate ? ymd(s.birthDate) : null,
+      photoUrl: s.photoUrl,
       status: s.status,
       hasPortalAccount: !!s.portalAccount,
       currentEnrollment: current
@@ -230,6 +254,11 @@ export class StudentsService {
         name: g.guardian.name,
         phone: g.guardian.phone,
         email: g.guardian.email,
+        nik: g.guardian.nik,
+        birthYear: g.guardian.birthYear,
+        education: g.guardian.education,
+        occupation: g.guardian.occupation,
+        income: g.guardian.income,
         relation: g.relation,
       })),
       enrollments: s.enrollments.map((e) => ({
@@ -263,6 +292,9 @@ export class StudentsService {
             name: dto.name,
             gender: dto.gender,
             birthDate: dto.birthDate ? parseYmd(dto.birthDate) : null,
+            ...(dto.birthPlace
+              ? { profile: { create: { schoolId: access.schoolId, birthPlace: dto.birthPlace } } }
+              : {}),
           },
         });
 
@@ -287,6 +319,11 @@ export class StudentsService {
               name: g.name,
               phone: g.phone ?? null,
               email: g.email ?? null,
+              nik: g.nik ?? null,
+              birthYear: g.birthYear ?? null,
+              education: g.education ?? null,
+              occupation: g.occupation ?? null,
+              income: g.income ?? null,
               students: {
                 create: { studentId: student.id, schoolId: access.schoolId, relation: g.relation },
               },
@@ -316,7 +353,10 @@ export class StudentsService {
   async update(access: Access, id: string, dto: UpdateStudentDto): Promise<StudentDetail> {
     try {
       await this.prisma.$transaction(async (tx) => {
-        const current = await tx.student.findFirst({ where: { id, schoolId: access.schoolId } });
+        const current = await tx.student.findFirst({
+          where: { id, schoolId: access.schoolId },
+          include: { profile: { select: { birthPlace: true } } },
+        });
         if (!current) throw new NotFoundException('Siswa tidak ditemukan');
         const updated = await tx.student.update({
           where: { id },
@@ -332,7 +372,18 @@ export class StudentsService {
                 : dto.birthDate === null
                   ? null
                   : parseYmd(dto.birthDate),
+            ...(dto.birthPlace !== undefined
+              ? {
+                  profile: {
+                    upsert: {
+                      create: { schoolId: access.schoolId, birthPlace: dto.birthPlace },
+                      update: { birthPlace: dto.birthPlace },
+                    },
+                  },
+                }
+              : {}),
           },
+          include: { profile: { select: { birthPlace: true } } },
         });
         await this.audit.logAccess(tx, access, {
           action: 'core.student.update',

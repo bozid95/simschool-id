@@ -40,7 +40,11 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const leader = leaderTitle(website, terms);
   const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.minimal;
-  const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'light' : 'tinted');
+  const bands = createBandPicker(
+    surface.light,
+    surface.tinted,
+    statItems.length > 0 ? 'light' : 'tinted',
+  );
   let n = 0;
   const next = () => String(++n).padStart(2, '0');
 
@@ -289,28 +293,30 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </Reveal>
         </section>
 
-        {data.ppdbOpen && (() => {
-          bands.reset('light');
-          return (
-            <section className={`border-t ${surface.borderDark} bg-foreground text-background`}>
-              <Reveal variant="editorial">
-                <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-6 px-4 py-10 md:flex-row md:items-end md:justify-between md:py-12">
-                  <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                    Penerimaan Murid Baru{' '}
-                    {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah dibuka.
-                  </h2>
-                  <Link
-                    to={ppdbHref(school.slug)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-6 text-sm font-medium text-foreground hover:bg-background/90"
-                  >
-                    Daftar sekarang
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </Reveal>
-            </section>
-          );
-        })()}
+        {data.ppdbOpen &&
+          (() => {
+            bands.reset('light');
+            return (
+              <section className={`border-t ${surface.borderDark} bg-foreground text-background`}>
+                <Reveal variant="editorial">
+                  <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-6 px-4 py-10 md:flex-row md:items-end md:justify-between md:py-12">
+                    <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                      Penerimaan Murid Baru{' '}
+                      {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah
+                      dibuka.
+                    </h2>
+                    <Link
+                      to={ppdbHref(school.slug)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-6 text-sm font-medium text-foreground hover:bg-background/90"
+                    >
+                      Daftar sekarang
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </Reveal>
+              </section>
+            );
+          })()}
       </main>
     </div>
   );

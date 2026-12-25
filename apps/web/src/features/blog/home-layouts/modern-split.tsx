@@ -180,53 +180,54 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
           </section>
         )}
 
-        {hasVisionMission(data) && (() => {
-          bands.reset('light');
-          return (
-            <section
-              id="visi-misi"
-              className={`w-full scroll-mt-24 border-t ${surface.borderDark} bg-sidebar py-10 text-white md:py-12`}
-            >
-              <Reveal variant="classic">
-                <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
-                  <div className="text-center">
-                    <span className="mb-3 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sidebar-primary">
-                      Komitmen kami
-                    </span>
-                    <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-                      {`Visi & Misi ${terms.unit}`}
-                    </h2>
-                  </div>
-                  {website.vision && (
-                    <div className="rounded-2xl border border-white/15 bg-white/10 p-5 text-center sm:p-6">
-                      <div className="text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
-                        Visi
-                      </div>
-                      <p className="mx-auto mt-3 max-w-3xl text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
-                        “{website.vision}”
-                      </p>
+        {hasVisionMission(data) &&
+          (() => {
+            bands.reset('light');
+            return (
+              <section
+                id="visi-misi"
+                className={`w-full scroll-mt-24 border-t ${surface.borderDark} bg-sidebar py-10 text-white md:py-12`}
+              >
+                <Reveal variant="classic">
+                  <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
+                    <div className="text-center">
+                      <span className="mb-3 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sidebar-primary">
+                        Komitmen kami
+                      </span>
+                      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                        {`Visi & Misi ${terms.unit}`}
+                      </h2>
                     </div>
-                  )}
-                  {website.missions.length > 0 && (
-                    <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {website.missions.map((m, idx) => (
-                        <li
-                          key={idx}
-                          className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 sm:p-5"
-                        >
-                          <span className="flex size-10 items-center justify-center rounded-full bg-sidebar-primary text-sm font-bold text-sidebar-primary-foreground">
-                            {idx + 1}
-                          </span>
-                          <span className="leading-relaxed text-white/85">{m}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </div>
-              </Reveal>
-            </section>
-          );
-        })()}
+                    {website.vision && (
+                      <div className="rounded-2xl border border-white/15 bg-white/10 p-5 text-center sm:p-6">
+                        <div className="text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
+                          Visi
+                        </div>
+                        <p className="mx-auto mt-3 max-w-3xl text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
+                          “{website.vision}”
+                        </p>
+                      </div>
+                    )}
+                    {website.missions.length > 0 && (
+                      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {website.missions.map((m, idx) => (
+                          <li
+                            key={idx}
+                            className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 sm:p-5"
+                          >
+                            <span className="flex size-10 items-center justify-center rounded-full bg-sidebar-primary text-sm font-bold text-sidebar-primary-foreground">
+                              {idx + 1}
+                            </span>
+                            <span className="leading-relaxed text-white/85">{m}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                </Reveal>
+              </section>
+            );
+          })()}
 
         {highlights.length > 0 && (
           <section
@@ -308,9 +309,13 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
                         <span className="w-fit rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold text-primary sm:hidden">
                           {major.code}
                         </span>
-                        <h3 className="text-sm leading-snug font-bold text-foreground sm:text-white">{major.name}</h3>
+                        <h3 className="text-sm leading-snug font-bold text-foreground sm:text-white">
+                          {major.name}
+                        </h3>
                         {major.summary && (
-                          <p className="line-clamp-2 text-xs text-muted-foreground sm:line-clamp-1 sm:text-white/85">{major.summary}</p>
+                          <p className="line-clamp-2 text-xs text-muted-foreground sm:line-clamp-1 sm:text-white/85">
+                            {major.summary}
+                          </p>
                         )}
                       </div>
                     </li>
@@ -352,11 +357,7 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
                       <CoverImage
                         src={post.coverImageUrl}
                         alt={post.title}
-                        className={
-                          idx === 0
-                            ? 'h-40 w-full sm:h-48'
-                            : 'h-36 w-full sm:h-40'
-                        }
+                        className={idx === 0 ? 'h-40 w-full sm:h-48' : 'h-36 w-full sm:h-40'}
                         imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                       />
                       <div className="flex min-w-0 flex-col gap-1.5 p-4 sm:p-5">
@@ -367,7 +368,10 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
                         <h3
                           className={`leading-snug font-bold ${idx === 0 ? 'text-xl sm:text-2xl' : 'line-clamp-2 text-base'}`}
                         >
-                          <Link to={postHref(school.slug, post.slug)} className="hover:text-primary">
+                          <Link
+                            to={postHref(school.slug, post.slug)}
+                            className="hover:text-primary"
+                          >
                             {post.title}
                           </Link>
                         </h3>

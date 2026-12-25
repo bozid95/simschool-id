@@ -18,9 +18,12 @@ interface TeacherRow {
   gender: 'MALE' | 'FEMALE';
   nip: string | null;
   nuptk: string | null;
+  nik: string | null;
+  pegId: string | null;
   phone: string | null;
   email: string | null;
   employmentType: string | null;
+  ptkType: string | null;
   subjectSpecialty: string | null;
 }
 
@@ -40,14 +43,83 @@ export class TeachersImportService {
     return buildImportTemplate(
       'Guru',
       [
-        { header: 'nama', key: 'nama', width: 28 },
-        { header: 'jenis_kelamin', key: 'jenis_kelamin', width: 14 },
-        { header: 'nip', key: 'nip', width: 22 },
-        { header: 'nuptk', key: 'nuptk', width: 20 },
-        { header: 'telepon', key: 'telepon', width: 16 },
-        { header: 'email', key: 'email', width: 26 },
-        { header: 'status_kepegawaian', key: 'status_kepegawaian', width: 20 },
-        { header: 'mapel', key: 'mapel', width: 20 },
+        {
+          header: 'nama',
+          key: 'nama',
+          width: 28,
+          required: true,
+          description: 'Nama lengkap guru (maks. 150 karakter).',
+        },
+        {
+          header: 'jenis_kelamin',
+          key: 'jenis_kelamin',
+          width: 16,
+          required: true,
+          description: 'Isi L (Laki-laki) atau P (Perempuan).',
+        },
+        {
+          header: 'nip',
+          key: 'nip',
+          width: 22,
+          required: false,
+          description: 'Nomor Induk Pegawai (unik bila diisi, maks. 40 karakter).',
+        },
+        {
+          header: 'nuptk',
+          key: 'nuptk',
+          width: 20,
+          required: false,
+          description: 'NUPTK guru (maks. 40 karakter).',
+        },
+        {
+          header: 'nik',
+          key: 'nik',
+          width: 20,
+          required: false,
+          description: 'Nomor Induk Kependudukan (maks. 20 karakter).',
+        },
+        {
+          header: 'peg_id',
+          key: 'peg_id',
+          width: 20,
+          required: false,
+          description: 'PegID Kemenag / EMIS (maks. 30 karakter).',
+        },
+        {
+          header: 'telepon',
+          key: 'telepon',
+          width: 16,
+          required: false,
+          description: 'Nomor telepon / HP (maks. 30 karakter).',
+        },
+        {
+          header: 'email',
+          key: 'email',
+          width: 26,
+          required: false,
+          description: 'Alamat email yang valid (maks. 120 karakter).',
+        },
+        {
+          header: 'status_kepegawaian',
+          key: 'status_kepegawaian',
+          width: 20,
+          required: false,
+          description: 'Contoh: PNS, PPPK, Honorer, GTY (maks. 40 karakter).',
+        },
+        {
+          header: 'jenis_ptk',
+          key: 'jenis_ptk',
+          width: 24,
+          required: false,
+          description: 'Contoh: Guru Mapel, Guru Kelas, Tenaga Administrasi (maks. 60 karakter).',
+        },
+        {
+          header: 'mapel',
+          key: 'mapel',
+          width: 20,
+          required: false,
+          description: 'Mata pelajaran utama / spesialisasi (maks. 100 karakter).',
+        },
       ],
       [
         {
@@ -55,9 +127,12 @@ export class TeachersImportService {
           jenis_kelamin: 'P',
           nip: '198801012010012001',
           nuptk: '',
+          nik: '',
+          peg_id: '',
           telepon: '081200000000',
           email: 'rina@sekolah.sch.id',
           status_kepegawaian: 'PNS',
+          jenis_ptk: 'Guru Mapel',
           mapel: 'Matematika',
         },
       ],
@@ -92,9 +167,12 @@ export class TeachersImportService {
           gender: gender ?? 'MALE',
           nip: opt(nip, 40, 'NIP', errs),
           nuptk: opt(cell(v, 'nuptk'), 40, 'NUPTK', errs),
+          nik: opt(cell(v, 'nik'), 20, 'NIK', errs),
+          pegId: opt(cell(v, 'peg_id', 'pegid'), 30, 'PegID', errs),
           phone: opt(cell(v, 'telepon', 'phone', 'hp'), 30, 'Telepon', errs),
           email: opt(email, 120, 'Email', errs),
           employmentType: opt(cell(v, 'status_kepegawaian', 'status'), 40, 'Status', errs),
+          ptkType: opt(cell(v, 'jenis_ptk', 'ptk_type'), 60, 'Jenis PTK', errs),
           subjectSpecialty: opt(cell(v, 'mapel', 'subject'), 100, 'Mapel', errs),
         };
         if (errs.length) return { errors: errs };

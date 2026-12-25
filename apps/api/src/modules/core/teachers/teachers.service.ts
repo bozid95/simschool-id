@@ -1,7 +1,7 @@
-import crypto from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,64 +10,75 @@ import { paginated, toPrismaPage, type Paginated } from '../../../common/paginat
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
-import { CLASSROOM_SCOPABLE_PERMISSIONS } from '../../access/permissions/permissions.js';
+import {
+  CLASSROOM_SCOPABLE_PERMISSIONS,
+  type PermissionCode,
+} from '../../access/permissions/permissions.js';
+import { AuditService } from '../../audit/logs/audit.service.js';
 import type {
   CreateTeacherDto,
   ListTeachersQueryDto,
   ProvisionTeacherAccountDto,
   UpdateTeacherDto,
 } from './dto/teacher.dto.js';
+import {
+  buildTeachersWorkbook,
+  MAX_TEACHER_EXPORT_ROWS,
+  randomTempPassword,
+  translateTeacherConflict,
+  validateProvisionRoles,
+  type TeacherView,
+} from './teacher-helpers.js';
 
-function randomTempPassword(): string {
-  return `Guru${crypto.randomInt(10, 100)}-${crypto.randomBytes(5).toString('hex')}`;
-}
-
-export interface TeacherView {
-  id: string;
-  nip: string | null;
-  nuptk: string | null;
-  name: string;
-  gender: 'MALE' | 'FEMALE';
-  phone: string | null;
-  email: string | null;
-  employmentType: string | null;
-  subjectSpecialty: string | null;
-  photoUrl: string | null;
-  status: 'ACTIVE' | 'INACTIVE';
-  userId: string | null;
-  accountEmail: string | null;
-  roles: {
-    roleId: string;
-    roleName: string;
-    scopeType: string;
-    classroomId: string | null;
-    classroomName: string | null;
-  }[];
-  homeroomClassrooms: { id: string; name: string }[];
-}
+export type { TeacherView };
 
 @Injectable()
 export class TeachersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
-  async list(access: Access, q: ListTeachersQueryDto): Promise<Paginated<TeacherView>> {
-    const where: Prisma.TeacherWhereInput = {
+  private async getActiveAcademicYearId(schoolId: string): Promise<string | null> {
+    const active = await this.prisma.academicYear.findFirst({
+      where: { schoolId, isActive: true },
+      select: { id: true },
+    });
+    if (active) return active.id;
+    const latest = await this.prisma.academicYear.findFirst({
+      where: { schoolId },
+      orderBy: [{ startDate: 'desc' }, { id: 'desc' }],
+      select: { id: true },
+    });
+    return latest?.id ?? null;
+  }
+
+  private buildWhere(access: Access, q: ListTeachersQueryDto): Prisma.TeacherWhereInput {
+    const search = q.search?.trim();
+    return {
       schoolId: access.schoolId,
       ...(q.status ? { status: q.status } : {}),
-      ...(q.search?.trim()
+      ...(search
         ? {
             OR: [
-              { name: { contains: q.search.trim(), mode: 'insensitive' } },
-              { nip: { contains: q.search.trim(), mode: 'insensitive' } },
-              { nuptk: { contains: q.search.trim(), mode: 'insensitive' } },
-              { subjectSpecialty: { contains: q.search.trim(), mode: 'insensitive' } },
+              { name: { contains: search, mode: 'insensitive' } },
+              { nip: { contains: search, mode: 'insensitive' } },
+              { nuptk: { contains: search, mode: 'insensitive' } },
+              { nik: { contains: search, mode: 'insensitive' } },
+              { pegId: { contains: search, mode: 'insensitive' } },
+              { subjectSpecialty: { contains: search, mode: 'insensitive' } },
             ],
           }
         : {}),
     };
+  }
 
+  async list(access: Access, q: ListTeachersQueryDto): Promise<Paginated<TeacherView>> {
+    const where = this.buildWhere(access, q);
     const { skip, take } = toPrismaPage(q);
-    const [rows, total, classrooms] = await Promise.all([
+    const activeYearId = await this.getActiveAcademicYearId(access.schoolId);
+
+    const [rows, total] = await Promise.all([
       this.prisma.teacher.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -75,6 +86,7 @@ export class TeachersService {
         take,
         include: {
           homeroomClassrooms: {
+            ...(activeYearId ? { where: { academicYearId: activeYearId } } : {}),
             select: { id: true, name: true },
             orderBy: { name: 'asc' },
           },
@@ -100,11 +112,24 @@ export class TeachersService {
         },
       }),
       this.prisma.teacher.count({ where }),
-      this.prisma.classroom.findMany({
-        where: { schoolId: access.schoolId },
-        select: { id: true, name: true },
-      }),
     ]);
+
+    const scopeClassroomIds = [
+      ...new Set(
+        rows.flatMap((t) =>
+          (t.user?.memberships[0]?.roles ?? [])
+            .filter((mr) => mr.scopeType === 'CLASSROOM' && mr.scopeId)
+            .map((mr) => mr.scopeId!),
+        ),
+      ),
+    ];
+    const classrooms =
+      scopeClassroomIds.length > 0
+        ? await this.prisma.classroom.findMany({
+            where: { schoolId: access.schoolId, id: { in: scopeClassroomIds } },
+            select: { id: true, name: true },
+          })
+        : [];
 
     const classroomMap = new Map(classrooms.map((c) => [c.id, c.name]));
 
@@ -115,11 +140,14 @@ export class TeachersService {
           id: t.id,
           nip: t.nip,
           nuptk: t.nuptk,
+          nik: t.nik,
+          pegId: t.pegId,
           name: t.name,
           gender: t.gender,
           phone: t.phone,
           email: t.email,
           employmentType: t.employmentType,
+          ptkType: t.ptkType,
           subjectSpecialty: t.subjectSpecialty,
           photoUrl: t.photoUrl,
           status: t.status,
@@ -143,6 +171,29 @@ export class TeachersService {
     );
   }
 
+  async export(access: Access, q: ListTeachersQueryDto): Promise<Buffer> {
+    const rows = await this.prisma.teacher.findMany({
+      where: this.buildWhere(access, q),
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: MAX_TEACHER_EXPORT_ROWS,
+      select: {
+        nip: true,
+        nuptk: true,
+        nik: true,
+        pegId: true,
+        name: true,
+        gender: true,
+        ptkType: true,
+        employmentType: true,
+        subjectSpecialty: true,
+        phone: true,
+        email: true,
+        status: true,
+      },
+    });
+    return buildTeachersWorkbook(rows);
+  }
+
   async create(access: Access, dto: CreateTeacherDto) {
     if (dto.nip) {
       const dup = await this.prisma.teacher.findUnique({
@@ -152,26 +203,41 @@ export class TeachersService {
       if (dup) throw new ConflictException(`NIP ${dto.nip} sudah digunakan oleh guru lain`);
     }
 
-    return this.prisma.teacher.create({
-      data: {
-        schoolId: access.schoolId,
-        name: dto.name,
-        gender: dto.gender,
-        nip: dto.nip || null,
-        nuptk: dto.nuptk || null,
-        phone: dto.phone || null,
-        email: dto.email ? dto.email.toLowerCase() : null,
-        employmentType: dto.employmentType || null,
-        subjectSpecialty: dto.subjectSpecialty || null,
-        status: dto.status ?? 'ACTIVE',
-      },
-    });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const created = await tx.teacher.create({
+          data: {
+            schoolId: access.schoolId,
+            name: dto.name,
+            gender: dto.gender,
+            nip: dto.nip || null,
+            nuptk: dto.nuptk || null,
+            nik: dto.nik || null,
+            pegId: dto.pegId || null,
+            phone: dto.phone || null,
+            email: dto.email ? dto.email.toLowerCase() : null,
+            employmentType: dto.employmentType || null,
+            ptkType: dto.ptkType || null,
+            subjectSpecialty: dto.subjectSpecialty || null,
+            status: dto.status ?? 'ACTIVE',
+          },
+        });
+        await this.audit.logAccess(tx, access, {
+          action: 'core.teacher.create',
+          entity: 'teacher',
+          entityId: created.id,
+          after: created,
+        });
+        return created;
+      });
+    } catch (err) {
+      throw translateTeacherConflict(err, dto.nip);
+    }
   }
 
   async update(access: Access, id: string, dto: UpdateTeacherDto) {
     const existing = await this.prisma.teacher.findFirst({
       where: { id, schoolId: access.schoolId },
-      select: { id: true, nip: true },
     });
     if (!existing) throw new NotFoundException('Data guru tidak ditemukan');
 
@@ -185,25 +251,43 @@ export class TeachersService {
       }
     }
 
-    return this.prisma.teacher.update({
-      where: { id },
-      data: {
-        ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.gender !== undefined && { gender: dto.gender }),
-        ...(dto.nip !== undefined && { nip: dto.nip || null }),
-        ...(dto.nuptk !== undefined && { nuptk: dto.nuptk || null }),
-        ...(dto.phone !== undefined && { phone: dto.phone || null }),
-        ...(dto.email !== undefined && { email: dto.email ? dto.email.toLowerCase() : null }),
-        ...(dto.employmentType !== undefined && { employmentType: dto.employmentType || null }),
-        ...(dto.subjectSpecialty !== undefined && {
-          subjectSpecialty: dto.subjectSpecialty || null,
-        }),
-        ...(dto.status !== undefined && { status: dto.status }),
-      },
-    });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.teacher.update({
+          where: { id },
+          data: {
+            ...(dto.name !== undefined && { name: dto.name }),
+            ...(dto.gender !== undefined && { gender: dto.gender }),
+            ...(dto.nip !== undefined && { nip: dto.nip || null }),
+            ...(dto.nuptk !== undefined && { nuptk: dto.nuptk || null }),
+            ...(dto.nik !== undefined && { nik: dto.nik || null }),
+            ...(dto.pegId !== undefined && { pegId: dto.pegId || null }),
+            ...(dto.phone !== undefined && { phone: dto.phone || null }),
+            ...(dto.email !== undefined && { email: dto.email ? dto.email.toLowerCase() : null }),
+            ...(dto.employmentType !== undefined && { employmentType: dto.employmentType || null }),
+            ...(dto.ptkType !== undefined && { ptkType: dto.ptkType || null }),
+            ...(dto.subjectSpecialty !== undefined && {
+              subjectSpecialty: dto.subjectSpecialty || null,
+            }),
+            ...(dto.status !== undefined && { status: dto.status }),
+          },
+        });
+        await this.audit.logAccess(tx, access, {
+          action: 'core.teacher.update',
+          entity: 'teacher',
+          entityId: updated.id,
+          before: existing,
+          after: updated,
+        });
+        return updated;
+      });
+    } catch (err) {
+      throw translateTeacherConflict(err, dto.nip);
+    }
   }
 
   async listOptions(access: Access) {
+    const activeYearId = await this.getActiveAcademicYearId(access.schoolId);
     const [roles, classrooms] = await Promise.all([
       this.prisma.role.findMany({
         where: { schoolId: access.schoolId },
@@ -215,7 +299,10 @@ export class TeachersService {
         },
       }),
       this.prisma.classroom.findMany({
-        where: { schoolId: access.schoolId },
+        where: {
+          schoolId: access.schoolId,
+          ...(activeYearId ? { academicYearId: activeYearId } : {}),
+        },
         orderBy: { name: 'asc' },
         select: { id: true, name: true },
       }),
@@ -249,43 +336,37 @@ export class TeachersService {
 
       const roleIds = dto.roleIds ?? [];
       const assignments = dto.assignments ?? [];
-      const allRoleIds = [...new Set([...roleIds, ...assignments.map((a) => a.roleId)])];
-
-      if (allRoleIds.length > 0) {
-        const dbRoles = await tx.role.findMany({
-          where: { schoolId, id: { in: allRoleIds } },
-          include: { permissions: { select: { permission: { select: { code: true } } } } },
-        });
-        if (dbRoles.length !== allRoleIds.length) {
-          throw new BadRequestException('Sebagian role tidak ditemukan');
-        }
-        const roleMap = new Map(dbRoles.map((r) => [r.id, r]));
-        for (const a of assignments) {
-          const role = roleMap.get(a.roleId)!;
-          const scopable =
-            role.permissions.length > 0 &&
-            role.permissions.every((p) => CLASSROOM_SCOPABLE_PERMISSIONS.has(p.permission.code));
-          if (!scopable) {
-            throw new BadRequestException(
-              `Role "${role.name}" memiliki izin tingkat sekolah dan tidak dapat dibatasi per kelas`,
-            );
-          }
-        }
-      }
-
-      if (assignments.length > 0) {
-        const classroomIds = [...new Set(assignments.map((a) => a.classroomId))];
-        const count = await tx.classroom.count({
-          where: { schoolId, id: { in: classroomIds } },
-        });
-        if (count !== classroomIds.length) {
-          throw new BadRequestException('Kelas pada cakupan role tidak valid');
-        }
-      }
+      await validateProvisionRoles(tx, access, roleIds, assignments);
 
       let user = await tx.user.findUnique({ where: { email: rawEmail } });
       let temporaryPassword: string | null = null;
-      if (!user) {
+      let existingSchoolUser: {
+        id: string;
+        roles: { role: { permissions: { permission: { code: string } }[] } }[];
+      } | null = null;
+
+      if (user) {
+        existingSchoolUser = await tx.schoolUser.findUnique({
+          where: { schoolId_userId: { schoolId, userId: user.id } },
+          select: {
+            id: true,
+            roles: {
+              select: {
+                role: {
+                  select: {
+                    permissions: { select: { permission: { select: { code: true } } } },
+                  },
+                },
+              },
+            },
+          },
+        });
+        if (!existingSchoolUser) {
+          throw new ConflictException(
+            'Email sudah terdaftar pada akun sekolah lain. Gunakan email lain.',
+          );
+        }
+      } else {
         temporaryPassword = dto.password ?? randomTempPassword();
         const passwordHash = await argon2.hash(temporaryPassword);
         user = await tx.user.create({
@@ -309,11 +390,28 @@ export class TeachersService {
         );
       }
 
-      const schoolUser = await tx.schoolUser.upsert({
-        where: { schoolId_userId: { schoolId, userId: user.id } },
-        create: { schoolId, userId: user.id, status: 'ACTIVE' },
-        update: { status: 'ACTIVE' },
-      });
+      const modifyingRoles = dto.roleIds !== undefined || dto.assignments !== undefined;
+      if (modifyingRoles && existingSchoolUser) {
+        const holdsHigherPrivileges = existingSchoolUser.roles.some((r) =>
+          r.role.permissions.some(
+            (p) => !access.permissions.has(p.permission.code as PermissionCode),
+          ),
+        );
+        if (holdsHigherPrivileges) {
+          throw new ForbiddenException(
+            'Tidak dapat mengubah peran akun dengan hak akses lebih tinggi.',
+          );
+        }
+      }
+
+      const schoolUser = existingSchoolUser
+        ? await tx.schoolUser.update({
+            where: { id: existingSchoolUser.id },
+            data: { status: 'ACTIVE' },
+          })
+        : await tx.schoolUser.create({
+            data: { schoolId, userId: user.id, status: 'ACTIVE' },
+          });
 
       await tx.teacher.update({
         where: { id: teacher.id },
@@ -323,7 +421,7 @@ export class TeachersService {
         },
       });
 
-      if (dto.roleIds !== undefined || dto.assignments !== undefined) {
+      if (modifyingRoles) {
         await tx.schoolUserRole.deleteMany({ where: { schoolUserId: schoolUser.id } });
         const toInsert: {
           schoolId: string;
@@ -351,6 +449,19 @@ export class TeachersService {
           await tx.schoolUserRole.createMany({ data: toInsert, skipDuplicates: true });
         }
       }
+
+      await this.audit.logAccess(tx, access, {
+        action: 'core.teacher.provision_account',
+        entity: 'teacher',
+        entityId: teacher.id,
+        after: {
+          userId: user.id,
+          email: user.email,
+          createdUser: temporaryPassword !== null,
+          roleIds: dto.roleIds,
+          assignments: dto.assignments,
+        },
+      });
 
       return {
         userId: user.id,

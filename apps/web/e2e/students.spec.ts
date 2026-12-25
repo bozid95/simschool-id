@@ -22,6 +22,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
 
     await expect(page.getByText('2026/2027', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Aktifkan' }).click();
+    await page.getByRole('button', { name: 'Ya, aktifkan' }).click();
     await expect(page.getByText('Aktif', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Semester' }).click();

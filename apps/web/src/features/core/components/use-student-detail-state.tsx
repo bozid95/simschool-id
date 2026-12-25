@@ -5,6 +5,7 @@ import { useMe } from '@/features/auth/use-me';
 import { useInvoices, usePayments } from '@/features/finance/hooks';
 import { provisionStudentPortalAccount } from '../api';
 import {
+  coreKeys,
   useClassrooms,
   useEnrollStudent,
   useGuardians,
@@ -38,6 +39,7 @@ export function useStudentDetailState({
     onSuccess: (res, id) => {
       setPortalCreds({ studentId: id, ...res });
       void qc.invalidateQueries({ queryKey: ['core', 'students'] });
+      void qc.invalidateQueries({ queryKey: coreKeys.student(id) });
       toast.success('Akun portal siswa siap digunakan');
     },
     onError: (err) => toast.error(err.message),
@@ -54,6 +56,8 @@ export function useStudentDetailState({
   const canReadInvoices = hasFinanceModule && !!me?.permissions.includes('finance.invoice.read');
   const canReadPayments = hasFinanceModule && !!me?.permissions.includes('finance.payment.read');
   const showFinanceTab = canReadInvoices || canReadPayments;
+  const effectiveFinanceView =
+    !canReadInvoices && financeView !== 'payments' ? 'payments' : financeView;
   const showAttendanceTab =
     !!me?.modules.some((m) => m.key === 'attendance') &&
     !!me?.permissions.includes('attendance.report.read');
@@ -130,6 +134,7 @@ export function useStudentDetailState({
         onSuccess: () => {
           toast.success(`Tautan wali ${gName} dilepas`);
         },
+        onError: (err) => toast.error(err.message),
       },
     );
   };
@@ -152,7 +157,7 @@ export function useStudentDetailState({
     portalMut,
     activeTab,
     setActiveTab,
-    financeView,
+    financeView: effectiveFinanceView,
     setFinanceView,
     showEnrollForm,
     setShowEnrollForm,

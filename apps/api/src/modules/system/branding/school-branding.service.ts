@@ -11,10 +11,18 @@ import { UpdateSchoolBrandingDto } from './dto/school-branding.dto.js';
 export const MAX_LOGO_BYTES = 512 * 1024;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
+export type OwnershipStatus = 'NEGERI' | 'SWASTA';
+
+function toOwnershipStatus(value: string | null): OwnershipStatus | null {
+  return value === 'NEGERI' || value === 'SWASTA' ? value : null;
+}
+
 export interface SchoolBrandingView {
   id: string;
   name: string;
   npsn: string | null;
+  nsm: string | null;
+  ownershipStatus: OwnershipStatus | null;
   timezone: string;
   logoUrl: string | null;
   primaryColor: string | null;
@@ -75,6 +83,8 @@ export class SchoolBrandingService {
         id: true,
         name: true,
         npsn: true,
+        nsm: true,
+        ownershipStatus: true,
         timezone: true,
         logoUrl: true,
         primaryColor: true,
@@ -82,7 +92,11 @@ export class SchoolBrandingService {
         institutionType: true,
       },
     });
-    return { ...school, institutionType: toInstitutionType(school.institutionType) };
+    return {
+      ...school,
+      ownershipStatus: toOwnershipStatus(school.ownershipStatus),
+      institutionType: toInstitutionType(school.institutionType),
+    };
   }
 
   async updateBranding(access: Access, dto: UpdateSchoolBrandingDto): Promise<SchoolBrandingView> {
@@ -96,6 +110,8 @@ export class SchoolBrandingService {
           id: true,
           name: true,
           npsn: true,
+          nsm: true,
+          ownershipStatus: true,
           timezone: true,
           logoUrl: true,
           primaryColor: true,
@@ -109,6 +125,10 @@ export class SchoolBrandingService {
         data: {
           ...(dto.name !== undefined ? { name: dto.name } : {}),
           ...(dto.npsn !== undefined ? { npsn: dto.npsn || null } : {}),
+          ...(dto.nsm !== undefined ? { nsm: dto.nsm || null } : {}),
+          ...(dto.ownershipStatus !== undefined
+            ? { ownershipStatus: dto.ownershipStatus ?? null }
+            : {}),
           ...(dto.timezone !== undefined ? { timezone: dto.timezone } : {}),
           ...(primaryColor !== undefined ? { primaryColor } : {}),
           ...(accentColor !== undefined ? { accentColor } : {}),
@@ -118,6 +138,8 @@ export class SchoolBrandingService {
           id: true,
           name: true,
           npsn: true,
+          nsm: true,
+          ownershipStatus: true,
           timezone: true,
           logoUrl: true,
           primaryColor: true,
@@ -133,6 +155,8 @@ export class SchoolBrandingService {
         before: {
           name: before.name,
           npsn: before.npsn,
+          nsm: before.nsm,
+          ownershipStatus: before.ownershipStatus,
           timezone: before.timezone,
           primaryColor: before.primaryColor,
           accentColor: before.accentColor,
@@ -141,6 +165,8 @@ export class SchoolBrandingService {
         after: {
           name: updated.name,
           npsn: updated.npsn,
+          nsm: updated.nsm,
+          ownershipStatus: updated.ownershipStatus,
           timezone: updated.timezone,
           primaryColor: updated.primaryColor,
           accentColor: updated.accentColor,
@@ -148,7 +174,11 @@ export class SchoolBrandingService {
         },
       });
 
-      return { ...updated, institutionType: toInstitutionType(updated.institutionType) };
+      return {
+        ...updated,
+        ownershipStatus: toOwnershipStatus(updated.ownershipStatus),
+        institutionType: toInstitutionType(updated.institutionType),
+      };
     });
   }
 

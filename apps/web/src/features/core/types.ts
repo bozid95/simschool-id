@@ -9,6 +9,7 @@ export type Term = {
   name: string;
   startDate: string;
   endDate: string;
+  isActive?: boolean;
 };
 
 export type AcademicYear = {
@@ -24,6 +25,7 @@ export type GradeLevel = {
   id: string;
   name: string;
   order: number;
+  phase?: string | null;
 };
 
 export type Major = {
@@ -39,6 +41,7 @@ export type Classroom = {
   major: { id: string; code: string; name: string } | null;
   academicYear: { id: string; name: string };
   homeroomTeacher?: { id: string; name: string; nip: string | null } | null;
+  curriculum?: string | null;
   studentCount: number;
 };
 
@@ -53,10 +56,23 @@ export type StudentListItem = {
   nisn: string | null;
   name: string;
   gender: Gender;
+  birthPlace?: string | null;
   birthDate: string | null;
+  photoUrl?: string | null;
   status: StudentStatus;
   hasPortalAccount?: boolean;
   currentEnrollment: CurrentEnrollment | null;
+};
+
+export type StudentProfile = Record<string, string | number | null | undefined> & {
+  nationality?: string | null;
+  pkhNumber?: string | null;
+  kksNumber?: string | null;
+  fatherBirthYear?: number | null;
+  motherBirthYear?: number | null;
+  fatherPhone?: string | null;
+  motherPhone?: string | null;
+  completeness: number;
 };
 
 export type StudentGuardianItem = {
@@ -86,7 +102,23 @@ export type Guardian = {
   name: string;
   phone: string | null;
   email: string | null;
+  nik?: string | null;
+  birthYear?: number | null;
+  education?: string | null;
+  occupation?: string | null;
+  income?: string | null;
   students: { id: string; name: string; nis: string; relation: GuardianRelation }[];
+};
+
+export type GuardianInput = {
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  nik?: string | null;
+  birthYear?: number | null;
+  education?: string | null;
+  occupation?: string | null;
+  income?: string | null;
 };
 
 export const GENDER_LABELS: Record<Gender, string> = {
@@ -172,6 +204,9 @@ export type TeacherRow = {
   id: string;
   nip: string | null;
   nuptk: string | null;
+  nik?: string | null;
+  pegId?: string | null;
+  ptkType?: string | null;
   name: string;
   gender: 'MALE' | 'FEMALE';
   phone: string | null;
@@ -184,6 +219,21 @@ export type TeacherRow = {
   accountEmail: string | null;
   roles: TeacherRoleItem[];
   homeroomClassrooms: { id: string; name: string }[];
+};
+
+export type TeacherInput = {
+  name: string;
+  gender: 'MALE' | 'FEMALE';
+  nip?: string | null;
+  nuptk?: string | null;
+  nik?: string | null;
+  pegId?: string | null;
+  ptkType?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  employmentType?: string | null;
+  subjectSpecialty?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
 };
 
 export type PaginatedTeachers = {

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import argon2 from 'argon2';
+import { IMPORT_TEMPLATE_LEGEND } from '../../../common/excel/excel-import.js';
 import { buildWorkbookBuffer, readFirstSheetRows } from '../../../common/excel/excel.util.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
@@ -33,10 +34,34 @@ export class UsersExcelService {
       {
         name: 'Data Pengguna',
         columns: [
-          { header: 'nama', key: 'nama', width: 26 },
-          { header: 'email', key: 'email', width: 30 },
-          { header: 'password_awal', key: 'password_awal', width: 20 },
-          { header: 'role', key: 'role', width: 26 },
+          {
+            header: 'nama',
+            key: 'nama',
+            width: 26,
+            required: true,
+            description: 'Nama lengkap pengguna/staf.',
+          },
+          {
+            header: 'email',
+            key: 'email',
+            width: 30,
+            required: true,
+            description: 'Alamat email aktif yang unik (belum terdaftar).',
+          },
+          {
+            header: 'password_awal',
+            key: 'password_awal',
+            width: 20,
+            required: true,
+            description: `Minimal ${PASSWORD_MIN_LENGTH} karakter, kombinasi huruf dan angka. Wajib diganti saat login pertama.`,
+          },
+          {
+            header: 'role',
+            key: 'role',
+            width: 26,
+            required: true,
+            description: 'Sesuai sheet "Referensi Role". Pisahkan dengan koma jika lebih dari satu.',
+          },
         ],
         rows: [
           {
@@ -62,20 +87,25 @@ export class UsersExcelService {
         name: 'Petunjuk',
         columns: [
           { header: 'Kolom', key: 'col', width: 20 },
-          { header: 'Wajib', key: 'req', width: 12 },
+          { header: 'Status', key: 'status', width: 12 },
           { header: 'Keterangan', key: 'desc', width: 64 },
         ],
         rows: [
-          { col: 'nama', req: 'Ya', desc: 'Nama lengkap pengguna/staf.' },
-          { col: 'email', req: 'Ya', desc: 'Alamat email aktif yang unik (belum terdaftar).' },
+          { col: 'Panduan', status: 'INFO', desc: IMPORT_TEMPLATE_LEGEND },
+          { col: 'nama', status: 'WAJIB', desc: 'Nama lengkap pengguna/staf.' },
+          {
+            col: 'email',
+            status: 'WAJIB',
+            desc: 'Alamat email aktif yang unik (belum terdaftar).',
+          },
           {
             col: 'password_awal',
-            req: 'Ya',
+            status: 'WAJIB',
             desc: `Kata sandi awal minimal ${PASSWORD_MIN_LENGTH} karakter, kombinasi huruf dan angka. Pengguna wajib mengganti sandi saat login pertama.`,
           },
           {
             col: 'role',
-            req: 'Ya',
+            status: 'WAJIB',
             desc: 'Nama role sesuai sheet "Referensi Role". Jika lebih dari satu, pisahkan dengan koma (,).',
           },
         ],

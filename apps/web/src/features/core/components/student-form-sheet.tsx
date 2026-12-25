@@ -43,6 +43,7 @@ const schema = z.object({
   nisn: z.string().trim().max(30, 'Maksimal 30 karakter').optional(),
   name: z.string().trim().min(1, 'Nama lengkap wajib diisi').max(150, 'Maksimal 150 karakter'),
   gender: z.enum(['MALE', 'FEMALE']),
+  birthPlace: z.string().trim().max(100, 'Maksimal 100 karakter').optional(),
   birthDate: z.string().optional(),
   status: z.enum(['ACTIVE', 'GRADUATED', 'TRANSFERRED', 'DROPPED']),
   classroomId: z.string().optional(),
@@ -87,6 +88,7 @@ export function StudentFormSheet({
       nisn: '',
       name: '',
       gender: 'MALE',
+      birthPlace: '',
       birthDate: '',
       status: 'ACTIVE',
       classroomId: NONE_VALUE,
@@ -104,6 +106,7 @@ export function StudentFormSheet({
         nisn: student.nisn ?? '',
         name: student.name,
         gender: student.gender,
+        birthPlace: student.birthPlace ?? '',
         birthDate: student.birthDate ?? '',
         status: student.status,
         classroomId: NONE_VALUE,
@@ -115,6 +118,7 @@ export function StudentFormSheet({
         nisn: '',
         name: '',
         gender: 'MALE',
+        birthPlace: '',
         birthDate: '',
         status: 'ACTIVE',
         classroomId: NONE_VALUE,
@@ -135,6 +139,7 @@ export function StudentFormSheet({
           nisn: values.nisn ? values.nisn : null,
           name: values.name,
           gender: values.gender as Gender,
+          birthPlace: values.birthPlace?.trim() || null,
           birthDate: values.birthDate ? values.birthDate : null,
           status: values.status as StudentStatus,
         },
@@ -157,6 +162,7 @@ export function StudentFormSheet({
         nisn: values.nisn ? values.nisn : null,
         name: values.name,
         gender: values.gender as Gender,
+        birthPlace: values.birthPlace?.trim() || null,
         birthDate: values.birthDate ? values.birthDate : null,
         ...(classroomId
           ? {
@@ -233,27 +239,40 @@ export function StudentFormSheet({
             {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
           </div>
 
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="student-gender">Jenis kelamin</Label>
+            <Controller
+              control={control}
+              name="gender"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="student-gender" className="w-full">
+                    <SelectValue placeholder="Pilih jenis kelamin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(['MALE', 'FEMALE'] as const).map((g) => (
+                      <SelectItem key={g} value={g}>
+                        {GENDER_LABELS[g]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="student-gender">Jenis kelamin</Label>
-              <Controller
-                control={control}
-                name="gender"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="student-gender" className="w-full">
-                      <SelectValue placeholder="Pilih jenis kelamin" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(['MALE', 'FEMALE'] as const).map((g) => (
-                        <SelectItem key={g} value={g}>
-                          {GENDER_LABELS[g]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+              <Label htmlFor="student-birth-place">Tempat lahir</Label>
+              <Input
+                id="student-birth-place"
+                placeholder="Contoh: Bandung"
+                aria-invalid={!!errors.birthPlace}
+                {...register('birthPlace')}
               />
+              {errors.birthPlace && (
+                <p className="text-sm text-destructive">{errors.birthPlace.message}</p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">

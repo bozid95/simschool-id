@@ -16,18 +16,42 @@ export interface GuardianView {
   name: string;
   phone: string | null;
   email: string | null;
+  nik: string | null;
+  birthYear: number | null;
+  education: string | null;
+  occupation: string | null;
+  income: string | null;
   students: { id: string; name: string; nis: string; relation: string }[];
 }
 
-const guardianInclude = {
-  students: {
-    select: {
-      relation: true,
-      student: { select: { id: true, name: true, nis: true } },
+const guardianIncludeFor = (schoolId: string, scopedClassroomIds: string[] | null) =>
+  ({
+    students: {
+      ...(scopedClassroomIds
+        ? {
+            where: {
+              student: {
+                enrollments: {
+                  some: {
+                    schoolId,
+                    classroomId: { in: scopedClassroomIds },
+                    status: 'ACTIVE',
+                    academicYear: { isActive: true },
+                  },
+                },
+              },
+            },
+          }
+        : {}),
+      select: {
+        relation: true,
+        student: { select: { id: true, name: true, nis: true } },
+      },
+      orderBy: { createdAt: 'asc' },
     },
-    orderBy: { createdAt: 'asc' },
-  },
-} satisfies Prisma.GuardianInclude;
+  }) satisfies Prisma.GuardianInclude;
+
+const guardianInclude = guardianIncludeFor('', null);
 
 type GuardianRow = Prisma.GuardianGetPayload<{ include: typeof guardianInclude }>;
 
@@ -36,6 +60,11 @@ const view = (g: GuardianRow): GuardianView => ({
   name: g.name,
   phone: g.phone,
   email: g.email,
+  nik: g.nik,
+  birthYear: g.birthYear,
+  education: g.education,
+  occupation: g.occupation,
+  income: g.income,
   students: g.students.map((s) => ({ ...s.student, relation: s.relation })),
 });
 
@@ -43,10 +72,20 @@ const auditView = (g: {
   name: string;
   phone: string | null;
   email: string | null;
+  nik: string | null;
+  birthYear: number | null;
+  education: string | null;
+  occupation: string | null;
+  income: string | null;
 }): Record<string, unknown> => ({
   name: g.name,
   phone: g.phone,
   email: g.email,
+  nik: g.nik,
+  birthYear: g.birthYear,
+  education: g.education,
+  occupation: g.occupation,
+  income: g.income,
 });
 
 @Injectable()
@@ -73,6 +112,7 @@ export class GuardiansService {
                       schoolId: access.schoolId,
                       classroomId: { in: classroomIds },
                       status: 'ACTIVE',
+                      academicYear: { isActive: true },
                     },
                   },
                 },
@@ -86,14 +126,16 @@ export class GuardiansService {
               { name: { contains: q.search, mode: 'insensitive' } },
               { phone: { contains: q.search, mode: 'insensitive' } },
               { email: { contains: q.search, mode: 'insensitive' } },
+              { nik: { contains: q.search, mode: 'insensitive' } },
             ],
           }
         : {}),
     };
+    const include = guardianIncludeFor(access.schoolId, scope.all ? null : classroomIds);
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.guardian.findMany({
         where,
-        include: guardianInclude,
+        include,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         ...toPrismaPage(q),
       }),
@@ -110,6 +152,11 @@ export class GuardiansService {
           name: dto.name,
           phone: dto.phone ?? null,
           email: dto.email ?? null,
+          nik: dto.nik ?? null,
+          birthYear: dto.birthYear ?? null,
+          education: dto.education ?? null,
+          occupation: dto.occupation ?? null,
+          income: dto.income ?? null,
         },
         include: guardianInclude,
       });
@@ -129,7 +176,16 @@ export class GuardiansService {
       if (!current) throw new NotFoundException('Wali tidak ditemukan');
       const updated = await tx.guardian.update({
         where: { id },
-        data: { name: dto.name, phone: dto.phone, email: dto.email },
+        data: {
+          name: dto.name,
+          phone: dto.phone,
+          email: dto.email,
+          nik: dto.nik,
+          birthYear: dto.birthYear,
+          education: dto.education,
+          occupation: dto.occupation,
+          income: dto.income,
+        },
         include: guardianInclude,
       });
       await this.audit.logAccess(tx, access, {
