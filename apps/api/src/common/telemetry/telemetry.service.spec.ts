@@ -77,6 +77,25 @@ describe('TelemetryService helpers', () => {
     });
   });
 
+  it('appends /site/<slug> for multi-school servers without a dedicated custom domain', () => {
+    const payload = buildHeartbeatPayload(
+      '22222222-2222-4222-8222-222222222222',
+      {
+        name: 'SMP Nusantara',
+        slug: 'smp-nusantara',
+        institutionType: 'smp',
+        customDomain: null,
+        latitude: null,
+        longitude: null,
+        letterhead: null,
+      },
+      'yayasan.sch.id',
+      true,
+    );
+
+    expect(payload.domain).toBe('yayasan.sch.id/site/smp-nusantara');
+  });
+
   it('persists and reuses the generated instanceId across calls', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'simschool-telemetry-'));
     try {

@@ -23,6 +23,7 @@ export interface HeartbeatPayload {
 
 export interface SchoolTelemetrySource {
   name: string;
+  slug?: string | null;
   institutionType: string;
   customDomain: string | null;
   latitude: unknown;
@@ -40,6 +41,7 @@ export function buildHeartbeatPayload(
   instanceId: string,
   school: SchoolTelemetrySource,
   fallbackDomain?: string,
+  isMultiSchool = false,
 ): HeartbeatPayload {
   const payload: HeartbeatPayload = {
     instanceId,
@@ -47,7 +49,16 @@ export function buildHeartbeatPayload(
     institutionType: school.institutionType,
   };
 
-  const domain = school.customDomain?.trim() || fallbackDomain?.trim() || '';
+  const ownDomain = school.customDomain?.trim() || '';
+  const baseDomain =
+    fallbackDomain
+      ?.trim()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '') || '';
+  const slug = school.slug?.trim() || '';
+  const domain =
+    ownDomain ||
+    (baseDomain ? (isMultiSchool && slug ? `${baseDomain}/site/${slug}` : baseDomain) : '');
   if (domain) payload.domain = domain;
 
   const address = school.letterhead?.address?.trim() || '';
@@ -122,37 +133,53 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
     if (this.sending || !isTelemetryEnabled(env)) return false;
     this.sending = true;
     try {
-      const school = await this.prisma.school.findFirst({
+      const schools = await this.prisma.school.findMany({
         where: { status: 'ACTIVE' },
         orderBy: { createdAt: 'asc' },
+        take: 20,
         select: {
           id: true,
+          slug: true,
           name: true,
           institutionType: true,
           customDomain: true,
+          customDomainVerifiedAt: true,
           latitude: true,
           longitude: true,
           letterhead: { select: { address: true } },
         },
       });
-      if (!school) return false;
+      if (schools.length === 0) return false;
 
-      // Gunakan school.id (UUID permanen di PostgreSQL) agar instanceId tidak berubah saat container di-recreate.
-      const instanceId = UUID_RE.test(school.id) ? school.id : await getOrCreateInstanceId();
-      const payload = buildHeartbeatPayload(instanceId, school, env.PUBLIC_APP_DOMAIN);
+      const isMultiSchool = schools.length > 1;
+      let anySucceeded = false;
 
-      const res = await fetch(env.SIMSCHOOL_TELEMETRY_URL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
+      for (const school of schools) {
+        // Gunakan school.id (UUID permanen di PostgreSQL) agar instanceId tidak berubah saat container di-recreate.
+        const instanceId = UUID_RE.test(school.id) ? school.id : await getOrCreateInstanceId();
+        const verifiedDomain =
+          school.customDomain && school.customDomainVerifiedAt ? school.customDomain : null;
+        const payload = buildHeartbeatPayload(
+          instanceId,
+          { ...school, customDomain: verifiedDomain },
+          env.PUBLIC_APP_DOMAIN,
+          isMultiSchool,
+        );
 
-      if (!res.ok) {
-        this.logger.warn(`Heartbeat gagal dikirim (HTTP ${res.status}).`);
-        return false;
+        const res = await fetch(env.SIMSCHOOL_TELEMETRY_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+
+        if (!res.ok) {
+          this.logger.warn(`Heartbeat untuk "${school.name}" gagal dikirim (HTTP ${res.status}).`);
+        } else {
+          anySucceeded = true;
+        }
       }
-      return true;
+      return anySucceeded;
     } catch (err) {
       this.logger.warn(
         `Heartbeat gagal dikirim: ${err instanceof Error ? err.message : String(err)}`,
