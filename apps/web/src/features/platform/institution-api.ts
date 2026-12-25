@@ -52,12 +52,19 @@ export interface PublicInstitutionPortal {
   schools: PublicInstitutionSchoolItem[];
 }
 
+function hasSeparateCustomDomain(customDomain: string | null): customDomain is string {
+  if (!customDomain) return false;
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname.toLowerCase().replace(/\.$/, '') : '';
+  return customDomain.toLowerCase().replace(/\.$/, '') !== currentHost;
+}
+
 export function schoolWebsiteHref(school: PublicInstitutionSchoolItem): {
   href: string;
   external: boolean;
 } | null {
   if (!school.hasWebsite) return null;
-  if (school.customDomain) {
+  if (hasSeparateCustomDomain(school.customDomain)) {
     return { href: `https://${school.customDomain}/`, external: true };
   }
   if (school.slug) {
@@ -71,7 +78,7 @@ export function schoolPpdbHref(school: PublicInstitutionSchoolItem): {
   external: boolean;
 } | null {
   if (!school.hasPpdb) return null;
-  if (school.customDomain) {
+  if (hasSeparateCustomDomain(school.customDomain)) {
     return { href: `https://${school.customDomain}/ppdb`, external: true };
   }
   if (school.slug) {

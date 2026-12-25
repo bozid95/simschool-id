@@ -75,7 +75,10 @@ export function isPrimaryHost(hostname: string = window.location.hostname): bool
 }
 
 const onCustomDomainOf = (slug: string) =>
-  dedicatedSchoolDomain && customDomainSlug !== null && customDomainSlug === slug;
+  dedicatedSchoolDomain &&
+  !isPrimaryHost() &&
+  customDomainSlug !== null &&
+  customDomainSlug === slug;
 
 export function siteBase(slug: string): string {
   return onCustomDomainOf(slug) ? '' : `/site/${slug}`;

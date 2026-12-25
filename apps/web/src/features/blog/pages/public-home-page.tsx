@@ -8,7 +8,7 @@ import { getPublicInstitutionPortal } from '@/features/platform/institution-api'
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
-import { isDedicatedSchoolDomain, siteBase } from '@/lib/site-host';
+import { isDedicatedSchoolDomain, isPrimaryHost, siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
@@ -30,15 +30,16 @@ import { normalizeImageUrl } from '../types';
 export function Component() {
   const { schoolSlug: routeSchoolSlug } = useParams();
   const schoolSlug = useSiteSlug() || undefined;
-  const isExplicitSchoolSite = Boolean(routeSchoolSlug) || isDedicatedSchoolDomain();
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname.toLowerCase().replace(/\.$/, '') : '';
+  const isDedicatedSchoolHost = isDedicatedSchoolDomain() && !isPrimaryHost(currentHost);
+  const isExplicitSchoolSite = Boolean(routeSchoolSlug) || isDedicatedSchoolHost;
   const institutionQ = useQuery({
     queryKey: ['public', 'institution'],
     queryFn: getPublicInstitutionPortal,
     enabled: !isExplicitSchoolSite,
     retry: false,
   });
-  const currentHost =
-    typeof window !== 'undefined' ? window.location.hostname.toLowerCase().replace(/\.$/, '') : '';
   const institutionCustomDomain = institutionQ.data?.settings.customDomain?.toLowerCase() ?? '';
   const showInstitutionHome =
     !isExplicitSchoolSite &&
