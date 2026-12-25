@@ -193,7 +193,7 @@ export function ExamRunnerShell({
     >
       <div className="h-1 w-full bg-muted">
         <div
-          className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 transition-all duration-300"
+          className="h-full bg-primary transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>

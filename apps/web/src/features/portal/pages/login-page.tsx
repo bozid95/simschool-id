@@ -20,6 +20,7 @@ import { getPublicWebsiteHome } from '@/features/blog/api';
 import { ApiError } from '@/lib/api';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 import { DEMO_MODE } from '@/lib/site-host';
+import { applySchoolTheme } from '@/lib/theme';
 
 import { getPortalMe, portalKeys, portalLogin } from '../api';
 
@@ -62,8 +63,11 @@ export function Component() {
   const schoolLogo = siteHome?.school.logoUrl ?? null;
 
   useEffect(() => {
+    if (siteHome) {
+      applySchoolTheme(siteHome.school.primaryColor, siteHome.school.accentColor);
+    }
     applySchoolFavicon(schoolLogo);
-  }, [schoolLogo]);
+  }, [siteHome, schoolLogo]);
 
   usePageSeo({
     title: isCbtDirect
@@ -272,11 +276,11 @@ export function Component() {
         <section className="cbt-flow-bg relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
           <div
             aria-hidden="true"
-            className="cbt-flow-orb pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-sky-400/20 blur-3xl"
+            className="cbt-flow-orb pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-[var(--sidebar-primary)]/25 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="cbt-flow-orb pointer-events-none absolute -right-24 -bottom-24 size-[28rem] rounded-full bg-indigo-400/25 blur-3xl [animation-delay:-6s]"
+            className="cbt-flow-orb pointer-events-none absolute -right-24 -bottom-24 size-[28rem] rounded-full bg-white/15 blur-3xl [animation-delay:-6s]"
           />
 
           <div className="relative z-10 flex items-center gap-3.5">
@@ -287,12 +291,12 @@ export function Component() {
                 className="size-11 rounded-2xl bg-white p-1.5 object-contain shadow-lg ring-1 ring-white/20"
               />
             ) : (
-              <div className="flex size-11 items-center justify-center rounded-2xl bg-white/10 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
-                <MonitorCheck className="size-6 text-sky-300" aria-hidden="true" />
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-white/15 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
+                <MonitorCheck className="size-6 text-white" aria-hidden="true" />
               </div>
             )}
             <div>
-              <div className="text-[11px] font-semibold tracking-[0.2em] text-sky-300 uppercase">
+              <div className="text-[11px] font-semibold tracking-[0.2em] text-white/75 uppercase">
                 Computer-Based Test
               </div>
               <div className="text-base font-semibold text-white">
@@ -304,7 +308,7 @@ export function Component() {
           <div className="relative z-10 max-w-lg space-y-6">
             <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">
               Ruang Ujian{' '}
-              <span className="bg-gradient-to-r from-sky-200 via-white to-indigo-200 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-white via-white/95 to-white/75 bg-clip-text text-transparent">
                 Berbasis Komputer
               </span>
             </h1>
@@ -325,7 +329,7 @@ export function Component() {
                 >
                   <span
                     style={{ animationDelay: item.badgeDelay }}
-                    className="cbt-check-badge flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-slate-950"
+                    className="cbt-check-badge flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-primary)] text-[var(--sidebar-primary-foreground)]"
                   >
                     <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
                   </span>

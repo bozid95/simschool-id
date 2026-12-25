@@ -43,16 +43,16 @@ function CbtExamCard({ exam }: { exam: PortalExam }) {
     <Card
       className={
         isOpen
-          ? 'overflow-hidden border-emerald-500/40 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md'
+          ? 'overflow-hidden border-primary/40 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md'
           : 'overflow-hidden shadow-xs transition-all duration-200 hover:shadow-sm'
       }
     >
       <div
         className={
           isOpen
-            ? 'h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500'
+            ? 'h-1 w-full bg-primary'
             : a?.status === 'SUBMITTED'
-              ? 'h-1 w-full bg-gradient-to-r from-blue-500/70 to-indigo-500/70'
+              ? 'h-1 w-full bg-primary/45'
               : 'h-1 w-full bg-muted'
         }
       />
@@ -222,7 +222,7 @@ export function Component() {
                 className="size-10 shrink-0 rounded-xl bg-background p-1 object-contain shadow-xs ring-1 ring-border"
               />
             ) : (
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
                 <MonitorCheck className="size-5" aria-hidden="true" />
               </div>
             )}

@@ -523,7 +523,14 @@
 }
 
 .cbt-flow-bg {
-  background: linear-gradient(-45deg, #0f172a, #1e3a8a, #312e81, #0369a1, #0f172a);
+  background: linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--primary) 35%, #020617),
+    var(--primary),
+    color-mix(in srgb, var(--primary) 75%, var(--sidebar-primary, #ffffff)),
+    color-mix(in srgb, var(--primary) 55%, #0f172a),
+    color-mix(in srgb, var(--primary) 35%, #020617)
+  );
   background-size: 240% 240%;
   animation: cbt-aurora-flow 16s ease-in-out infinite;
 }
@@ -558,21 +565,21 @@
   0%,
   6% {
     transform: scale(0);
-    box-shadow: 0 0 0 0 rgb(52 211 153 / 0.75);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.55);
   }
   13% {
     transform: scale(1.24);
-    box-shadow: 0 0 0 9px rgb(52 211 153 / 0);
+    box-shadow: 0 0 0 9px rgb(255 255 255 / 0);
   }
   18%,
   80% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgb(52 211 153 / 0);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0);
   }
   90%,
   100% {
     transform: scale(0);
-    box-shadow: 0 0 0 0 rgb(52 211 153 / 0);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0);
   }
 }
 

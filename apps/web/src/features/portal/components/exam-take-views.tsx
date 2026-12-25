@@ -59,7 +59,7 @@ export function PreExamView({
           Daftar ujian
         </Link>
         <Card className="overflow-hidden rounded-2xl border-border/60 shadow-xl shadow-slate-950/5">
-          <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500" />
+          <div className="h-1.5 w-full bg-primary" />
           <CardHeader>
             <Badge variant="secondary" className="w-fit">
               {exam.subject}
