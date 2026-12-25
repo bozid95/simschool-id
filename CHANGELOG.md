@@ -7,6 +7,24 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.14] - 2026-12-25
+
+### Fitur Baru
+
+- **Perombakan Total Modul Ujian Online (CBT) Standar ANBK/AKM:**
+  - **Ruang Ujian Mandiri & Siap Exambrowser (`/ujian`):** rute khusus desktop-first layar penuh dengan login bergaya modern yang otomatis mengikuti **warna tema & logo sekolah**, tombol **auto-fullscreen** saat memulai ujian, tampilan jadwal **Mulai & Selesai** sesuai zona waktu sekolah (`WIB`/`WITA`/`WIT`), serta URL cepat `/ujian` di Dashboard CBT untuk konfigurasi Exambrowser (sementara tugas harian tetap praktis lewat Portal Siswa).
+  - **Bank Soal Bergaya Google Drive (Folder Privat & Bersama):** penataan folder soal hierarkis per mata pelajaran/kelas/paket ujian (`Ruang Kerja Guru` privat maupun folder `Bersama`), impor Excel soal langsung ke folder tujuan, pemilih folder dengan jalur lengkap saat membuat ujian, serta **hapus satuan & hapus massal soal** lengkap dengan pembersihan file media yatim otomatis.
+  - **Dashboard CBT, Monitoring Proktor, & Administrasi Cetak:** dasbor ringkasan CBT terpadu, panel proktor real-time (**Token Ujian & Regenerasi Token**, **Kunci 1 Perangkat**, **Buka Kunci/Unlock**, **Perpanjang Waktu**, **Paksa Kumpul**, dan **Log Pelanggaran**), koreksi uraian terpisah, serta cetak **Kartu Peserta Ujian**, **Daftar Hadir**, dan **Berita Acara** per sesi maupun per kelas.
+  - **Simulasi Ujian Interaktif di Dashboard:** pratinjau soal langsung di dalam bingkai monitor sekolah (beserta opsi pratinjau mobile) bagi admin/guru untuk mencoba menjawab, menguji timer, dan memutar audio listening sebelum ujian dipublikasikan.
+  - **Pemilih Mata Pelajaran & Hapus Ujian Aman:** combobox pencarian mata pelajaran di Bank Soal/Jadwal Ujian dan hapus jadwal ujian aman (hanya jika belum ada peserta yang mengerjakan).
+- **Seed Data Demo CBT Bahasa Inggris (25 Soal Lengkap):** menambahkan 25 soal demo Bahasa Inggris (6 tipe soal AKM/ANBK, soal bergambar, opsi bergambar, dan audio listening WAV) beserta 5 skenario status peserta (aktif, selesai, kena peringatan, terkunci) yang otomatis mengikuti tanggal hari ini saat reset demo, plus tombol **Isi Otomatis** akun & token demo (`ENG26K`).
+
+### Perbaikan & Keamanan
+
+- **Ketahanan Jaringan & Anti-DoS Lab Komputer:** memperbaiki _rate limiter_ agar membedakan sesi per siswa (`sttok:<hash>`) sehingga satu lab komputer dengan IP NAT yang sama tidak terkena blokir `429`, menambahkan antrean simpan draf _offline_ (_auto-sync_ saat terhubung kembali), penggabungan jawaban JSONB atomik + masa tenggang (_grace period_) 15 detik, dan _streaming_ media HTTP `Range` + penghitung putar audio atomik.
+- **Keamanan & Kontrol Nilai:** menyembunyikan `answerKey` sesuai RBAC, dukungan pengaturan sembunyikan/tampilkan nilai akhir di sisi siswa, serta perbaikan perhitungan `correctCount` pada koreksi CBT.
+- **Migrasi Database Aman (`simschool update`):** 2 migrasi aditif & idempoten (`20261225090000_cbt_proctoring_and_resilience` dan `20261225100000_cbt_question_folders`) yang sepenuhnya kompatibel untuk pembaruan produksi tanpa kehilangan data.
+
 ## [0.1.0-beta.13] - 2026-12-25
 
 ### Fitur Baru
