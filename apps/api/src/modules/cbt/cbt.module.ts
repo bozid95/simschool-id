@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CbtAttemptsService } from './exams/cbt-attempts.service.js';
 import { CbtExamsService } from './exams/cbt-exams.service.js';
+import { CbtProctoringService } from './exams/cbt-proctoring.service.js';
+import { CbtFoldersService } from './questions/cbt-folders.service.js';
 import { CbtQuestionsService } from './questions/cbt-questions.service.js';
 import { CbtSubjectsService } from './exams/cbt-subjects.service.js';
 import { CbtController } from './exams/cbt.controller.js';
@@ -14,8 +16,10 @@ import { CbtQuestionsImportService } from './questions/cbt-questions-import.serv
 @Module({
   controllers: [CbtController, CbtImportController, CbtGradingController, CbtMediaController],
   providers: [
+    CbtFoldersService,
     CbtQuestionsService,
     CbtExamsService,
+    CbtProctoringService,
     CbtAttemptsService,
     CbtQuestionsImportService,
     CbtSubjectsService,

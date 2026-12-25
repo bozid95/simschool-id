@@ -1,16 +1,29 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { choiceCount, readContent } from '../questions/cbt-question-types.js';
-import { type Answers, publicQuestion, sanitizeAnswer, scoreAttempt } from '../grading/cbt-scoring.js';
+import {
+  type Answers,
+  type AnswerValue,
+  publicQuestion,
+  sanitizeAnswer,
+  scoreAttempt,
+} from '../grading/cbt-scoring.js';
 import { buildLayout, examPhase, type LayoutItem } from '../shared/cbt-shared.js';
 
 type AttemptRow = Prisma.CbtAttemptGetPayload<object>;
+type ExamRow = Prisma.CbtExamGetPayload<object>;
+
+const GRACE_PERIOD_MS = 15_000;
+const SINGLE_DEVICE_MSG =
+  'Ujian sedang aktif di perangkat lain. Hubungi pengawas untuk membuka kunci login.';
+const LOCKED_MSG = 'Ujian terkunci karena melebihi batas pelanggaran. Hubungi pengawas.';
 
 @Injectable()
 export class CbtAttemptsService {
@@ -19,14 +32,16 @@ export class CbtAttemptsService {
   async finalize(attempt: AttemptRow, at = new Date()): Promise<AttemptRow> {
     if (attempt.submittedAt) return attempt;
     const layout = attempt.layout as unknown as LayoutItem[];
-    const questions = await this.prisma.cbtQuestion.findMany({
-      where: { id: { in: layout.map((l) => l.questionId) } },
-      select: { id: true, type: true, content: true, answerKey: true, points: true },
-    });
-    const exam = await this.prisma.cbtExam.findUniqueOrThrow({
-      where: { id: attempt.examId },
-      select: { partialCredit: true },
-    });
+    const [questions, exam] = await Promise.all([
+      this.prisma.cbtQuestion.findMany({
+        where: { id: { in: layout.map((l) => l.questionId) } },
+        select: { id: true, type: true, content: true, answerKey: true, points: true },
+      }),
+      this.prisma.cbtExam.findUniqueOrThrow({
+        where: { id: attempt.examId },
+        select: { partialCredit: true },
+      }),
+    ]);
     const result = scoreAttempt(
       layout,
       (attempt.answers ?? {}) as Answers,
@@ -48,10 +63,39 @@ export class CbtAttemptsService {
   }
 
   async finalizeExpired(examId: string) {
+    const now = new Date();
     const expired = await this.prisma.cbtAttempt.findMany({
-      where: { examId, submittedAt: null, deadlineAt: { lte: new Date() } },
+      where: { examId, submittedAt: null, deadlineAt: { lte: now } },
     });
-    for (const a of expired) await this.finalize(a);
+    if (!expired.length) return;
+    const exam = await this.prisma.cbtExam.findUnique({
+      where: { id: examId },
+      select: { partialCredit: true },
+    });
+    if (!exam) return;
+    const questionIds = new Set<string>();
+    for (const a of expired) {
+      const layout = a.layout as unknown as LayoutItem[];
+      for (const l of layout) questionIds.add(l.questionId);
+    }
+    const questions = await this.prisma.cbtQuestion.findMany({
+      where: { id: { in: [...questionIds] } },
+      select: { id: true, type: true, content: true, answerKey: true, points: true },
+    });
+    for (const a of expired) {
+      const layout = a.layout as unknown as LayoutItem[];
+      const result = scoreAttempt(layout, (a.answers ?? {}) as Answers, questions, exam.partialCredit);
+      await this.prisma.cbtAttempt.updateMany({
+        where: { id: a.id, submittedAt: null },
+        data: {
+          submittedAt: a.deadlineAt,
+          score: result.score === null ? null : new Prisma.Decimal(result.score.toFixed(2)),
+          correctCount: result.correct,
+          itemScores: result.itemScores,
+          gradingPending: result.pending,
+        },
+      });
+    }
   }
 
   private async studentClassroom(schoolId: string, studentId: string) {
@@ -94,6 +138,7 @@ export class CbtAttemptsService {
         endsAt: e.endsAt.toISOString(),
         durationMinutes: e.durationMinutes,
         questionCount: e._count.questions,
+        requireToken: e.requireToken,
         phase: examPhase(e),
         attempt: attempt
           ? {
@@ -121,13 +166,52 @@ export class CbtAttemptsService {
     return exam;
   }
 
-  async start(schoolId: string, studentId: string, examId: string) {
+  private assertSingleDevice(exam: ExamRow, attempt: AttemptRow, sessionId?: string) {
+    if (
+      exam.singleDevice &&
+      attempt.activeSessionId &&
+      sessionId &&
+      attempt.activeSessionId !== sessionId
+    ) {
+      throw new ForbiddenException(SINGLE_DEVICE_MSG);
+    }
+  }
+
+  private async touchSession(exam: ExamRow, attempt: AttemptRow, sessionId?: string) {
+    if (attempt.submittedAt) return attempt;
+    this.assertSingleDevice(exam, attempt, sessionId);
+    const bindSession = exam.singleDevice && !attempt.activeSessionId && Boolean(sessionId);
+    return this.prisma.cbtAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        lastSeenAt: new Date(),
+        ...(bindSession ? { activeSessionId: sessionId } : {}),
+      },
+    });
+  }
+
+  async start(
+    schoolId: string,
+    studentId: string,
+    examId: string,
+    sessionId?: string,
+    token?: string,
+  ) {
     const exam = await this.eligibleExam(schoolId, studentId, examId);
     const existing = await this.prisma.cbtAttempt.findUnique({
       where: { examId_studentId: { examId, studentId } },
     });
-    if (existing) return this.view(existing);
+    if (existing) {
+      const updated = await this.touchSession(exam, existing, sessionId);
+      return this.view(updated);
+    }
     if (examPhase(exam) !== 'OPEN') throw new BadRequestException('Ujian tidak sedang dibuka');
+    if (exam.requireToken) {
+      const supplied = (token ?? '').trim().toUpperCase();
+      if (!exam.examToken || supplied !== exam.examToken.trim().toUpperCase()) {
+        throw new BadRequestException('Token ujian tidak valid');
+      }
+    }
     const questions = await this.prisma.cbtExamQuestion.findMany({
       where: { examId },
       orderBy: { sortOrder: 'asc' },
@@ -158,7 +242,9 @@ export class CbtAttemptsService {
           studentId,
           startedAt: now,
           deadlineAt: byDuration < exam.endsAt ? byDuration : exam.endsAt,
-          layout: layout,
+          layout,
+          activeSessionId: exam.singleDevice ? (sessionId ?? null) : null,
+          lastSeenAt: now,
         },
       });
       return this.view(created);
@@ -167,25 +253,29 @@ export class CbtAttemptsService {
         const again = await this.prisma.cbtAttempt.findUniqueOrThrow({
           where: { examId_studentId: { examId, studentId } },
         });
-        return this.view(again);
+        const updated = await this.touchSession(exam, again, sessionId);
+        return this.view(updated);
       }
       throw e;
     }
   }
 
-  private async findAttempt(schoolId: string, studentId: string, examId: string) {
-    await this.eligibleExam(schoolId, studentId, examId);
+  private async findAttemptWithExam(schoolId: string, studentId: string, examId: string) {
+    const exam = await this.eligibleExam(schoolId, studentId, examId);
     const attempt = await this.prisma.cbtAttempt.findUnique({
       where: { examId_studentId: { examId, studentId } },
     });
     if (!attempt) throw new NotFoundException('Ujian belum dimulai');
-    return attempt;
+    return { exam, attempt };
   }
 
-  async get(schoolId: string, studentId: string, examId: string) {
-    let attempt = await this.findAttempt(schoolId, studentId, examId);
+  async get(schoolId: string, studentId: string, examId: string, sessionId?: string) {
+    const { exam, attempt: found } = await this.findAttemptWithExam(schoolId, studentId, examId);
+    let attempt = found;
     if (!attempt.submittedAt && attempt.deadlineAt <= new Date()) {
       attempt = await this.finalize(attempt);
+    } else if (!attempt.submittedAt) {
+      attempt = await this.touchSession(exam, attempt, sessionId);
     }
     return this.view(attempt);
   }
@@ -194,63 +284,168 @@ export class CbtAttemptsService {
     schoolId: string,
     studentId: string,
     examId: string,
-    answers: Record<string, unknown>,
+    dto: { answers?: Record<string, unknown>; flagged?: string[] },
+    sessionId?: string,
   ) {
-    const attempt = await this.findAttempt(schoolId, studentId, examId);
+    const { exam, attempt } = await this.findAttemptWithExam(schoolId, studentId, examId);
     if (attempt.submittedAt) throw new ConflictException('Ujian sudah dikumpulkan');
-    if (attempt.deadlineAt <= new Date()) {
+    if (attempt.lockedAt) throw new ForbiddenException(LOCKED_MSG);
+    this.assertSingleDevice(exam, attempt, sessionId);
+    if (attempt.deadlineAt.getTime() + GRACE_PERIOD_MS < Date.now()) {
       await this.finalize(attempt);
       throw new ConflictException('Waktu ujian sudah habis. Jawaban terakhir sudah dinilai.');
     }
     const layout = attempt.layout as unknown as LayoutItem[];
     const allowed = new Map(layout.map((l) => [l.questionId, l.optionOrder.length]));
-    const ids = Object.keys(answers);
+    const rawAnswers = dto.answers ?? {};
+    const ids = Object.keys(rawAnswers);
     if (ids.some((id) => !allowed.has(id))) {
       throw new BadRequestException('Soal tidak ada di ujian ini');
     }
-    const rows = await this.prisma.cbtQuestion.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, type: true, content: true },
-    });
-    const byId = new Map(rows.map((r) => [r.id, r]));
-    const merged: Answers = { ...((attempt.answers ?? {}) as Answers) };
-    for (const [questionId, value] of Object.entries(answers)) {
-      const q = byId.get(questionId);
-      const clean =
-        value === null || !q
-          ? null
-          : sanitizeAnswer(q.type, readContent(q.content), allowed.get(questionId) ?? 0, value);
-      if (clean === null) delete merged[questionId];
-      else merged[questionId] = clean;
+    const patch: Record<string, AnswerValue> = {};
+    const removals: string[] = [];
+    if (ids.length > 0) {
+      const rows = await this.prisma.cbtQuestion.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, type: true, content: true },
+      });
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      for (const [questionId, value] of Object.entries(rawAnswers)) {
+        const q = byId.get(questionId);
+        const clean =
+          value === null || !q
+            ? null
+            : sanitizeAnswer(q.type, readContent(q.content), allowed.get(questionId) ?? 0, value);
+        if (clean === null) removals.push(questionId);
+        else patch[questionId] = clean;
+      }
     }
-    const { count } = await this.prisma.cbtAttempt.updateMany({
-      where: { id: attempt.id, submittedAt: null, deadlineAt: { gt: new Date() } },
-      data: { answers: merged },
-    });
-    if (!count) throw new ConflictException('Waktu ujian sudah habis');
-    return { saved: Object.keys(merged).length, savedAt: new Date().toISOString() };
+    let cleanFlagged: string[] | undefined;
+    if (dto.flagged !== undefined) {
+      cleanFlagged = [...new Set(dto.flagged)].filter((id) => allowed.has(id));
+    }
+    const patchJson = JSON.stringify(patch);
+    const flaggedSql =
+      cleanFlagged !== undefined
+        ? Prisma.sql`"flagged" = ${JSON.stringify(cleanFlagged)}::jsonb,`
+        : Prisma.empty;
+    const affected = await this.prisma.$executeRaw`
+      UPDATE "cbt_attempts"
+      SET
+        "answers" = (COALESCE("answers", '{}'::jsonb) - ${removals}::text[]) || ${patchJson}::jsonb,
+        ${flaggedSql}
+        "last_seen_at" = NOW(),
+        "updated_at" = NOW()
+      WHERE "id" = ${attempt.id}::uuid
+        AND "submitted_at" IS NULL
+        AND "locked_at" IS NULL
+        AND "deadline_at" + interval '15 seconds' >= NOW()
+    `;
+    if (!affected) throw new ConflictException('Waktu ujian sudah habis');
+    return { saved: Object.keys(patch).length, savedAt: new Date().toISOString() };
+  }
+
+  async recordViolation(
+    schoolId: string,
+    studentId: string,
+    examId: string,
+    dto: { type: string; detail?: string },
+    sessionId?: string,
+  ) {
+    const { exam, attempt } = await this.findAttemptWithExam(schoolId, studentId, examId);
+    if (attempt.submittedAt) {
+      return {
+        violationCount: attempt.violationCount,
+        maxViolations: exam.maxViolations,
+        locked: Boolean(attempt.lockedAt),
+      };
+    }
+    this.assertSingleDevice(exam, attempt, sessionId);
+    const entry = {
+      type: dto.type.slice(0, 50),
+      detail: dto.detail ? dto.detail.slice(0, 200) : null,
+      at: new Date().toISOString(),
+    };
+    const rows = await this.prisma.$queryRaw<{ violationCount: number; lockedAt: Date | null }[]>`
+      UPDATE "cbt_attempts"
+      SET
+        "violation_count" = "violation_count" + 1,
+        "violation_logs" = CASE
+          WHEN jsonb_array_length(COALESCE("violation_logs", '[]'::jsonb)) >= 50
+            THEN (COALESCE("violation_logs", '[]'::jsonb) - 0) || ${JSON.stringify([entry])}::jsonb
+          ELSE COALESCE("violation_logs", '[]'::jsonb) || ${JSON.stringify([entry])}::jsonb
+        END,
+        "locked_at" = CASE
+          WHEN ${exam.maxViolations} > 0 AND "violation_count" + 1 >= ${exam.maxViolations}
+            THEN COALESCE("locked_at", NOW())
+          ELSE "locked_at"
+        END,
+        "last_seen_at" = NOW(),
+        "updated_at" = NOW()
+      WHERE "id" = ${attempt.id}::uuid AND "submitted_at" IS NULL
+      RETURNING "violation_count" AS "violationCount", "locked_at" AS "lockedAt"
+    `;
+    const row = rows[0];
+    return {
+      violationCount: row ? row.violationCount : attempt.violationCount,
+      maxViolations: exam.maxViolations,
+      locked: Boolean(row ? row.lockedAt : attempt.lockedAt),
+    };
   }
 
   async submit(schoolId: string, studentId: string, examId: string) {
-    const attempt = await this.findAttempt(schoolId, studentId, examId);
+    const { attempt } = await this.findAttemptWithExam(schoolId, studentId, examId);
     return this.view(await this.finalize(attempt));
   }
 
   private async view(attempt: AttemptRow) {
-    const exam = await this.prisma.cbtExam.findUniqueOrThrow({
-      where: { id: attempt.examId },
-      select: { title: true, subject: true, showScore: true },
-    });
+    const [exam, student] = await Promise.all([
+      this.prisma.cbtExam.findUniqueOrThrow({
+        where: { id: attempt.examId },
+        select: {
+          title: true,
+          subject: true,
+          showScore: true,
+          singleDevice: true,
+          maxViolations: true,
+        },
+      }),
+      this.prisma.student.findUnique({
+        where: { id: attempt.studentId },
+        select: {
+          name: true,
+          nis: true,
+          enrollments: {
+            where: { status: 'ACTIVE', academicYear: { isActive: true } },
+            select: { classroom: { select: { name: true } } },
+            take: 1,
+          },
+        },
+      }),
+    ]);
     const layout = attempt.layout as unknown as LayoutItem[];
     const base = {
       examId: attempt.examId,
       title: exam.title,
       subject: exam.subject,
+      student: student
+        ? {
+            name: student.name,
+            nis: student.nis,
+            classroom: student.enrollments[0]?.classroom.name ?? null,
+          }
+        : null,
       startedAt: attempt.startedAt.toISOString(),
       deadlineAt: attempt.deadlineAt.toISOString(),
       serverNow: new Date().toISOString(),
       submittedAt: attempt.submittedAt?.toISOString() ?? null,
       questionCount: layout.length,
+      flagged: Array.isArray(attempt.flagged) ? (attempt.flagged as string[]) : [],
+      singleDevice: exam.singleDevice,
+      maxViolations: exam.maxViolations,
+      violationCount: attempt.violationCount,
+      locked: Boolean(attempt.lockedAt),
+      extraMinutes: attempt.extraMinutes,
     };
     if (attempt.submittedAt) {
       return {
@@ -273,19 +468,22 @@ export class CbtAttemptsService {
       correctCount: null,
       gradingPending: false,
       answers: (attempt.answers ?? {}) as Answers,
-      questions: layout.map((l, i) => {
-        const q = byId.get(l.questionId)!;
-        return {
-          id: q.id,
-          number: i + 1,
-          prompt: q.prompt,
-          ...publicQuestion(
-            q,
-            l.optionOrder,
-            (mediaId) => `/api/portal/exams/${attempt.examId}/media/${mediaId}`,
-            (attempt.audioPlays ?? {}) as Record<string, number>,
-          ),
-        };
+      questions: layout.flatMap((l, i) => {
+        const q = byId.get(l.questionId);
+        if (!q) return [];
+        return [
+          {
+            id: q.id,
+            number: i + 1,
+            prompt: q.prompt,
+            ...publicQuestion(
+              q,
+              l.optionOrder,
+              (mediaId) => `/api/portal/exams/${attempt.examId}/media/${mediaId}`,
+              (attempt.audioPlays ?? {}) as Record<string, number>,
+            ),
+          },
+        ];
       }),
     };
   }

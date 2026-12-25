@@ -4,12 +4,15 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Req,
+  Res,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Public } from '../../../common/decorators/public.decorator.js';
 import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
-import { CbtMediaService } from '../../cbt/media/cbt-media.service.js';
+import { CbtMediaService, streamMediaFile } from '../../cbt/media/cbt-media.service.js';
 import {
   CurrentStudent,
   RequirePortalModule,
@@ -29,14 +32,11 @@ export class PortalCbtMediaController {
     @CurrentStudent() student: StudentSessionContext,
     @UuidParam() id: string,
     @Param('mediaId', new ParseUUIDPipe()) mediaId: string,
-  ): Promise<StreamableFile> {
-    const { row, buffer } = await this.media.portalFile(
-      student.schoolId,
-      student.studentId,
-      id,
-      mediaId,
-    );
-    return new StreamableFile(buffer, { type: row.mimeType, disposition: 'inline' });
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile | undefined> {
+    const info = await this.media.portalFile(student.schoolId, student.studentId, id, mediaId);
+    return streamMediaFile(req, res, info);
   }
 
   @RequirePortalModule('cbt')

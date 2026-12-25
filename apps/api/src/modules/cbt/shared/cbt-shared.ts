@@ -3,6 +3,16 @@ import type { Prisma } from '../../../generated/prisma/client.js';
 
 export type LayoutItem = { questionId: string; optionOrder: number[] };
 
+const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function generateExamToken(length = 6): string {
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += TOKEN_ALPHABET[randomInt(TOKEN_ALPHABET.length)];
+  }
+  return out;
+}
+
 export function shuffled<T>(items: T[]): T[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {

@@ -19,25 +19,61 @@ import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import type { Access } from '../../access/permissions/access.js';
 import { CbtExamsService } from './cbt-exams.service.js';
+import { CbtProctoringService } from './cbt-proctoring.service.js';
+import { CbtFoldersService } from '../questions/cbt-folders.service.js';
 import { CbtQuestionsService } from '../questions/cbt-questions.service.js';
 import { CbtSubjectsService } from './cbt-subjects.service.js';
 import {
+  CreateFolderDto,
   ExamDto,
   ExamQuestionsDto,
+  ExtendAttemptDto,
   ListExamsQueryDto,
   ListQuestionsQueryDto,
+  MoveQuestionsDto,
   QuestionDto,
   RenameSubjectDto,
+  UpdateFolderDto,
 } from '../shared/dto/cbt.dto.js';
 
 @RequireModule('cbt')
 @Controller('cbt')
 export class CbtController {
   constructor(
+    private readonly folders: CbtFoldersService,
     private readonly questions: CbtQuestionsService,
     private readonly exams: CbtExamsService,
     private readonly subjects: CbtSubjectsService,
+    private readonly proctoring: CbtProctoringService,
   ) {}
+
+  @RequirePermission('cbt.question.manage')
+  @Get('folders')
+  listFolders(@CurrentAccess() access: Access) {
+    return this.folders.list(access);
+  }
+
+  @RequirePermission('cbt.question.manage')
+  @Post('folders')
+  createFolder(@CurrentAccess() access: Access, @Body() dto: CreateFolderDto) {
+    return this.folders.create(access, dto);
+  }
+
+  @RequirePermission('cbt.question.manage')
+  @Patch('folders/:id')
+  updateFolder(
+    @CurrentAccess() access: Access,
+    @UuidParam() id: string,
+    @Body() dto: UpdateFolderDto,
+  ) {
+    return this.folders.update(access, id, dto);
+  }
+
+  @RequirePermission('cbt.question.manage')
+  @Delete('folders/:id')
+  removeFolder(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.folders.remove(access, id);
+  }
 
   @RequirePermission('cbt.question.manage')
   @Get('question-subjects')
@@ -61,6 +97,12 @@ export class CbtController {
   @Post('questions')
   createQuestion(@CurrentAccess() access: Access, @Body() dto: QuestionDto) {
     return this.questions.create(access, dto);
+  }
+
+  @RequirePermission('cbt.question.manage')
+  @Post('questions/move')
+  moveQuestions(@CurrentAccess() access: Access, @Body() dto: MoveQuestionsDto) {
+    return this.questions.moveToFolder(access, dto);
   }
 
   @RequirePermission('cbt.question.manage')
@@ -146,5 +188,42 @@ export class CbtController {
     @Param('studentId', new ParseUUIDPipe()) studentId: string,
   ) {
     return this.exams.resetAttempt(access, id, studentId);
+  }
+
+  @RequirePermission('cbt.exam.manage')
+  @Post('exams/:id/regenerate-token')
+  regenerateToken(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.proctoring.regenerateToken(access, id);
+  }
+
+  @RequirePermission('cbt.exam.manage')
+  @Post('exams/:id/attempts/:studentId/unlock')
+  unlockAttempt(
+    @CurrentAccess() access: Access,
+    @UuidParam() id: string,
+    @Param('studentId', new ParseUUIDPipe()) studentId: string,
+  ) {
+    return this.proctoring.unlockAttempt(access, id, studentId);
+  }
+
+  @RequirePermission('cbt.exam.manage')
+  @Post('exams/:id/attempts/:studentId/extend')
+  extendAttempt(
+    @CurrentAccess() access: Access,
+    @UuidParam() id: string,
+    @Param('studentId', new ParseUUIDPipe()) studentId: string,
+    @Body() dto: ExtendAttemptDto,
+  ) {
+    return this.proctoring.extendAttempt(access, id, studentId, dto.minutes);
+  }
+
+  @RequirePermission('cbt.exam.manage')
+  @Post('exams/:id/attempts/:studentId/force-submit')
+  forceSubmitAttempt(
+    @CurrentAccess() access: Access,
+    @UuidParam() id: string,
+    @Param('studentId', new ParseUUIDPipe()) studentId: string,
+  ) {
+    return this.proctoring.forceSubmitAttempt(access, id, studentId);
   }
 }

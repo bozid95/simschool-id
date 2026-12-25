@@ -8,7 +8,7 @@ import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import { CbtAttemptsService } from './cbt-attempts.service.js';
 import { readContent, readKey } from '../questions/cbt-question-types.js';
-import { examPhase, phaseWhere } from '../shared/cbt-shared.js';
+import { examPhase, generateExamToken, phaseWhere } from '../shared/cbt-shared.js';
 import type { ExamDto, ListExamsQueryDto } from '../shared/dto/cbt.dto.js';
 
 type ExamRow = Prisma.CbtExamGetPayload<{
@@ -17,7 +17,7 @@ type ExamRow = Prisma.CbtExamGetPayload<{
 
 const counts = { _count: { select: { questions: true, attempts: true } } } as const;
 
-function toView(e: ExamRow) {
+function toView(e: ExamRow, includeToken = false) {
   return {
     id: e.id,
     title: e.title,
@@ -30,6 +30,10 @@ function toView(e: ExamRow) {
     shuffleOptions: e.shuffleOptions,
     showScore: e.showScore,
     partialCredit: e.partialCredit,
+    requireToken: e.requireToken,
+    ...(includeToken ? { examToken: e.examToken } : {}),
+    singleDevice: e.singleDevice,
+    maxViolations: e.maxViolations,
     status: e.status,
     phase: examPhase(e),
     questionCount: e._count.questions,
@@ -68,7 +72,12 @@ export class CbtExamsService {
       }),
       this.prisma.cbtExam.count({ where }),
     ]);
-    return paginated(rows.map(toView), total, q);
+    const canSeeToken = access.has('cbt.exam.manage');
+    return paginated(
+      rows.map((r) => toView(r, canSeeToken)),
+      total,
+      q,
+    );
   }
 
   private async find(schoolId: string, id: string) {
@@ -103,13 +112,22 @@ export class CbtExamsService {
         orderBy: { name: 'asc' },
       }),
     ]);
+    const canSeeKeys =
+      access.has('cbt.question.manage') ||
+      access.has('cbt.exam.manage') ||
+      access.has('cbt.result.grade');
+    const canSeeToken = access.has('cbt.exam.manage');
     return {
-      ...toView(e),
+      ...toView(e, canSeeToken),
       classrooms,
       questions: questions.map((q) => ({
-        ...q.question,
+        id: q.question.id,
+        subject: q.question.subject,
+        type: q.question.type,
+        prompt: q.question.prompt,
+        points: q.question.points,
         content: readContent(q.question.content),
-        answerKey: readKey(q.question.answerKey),
+        ...(canSeeKeys ? { answerKey: readKey(q.question.answerKey) } : {}),
       })),
     };
   }
@@ -143,14 +161,18 @@ export class CbtExamsService {
       shuffleOptions: dto.shuffleOptions ?? false,
       showScore: dto.showScore ?? true,
       partialCredit: dto.partialCredit ?? false,
+      requireToken: dto.requireToken ?? false,
+      singleDevice: dto.singleDevice ?? false,
+      maxViolations: dto.maxViolations ?? 0,
     };
   }
 
   async create(access: Access, dto: ExamDto) {
     const data = await this.validate(access.schoolId, dto);
+    const examToken = data.requireToken ? generateExamToken() : null;
     const row = await this.prisma.$transaction(async (tx) => {
       const created = await tx.cbtExam.create({
-        data: { ...data, schoolId: access.schoolId, createdById: access.userId },
+        data: { ...data, examToken, schoolId: access.schoolId, createdById: access.userId },
         include: counts,
       });
       await this.audit.logAccess(tx, access, {
@@ -161,7 +183,7 @@ export class CbtExamsService {
       });
       return created;
     });
-    return toView(row);
+    return toView(row, true);
   }
 
   async update(access: Access, id: string, dto: ExamDto) {
@@ -182,8 +204,32 @@ export class CbtExamsService {
         );
       }
     }
+    const examToken =
+      data.requireToken && !before.examToken ? generateExamToken() : before.examToken;
     const row = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.cbtExam.update({ where: { id }, data, include: counts });
+      const updated = await tx.cbtExam.update({
+        where: { id },
+        data: { ...data, examToken },
+        include: counts,
+      });
+      if (before.status === 'PUBLISHED' && data.endsAt > before.endsAt) {
+        const active = await tx.cbtAttempt.findMany({
+          where: { examId: id, submittedAt: null },
+          select: { id: true, startedAt: true, deadlineAt: true, extraMinutes: true },
+        });
+        for (const a of active) {
+          const byDuration = new Date(
+            a.startedAt.getTime() + (before.durationMinutes + a.extraMinutes) * 60_000,
+          );
+          const nextDeadline = byDuration < data.endsAt ? byDuration : data.endsAt;
+          if (nextDeadline > a.deadlineAt) {
+            await tx.cbtAttempt.update({
+              where: { id: a.id },
+              data: { deadlineAt: nextDeadline },
+            });
+          }
+        }
+      }
       await this.audit.logAccess(tx, access, {
         action: 'cbt.exam.update',
         entity: 'cbt_exam',
@@ -193,7 +239,7 @@ export class CbtExamsService {
       });
       return updated;
     });
-    return toView(row);
+    return toView(row, true);
   }
 
   async setQuestions(access: Access, id: string, questionIds: string[]) {
@@ -253,32 +299,46 @@ export class CbtExamsService {
   async results(access: Access, id: string) {
     const exam = await this.find(access.schoolId, id);
     await this.attempts.finalizeExpired(id);
-    const [students, attempts] = await Promise.all([
-      this.prisma.student.findMany({
-        where: {
-          schoolId: access.schoolId,
-          enrollments: { some: { status: 'ACTIVE', classroomId: { in: exam.classroomIds } } },
+    const attempts = await this.prisma.cbtAttempt.findMany({ where: { examId: id } });
+    const attemptStudentIds = attempts.map((a) => a.studentId);
+    const students = await this.prisma.student.findMany({
+      where: {
+        schoolId: access.schoolId,
+        OR: [
+          { enrollments: { some: { status: 'ACTIVE', classroomId: { in: exam.classroomIds } } } },
+          ...(attemptStudentIds.length ? [{ id: { in: attemptStudentIds } }] : []),
+        ],
+      },
+      select: {
+        id: true,
+        name: true,
+        nis: true,
+        photoUrl: true,
+        enrollments: {
+          where: { status: 'ACTIVE' },
+          select: { classroomId: true, classroom: { select: { name: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 5,
         },
-        select: {
-          id: true,
-          name: true,
-          nis: true,
-          enrollments: {
-            where: { status: 'ACTIVE', classroomId: { in: exam.classroomIds } },
-            select: { classroom: { select: { name: true } } },
-            take: 1,
-          },
-        },
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      }),
-      this.prisma.cbtAttempt.findMany({ where: { examId: id } }),
-    ]);
+      },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
     const byStudent = new Map(attempts.map((a) => [a.studentId, a]));
+    const examClassSet = new Set(exam.classroomIds);
     const rows = students.map((s) => {
       const a = byStudent.get(s.id);
+      const enrollment =
+        s.enrollments.find((en) => examClassSet.has(en.classroomId)) ?? s.enrollments[0];
+      const ans = (a?.answers ?? {}) as Record<string, unknown>;
+      const answeredCount = a
+        ? Object.values(ans).filter((v) => v !== null && v !== undefined).length
+        : 0;
+      const totalQuestions =
+        a && Array.isArray(a.layout) ? a.layout.length : exam._count.questions;
       return {
-        student: { id: s.id, name: s.name, nis: s.nis },
-        classroom: s.enrollments[0]?.classroom.name ?? null,
+        student: { id: s.id, name: s.name, nis: s.nis, photoUrl: s.photoUrl },
+        classroomId: enrollment?.classroomId ?? null,
+        classroom: enrollment?.classroom.name ?? null,
         status: !a
           ? ('NOT_STARTED' as const)
           : a.submittedAt
@@ -286,6 +346,13 @@ export class CbtExamsService {
             : ('IN_PROGRESS' as const),
         startedAt: a?.startedAt.toISOString() ?? null,
         submittedAt: a?.submittedAt?.toISOString() ?? null,
+        deadlineAt: a?.deadlineAt.toISOString() ?? null,
+        lastSeenAt: a?.lastSeenAt?.toISOString() ?? null,
+        extraMinutes: a?.extraMinutes ?? 0,
+        answeredCount,
+        totalQuestions,
+        violationCount: a?.violationCount ?? 0,
+        locked: Boolean(a?.lockedAt),
         score: a?.score !== null && a?.score !== undefined ? Number(a.score) : null,
         correctCount: a?.correctCount ?? null,
         gradingPending: a?.gradingPending ?? false,
@@ -293,7 +360,7 @@ export class CbtExamsService {
     });
     const scores = rows.map((r) => r.score).filter((v): v is number => v !== null);
     return {
-      exam: toView(exam),
+      exam: toView(exam, access.has('cbt.exam.manage')),
       summary: {
         participants: rows.length,
         submitted: rows.filter((r) => r.status === 'SUBMITTED').length,

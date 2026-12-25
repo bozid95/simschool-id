@@ -124,12 +124,21 @@ export class CbtGradingService {
     }
     const points = new Map(questions.map((q) => [q.id, q.points]));
     const { score, pending } = totalScore(layout, next, points);
+    let correctCount = 0;
+    for (const item of layout) {
+      const max = points.get(item.questionId);
+      const got = next[item.questionId];
+      if (max !== undefined && typeof got === 'number' && got >= max) {
+        correctCount += 1;
+      }
+    }
     await this.prisma.$transaction(async (tx) => {
       await tx.cbtAttempt.update({
         where: { id: attempt.id },
         data: {
           itemScores: next,
           gradingPending: pending,
+          correctCount,
           score: score === null ? null : new Prisma.Decimal(score.toFixed(2)),
         },
       });

@@ -10,6 +10,7 @@ import type { CbtQuestionType, Prisma } from '../../../generated/prisma/client.j
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
+import { CbtFoldersService } from './cbt-folders.service.js';
 import { normalizeQuestion } from './cbt-question-types.js';
 
 const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
@@ -247,6 +248,7 @@ export class CbtQuestionsImportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly folders: CbtFoldersService,
   ) {}
 
   template(): Promise<Buffer> {
@@ -312,8 +314,10 @@ export class CbtQuestionsImportService {
     rawSubject: string | undefined,
     buffer: Buffer,
     dryRun: boolean,
+    rawFolderId?: string,
   ): Promise<ExcelImportResult> {
-    const subject = (rawSubject ?? '').trim();
+    const folder = rawFolderId ? await this.folders.assertAccessible(access, rawFolderId) : null;
+    const subject = (rawSubject ?? '').trim() || folder?.name || '';
     if (!subject) throw new BadRequestException('Pilih mapel tujuan impor');
     if (subject.length > 100) throw new BadRequestException('Mapel maksimal 100 karakter');
     const sheets = await readAllSheets(buffer, 1000);
@@ -381,6 +385,7 @@ export class CbtQuestionsImportService {
         await tx.cbtQuestion.createMany({
           data: valid.map((r, i) => ({
             subject,
+            folderId: folder?.id ?? null,
             type: r.type,
             prompt: r.prompt,
             points: r.points,
@@ -396,7 +401,7 @@ export class CbtQuestionsImportService {
           action: 'cbt.question.import',
           entity: 'cbt_question',
           entityId: access.schoolId,
-          after: { subject, importedCount: valid.length },
+          after: { subject, folderId: folder?.id ?? null, importedCount: valid.length },
         });
       },
       { timeout: 60_000 },

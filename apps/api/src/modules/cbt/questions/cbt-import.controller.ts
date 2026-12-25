@@ -41,13 +41,16 @@ export class CbtImportController {
     @UploadedFile() file: UploadedExcelFile | undefined,
     @Query('dryRun') dryRun: string | undefined,
     @Query('subject') subject: string | undefined,
+    @Query('folderId') folderId: string | undefined,
     @CurrentAccess() access: Access,
   ): Promise<ExcelImportResult> {
+    const trimmedFolderId = typeof folderId === 'string' ? folderId.trim() : '';
     return this.importer.import(
       access,
       typeof subject === 'string' ? subject : undefined,
       validateUploadedExcel(file),
       dryRun === 'true',
+      trimmedFolderId || undefined,
     );
   }
 }

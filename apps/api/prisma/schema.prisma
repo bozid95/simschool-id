@@ -262,6 +262,7 @@ model School {
   habitJournals                  HabitJournal[]
   alumniTracers                  AlumniTracer[]
   alumniRequests                 AlumniRequest[]
+  cbtFolders                     CbtFolder[]
   cbtQuestions                   CbtQuestion[]
   cbtMedia                       CbtMedia[]
   letterClassifications          LetterClassification[]
@@ -1897,9 +1898,35 @@ enum CbtQuestionType {
   ESSAY
 }
 
+enum CbtFolderScope {
+  PRIVATE
+  SHARED
+}
+
+model CbtFolder {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  schoolId  String         @map("school_id") @db.Uuid
+  parentId  String?        @map("parent_id") @db.Uuid
+  name      String
+  scope     CbtFolderScope @default(PRIVATE)
+  ownerId   String         @map("owner_id") @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school    School        @relation(fields: [schoolId], references: [id])
+  parent    CbtFolder?    @relation("CbtFolderTree", fields: [parentId], references: [id])
+  children  CbtFolder[]   @relation("CbtFolderTree")
+  questions CbtQuestion[]
+
+  @@index([schoolId, scope, ownerId])
+  @@index([schoolId, parentId])
+  @@map("cbt_folders")
+}
+
 model CbtQuestion {
   id          String          @id @default(uuid(7)) @db.Uuid
   schoolId    String          @map("school_id") @db.Uuid
+  folderId    String?         @map("folder_id") @db.Uuid
   subject     String
   type        CbtQuestionType @default(SINGLE)
   prompt      String
@@ -1912,9 +1939,11 @@ model CbtQuestion {
   updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   school        School            @relation(fields: [schoolId], references: [id])
+  folder        CbtFolder?        @relation(fields: [folderId], references: [id], onDelete: SetNull)
   examQuestions CbtExamQuestion[]
 
   @@index([schoolId, subject])
+  @@index([schoolId, folderId])
   @@map("cbt_questions")
 }
 
@@ -1953,6 +1982,10 @@ model CbtExam {
   shuffleOptions   Boolean       @default(false) @map("shuffle_options")
   showScore        Boolean       @default(true) @map("show_score")
   partialCredit    Boolean       @default(false) @map("partial_credit")
+  requireToken     Boolean       @default(false) @map("require_token")
+  examToken        String?       @map("exam_token")
+  singleDevice     Boolean       @default(false) @map("single_device")
+  maxViolations    Int           @default(0) @map("max_violations")
   status           PublishStatus @default(DRAFT)
   createdById      String        @map("created_by") @db.Uuid
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1994,9 +2027,16 @@ model CbtAttempt {
   score          Decimal?  @db.Decimal(6, 2)
   correctCount   Int?      @map("correct_count")
   itemScores     Json      @default("{}") @map("item_scores")
-  gradingPending Boolean   @default(false) @map("grading_pending")
-  audioPlays     Json      @default("{}") @map("audio_plays")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  gradingPending  Boolean   @default(false) @map("grading_pending")
+  audioPlays      Json      @default("{}") @map("audio_plays")
+  flagged         Json      @default("[]")
+  activeSessionId String?   @map("active_session_id")
+  lockedAt        DateTime? @map("locked_at") @db.Timestamptz(3)
+  violationCount  Int       @default(0) @map("violation_count")
+  violationLogs   Json      @default("[]") @map("violation_logs")
+  lastSeenAt      DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  extraMinutes    Int       @default(0) @map("extra_minutes")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   school  School  @relation(fields: [schoolId], references: [id])

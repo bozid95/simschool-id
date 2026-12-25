@@ -4,7 +4,11 @@ import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import { DisciplineStudentsService } from '../../discipline/records/discipline-students.service.js';
 import { ReportCardsService } from '../../academic/report-cards/report-cards.service.js';
 import { CbtAttemptsService } from '../../cbt/exams/cbt-attempts.service.js';
-import { SaveAnswersDto } from '../../cbt/shared/dto/cbt.dto.js';
+import {
+  RecordViolationDto,
+  SaveAnswersDto,
+  StartExamDto,
+} from '../../cbt/shared/dto/cbt.dto.js';
 import { CastVoteDto } from '../../evoting/elections/dto/evoting.dto.js';
 import { EvotingPortalService } from '../../evoting/portal/evoting-portal.service.js';
 import { LibraryLoansService } from '../../library/loans/library-loans.service.js';
@@ -78,14 +82,18 @@ export class PortalModulesController {
 
   @RequirePortalModule('cbt')
   @Post('exams/:id/start')
-  startExam(@CurrentStudent() student: StudentSessionContext, @UuidParam() id: string) {
-    return this.cbt.start(student.schoolId, student.studentId, id);
+  startExam(
+    @CurrentStudent() student: StudentSessionContext,
+    @UuidParam() id: string,
+    @Body() dto?: StartExamDto,
+  ) {
+    return this.cbt.start(student.schoolId, student.studentId, id, student.sessionId, dto?.token);
   }
 
   @RequirePortalModule('cbt')
   @Get('exams/:id/attempt')
   attempt(@CurrentStudent() student: StudentSessionContext, @UuidParam() id: string) {
-    return this.cbt.get(student.schoolId, student.studentId, id);
+    return this.cbt.get(student.schoolId, student.studentId, id, student.sessionId);
   }
 
   @RequirePortalModule('cbt')
@@ -95,7 +103,23 @@ export class PortalModulesController {
     @UuidParam() id: string,
     @Body() dto: SaveAnswersDto,
   ) {
-    return this.cbt.saveAnswers(student.schoolId, student.studentId, id, dto.answers);
+    return this.cbt.saveAnswers(student.schoolId, student.studentId, id, dto, student.sessionId);
+  }
+
+  @RequirePortalModule('cbt')
+  @Post('exams/:id/violation')
+  recordViolation(
+    @CurrentStudent() student: StudentSessionContext,
+    @UuidParam() id: string,
+    @Body() dto: RecordViolationDto,
+  ) {
+    return this.cbt.recordViolation(
+      student.schoolId,
+      student.studentId,
+      id,
+      dto,
+      student.sessionId,
+    );
   }
 
   @RequirePortalModule('cbt')

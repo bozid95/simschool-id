@@ -187,7 +187,7 @@ describe('modul ujian online / CBT (Tahap 23)', () => {
       .post(`/api/portal/exams/${s.examId}/start`)
       .set('Cookie', portal.cookie)
       .expect(201);
-    await prisma().cbtAttempt.updateMany({ data: { deadlineAt: new Date(Date.now() - 1000) } });
+    await prisma().cbtAttempt.updateMany({ data: { deadlineAt: new Date(Date.now() - 20_000) } });
     await api()
       .put(`/api/portal/exams/${s.examId}/answers`)
       .set('Cookie', portal.cookie)

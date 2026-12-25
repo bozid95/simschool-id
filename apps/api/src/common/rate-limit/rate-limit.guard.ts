@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -7,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
+import { parseCookies } from '../http/cookies.js';
+import { STUDENT_SESSION_COOKIE } from '../../modules/portal/auth/portal-session.js';
 import {
   RATE_LIMIT_KEY,
   SKIP_RATE_LIMIT_KEY,
@@ -100,6 +103,15 @@ export class RateLimitGuard implements CanActivate {
     if (sessions.authSession?.userId) return `u:${sessions.authSession.userId}`;
     if (sessions.studentSession?.studentAccountId) {
       return `st:${sessions.studentSession.studentAccountId}`;
+    }
+    const cookies = req.cookies as Record<string, unknown> | undefined;
+    const rawToken =
+      typeof cookies?.[STUDENT_SESSION_COOKIE] === 'string'
+        ? cookies[STUDENT_SESSION_COOKIE]
+        : parseCookies(req.headers.cookie)[STUDENT_SESSION_COOKIE];
+    if (typeof rawToken === 'string' && rawToken.length > 0) {
+      const hash = createHash('sha256').update(rawToken).digest('hex').slice(0, 16);
+      return `sttok:${hash}`;
     }
     return `ip:${ip}`;
   }

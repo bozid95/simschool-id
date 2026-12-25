@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -17,9 +17,11 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../../common/pagination/pagination.js';
-import { Trim } from '../../../../common/utils/transforms.js';
-import type { CbtQuestionType } from '../../../../generated/prisma/client.js';
+import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
+import type { CbtFolderScope, CbtQuestionType } from '../../../../generated/prisma/client.js';
 import { QUESTION_TYPES } from '../../questions/cbt-question-types.js';
+
+export const FOLDER_SCOPES: readonly CbtFolderScope[] = ['PRIVATE', 'SHARED'];
 
 export class QuestionDto {
   @Trim()
@@ -53,6 +55,11 @@ export class QuestionDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUUID('all', { message: 'Folder tidak valid' })
+  folderId?: string | null;
 }
 
 export class ListQuestionsQueryDto extends PaginationQueryDto {
@@ -71,6 +78,71 @@ export class ListQuestionsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE', 'ALL'])
   status?: 'ACTIVE' | 'INACTIVE' | 'ALL';
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(64)
+  folderId?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  includeSubfolders?: boolean;
+
+  @IsOptional()
+  @IsIn(QUESTION_TYPES, { message: 'Jenis soal tidak valid' })
+  type?: CbtQuestionType;
+}
+
+export class CreateFolderDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'Nama folder wajib diisi' })
+  @MaxLength(100)
+  name!: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUUID('all', { message: 'Folder induk tidak valid' })
+  parentId?: string | null;
+
+  @IsOptional()
+  @IsIn(FOLDER_SCOPES, { message: 'Scope folder tidak valid' })
+  scope?: CbtFolderScope;
+}
+
+export class UpdateFolderDto {
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'Nama folder wajib diisi' })
+  @MaxLength(100)
+  name?: string;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUUID('all', { message: 'Folder induk tidak valid' })
+  parentId?: string | null;
+
+  @IsOptional()
+  @IsIn(FOLDER_SCOPES, { message: 'Scope folder tidak valid' })
+  scope?: CbtFolderScope;
+}
+
+export class MoveQuestionsDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Pilih minimal satu soal' })
+  @ArrayMaxSize(200)
+  @IsUUID('all', { each: true, message: 'Soal tidak valid' })
+  questionIds!: string[];
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUUID('all', { message: 'Folder tujuan tidak valid' })
+  folderId?: string | null;
 }
 
 export class ExamDto {
@@ -119,6 +191,21 @@ export class ExamDto {
   @IsOptional()
   @IsBoolean()
   partialCredit?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  requireToken?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  singleDevice?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'Batas pelanggaran harus bilangan bulat' })
+  @Min(0)
+  @Max(50)
+  maxViolations?: number;
 }
 
 export class ExamQuestionsDto {
@@ -141,8 +228,45 @@ export class ListExamsQueryDto extends PaginationQueryDto {
 }
 
 export class SaveAnswersDto {
+  @IsOptional()
   @IsObject()
-  answers!: Record<string, unknown>;
+  answers?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(300)
+  @IsUUID('all', { each: true })
+  flagged?: string[];
+}
+
+export class StartExamDto {
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(32)
+  token?: string;
+}
+
+export class RecordViolationDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'Jenis pelanggaran wajib diisi' })
+  @MaxLength(50)
+  type!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(200)
+  detail?: string;
+}
+
+export class ExtendAttemptDto {
+  @Type(() => Number)
+  @IsInt({ message: 'Tambahan waktu harus bilangan bulat' })
+  @Min(1, { message: 'Tambahan waktu minimal 1 menit' })
+  @Max(120, { message: 'Tambahan waktu maksimal 120 menit' })
+  minutes!: number;
 }
 
 export class RenameSubjectDto {

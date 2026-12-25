@@ -5,6 +5,7 @@ import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import { CbtMediaService } from '../media/cbt-media.service.js';
+import { CbtFoldersService } from './cbt-folders.service.js';
 import {
   mediaIds,
   normalizeMedia,
@@ -12,6 +13,11 @@ import {
   readContent,
   readKey,
 } from './cbt-question-types.js';
+import type {
+  ListQuestionsQueryDto,
+  MoveQuestionsDto,
+  QuestionDto,
+} from '../shared/dto/cbt.dto.js';
 
 function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
@@ -24,7 +30,6 @@ function canonical(v: unknown): string {
   }
   return JSON.stringify(v);
 }
-import type { ListQuestionsQueryDto, QuestionDto } from '../shared/dto/cbt.dto.js';
 
 type Row = Prisma.CbtQuestionGetPayload<{
   include: { _count: { select: { examQuestions: true } } };
@@ -33,6 +38,7 @@ type Row = Prisma.CbtQuestionGetPayload<{
 function toView(q: Row) {
   return {
     id: q.id,
+    folderId: q.folderId,
     subject: q.subject,
     type: q.type,
     prompt: q.prompt,
@@ -52,15 +58,30 @@ export class CbtQuestionsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly media: CbtMediaService,
+    private readonly folders: CbtFoldersService,
   ) {}
 
   async list(access: Access, q: ListQuestionsQueryDto) {
     const search = q.search?.trim();
     const status = q.status ?? 'ACTIVE';
+    let folderFilter: Prisma.CbtQuestionWhereInput = {};
+    if (q.folderId === 'UNFILED') {
+      folderFilter = { folderId: null };
+    } else if (q.folderId) {
+      if (q.includeSubfolders) {
+        const ids = await this.folders.descendantIds(access, q.folderId);
+        folderFilter = { folderId: { in: ids } };
+      } else {
+        await this.folders.assertAccessible(access, q.folderId);
+        folderFilter = { folderId: q.folderId };
+      }
+    }
     const where: Prisma.CbtQuestionWhereInput = {
       schoolId: access.schoolId,
       ...(status !== 'ALL' ? { isActive: status === 'ACTIVE' } : {}),
       ...(q.subject ? { subject: q.subject } : {}),
+      ...(q.type ? { type: q.type } : {}),
+      ...folderFilter,
       ...(search ? { prompt: { contains: search, mode: 'insensitive' } } : {}),
     };
     const [rows, total, subjects] = await Promise.all([
@@ -105,17 +126,19 @@ export class CbtQuestionsService {
   }
 
   async create(access: Access, dto: QuestionDto) {
+    const folderId = dto.folderId ?? null;
+    if (folderId) await this.folders.assertAccessible(access, folderId);
     const data = await this.data(access.schoolId, dto);
     const row = await this.prisma.$transaction(async (tx) => {
       const created = await tx.cbtQuestion.create({
-        data: { ...data, schoolId: access.schoolId, createdById: access.userId },
+        data: { ...data, folderId, schoolId: access.schoolId, createdById: access.userId },
         include: counts,
       });
       await this.audit.logAccess(tx, access, {
         action: 'cbt.question.create',
         entity: 'cbt_question',
         entityId: created.id,
-        after: { subject: created.subject, type: created.type },
+        after: { subject: created.subject, type: created.type, folderId: created.folderId },
       });
       return created;
     });
@@ -128,6 +151,9 @@ export class CbtQuestionsService {
       include: counts,
     });
     if (!before) throw new NotFoundException('Soal tidak ditemukan');
+    if (dto.folderId !== undefined && dto.folderId !== null) {
+      await this.folders.assertAccessible(access, dto.folderId);
+    }
     const data = await this.data(access.schoolId, dto);
     const attempted = await this.prisma.cbtAttempt.count({
       where: { exam: { questions: { some: { questionId: id } } } },
@@ -143,8 +169,16 @@ export class CbtQuestionsService {
         'Soal sudah dikerjakan siswa. Hanya status aktif yang bisa diubah; buat soal baru untuk revisi.',
       );
     }
+    const updateData = {
+      ...data,
+      ...(dto.folderId !== undefined ? { folderId: dto.folderId } : {}),
+    };
     const row = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.cbtQuestion.update({ where: { id }, data, include: counts });
+      const updated = await tx.cbtQuestion.update({
+        where: { id },
+        data: updateData,
+        include: counts,
+      });
       await this.audit.logAccess(tx, access, {
         action: 'cbt.question.update',
         entity: 'cbt_question',
@@ -154,16 +188,38 @@ export class CbtQuestionsService {
           type: before.type,
           answerKey: before.answerKey,
           isActive: before.isActive,
+          folderId: before.folderId,
         },
         after: {
           prompt: updated.prompt,
           type: updated.type,
           answerKey: updated.answerKey,
           isActive: updated.isActive,
+          folderId: updated.folderId,
         },
       });
       return updated;
     });
     return toView(row);
+  }
+
+  async moveToFolder(access: Access, dto: MoveQuestionsDto) {
+    const folderId = dto.folderId ?? null;
+    if (folderId) await this.folders.assertAccessible(access, folderId);
+    const questionIds = [...new Set(dto.questionIds)];
+    const movedCount = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.cbtQuestion.updateMany({
+        where: { schoolId: access.schoolId, id: { in: questionIds } },
+        data: { folderId },
+      });
+      await this.audit.logAccess(tx, access, {
+        action: 'cbt.question.move',
+        entity: 'cbt_question',
+        entityId: folderId ?? access.schoolId,
+        after: { folderId, questionIds, movedCount: updated.count },
+      });
+      return updated.count;
+    });
+    return { movedCount, folderId };
   }
 }

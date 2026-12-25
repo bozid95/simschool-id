@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   BadRequestException,
@@ -7,7 +8,9 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  StreamableFile,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import type { CbtMediaKind } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
@@ -30,10 +33,18 @@ const EXT: Record<string, string> = {
   'audio/wav': 'wav',
 };
 
+const M4A_BRANDS = new Set(['M4A ', 'M4B ', 'M4P ']);
+
 export interface UploadedMediaFile {
   originalname: string;
   size: number;
   buffer: Buffer;
+}
+
+export interface MediaFileInfo {
+  row: { id: string; kind: CbtMediaKind; mimeType: string; size: number };
+  filePath: string;
+  size: number;
 }
 
 export function detectAudioMime(b: Buffer): string | null {
@@ -41,9 +52,57 @@ export function detectAudioMime(b: Buffer): string | null {
   const ascii = (from: number, to: number) => b.subarray(from, to).toString('latin1');
   if (ascii(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'audio/mpeg';
   if (ascii(0, 4) === 'OggS') return 'audio/ogg';
-  if (ascii(4, 8) === 'ftyp') return 'audio/mp4';
+  if (ascii(4, 8) === 'ftyp') {
+    const brand = ascii(8, 12);
+    if (M4A_BRANDS.has(brand)) return 'audio/mp4';
+    return null;
+  }
   if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE') return 'audio/wav';
   return null;
+}
+
+export function streamMediaFile(
+  req: Request,
+  res: Response,
+  info: MediaFileInfo,
+): StreamableFile | undefined {
+  const { row, filePath, size } = info;
+  res.setHeader('Content-Type', row.mimeType);
+  res.setHeader('Content-Disposition', 'inline');
+  res.setHeader('Accept-Ranges', 'bytes');
+  if (row.kind === 'IMAGE') {
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+  }
+  const range = req.headers.range;
+  if (range && size > 0) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (match) {
+      const startStr = match[1];
+      const endStr = match[2];
+      let start: number;
+      let end: number;
+      if (startStr === '' && endStr !== '') {
+        const suffix = Number(endStr);
+        start = Math.max(0, size - suffix);
+        end = size - 1;
+      } else {
+        start = startStr ? Number(startStr) : 0;
+        end = endStr ? Math.min(Number(endStr), size - 1) : size - 1;
+      }
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start >= size || start > end) {
+        res.status(416);
+        res.setHeader('Content-Range', `bytes */${size}`);
+        res.end();
+        return undefined;
+      }
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('Content-Length', String(end - start + 1));
+      return new StreamableFile(createReadStream(filePath, { start, end }));
+    }
+  }
+  res.setHeader('Content-Length', String(size));
+  return new StreamableFile(createReadStream(filePath));
 }
 
 @Injectable()
@@ -101,11 +160,13 @@ export class CbtMediaService {
     }
   }
 
-  private async file(schoolId: string, id: string) {
+  private async file(schoolId: string, id: string): Promise<MediaFileInfo> {
     const row = await this.prisma.cbtMedia.findFirst({ where: { id, schoolId } });
     if (!row) throw new NotFoundException('Media tidak ditemukan');
+    const filePath = path.join(STORAGE_ROOT, row.storedName);
     try {
-      return { row, buffer: await readFile(path.join(STORAGE_ROOT, row.storedName)) };
+      const info = await stat(filePath);
+      return { row, filePath, size: info.size };
     } catch {
       throw new NotFoundException('File media tidak ditemukan');
     }
@@ -144,13 +205,26 @@ export class CbtMediaService {
     const { attempt, questions } = await this.activeAttempt(schoolId, studentId, examId);
     const media = questions.find((m) => m.audio === mediaId);
     if (!media) throw new NotFoundException('Audio tidak ditemukan');
-    const plays = (attempt.audioPlays ?? {}) as Record<string, number>;
-    const played = plays[mediaId] ?? 0;
-    if (media.audioMaxPlays > 0 && played >= media.audioMaxPlays) {
-      throw new ConflictException('Batas putar audio sudah habis');
-    }
-    const next = { ...plays, [mediaId]: played + 1 };
-    await this.prisma.cbtAttempt.update({ where: { id: attempt.id }, data: { audioPlays: next } });
-    return { played: played + 1, maxPlays: media.audioMaxPlays };
+    const rows = await this.prisma.$queryRaw<{ played: number }[]>`
+      UPDATE "cbt_attempts"
+      SET
+        "audio_plays" = jsonb_set(
+          COALESCE("audio_plays", '{}'::jsonb),
+          ARRAY[${mediaId}]::text[],
+          to_jsonb(COALESCE(("audio_plays"->>${mediaId})::int, 0) + 1),
+          true
+        ),
+        "updated_at" = NOW()
+      WHERE "id" = ${attempt.id}::uuid
+        AND "submitted_at" IS NULL
+        AND (
+          ${media.audioMaxPlays} = 0
+          OR COALESCE(("audio_plays"->>${mediaId})::int, 0) < ${media.audioMaxPlays}
+        )
+      RETURNING ("audio_plays"->>${mediaId})::int AS "played"
+    `;
+    const row = rows[0];
+    if (!row) throw new ConflictException('Batas putar audio sudah habis');
+    return { played: row.played, maxPlays: media.audioMaxPlays };
   }
 }
