@@ -1,5 +1,6 @@
 import { hashPassword } from '../../src/modules/auth/session/password.js';
 import { daysAgoDate, daysFromNow, type DemoSeedContext } from './context.js';
+import { seedCbtDemo } from './seed-cbt-demo.js';
 
 const DEMO_PORTAL_PASSWORD = process.env.DEMO_STUDENT_PASSWORD || 'Demo12345!';
 
@@ -164,104 +165,8 @@ export async function seedAcademicExtra(ctx: DemoSeedContext): Promise<void> {
     }
   }
 
-  // 4. Ujian Online (CBT)
-  if ((await prisma.cbtQuestion.count({ where: { schoolId } })) === 0) {
-    const q1 = await prisma.cbtQuestion.create({
-      data: {
-        schoolId,
-        subject: 'Informatika',
-        type: 'SINGLE',
-        prompt: 'Protokol standar yang digunakan untuk mengenkripsi komunikasi web (HTTPS) adalah?',
-        content: { options: ['FTP', 'TLS / SSL', 'ICMP', 'ARP'] },
-        answerKey: { correct: 1 },
-        points: 20,
-        createdById: adminUserId,
-      },
-    });
-    const q2 = await prisma.cbtQuestion.create({
-      data: {
-        schoolId,
-        subject: 'Informatika',
-        type: 'MULTIPLE',
-        prompt:
-          'Manakah di bawah ini yang termasuk sistem manajemen basis data relasional (RDBMS)?',
-        content: { options: ['PostgreSQL', 'Redis', 'MySQL', 'Nginx'] },
-        answerKey: { correct: [0, 2] },
-        points: 20,
-        createdById: adminUserId,
-      },
-    });
-    const q3 = await prisma.cbtQuestion.create({
-      data: {
-        schoolId,
-        subject: 'Informatika',
-        type: 'TRUE_FALSE',
-        prompt: 'Tentukan benar atau salah pernyataan jaringan komputer berikut:',
-        content: {
-          statements: [
-            'Port default HTTP adalah 80.',
-            'Alamat IP 127.0.0.1 merujuk pada perangkat localhost.',
-          ],
-        },
-        answerKey: { truth: [true, true] },
-        points: 20,
-        createdById: adminUserId,
-      },
-    });
-    const q4 = await prisma.cbtQuestion.create({
-      data: {
-        schoolId,
-        subject: 'Informatika',
-        type: 'SHORT',
-        prompt: 'Singkatan dari Structured Query Language adalah?',
-        content: {},
-        answerKey: { accepted: ['SQL'] },
-        points: 20,
-        createdById: adminUserId,
-      },
-    });
-    const q5 = await prisma.cbtQuestion.create({
-      data: {
-        schoolId,
-        subject: 'Informatika',
-        type: 'ESSAY',
-        prompt:
-          'Jelaskan secara singkat manfaat backup database berkala bagi sistem informasi sekolah.',
-        content: {},
-        answerKey: {
-          rubric:
-            'Menyebutkan pemulihan data saat terjadi kerusakan/kehilangan dan menjaga kelangsungan layanan.',
-        },
-        points: 20,
-        createdById: adminUserId,
-      },
-    });
-
-    const exam = await prisma.cbtExam.create({
-      data: {
-        schoolId,
-        title: 'Latihan Ujian Informatika Dasar',
-        subject: 'Informatika',
-        classroomIds: [classrooms[0].id],
-        startsAt: daysAgoDate(1),
-        endsAt: daysFromNow(14),
-        durationMinutes: 45,
-        status: 'PUBLISHED',
-        showScore: true,
-        partialCredit: true,
-        createdById: adminUserId,
-      },
-    });
-    const qIds = [q1.id, q2.id, q3.id, q4.id, q5.id];
-    await prisma.cbtExamQuestion.createMany({
-      data: qIds.map((questionId, idx) => ({
-        schoolId,
-        examId: exam.id,
-        questionId,
-        sortOrder: idx + 1,
-      })),
-    });
-  }
+  // 4. Ujian Online (CBT — Bahasa Inggris lengkap 6 tipe + gambar + audio + proktoring)
+  await seedCbtDemo(ctx);
 
   // 5. SPMB / PPDB
   if ((await prisma.ppdbPeriod.count({ where: { schoolId } })) === 0) {

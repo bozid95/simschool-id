@@ -1,4 +1,12 @@
-import { Check, Copy, ExternalLink, Globe, LayoutDashboard, Smartphone } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Globe,
+  LayoutDashboard,
+  MonitorCheck,
+  Smartphone,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { MODULES } from '@/config/modules';
@@ -81,6 +89,21 @@ const DEMO_CARDS: readonly DemoCard[] = [
       { label: 'Sandi', value: 'Demo12345!' },
     ],
   },
+  {
+    id: 'cbt',
+    icon: MonitorCheck,
+    badge: 'Exambrowser',
+    title: 'Ujian Online (CBT)',
+    description:
+      'Masuk langsung ke ruang ujian layar penuh dengan 25 soal Bahasa Inggris (gambar, audio listening, PG kompleks, menjodohkan, uraian).',
+    href: `${DEMO_URL}/ujian`,
+    ctaLabel: 'Buka Ruang Ujian',
+    credentials: [
+      { label: 'NIS', value: '260001' },
+      { label: 'Sandi', value: 'Demo12345!' },
+      { label: 'Token', value: 'ENG26K' },
+    ],
+  },
 ];
 
 export function DemoShowcase() {
@@ -106,7 +129,7 @@ export function DemoShowcase() {
           text="Jelajahi tampilan website sekolah, dashboard admin lengkap, hingga portal siswa secara gratis di demo.simschool.web.id."
         />
 
-        <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-3 md:gap-6">
+        <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-2 lg:grid-cols-4 md:gap-6">
           {DEMO_CARDS.map((card) => (
             <div
               key={card.id}
