@@ -174,8 +174,16 @@ export async function seedCbtDemo(ctx: DemoSeedContext): Promise<void> {
   if ((await prisma.cbtQuestion.count({ where: { schoolId } })) > 0) return;
 
   await mkdir(STORAGE_DIR, { recursive: true });
-  const targetClass = classrooms[0];
+  const demoStudent = ctx.students[0];
+  const demoEnrollment = demoStudent
+    ? await prisma.enrollment.findFirst({
+        where: { schoolId, studentId: demoStudent.id, status: 'ACTIVE' },
+        include: { classroom: { select: { id: true, name: true } } },
+      })
+    : null;
+  const targetClass = demoEnrollment?.classroom ?? classrooms[0];
   const className = targetClass.name;
+  const allClassroomIds = Array.from(new Set([targetClass.id, ...classrooms.map((c) => c.id)]));
 
   const saveMedia = async (
     kind: 'IMAGE' | 'AUDIO',
@@ -326,7 +334,7 @@ export async function seedCbtDemo(ctx: DemoSeedContext): Promise<void> {
       schoolId,
       title: `Ujian Bahasa Inggris — Simulasi CBT (${className})`,
       subject,
-      classroomIds: [targetClass.id],
+      classroomIds: allClassroomIds,
       startsAt,
       endsAt,
       durationMinutes: 60,
@@ -352,18 +360,20 @@ export async function seedCbtDemo(ctx: DemoSeedContext): Promise<void> {
     })),
   });
 
-  // Seed realistic student attempts (leave student #0 fresh for live demo login!)
-  const enrollments = await prisma.enrollment.findMany({
+  // Seed realistic student attempts (always leave demo login student #0 fresh!)
+  const peerEnrollments = await prisma.enrollment.findMany({
     where: {
       schoolId,
       classroomId: targetClass.id,
       status: 'ACTIVE',
       student: { status: 'ACTIVE' },
+      ...(demoStudent ? { studentId: { not: demoStudent.id } } : {}),
     },
     include: { student: true },
     orderBy: { student: { nis: 'asc' } },
-    take: 5,
+    take: 4,
   });
+  const enrollments = [null, ...peerEnrollments];
 
   const layout: Prisma.InputJsonValue = createdQuestions.map((q) => {
     const c = (q.content ?? {}) as Record<string, unknown>;
