@@ -313,7 +313,7 @@ describe('bootstrap CLIs: sync-catalog, create-school, subscription (T9.5)', () 
       const res = await api()
         .get('/api/public/blog/site-by-host?host=sim.mandiri.sch.id')
         .expect(200);
-      expect(res.body).toEqual({ slug: 'smk-mandiri' });
+      expect(res.body).toEqual({ slug: 'smk-mandiri', matchedByDomain: true });
       await expect(
         bootstrapSchool(prisma(), schoolInput({ customDomain: 'sim.mandiri.sch.id' })),
       ).rejects.toThrow(/sudah dipakai/);

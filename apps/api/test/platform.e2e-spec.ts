@@ -469,7 +469,7 @@ describe('platform owner panel (analytics & school list)', () => {
     const resolved = await api()
       .get('/api/public/blog/site-by-host?host=WWW.sma-domain.invalid:443')
       .expect(200);
-    expect(resolved.body).toEqual({ slug: 'sma-domain' });
+    expect(resolved.body).toEqual({ slug: 'sma-domain', matchedByDomain: true });
     const home = await api().get('/api/public/blog/sma-domain/home').expect(200);
     const schoolOf = (body: unknown) =>
       (body as { school: { customDomain: string | null } }).school;
