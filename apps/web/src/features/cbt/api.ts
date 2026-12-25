@@ -1,7 +1,18 @@
 import { api, apiDownload, apiUpload, type Paginated } from '@/lib/api';
 import { toQuery } from '@/lib/to-query';
 
-import type { Exam, ExamAnalysis, ExamDetail, ExamGrading, ExamResults, Question } from './types';
+import type {
+  CbtFolder,
+  CbtFolderList,
+  CbtFolderScope,
+  Exam,
+  ExamAnalysis,
+  ExamDetail,
+  ExamGrading,
+  ExamResults,
+  Question,
+  QuestionType,
+} from './types';
 
 export type QuestionsParams = {
   page?: number;
@@ -9,9 +20,34 @@ export type QuestionsParams = {
   search?: string;
   subject?: string;
   status?: string;
+  folderId?: string;
+  includeSubfolders?: boolean;
+  type?: QuestionType;
 };
 
 export type ExamsParams = { page?: number; pageSize?: number; search?: string; status?: string };
+
+export const getFolders = () => api.get<CbtFolderList>('/cbt/folders');
+
+export const createFolder = (body: {
+  name: string;
+  parentId?: string | null;
+  scope?: CbtFolderScope;
+}) => api.post<CbtFolder>('/cbt/folders', body);
+
+export const updateFolder = (
+  id: string,
+  body: { name?: string; parentId?: string | null; scope?: CbtFolderScope },
+) => api.patch<CbtFolder>(`/cbt/folders/${id}`, body);
+
+export const deleteFolder = (id: string) =>
+  api.delete<{ deleted: true; id: string }>(`/cbt/folders/${id}`);
+
+export const moveQuestionsToFolder = (questionIds: string[], folderId: string | null) =>
+  api.post<{ movedCount: number; folderId: string | null }>('/cbt/questions/move', {
+    questionIds,
+    folderId,
+  });
 
 export const listQuestions = (p: QuestionsParams) =>
   api.get<Paginated<Question> & { subjects: string[] }>(`/cbt/questions${toQuery(p)}`);
@@ -48,6 +84,26 @@ export const getResults = (id: string) => api.get<ExamResults>(`/cbt/exams/${id}
 
 export const resetAttempt = (examId: string, studentId: string) =>
   api.delete<{ ok: true }>(`/cbt/exams/${examId}/attempts/${studentId}`);
+
+export const regenerateExamToken = (examId: string) =>
+  api.post<{ examToken: string }>(`/cbt/exams/${examId}/regenerate-token`, {});
+
+export const unlockAttempt = (examId: string, studentId: string) =>
+  api.post<{ ok: true }>(`/cbt/exams/${examId}/attempts/${studentId}/unlock`, {});
+
+export const extendAttempt = (examId: string, studentId: string, minutes: number) =>
+  api.post<{ deadlineAt: string; extraMinutes: number }>(
+    `/cbt/exams/${examId}/attempts/${studentId}/extend`,
+    { minutes },
+  );
+
+export const forceSubmitAttempt = (examId: string, studentId: string) =>
+  api.post<{
+    submittedAt: string | null;
+    score: number | null;
+    correctCount: number | null;
+    gradingPending: boolean;
+  }>(`/cbt/exams/${examId}/attempts/${studentId}/force-submit`, {});
 
 export const exportResults = (id: string) =>
   apiDownload(`/cbt/exams/${id}/results/export`, 'hasil-ujian.xlsx');

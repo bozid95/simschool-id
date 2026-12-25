@@ -2,6 +2,25 @@ export type ExamPhase = 'DRAFT' | 'UPCOMING' | 'OPEN' | 'CLOSED';
 
 export type QuestionType = 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'MATCHING' | 'SHORT' | 'ESSAY';
 
+export type CbtFolderScope = 'PRIVATE' | 'SHARED';
+
+export type CbtFolder = {
+  id: string;
+  parentId: string | null;
+  name: string;
+  scope: CbtFolderScope;
+  ownerId: string;
+  isOwner: boolean;
+  directQuestionCount: number;
+  totalQuestionCount: number;
+  createdAt: string;
+};
+
+export type CbtFolderList = {
+  folders: CbtFolder[];
+  unfiledCount: number;
+};
+
 export type QuestionContent = {
   options: string[];
   statements: string[];
@@ -36,6 +55,7 @@ export type QuestionBody = {
 };
 
 export type Question = QuestionBody & {
+  folderId?: string | null;
   isActive: boolean;
   usedInExams: number;
 };
@@ -52,15 +72,40 @@ export type Exam = {
   shuffleOptions: boolean;
   showScore: boolean;
   partialCredit: boolean;
+  requireToken?: boolean;
+  examToken?: string | null;
+  singleDevice?: boolean;
+  maxViolations?: number;
   status: 'DRAFT' | 'PUBLISHED';
   phase: ExamPhase;
   questionCount: number;
   attemptCount: number;
 };
 
+export type ExamSummary = Exam;
+
 export type ExamDetail = Exam & {
   classrooms: { id: string; name: string }[];
   questions: QuestionBody[];
+};
+
+export type ExamResultRow = {
+  student: { id: string; name: string; nis: string; photoUrl?: string | null };
+  classroomId?: string | null;
+  classroom: string | null;
+  status: 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED';
+  startedAt: string | null;
+  submittedAt: string | null;
+  deadlineAt?: string | null;
+  lastSeenAt?: string | null;
+  extraMinutes?: number;
+  answeredCount?: number;
+  totalQuestions?: number;
+  violationCount?: number;
+  locked?: boolean;
+  score: number | null;
+  correctCount: number | null;
+  gradingPending: boolean;
 };
 
 export type ExamResults = {
@@ -74,16 +119,7 @@ export type ExamResults = {
     highest: number | null;
     lowest: number | null;
   };
-  rows: {
-    student: { id: string; name: string; nis: string };
-    classroom: string | null;
-    status: 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED';
-    startedAt: string | null;
-    submittedAt: string | null;
-    score: number | null;
-    correctCount: number | null;
-    gradingPending: boolean;
-  }[];
+  rows: ExamResultRow[];
 };
 
 export type ExamGrading = {

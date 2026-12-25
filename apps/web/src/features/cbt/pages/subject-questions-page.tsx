@@ -1,12 +1,12 @@
-import { ArrowLeft, Pencil, Plus } from 'lucide-react';
+import { ChevronRight, Eye, FolderOpen, Pencil, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
-import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { ExcelImportButton } from '@/components/excel-import-button';
+import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
-import { RowActions } from '@/components/row-actions';
+import { RowActionButton, RowActions } from '@/components/row-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,19 +14,23 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUrlNumber, useUrlSearch, useUrlState } from '@/hooks/use-url-state';
 
 import { QuestionDialog } from '../components/question-dialog';
-import { keySummary, TYPE_LABELS } from '../question-types';
+import { QuestionPreviewDialog } from '../components/question-preview-dialog';
 import { useQuestions } from '../hooks';
+import { keySummary, TYPE_LABELS, TYPE_OPTIONS } from '../question-types';
 import type { Question } from '../types';
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'ALL'] as const;
+const TYPES = ['ALL', 'SINGLE', 'MULTIPLE', 'TRUE_FALSE', 'MATCHING', 'SHORT', 'ESSAY'] as const;
 
 export function Component() {
   const [search, setSearch] = useUrlSearch();
   const subject = useParams().subject ?? '';
   const [status, setStatus] = useUrlState('status', 'ACTIVE', STATUSES);
+  const [typeFilter, setTypeFilter] = useUrlState('type', 'ALL', TYPES);
   const [page, setPage] = useUrlNumber('page', 1);
   const [pageSize, setPageSize] = useUrlNumber('size', 20);
   const debounced = useDebouncedValue(search.trim(), 300);
+
   const { data, isLoading, isFetching, error, refetch } = useQuestions({
     page,
     pageSize,
@@ -34,7 +38,16 @@ export function Component() {
     subject,
     status,
   });
+
   const [editing, setEditing] = useState<Question | 'new' | null>(null);
+  const [previewing, setPreviewing] = useState<Question | null>(null);
+
+  const filteredData = useMemo(() => {
+    const rows = data?.data ?? [];
+    if (typeFilter === 'ALL') return rows;
+    return rows.filter((q) => q.type === typeFilter);
+  }, [data?.data, typeFilter]);
+
   const columns = useMemo<DataTableColumn<Question>[]>(
     () => [
       {
@@ -88,8 +101,15 @@ export function Component() {
         cell: (q) => (
           <RowActions
             label="soal"
-            items={[{ label: 'Ubah', icon: Pencil, onSelect: () => setEditing(q) }]}
-          />
+            items={[
+              { label: 'Preview soal', icon: Eye, onSelect: () => setPreviewing(q) },
+              { label: 'Ubah', icon: Pencil, onSelect: () => setEditing(q) },
+            ]}
+          >
+            <RowActionButton icon={Eye} onClick={() => setPreviewing(q)}>
+              Preview
+            </RowActionButton>
+          </RowActions>
         ),
       },
     ],
@@ -98,16 +118,24 @@ export function Component() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/cbt/questions"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
+      <nav
+        aria-label="Breadcrumb folder bank soal"
+        className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Bank soal
-      </Link>
+        <Link
+          to="/cbt/questions"
+          className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
+        >
+          <FolderOpen className="size-4" aria-hidden="true" />
+          Bank Soal
+        </Link>
+        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+        <span className="font-medium text-foreground">{subject}</span>
+      </nav>
+
       <PageHeader
         title={subject}
-        description={`Soal mapel ${subject}${data ? ` · ${data.meta.total} soal` : ''}`}
+        description={`Folder soal mapel ${subject}${data ? ` · ${data.meta.total} soal` : ''}`}
         actions={
           <div className="flex flex-wrap gap-2">
             <ExcelImportButton
@@ -125,10 +153,11 @@ export function Component() {
           </div>
         }
       />
+
       <Card>
         <CardContent className="pt-6 max-md:pt-0">
           <DataTable
-            data={data?.data ?? []}
+            data={filteredData}
             columns={columns}
             getRowId={(q) => q.id}
             isLoading={isLoading}
@@ -136,13 +165,14 @@ export function Component() {
             onRetry={() => void refetch()}
             onRefresh={() => void refetch()}
             isRefreshing={isFetching && !isLoading}
-            hasActiveFilters={!!debounced || status !== 'ACTIVE'}
+            hasActiveFilters={!!debounced || status !== 'ACTIVE' || typeFilter !== 'ALL'}
             onResetFilters={() => {
               setSearch('');
               setStatus('ACTIVE');
+              setTypeFilter('ALL');
               setPage(1);
             }}
-            emptyMessage="Belum ada soal di mapel ini."
+            emptyMessage="Belum ada soal di folder mapel ini."
             emptyAction={
               <Button size="sm" onClick={() => setEditing('new')}>
                 <Plus className="size-4" aria-hidden="true" />
@@ -160,6 +190,13 @@ export function Component() {
                     setPage(1);
                   }}
                   placeholder="Isi pertanyaan"
+                />
+                <SelectFilter
+                  id="q-type-filter"
+                  label="Jenis soal"
+                  value={typeFilter}
+                  onChange={(v) => setTypeFilter(v as (typeof TYPES)[number])}
+                  options={[{ value: 'ALL', label: 'Semua jenis' }, ...TYPE_OPTIONS]}
                 />
                 <SelectFilter
                   id="q-status"
@@ -187,11 +224,13 @@ export function Component() {
           />
         </CardContent>
       </Card>
+
       <QuestionDialog
         question={editing}
         defaultSubject={subject}
         onClose={() => setEditing(null)}
       />
+      <QuestionPreviewDialog question={previewing} onClose={() => setPreviewing(null)} />
     </div>
   );
 }
