@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/layout/page-header';
@@ -28,11 +28,20 @@ function GradeRow({
   attempt: Attempt;
 }) {
   const grade = useGradeAttempt();
-  const saved = attempt.scores[question.id];
+  const saved = attempt.scores[question.id] ?? null;
   const answer = attempt.answers[question.id];
+  const [prevSaved, setPrevSaved] = useState<number | null>(saved);
   const [value, setValue] = useState(saved === null ? '' : String(saved));
-  const [done, setDone] = useState(saved);
-  const dirty = value.trim() !== '' && Number(value) !== done;
+  const [done, setDone] = useState<number | null>(saved);
+
+  if (saved !== prevSaved) {
+    setPrevSaved(saved);
+    setDone(saved);
+    setValue(saved === null ? '' : String(saved));
+  }
+
+  const parsed = Number(value.trim().replace(',', '.'));
+  const dirty = value.trim() !== '' && (!Number.isFinite(parsed) || parsed !== done);
 
   const save = () => {
     const n = Number(value.replace(',', '.'));
@@ -113,6 +122,8 @@ function GradeRow({
 
 export function Component() {
   const { examId = '' } = useParams();
+  const { pathname } = useLocation();
+  const fromGrading = pathname.startsWith('/cbt/grading');
   const exam = useExam(examId);
   const { data, error, refetch, isLoading } = useExamGrading(examId);
   const [active, setActive] = useState<string | null>(null);
@@ -124,11 +135,11 @@ export function Component() {
   return (
     <div className="flex flex-col gap-6">
       <Link
-        to={`/cbt/exams/${examId}`}
+        to={fromGrading ? `/cbt/grading/${examId}` : `/cbt/exams/${examId}`}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        {exam.data?.title ?? 'Ujian'}
+        {fromGrading ? 'Koreksi & nilai' : (exam.data?.title ?? 'Ujian')}
       </Link>
       <PageHeader
         title="Koreksi uraian"

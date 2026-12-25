@@ -1,4 +1,15 @@
-import { ArrowLeft, ListChecks, Pencil, PenLine, Send, Undo2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  FileSpreadsheet,
+  ListChecks,
+  MoreHorizontal,
+  Pencil,
+  PenLine,
+  Play,
+  Send,
+  ShieldCheck,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -8,6 +19,12 @@ import { QueryError } from '@/components/query-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMe } from '@/features/auth/use-me';
 import { useConfirm } from '@/hooks/use-confirm';
@@ -16,8 +33,6 @@ import { formatDateTime } from '@/lib/format';
 import { ExamDialog } from '../components/exam-dialog';
 import { ExamPhaseBadge } from '../components/exam-phase-badge';
 import { ExamPrintMenu } from '../components/exam-print-menu';
-import { ExamResultsCard } from '../components/exam-results-card';
-import { ItemAnalysisCard } from '../components/item-analysis-card';
 import { QuestionKeyView } from '../components/question-key-view';
 import { QuestionPickerDialog } from '../components/question-picker-dialog';
 import { useExam, useSetExamPublished } from '../hooks';
@@ -28,6 +43,7 @@ export function Component() {
   const { data: me } = useMe();
   const perms = new Set(me?.permissions ?? []);
   const canManage = perms.has('cbt.exam.manage');
+  const canReadResults = perms.has('cbt.result.read');
   const { data, error, refetch } = useExam(examId);
   const setPublished = useSetExamPublished();
   const confirm = useConfirm();
@@ -63,6 +79,23 @@ export function Component() {
     );
   };
 
+  const securityBadges = data
+    ? [
+        data.requireToken && `Token ujian${data.examToken ? `: ${data.examToken}` : ' aktif'}`,
+        data.singleDevice && 'Kunci 1 perangkat',
+        (data.maxViolations ?? 0) > 0 && `Auto-kunci ${data.maxViolations}x pelanggaran`,
+      ].filter((v): v is string => Boolean(v))
+    : [];
+
+  const canEdit = Boolean(data && canManage && data.phase !== 'CLOSED');
+  const canGrade = Boolean(
+    data && data.status === 'PUBLISHED' && perms.has('cbt.result.grade') && hasEssay,
+  );
+  const canUnpublish = Boolean(
+    data && canManage && data.phase !== 'CLOSED' && !draft && data.attemptCount === 0,
+  );
+  const hasMoreMenu = canEdit || canGrade || canUnpublish;
+
   return (
     <div className="flex flex-col gap-6">
       <Link
@@ -70,53 +103,96 @@ export function Component() {
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Ujian online
+        Jadwal ujian
       </Link>
       <PageHeader
         title={data?.title ?? 'Memuat...'}
         description={data ? `${data.subject} · ${data.durationMinutes} menit` : undefined}
         actions={
           data ? (
-            <div className="flex flex-wrap gap-2">
-              {data.status === 'PUBLISHED' && perms.has('cbt.result.grade') && hasEssay && (
+            <div className="flex flex-wrap items-center gap-2">
+              {data.questions.length > 0 && (
                 <Button variant="outline" asChild>
-                  <Link to={`/cbt/exams/${data.id}/grading`}>
-                    <PenLine className="size-4" aria-hidden="true" />
-                    Koreksi uraian
+                  <Link to={`/cbt/exams/${data.id}/preview`}>
+                    <Play className="size-4" aria-hidden="true" />
+                    Simulasi
                   </Link>
                 </Button>
               )}
-              {data.status === 'PUBLISHED' && perms.has('cbt.result.read') && me && (
+              {data.classrooms.length > 0 && canReadResults && me && (
                 <ExamPrintMenu exam={data} school={me.school} />
               )}
-              {canManage && data.phase !== 'CLOSED' && (
-                <Button variant="outline" onClick={() => setEditing(true)}>
-                  <Pencil className="size-4" aria-hidden="true" />
-                  Ubah
+              {canManage && data.phase !== 'CLOSED' && draft && (
+                <Button disabled={setPublished.isPending} onClick={() => void toggle()}>
+                  <Send className="size-4" aria-hidden="true" />
+                  Terbitkan
                 </Button>
               )}
-              {canManage && data.phase !== 'CLOSED' && (draft || data.attemptCount === 0) && (
-                <Button
-                  variant={draft ? 'default' : 'outline'}
-                  disabled={setPublished.isPending}
-                  onClick={() => void toggle()}
-                >
-                  {draft ? (
-                    <Send className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Undo2 className="size-4" aria-hidden="true" />
-                  )}
-                  {draft ? 'Terbitkan' : 'Jadikan draf'}
-                </Button>
+              {hasMoreMenu && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="icon" aria-label="Aksi lainnya">
+                      <MoreHorizontal className="size-4" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {canEdit && (
+                      <DropdownMenuItem onSelect={() => setEditing(true)}>
+                        <Pencil className="size-4" aria-hidden="true" />
+                        Ubah pengaturan
+                      </DropdownMenuItem>
+                    )}
+                    {canGrade && (
+                      <DropdownMenuItem asChild>
+                        <Link to={`/cbt/grading/${data.id}/essay`}>
+                          <PenLine className="size-4" aria-hidden="true" />
+                          Koreksi uraian
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    {canUnpublish && (
+                      <DropdownMenuItem
+                        disabled={setPublished.isPending}
+                        onSelect={() => void toggle()}
+                      >
+                        <Undo2 className="size-4" aria-hidden="true" />
+                        Jadikan draf
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           ) : undefined
         }
       />
+
       {!data ? (
         <Skeleton className="h-64 w-full" />
       ) : (
-        <>
+        <div className="flex flex-col gap-4">
+          {data.status === 'PUBLISHED' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" variant="outline" asChild>
+                <Link to={`/cbt/proctor/${data.id}`}>
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  Buka Ruang Pengawas
+                  {data.phase === 'OPEN' && (
+                    <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+                  )}
+                </Link>
+              </Button>
+              {canReadResults && (
+                <Button size="sm" variant="outline" asChild>
+                  <Link to={`/cbt/grading/${data.id}`}>
+                    <FileSpreadsheet className="size-4" aria-hidden="true" />
+                    Buka Hasil & Analisis
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )}
+
           <Card>
             <CardContent className="grid grid-cols-2 gap-4 pt-6 sm:grid-cols-4">
               <div>
@@ -148,19 +224,21 @@ export function Component() {
                     .join(' · ')}
                 </div>
               </div>
+              {securityBadges.length > 0 && (
+                <div className="col-span-2 border-t pt-3 sm:col-span-4">
+                  <div className="text-xs text-muted-foreground">Keamanan & Pengawasan</div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {securityBadges.map((b) => (
+                      <Badge key={b} variant="secondary" className="font-mono text-xs">
+                        {b}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
-          {perms.has('cbt.result.read') && data.status === 'PUBLISHED' && (
-            <ExamResultsCard
-              examId={data.id}
-              live={data.phase === 'OPEN'}
-              canExport={perms.has('cbt.result.export')}
-              canReset={canManage}
-            />
-          )}
-          {perms.has('cbt.result.read') && data.attemptCount > 0 && (
-            <ItemAnalysisCard examId={data.id} />
-          )}
+
           <Card>
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
@@ -178,7 +256,9 @@ export function Component() {
             </CardHeader>
             <CardContent>
               {data.questions.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">Belum ada soal.</p>
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  Belum ada soal. Klik &ldquo;Pilih soal&rdquo; untuk menambahkan dari Bank Soal.
+                </p>
               ) : (
                 <ol className="flex flex-col divide-y">
                   {data.questions.map((q, i) => (
@@ -201,8 +281,9 @@ export function Component() {
               )}
             </CardContent>
           </Card>
-        </>
+        </div>
       )}
+
       <ExamDialog exam={editing && data ? data : null} onClose={() => setEditing(false)} />
       {data && (
         <QuestionPickerDialog exam={data} open={picking} onClose={() => setPicking(false)} />

@@ -1,10 +1,22 @@
-import { useMemo } from 'react';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { FormDialog, type FormField, type FormValues } from '@/components/form-dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toLocalInput } from '@/lib/format';
 
-import { useCbtClassrooms, useSaveExam } from '../hooks';
+import { useCbtClassrooms, useQuestionSubjects, useSaveExam } from '../hooks';
 import type { Exam } from '../types';
 
 export function ExamDialog({
@@ -16,75 +28,312 @@ export function ExamDialog({
   onClose: () => void;
   onSaved?: (e: Exam) => void;
 }) {
-  const classrooms = useCbtClassrooms(exam !== null);
-  const save = useSaveExam();
-  const current = exam && exam !== 'new' ? exam : null;
-  const fields = useMemo<FormField[]>(
-    () => [
-      { name: 'title', label: 'Judul ujian', required: true, wide: true, maxLength: 150 },
-      { name: 'subject', label: 'Mapel', required: true, maxLength: 100 },
-      { name: 'durationMinutes', label: 'Durasi (menit)', type: 'number', required: true },
-      { name: 'startsAt', label: 'Dibuka', type: 'datetime-local', required: true },
-      { name: 'endsAt', label: 'Ditutup', type: 'datetime-local', required: true },
-      {
-        name: 'classroomIds',
-        label: 'Kelas peserta',
-        type: 'checkboxes',
-        required: true,
-        options: (classrooms.data ?? []).map((c) => ({ value: c.id, label: c.name })),
-      },
-      { name: 'shuffleQuestions', label: 'Acak urutan soal per siswa', type: 'checkbox' },
-      { name: 'shuffleOptions', label: 'Acak urutan pilihan jawaban', type: 'checkbox' },
-      { name: 'showScore', label: 'Tampilkan nilai ke siswa setelah selesai', type: 'checkbox' },
-      {
-        name: 'partialCredit',
-        label: 'Nilai parsial untuk PG kompleks, benar/salah, dan menjodohkan',
-        type: 'checkbox',
-      },
-    ],
-    [classrooms.data],
-  );
-  const initial = useMemo<FormValues>(
-    () => ({
-      title: current?.title ?? '',
-      subject: current?.subject ?? '',
-      durationMinutes: String(current?.durationMinutes ?? 60),
-      startsAt: current ? toLocalInput(current.startsAt) : '',
-      endsAt: current ? toLocalInput(current.endsAt) : '',
-      classroomIds: current?.classroomIds.join(',') ?? '',
-      shuffleQuestions: current?.shuffleQuestions ?? true,
-      shuffleOptions: current?.shuffleOptions ?? false,
-      showScore: current?.showScore ?? true,
-      partialCredit: current?.partialCredit ?? false,
-    }),
-    [current],
-  );
   return (
-    <FormDialog
-      open={exam !== null}
-      onOpenChange={(o) => !o && onClose()}
-      title={current ? 'Ubah ujian' : 'Buat ujian'}
-      fields={fields}
-      initial={initial}
-      onSubmit={async (v) => {
-        const saved = await save.mutateAsync({
-          id: current?.id,
-          body: {
-            title: String(v.title).trim(),
-            subject: String(v.subject).trim(),
-            durationMinutes: Number(v.durationMinutes),
-            startsAt: new Date(String(v.startsAt)).toISOString(),
-            endsAt: new Date(String(v.endsAt)).toISOString(),
-            classroomIds: v.classroomIds ? String(v.classroomIds).split(',') : [],
-            shuffleQuestions: v.shuffleQuestions === true,
-            shuffleOptions: v.shuffleOptions === true,
-            showScore: v.showScore === true,
-            partialCredit: v.partialCredit === true,
-          },
-        });
-        toast.success('Ujian disimpan');
-        onSaved?.(saved);
-      }}
-    />
+    <Dialog open={exam !== null} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        {exam !== null && <ExamDialogForm exam={exam} onClose={onClose} onSaved={onSaved} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ExamDialogForm({
+  exam,
+  onClose,
+  onSaved,
+}: {
+  exam: Exam | 'new';
+  onClose: () => void;
+  onSaved?: (e: Exam) => void;
+}) {
+  const current = exam !== 'new' ? exam : null;
+  const classrooms = useCbtClassrooms(true);
+  const subjects = useQuestionSubjects();
+  const save = useSaveExam();
+
+  const [title, setTitle] = useState(current?.title ?? '');
+  const [subject, setSubject] = useState(current?.subject ?? '');
+  const [durationMinutes, setDurationMinutes] = useState(String(current?.durationMinutes ?? 60));
+  const [startsAt, setStartsAt] = useState(current ? toLocalInput(current.startsAt) : '');
+  const [endsAt, setEndsAt] = useState(current ? toLocalInput(current.endsAt) : '');
+  const [classroomIds, setClassroomIds] = useState<string[]>(current?.classroomIds ?? []);
+  const [shuffleQuestions, setShuffleQuestions] = useState(current?.shuffleQuestions ?? true);
+  const [shuffleOptions, setShuffleOptions] = useState(current?.shuffleOptions ?? false);
+  const [showScore, setShowScore] = useState(current?.showScore ?? true);
+  const [partialCredit, setPartialCredit] = useState(current?.partialCredit ?? false);
+  const [requireToken, setRequireToken] = useState(current?.requireToken ?? false);
+  const [singleDevice, setSingleDevice] = useState(current?.singleDevice ?? false);
+  const [maxViolations, setMaxViolations] = useState(String(current?.maxViolations ?? 0));
+  const [error, setError] = useState<string | null>(null);
+
+  const subjectSuggestions = useMemo(() => {
+    const names = new Set<string>();
+    for (const s of subjects.data?.subjects ?? []) names.add(s.name);
+    for (const s of subjects.data?.suggestions ?? []) names.add(s);
+    return [...names].sort((a, b) => a.localeCompare(b));
+  }, [subjects.data]);
+
+  const toggleClassroom = (id: string, checked: boolean) => {
+    setClassroomIds((prev) =>
+      checked ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id),
+    );
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (save.isPending) return;
+    setError(null);
+
+    const dur = Number(durationMinutes);
+    if (!Number.isFinite(dur) || dur <= 0) {
+      setError('Durasi ujian harus lebih dari 0 menit.');
+      return;
+    }
+    const startMs = new Date(startsAt).getTime();
+    const endMs = new Date(endsAt).getTime();
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+      setError('Waktu ditutup harus lebih besar dari waktu dibuka.');
+      return;
+    }
+    if (classroomIds.length === 0) {
+      setError('Pilih minimal satu kelas peserta.');
+      return;
+    }
+    const maxViol = Number(maxViolations);
+    if (!Number.isInteger(maxViol) || maxViol < 0 || maxViol > 50) {
+      setError('Batas pelanggaran harus berupa angka bulat antara 0 sampai 50.');
+      return;
+    }
+
+    try {
+      const saved = await save.mutateAsync({
+        id: current?.id,
+        body: {
+          title: title.trim(),
+          subject: subject.trim(),
+          durationMinutes: Math.round(dur),
+          startsAt: new Date(startsAt).toISOString(),
+          endsAt: new Date(endsAt).toISOString(),
+          classroomIds,
+          shuffleQuestions,
+          shuffleOptions,
+          showScore,
+          partialCredit,
+          requireToken,
+          singleDevice,
+          maxViolations: maxViol,
+        },
+      });
+      toast.success('Ujian disimpan');
+      onSaved?.(saved);
+      onClose();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
+  const canSubmit =
+    title.trim().length > 0 &&
+    subject.trim().length > 0 &&
+    startsAt.length > 0 &&
+    endsAt.length > 0 &&
+    classroomIds.length > 0;
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{current ? 'Ubah ujian' : 'Buat ujian'}</DialogTitle>
+      </DialogHeader>
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2 sm:col-span-2">
+            <Label htmlFor="exam-title">
+              Judul ujian<span className="text-destructive"> *</span>
+            </Label>
+            <Input
+              id="exam-title"
+              value={title}
+              maxLength={150}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Contoh: PTS Matematika Semester Ganjil"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="exam-subject">
+              Mapel<span className="text-destructive"> *</span>
+            </Label>
+            <Input
+              id="exam-subject"
+              list="cbt-exam-subject-suggestions"
+              value={subject}
+              maxLength={100}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Pilih atau ketik mapel"
+            />
+            <datalist id="cbt-exam-subject-suggestions">
+              {subjectSuggestions.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="exam-duration">
+              Durasi (menit)<span className="text-destructive"> *</span>
+            </Label>
+            <Input
+              id="exam-duration"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={600}
+              value={durationMinutes}
+              onChange={(e) => setDurationMinutes(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="exam-starts">
+              Dibuka<span className="text-destructive"> *</span>
+            </Label>
+            <Input
+              id="exam-starts"
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="exam-ends">
+              Ditutup<span className="text-destructive"> *</span>
+            </Label>
+            <Input
+              id="exam-ends"
+              type="datetime-local"
+              value={endsAt}
+              onChange={(e) => setEndsAt(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:col-span-2">
+            <Label>
+              Kelas peserta<span className="text-destructive"> *</span>
+            </Label>
+            <div
+              role="group"
+              className="grid grid-cols-2 gap-2 rounded-md border p-3 sm:grid-cols-3"
+            >
+              {(classrooms.data ?? []).map((c) => (
+                <label key={c.id} className="flex min-h-8 items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={classroomIds.includes(c.id)}
+                    onCheckedChange={(checked) => toggleClassroom(c.id, checked === true)}
+                  />
+                  {c.name}
+                </label>
+              ))}
+              {!classrooms.isLoading && (classrooms.data ?? []).length === 0 && (
+                <span className="col-span-full text-xs text-muted-foreground">
+                  Belum ada kelas aktif.
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5 sm:col-span-2">
+            <label htmlFor="exam-shuffle-q" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-shuffle-q"
+                checked={shuffleQuestions}
+                onCheckedChange={(c) => setShuffleQuestions(c === true)}
+              />
+              <span className="text-sm">Acak urutan soal per siswa</span>
+            </label>
+            <label htmlFor="exam-shuffle-o" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-shuffle-o"
+                checked={shuffleOptions}
+                onCheckedChange={(c) => setShuffleOptions(c === true)}
+              />
+              <span className="text-sm">Acak urutan pilihan jawaban</span>
+            </label>
+            <label htmlFor="exam-show-score" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-show-score"
+                checked={showScore}
+                onCheckedChange={(c) => setShowScore(c === true)}
+              />
+              <span className="text-sm">Tampilkan nilai ke siswa setelah selesai</span>
+            </label>
+            <label htmlFor="exam-partial" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-partial"
+                checked={partialCredit}
+                onCheckedChange={(c) => setPartialCredit(c === true)}
+              />
+              <span className="text-sm">
+                Nilai parsial untuk PG kompleks, benar/salah, dan menjodohkan
+              </span>
+            </label>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-3 sm:col-span-2">
+            <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Keamanan & Pengawasan
+            </div>
+            <label htmlFor="exam-require-token" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-require-token"
+                checked={requireToken}
+                onCheckedChange={(c) => setRequireToken(c === true)}
+              />
+              <span className="text-sm">Wajibkan Token Ujian</span>
+            </label>
+            <label htmlFor="exam-single-device" className="flex items-center gap-2">
+              <Checkbox
+                id="exam-single-device"
+                checked={singleDevice}
+                onCheckedChange={(c) => setSingleDevice(c === true)}
+              />
+              <span className="text-sm">Kunci 1 Perangkat</span>
+            </label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="exam-max-violations" className="text-sm font-normal">
+                Batas Pelanggaran Auto-Kunci (0 = hanya catat)
+              </Label>
+              <Input
+                id="exam-max-violations"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={50}
+                className="w-28"
+                value={maxViolations}
+                onChange={(e) => setMaxViolations(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
+            Batal
+          </Button>
+          <Button type="submit" disabled={!canSubmit || save.isPending}>
+            {save.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+            Simpan
+          </Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
