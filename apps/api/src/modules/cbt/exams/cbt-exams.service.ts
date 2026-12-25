@@ -191,9 +191,12 @@ export class CbtExamsService {
     const data = await this.validate(access.schoolId, dto);
     if (before._count.attempts > 0) {
       const removedClass = before.classroomIds.some((c) => !data.classroomIds.includes(c));
+      const startsAtMinuteChanged =
+        Math.floor(data.startsAt.getTime() / 60_000) !==
+        Math.floor(before.startsAt.getTime() / 60_000);
       if (
         removedClass ||
-        data.startsAt.getTime() !== before.startsAt.getTime() ||
+        startsAtMinuteChanged ||
         data.durationMinutes !== before.durationMinutes ||
         data.shuffleQuestions !== before.shuffleQuestions ||
         data.shuffleOptions !== before.shuffleOptions ||
@@ -203,6 +206,7 @@ export class CbtExamsService {
           'Ujian sudah dikerjakan: hanya judul, waktu selesai, tambahan kelas, dan tampilan nilai yang bisa diubah',
         );
       }
+      data.startsAt = before.startsAt;
     }
     const examToken =
       data.requireToken && !before.examToken ? generateExamToken() : before.examToken;

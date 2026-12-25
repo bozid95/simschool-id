@@ -54,6 +54,7 @@ function ExamDialogForm({
   onSaved?: (e: Exam) => void;
 }) {
   const current = exam !== 'new' ? exam : null;
+  const hasAttempts = (current?.attemptCount ?? 0) > 0;
   const queryClient = useQueryClient();
   const classrooms = useCbtClassrooms(true);
   const subjects = useQuestionSubjects();
@@ -119,7 +120,9 @@ function ExamDialogForm({
       setError('Durasi ujian harus lebih dari 0 menit.');
       return;
     }
-    const startMs = new Date(startsAt).getTime();
+    const effectiveStartsAt =
+      hasAttempts && current ? current.startsAt : new Date(startsAt).toISOString();
+    const startMs = new Date(effectiveStartsAt).getTime();
     const endMs = new Date(endsAt).getTime();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
       setError('Waktu ditutup harus lebih besar dari waktu dibuka.');
@@ -142,7 +145,7 @@ function ExamDialogForm({
           title: title.trim(),
           subject: subject.trim(),
           durationMinutes: Math.round(dur),
-          startsAt: new Date(startsAt).toISOString(),
+          startsAt: effectiveStartsAt,
           endsAt: new Date(endsAt).toISOString(),
           classroomIds,
           shuffleQuestions,
@@ -244,6 +247,7 @@ function ExamDialogForm({
               inputMode="numeric"
               min={1}
               max={600}
+              disabled={hasAttempts}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(e.target.value)}
             />
@@ -256,6 +260,7 @@ function ExamDialogForm({
             <Input
               id="exam-starts"
               type="datetime-local"
+              disabled={hasAttempts}
               value={startsAt}
               onChange={(e) => setStartsAt(e.target.value)}
             />
@@ -297,15 +302,19 @@ function ExamDialogForm({
               role="group"
               className="grid grid-cols-2 gap-2 rounded-md border p-3 sm:grid-cols-3"
             >
-              {(classrooms.data ?? []).map((c) => (
-                <label key={c.id} className="flex min-h-8 items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={classroomIds.includes(c.id)}
-                    onCheckedChange={(checked) => toggleClassroom(c.id, checked === true)}
-                  />
-                  {c.name}
-                </label>
-              ))}
+              {(classrooms.data ?? []).map((c) => {
+                const lockedClass = hasAttempts && Boolean(current?.classroomIds.includes(c.id));
+                return (
+                  <label key={c.id} className="flex min-h-8 items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={classroomIds.includes(c.id)}
+                      disabled={lockedClass}
+                      onCheckedChange={(checked) => toggleClassroom(c.id, checked === true)}
+                    />
+                    {c.name}
+                  </label>
+                );
+              })}
               {!classrooms.isLoading && (classrooms.data ?? []).length === 0 && (
                 <span className="col-span-full text-xs text-muted-foreground">
                   Belum ada kelas aktif.
@@ -318,6 +327,7 @@ function ExamDialogForm({
             <label htmlFor="exam-shuffle-q" className="flex items-center gap-2">
               <Checkbox
                 id="exam-shuffle-q"
+                disabled={hasAttempts}
                 checked={shuffleQuestions}
                 onCheckedChange={(c) => setShuffleQuestions(c === true)}
               />
@@ -326,6 +336,7 @@ function ExamDialogForm({
             <label htmlFor="exam-shuffle-o" className="flex items-center gap-2">
               <Checkbox
                 id="exam-shuffle-o"
+                disabled={hasAttempts}
                 checked={shuffleOptions}
                 onCheckedChange={(c) => setShuffleOptions(c === true)}
               />
@@ -342,6 +353,7 @@ function ExamDialogForm({
             <label htmlFor="exam-partial" className="flex items-center gap-2">
               <Checkbox
                 id="exam-partial"
+                disabled={hasAttempts}
                 checked={partialCredit}
                 onCheckedChange={(c) => setPartialCredit(c === true)}
               />
