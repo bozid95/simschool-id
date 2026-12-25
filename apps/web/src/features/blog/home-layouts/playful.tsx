@@ -84,7 +84,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           />
         </div>
 
-        <div className="relative z-30 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
+        <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
             <Reveal
               variant="spring"
