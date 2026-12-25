@@ -1,5 +1,5 @@
-import { Megaphone, Newspaper, UserRound } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { ChevronDown, ChevronUp, Megaphone, Newspaper, UserRound } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '@/lib/utils';
@@ -77,12 +77,49 @@ export function PrincipalPhoto({
   );
 }
 
+const LONG_MESSAGE_CHARS = 480;
+const LONG_MESSAGE_PARAGRAPHS = 2;
+
 export function Paragraphs({ text, className }: { text: string; className?: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const paragraphs = splitParagraphs(text);
+  const isLong =
+    text.trim().length > LONG_MESSAGE_CHARS || paragraphs.length > LONG_MESSAGE_PARAGRAPHS;
+  const collapsed = isLong && !expanded;
+
   return (
     <div className={cn('space-y-3.5', className)}>
-      {splitParagraphs(text).map((para, idx) => (
-        <p key={idx}>{para}</p>
-      ))}
+      <div
+        className={cn(
+          'space-y-3.5',
+          collapsed &&
+            'max-h-[15.5rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)]',
+        )}
+      >
+        {paragraphs.map((para, idx) => (
+          <p key={idx}>{para}</p>
+        ))}
+      </div>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-primary transition-opacity hover:underline"
+        >
+          {expanded ? (
+            <>
+              Tampilkan lebih ringkas
+              <ChevronUp className="size-4" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              Baca selengkapnya
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 }

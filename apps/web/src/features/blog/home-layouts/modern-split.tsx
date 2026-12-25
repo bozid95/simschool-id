@@ -151,12 +151,12 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
             <Reveal variant="classic">
               <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
                 <SectionHeading eyebrow={`Pesan ${leader}`} title="Kata Sambutan" />
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                   <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-center">
                     <PrincipalPhoto
                       url={website.principalPhotoUrl}
                       name={website.principalName || leader}
-                      className="h-28 w-24 shrink-0 rounded-2xl ring-4 ring-primary/20 sm:h-36 sm:w-28"
+                      className="aspect-4/5 w-36 shrink-0 rounded-2xl ring-4 ring-primary/20 sm:w-44 md:w-52"
                       iconClassName="size-10"
                     />
                     <div className="sm:text-center">

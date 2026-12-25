@@ -90,7 +90,12 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
         />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
-          <Reveal variant="editorial" immediate delay={0} className="flex flex-col items-center gap-6">
+          <Reveal
+            variant="editorial"
+            immediate
+            delay={0}
+            className="flex flex-col items-center gap-6"
+          >
             <h1 className="font-serif text-[clamp(2.25rem,7vw,4rem)] leading-[1.08] text-balance">
               {heroTitle}
             </h1>
@@ -162,7 +167,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           >
             <Reveal variant="editorial">
               <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
-                <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
+                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8">
                   <div className="mx-auto p-3 md:col-span-5">
                     <div className="relative">
                       <div
@@ -172,7 +177,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                       <PrincipalPhoto
                         url={website.principalPhotoUrl}
                         name={website.principalName || leader}
-                        className="relative aspect-4/5 w-40 sm:w-48"
+                        className="relative aspect-4/5 w-40 sm:w-48 md:w-56"
                       />
                     </div>
                   </div>
@@ -212,7 +217,10 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 {website.missions.length > 0 && (
                   <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {website.missions.map((m, idx) => (
-                      <li key={idx} className="flex gap-5 border border-white/15 bg-white/[0.06] p-5">
+                      <li
+                        key={idx}
+                        className="flex gap-5 border border-white/15 bg-white/[0.06] p-5"
+                      >
                         <span className="w-8 shrink-0 font-serif text-xl text-sidebar-primary">
                           {ROMAN[idx] ?? idx + 1}
                         </span>
@@ -277,7 +285,9 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         )}
 
         {highlights.length > 0 && (
-          <section className={`border-t ${surface.borderLight} ${highlightsBand} px-4 py-10 md:py-14`}>
+          <section
+            className={`border-t ${surface.borderLight} ${highlightsBand} px-4 py-10 md:py-14`}
+          >
             <Reveal variant="editorial">
               <div className="mx-auto max-w-6xl">
                 <Heading kicker="Keunggulan" title={`Tradisi ${school.name}`} />
@@ -291,7 +301,9 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                         {ROMAN[idx] ?? idx + 1}
                       </span>
                       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center">
-                        <h3 className="font-serif text-base text-slate-900 sm:text-lg">{h.title}</h3>
+                        <h3 className="font-serif text-base text-slate-900 sm:text-lg">
+                          {h.title}
+                        </h3>
                         {h.description && (
                           <p className="text-sm leading-relaxed text-slate-600">{h.description}</p>
                         )}
@@ -304,10 +316,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
           </section>
         )}
 
-        <section
-          id="berita"
-          className={`scroll-mt-24 border-t ${surface.borderLight} ${newsBand}`}
-        >
+        <section id="berita" className={`scroll-mt-24 border-t ${surface.borderLight} ${newsBand}`}>
           <Reveal variant="editorial">
             <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
               <Heading kicker="Warta" title="Berita & Kegiatan" />
@@ -365,7 +374,9 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         </section>
 
         {data.ppdbOpen && (
-          <section className={`border-t ${surface.borderDark} bg-slate-950 px-4 py-10 text-center text-white md:py-14`}>
+          <section
+            className={`border-t ${surface.borderDark} bg-slate-950 px-4 py-10 text-center text-white md:py-14`}
+          >
             <Reveal variant="editorial">
               <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
                 <GoldRule />

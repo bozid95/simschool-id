@@ -213,9 +213,9 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       {hasPrincipal(data) && (
         <BentoSection id="sambutan" band={principalBand} border={surface.borderLight}>
           <SectionHeader eyebrow="Sambutan Pimpinan" title={`Pesan dari ${leader}`} />
-          <div className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs lg:col-span-4">
-              <div className="relative h-48 w-full overflow-hidden bg-muted sm:h-56 lg:h-full lg:min-h-52 lg:flex-1">
+          <div className="mt-7 grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+            <div className="mx-auto flex w-full max-w-[260px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs lg:col-span-4 lg:mx-0 lg:max-w-none">
+              <div className="relative aspect-4/5 w-full overflow-hidden bg-muted lg:max-h-72">
                 <PrincipalPhoto
                   url={website.principalPhotoUrl}
                   name={website.principalName || leader}

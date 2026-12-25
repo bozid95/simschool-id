@@ -8,7 +8,7 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
-import { CoverImage, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
@@ -17,7 +17,6 @@ import {
   hasVisionMission,
   postHref,
   ppdbHref,
-  splitParagraphs,
   STAT_COLS,
   THEME_SURFACES,
   type HomeLayoutProps,
@@ -41,7 +40,6 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const statItems = buildStats(data, terms);
   const leader = leaderTitle(website, terms);
   const heroSlides = resolveHeroSlides(website);
-  const paragraphs = splitParagraphs(website.principalMessage);
   const surface = THEME_SURFACES.portal;
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
 
@@ -114,7 +112,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <PrincipalPhoto
                   url={website.principalPhotoUrl}
                   name={website.principalName || leader}
-                  className="h-20 w-16 shrink-0 rounded-xl"
+                  className="aspect-4/5 w-24 shrink-0 rounded-xl sm:w-28 md:w-32"
                   iconClassName="size-7"
                 />
                 <div>
@@ -126,12 +124,11 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   </div>
                 </div>
               </div>
-              {paragraphs.length > 0 && (
-                <div className="max-w-3xl space-y-4 font-serif text-[17px] leading-relaxed text-foreground/85">
-                  {paragraphs.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
+              {website.principalMessage && (
+                <Paragraphs
+                  text={website.principalMessage}
+                  className="max-w-3xl font-serif text-[17px] leading-relaxed text-foreground/85"
+                />
               )}
             </div>
           </Reveal>

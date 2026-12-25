@@ -41,7 +41,11 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const leader = leaderTitle(website, terms);
   const heroSlides = resolveHeroSlides(website);
   const surface = THEME_SURFACES.classic;
-  const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'tinted' : 'light');
+  const bands = createBandPicker(
+    surface.light,
+    surface.tinted,
+    statItems.length > 0 ? 'tinted' : 'light',
+  );
 
   return (
     <>
@@ -142,7 +146,7 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           >
             <Reveal variant="classic">
               <div className="mx-auto max-w-6xl px-4">
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
+                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8">
                   <div className="flex flex-col items-center gap-4 md:col-span-4">
                     <div className="relative">
                       <div
@@ -152,7 +156,7 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       <PrincipalPhoto
                         url={website.principalPhotoUrl}
                         name={website.principalName || leader}
-                        className="relative aspect-4/5 w-40 rounded-2xl border shadow-sm sm:w-48"
+                        className="relative aspect-4/5 w-40 rounded-2xl border shadow-sm sm:w-48 md:w-56"
                       />
                     </div>
                     <div className="pt-2 text-center">
@@ -241,8 +245,13 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             <Reveal variant="classic">
               <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                  <SectionHeading eyebrow={`${majors.length} ${terms.program}`} title={terms.program} />
-                  <p className="max-w-md text-sm text-muted-foreground">{terms.programDescription}</p>
+                  <SectionHeading
+                    eyebrow={`${majors.length} ${terms.program}`}
+                    title={terms.program}
+                  />
+                  <p className="max-w-md text-sm text-muted-foreground">
+                    {terms.programDescription}
+                  </p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                   {majors.map((major) => (
@@ -267,7 +276,9 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                         <span className="font-mono text-xs font-semibold text-primary">
                           {major.code}
                         </span>
-                        <h3 className="text-sm leading-snug font-semibold sm:text-base">{major.name}</h3>
+                        <h3 className="text-sm leading-snug font-semibold sm:text-base">
+                          {major.name}
+                        </h3>
                         {major.summary && (
                           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                             {major.summary}

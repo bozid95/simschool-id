@@ -163,12 +163,12 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             <Reveal variant="spring">
               <div className="mx-auto max-w-6xl px-4">
                 <div className="rounded-2xl border border-amber-300/80 bg-card p-4 shadow-xs sm:p-6">
-                  <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 md:grid-cols-3">
+                  <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 md:grid-cols-3">
                     <div className="flex flex-col items-center gap-3 text-center">
                       <PrincipalPhoto
                         url={website.principalPhotoUrl}
                         name={website.principalName || leader}
-                        className="h-32 w-26 shrink-0 rounded-2xl border-4 border-primary/15 sm:h-40 sm:w-32"
+                        className="aspect-4/5 w-36 shrink-0 rounded-2xl border-4 border-primary/15 sm:w-44 md:w-52"
                       />
                       <div>
                         <div className="font-extrabold text-foreground">

@@ -120,7 +120,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             className={`scroll-mt-24 border-t ${surface.borderLight} ${bands.next()}`}
           >
             <Reveal variant="editorial">
-              <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-12 md:py-12">
+              <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-8 px-4 py-10 md:grid-cols-12 md:py-12">
                 <div className="md:col-span-4">
                   <SectionTitle
                     index={next()}
@@ -130,7 +130,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   <PrincipalPhoto
                     url={website.principalPhotoUrl}
                     name={website.principalName || leader}
-                    className="mt-6 aspect-4/5 w-36 rounded-xl border border-border/80"
+                    className="mt-6 aspect-4/5 w-40 rounded-xl border border-border/80 sm:w-48 md:w-56"
                   />
                   <div className="mt-4 text-xs text-muted-foreground">
                     {leader} · {school.name}
@@ -153,7 +153,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             className={`scroll-mt-24 border-t ${surface.borderLight} ${bands.next()}`}
           >
             <Reveal variant="editorial">
-              <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-12 md:py-12">
+              <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-8 px-4 py-10 md:grid-cols-12 md:py-12">
                 <div className="md:col-span-4">
                   <SectionTitle index={next()} label="Visi & Misi" title="Arah Pendidikan" />
                 </div>

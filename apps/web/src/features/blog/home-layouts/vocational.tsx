@@ -160,9 +160,9 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
       <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (
           <section id="sambutan" className={`scroll-mt-24 border-t ${surface.borderLight} ${principalBand}`}>
-            <Reveal variant="snap"><div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-10 md:grid-cols-12 md:py-12">
+            <Reveal variant="snap"><div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-6 px-4 py-10 md:grid-cols-12 md:py-12">
               <div className="md:col-span-4">
-                <div className="relative mx-auto w-40 sm:w-48">
+                <div className="relative mx-auto w-40 sm:w-48 md:w-56">
                   <div
                     aria-hidden="true"
                     className="absolute -right-3 -bottom-3 size-full border-2 border-primary"

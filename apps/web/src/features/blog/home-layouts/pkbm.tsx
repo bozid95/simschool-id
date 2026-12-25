@@ -103,9 +103,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     size="lg"
                     className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
                   >
-                    <Link to={ppdbHref(school.slug)}>
-                      Daftar {terms.student} Baru
-                    </Link>
+                    <Link to={ppdbHref(school.slug)}>Daftar {terms.student} Baru</Link>
                   </Button>
                 )}
                 <Button
@@ -195,26 +193,28 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           id="sambutan"
           className={`scroll-mt-24 border-t ${surface.borderLight} ${principalBand} py-10 md:py-12`}
         >
-          <Reveal variant="classic"><div className="mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-12">
-            <div className="md:col-span-3">
-              <PrincipalPhoto
-                url={website.principalPhotoUrl}
-                name={website.principalName}
-                className="mx-auto aspect-4/5 w-40 overflow-hidden rounded-2xl border-4 border-white shadow-lg sm:w-48 md:mx-0"
-              />
+          <Reveal variant="classic">
+            <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 md:grid-cols-12">
+              <div className="md:col-span-3">
+                <PrincipalPhoto
+                  url={website.principalPhotoUrl}
+                  name={website.principalName}
+                  className="mx-auto aspect-4/5 w-40 overflow-hidden rounded-2xl border-4 border-white shadow-lg sm:w-48 md:mx-0 md:w-56"
+                />
+              </div>
+              <div className="md:col-span-9">
+                <SectionTitle
+                  eyebrow={`Sambutan ${leader}`}
+                  title={website.principalName || leader}
+                />
+                {website.principalMessage && (
+                  <div className="mt-4 space-y-3 text-base leading-relaxed text-slate-700">
+                    <Paragraphs text={website.principalMessage} />
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="md:col-span-9">
-              <SectionTitle
-                eyebrow={`Sambutan ${leader}`}
-                title={website.principalName || leader}
-              />
-              {website.principalMessage && (
-                <div className="mt-4 space-y-3 text-base leading-relaxed text-slate-700">
-                  <Paragraphs text={website.principalMessage} />
-                </div>
-              )}
-            </div>
-          </div></Reveal>
+          </Reveal>
         </section>
       )}
 
@@ -223,64 +223,66 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           id="visi-misi"
           className={`scroll-mt-24 border-t ${surface.borderLight} ${visionBand} py-10 md:py-12`}
         >
-          <Reveal variant="classic"><div className="mx-auto max-w-6xl px-4">
-            <SectionTitle eyebrow="Arah Lembaga" title={`Visi & Misi ${terms.unit}`} />
-            <div className="mt-8 grid gap-6 lg:grid-cols-12">
-              {website.vision && (
-                <div className="flex flex-col justify-center rounded-2xl bg-sidebar p-5 text-white sm:p-6 lg:col-span-5">
-                  <span className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                    Visi
-                  </span>
-                  <blockquote className="mt-3 text-lg leading-relaxed font-semibold sm:text-xl">
-                    &ldquo;{website.vision}&rdquo;
-                  </blockquote>
-                </div>
-              )}
-              {(website.missions?.length ?? 0) > 0 && (
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
-                  <span className="text-xs font-bold tracking-widest text-primary uppercase">
-                    Misi
-                  </span>
-                  <ol className="mt-4 space-y-3">
-                    {website.missions.map((mission, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
-                      >
-                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          {idx + 1}
-                        </span>
-                        <span>{mission}</span>
-                      </li>
-                    ))}
-                  </ol>
+          <Reveal variant="classic">
+            <div className="mx-auto max-w-6xl px-4">
+              <SectionTitle eyebrow="Arah Lembaga" title={`Visi & Misi ${terms.unit}`} />
+              <div className="mt-8 grid gap-6 lg:grid-cols-12">
+                {website.vision && (
+                  <div className="flex flex-col justify-center rounded-2xl bg-sidebar p-5 text-white sm:p-6 lg:col-span-5">
+                    <span className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
+                      Visi
+                    </span>
+                    <blockquote className="mt-3 text-lg leading-relaxed font-semibold sm:text-xl">
+                      &ldquo;{website.vision}&rdquo;
+                    </blockquote>
+                  </div>
+                )}
+                {(website.missions?.length ?? 0) > 0 && (
+                  <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
+                    <span className="text-xs font-bold tracking-widest text-primary uppercase">
+                      Misi
+                    </span>
+                    <ol className="mt-4 space-y-3">
+                      {website.missions.map((mission, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
+                        >
+                          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                            {idx + 1}
+                          </span>
+                          <span>{mission}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+
+              {highlights.length > 0 && (
+                <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                  {highlights.map((item, idx) => (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3 rounded-xl border border-border border-l-4 border-l-primary bg-card p-4 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:gap-2.5 sm:p-5"
+                    >
+                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                        {item.description && (
+                          <p className="text-sm leading-relaxed text-slate-600">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-
-            {highlights.length > 0 && (
-              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                {highlights.map((item, idx) => (
-                  <div
-                    key={item.title}
-                    className="flex items-start gap-3 rounded-xl border border-border border-l-4 border-l-primary bg-card p-4 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:gap-2.5 sm:p-5"
-                  >
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary tabular-nums">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-                      {item.description && (
-                        <p className="text-sm leading-relaxed text-slate-600">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div></Reveal>
+          </Reveal>
         </section>
       )}
 
@@ -288,135 +290,144 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         id="program"
         className={`scroll-mt-24 border-t ${surface.borderLight} ${programBand} py-10 md:py-12`}
       >
-        <Reveal variant="classic"><div className="mx-auto max-w-6xl px-4">
-          <SectionTitle
-            eyebrow="Layanan Pendidikan"
-            title={website.programsTitle || terms.program}
-            subtitle={terms.programDescription}
-          />
-          {majors.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-              {majors.map((major) => (
-                <article
-                  key={major.code || major.name}
-                  className="flex flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
-                >
-                  {major.imageUrl && (
-                    <CoverImage
-                      src={major.imageUrl}
-                      alt={major.name}
-                      className="size-20 shrink-0 overflow-hidden rounded-lg sm:h-32 sm:w-full sm:rounded-none"
-                    />
-                  )}
-                  <div className="flex min-w-0 flex-1 flex-col sm:p-4">
-                    {major.code && (
-                      <span className="w-fit rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
-                        {major.code}
-                      </span>
+        <Reveal variant="classic">
+          <div className="mx-auto max-w-6xl px-4">
+            <SectionTitle
+              eyebrow="Layanan Pendidikan"
+              title={website.programsTitle || terms.program}
+              subtitle={terms.programDescription}
+            />
+            {majors.length > 0 ? (
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                {majors.map((major) => (
+                  <article
+                    key={major.code || major.name}
+                    className="flex flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
+                  >
+                    {major.imageUrl && (
+                      <CoverImage
+                        src={major.imageUrl}
+                        alt={major.name}
+                        className="size-20 shrink-0 overflow-hidden rounded-lg sm:h-32 sm:w-full sm:rounded-none"
+                      />
                     )}
-                    <h3 className="mt-1.5 text-base font-bold text-slate-900 sm:mt-2">
-                      {major.name}
-                    </h3>
-                    {major.summary && (
-                      <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                        {major.summary}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
-              Daftar {terms.program} (Paket A, Paket B, Paket C) akan segera ditampilkan.
-            </div>
-          )}
-        </div></Reveal>
+                    <div className="flex min-w-0 flex-1 flex-col sm:p-4">
+                      {major.code && (
+                        <span className="w-fit rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
+                          {major.code}
+                        </span>
+                      )}
+                      <h3 className="mt-1.5 text-base font-bold text-slate-900 sm:mt-2">
+                        {major.name}
+                      </h3>
+                      {major.summary && (
+                        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                          {major.summary}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+                Daftar {terms.program} (Paket A, Paket B, Paket C) akan segera ditampilkan.
+              </div>
+            )}
+          </div>
+        </Reveal>
       </section>
 
       <section
         id="berita"
         className={`scroll-mt-24 border-t ${surface.borderLight} ${newsBand} py-10 md:py-12`}
       >
-        <Reveal variant="classic"><div className="mx-auto max-w-6xl px-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionTitle eyebrow="Publikasi & Pengumuman" title={`Kabar Terbaru ${terms.unit}`} />
-            <Button asChild variant="outline" size="sm">
-              <Link to={blogHref(school.slug)}>
-                Lihat semua kabar
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          {latestPosts.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-              {latestPosts.slice(0, 6).map((post) => (
-                <article
-                  key={post.id}
-                  className="flex flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
-                >
-                  {post.coverImageUrl && (
-                    <Link to={postHref(school.slug, post.slug)} className="block shrink-0">
-                      <CoverImage
-                        src={post.coverImageUrl}
-                        alt={post.title}
-                        className="size-24 shrink-0 overflow-hidden rounded-lg sm:h-36 sm:w-full sm:rounded-none"
-                      />
-                    </Link>
-                  )}
-                  <div className="flex min-w-0 flex-1 flex-col sm:p-4">
-                    <PostMeta post={post} />
-                    <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-slate-900 sm:mt-2">
-                      <Link
-                        to={postHref(school.slug, post.slug)}
-                        className="hover:text-primary hover:underline"
-                      >
-                        {post.title}
+        <Reveal variant="classic">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionTitle
+                eyebrow="Publikasi & Pengumuman"
+                title={`Kabar Terbaru ${terms.unit}`}
+              />
+              <Button asChild variant="outline" size="sm">
+                <Link to={blogHref(school.slug)}>
+                  Lihat semua kabar
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+            {latestPosts.length > 0 ? (
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                {latestPosts.slice(0, 6).map((post) => (
+                  <article
+                    key={post.id}
+                    className="flex flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
+                  >
+                    {post.coverImageUrl && (
+                      <Link to={postHref(school.slug, post.slug)} className="block shrink-0">
+                        <CoverImage
+                          src={post.coverImageUrl}
+                          alt={post.title}
+                          className="size-24 shrink-0 overflow-hidden rounded-lg sm:h-36 sm:w-full sm:rounded-none"
+                        />
                       </Link>
-                    </h3>
-                    {post.excerpt && (
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:mt-2 sm:line-clamp-3 sm:text-sm">
-                        {post.excerpt}
-                      </p>
                     )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-              Belum ada kabar atau pengumuman yang diterbitkan.
-            </div>
-          )}
-        </div></Reveal>
+                    <div className="flex min-w-0 flex-1 flex-col sm:p-4">
+                      <PostMeta post={post} />
+                      <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-slate-900 sm:mt-2">
+                        <Link
+                          to={postHref(school.slug, post.slug)}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {post.title}
+                        </Link>
+                      </h3>
+                      {post.excerpt && (
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:mt-2 sm:line-clamp-3 sm:text-sm">
+                          {post.excerpt}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
+                Belum ada kabar atau pengumuman yang diterbitkan.
+              </div>
+            )}
+          </div>
+        </Reveal>
       </section>
 
       {data.ppdbOpen && (
         <section className={`border-t ${surface.borderDark} bg-sidebar py-10 text-white`}>
-          <Reveal variant="classic"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4">
-            <div className="max-w-2xl">
-              <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
-                Penerimaan {terms.student} Baru
+          <Reveal variant="classic">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4">
+              <div className="max-w-2xl">
+                <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
+                  Penerimaan {terms.student} Baru
+                </div>
+                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+                  Lanjutkan Pendidikan Bersama {school.name}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">
+                  Pendaftaran {terms.program} dibuka secara daring dengan alur yang mudah dan
+                  transparan.
+                </p>
               </div>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-                Lanjutkan Pendidikan Bersama {school.name}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">
-                Pendaftaran {terms.program} dibuka secara daring dengan alur yang mudah dan
-                transparan.
-              </p>
+              <Button
+                asChild
+                size="lg"
+                className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+              >
+                <Link to={ppdbHref(school.slug)}>
+                  Daftar Online Sekarang
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
-            <Button
-              asChild
-              size="lg"
-              className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
-            >
-              <Link to={ppdbHref(school.slug)}>
-                Daftar Online Sekarang
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div></Reveal>
+          </Reveal>
         </section>
       )}
     </>

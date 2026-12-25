@@ -153,16 +153,19 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           >
             <Reveal variant="spring">
               <div className="mx-auto max-w-6xl px-4">
-                <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
+                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8">
                   <div className="mx-auto md:col-span-5">
                     <PrincipalPhoto
                       url={website.principalPhotoUrl}
                       name={website.principalName || leader}
-                      className="aspect-4/5 w-40 rounded-2xl border-4 border-white shadow-lg sm:w-48"
+                      className="aspect-4/5 w-40 rounded-2xl border-4 border-white shadow-lg sm:w-48 md:w-56"
                     />
                   </div>
                   <div className="flex flex-col gap-5 md:col-span-7">
-                    <Heading kicker={`Sambutan ${leader}`} title={`Selamat datang di ${school.name}`} />
+                    <Heading
+                      kicker={`Sambutan ${leader}`}
+                      title={`Selamat datang di ${school.name}`}
+                    />
                     {website.principalMessage && (
                       <Paragraphs
                         text={website.principalMessage}
@@ -222,7 +225,9 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         )}
 
         {highlights.length > 0 && (
-          <section className={`w-full border-t ${surface.borderLight} ${highlightsBand} py-10 md:py-12`}>
+          <section
+            className={`w-full border-t ${surface.borderLight} ${highlightsBand} py-10 md:py-12`}
+          >
             <Reveal variant="spring">
               <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
                 <Heading kicker="Keunggulan" title="Tumbuh bersama alam & karakter" />
@@ -238,7 +243,9 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       <div className="min-w-0 flex-1 space-y-1">
                         <h3 className="text-base font-bold">{h.title}</h3>
                         {h.description && (
-                          <p className="text-sm leading-relaxed text-emerald-950/65">{h.description}</p>
+                          <p className="text-sm leading-relaxed text-emerald-950/65">
+                            {h.description}
+                          </p>
                         )}
                       </div>
                     </div>
@@ -357,11 +364,12 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
                     <div className="max-w-xl">
                       <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                        SPMB {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah
-                        dibuka
+                        SPMB {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}{' '}
+                        telah dibuka
                       </h2>
                       <p className="mt-2 text-emerald-50/85">
-                        Daftar secara online, unggah berkas, dan pantau status seleksi dari mana saja.
+                        Daftar secara online, unggah berkas, dan pantau status seleksi dari mana
+                        saja.
                       </p>
                     </div>
                     <Button

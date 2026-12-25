@@ -200,7 +200,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 />
                 <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
                   <div className="flex flex-col items-center gap-4 md:col-span-3">
-                    <div className="relative w-40 sm:w-48">
+                    <div className="relative w-40 sm:w-48 md:w-56">
                       <div
                         aria-hidden="true"
                         className={`absolute -inset-2 border border-primary/40 ${ARCH}`}

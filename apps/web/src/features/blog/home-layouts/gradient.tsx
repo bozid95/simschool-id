@@ -41,7 +41,11 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   const heroSlides = resolveHeroSlides(website);
   const [featuredPost, ...otherPosts] = latestPosts;
   const surface = THEME_SURFACES.gradient;
-  const bands = createBandPicker(surface.light, surface.tinted, statItems.length > 0 ? 'tinted' : 'light');
+  const bands = createBandPicker(
+    surface.light,
+    surface.tinted,
+    statItems.length > 0 ? 'tinted' : 'light',
+  );
 
   return (
     <div className="bg-background text-foreground">
@@ -84,7 +88,10 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         </div>
       </section>
 
-      <section aria-label="Akses cepat" className={`border-b ${surface.borderLight} bg-sidebar text-white`}>
+      <section
+        aria-label="Akses cepat"
+        className={`border-b ${surface.borderLight} bg-sidebar text-white`}
+      >
         <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {data.ppdbOpen ? (
             <Link
@@ -180,10 +187,12 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               <div className="mx-auto max-w-6xl px-4">
                 <div
                   id="sambutan"
-                  className="grid scroll-mt-24 grid-cols-1 items-center gap-6 md:grid-cols-12"
+                  className="grid scroll-mt-24 grid-cols-1 items-start gap-6 md:grid-cols-12"
                 >
                   <div className="md:col-span-3">
-                    <div className={`mx-auto w-40 overflow-hidden rounded-xl border ${surface.borderLight} bg-muted/50 sm:w-48 md:mx-0`}>
+                    <div
+                      className={`mx-auto w-40 overflow-hidden rounded-xl border ${surface.borderLight} bg-muted/50 sm:w-48 md:mx-0 md:w-56`}
+                    >
                       <PrincipalPhoto
                         url={website.principalPhotoUrl}
                         name={website.principalName}
@@ -281,7 +290,10 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                           className="h-40 w-full sm:h-48"
                           fallback={
                             <div className="flex size-full items-center justify-center bg-muted">
-                              <Newspaper className="size-10 text-muted-foreground" aria-hidden="true" />
+                              <Newspaper
+                                className="size-10 text-muted-foreground"
+                                aria-hidden="true"
+                              />
                             </div>
                           }
                         />
@@ -307,7 +319,10 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
                   <div className="flex flex-col divide-y divide-border/80 rounded-xl border border-border bg-card shadow-xs lg:col-span-5">
                     {otherPosts.slice(0, 4).map((post) => (
-                      <article key={post.id} className="min-w-0 p-3.5 transition-colors hover:bg-muted/40 sm:p-4">
+                      <article
+                        key={post.id}
+                        className="min-w-0 p-3.5 transition-colors hover:bg-muted/40 sm:p-4"
+                      >
                         <PostMeta post={post} />
                         <h3 className="mt-1.5 line-clamp-2 text-sm leading-snug font-bold text-foreground sm:text-base">
                           <Link
@@ -351,7 +366,9 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                         <span className="w-fit rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                           {major.code}
                         </span>
-                        <h3 className="mt-1.5 text-sm font-bold text-foreground sm:mt-2 sm:text-base">{major.name}</h3>
+                        <h3 className="mt-1.5 text-sm font-bold text-foreground sm:mt-2 sm:text-base">
+                          {major.name}
+                        </h3>
                         {major.summary && (
                           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-3 sm:text-sm">
                             {major.summary}
@@ -383,7 +400,9 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-bold text-foreground sm:text-lg">{item.title}</h3>
+                        <h3 className="text-base font-bold text-foreground sm:text-lg">
+                          {item.title}
+                        </h3>
                         {item.description && (
                           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                             {item.description}
@@ -411,12 +430,13 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                         Penerimaan Murid Baru
                       </div>
                       <h2 className="mt-1.5 text-2xl font-bold sm:text-3xl">
-                        SPMB {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : ''}{' '}
+                        SPMB{' '}
+                        {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : ''}{' '}
                         Telah Dibuka
                       </h2>
                       <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-                        Daftar secara online, lengkapi berkas, dan pantau hasil seleksi langsung melalui
-                        portal resmi {school.name}.
+                        Daftar secara online, lengkapi berkas, dan pantau hasil seleksi langsung
+                        melalui portal resmi {school.name}.
                       </p>
                     </div>
                     <Button
