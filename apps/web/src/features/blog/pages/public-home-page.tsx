@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
+import { useParams } from 'react-router';
 
 import { ErrorView } from '@/components/error-view';
 import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
@@ -7,7 +8,7 @@ import { getPublicInstitutionPortal } from '@/features/platform/institution-api'
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
 import { ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
-import { siteBase } from '@/lib/site-host';
+import { isDedicatedSchoolDomain, siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
@@ -27,25 +28,27 @@ import { getInstitutionTerms, resolvePrograms } from '../site-terms';
 import { normalizeImageUrl } from '../types';
 
 export function Component() {
+  const { schoolSlug: routeSchoolSlug } = useParams();
   const schoolSlug = useSiteSlug() || undefined;
+  const isExplicitSchoolSite = Boolean(routeSchoolSlug) || isDedicatedSchoolDomain();
   const institutionQ = useQuery({
     queryKey: ['public', 'institution'],
     queryFn: getPublicInstitutionPortal,
-    enabled: !schoolSlug,
+    enabled: !isExplicitSchoolSite,
     retry: false,
   });
   const currentHost =
     typeof window !== 'undefined' ? window.location.hostname.toLowerCase().replace(/\.$/, '') : '';
   const institutionCustomDomain = institutionQ.data?.settings.customDomain?.toLowerCase() ?? '';
   const showInstitutionHome =
-    !schoolSlug &&
+    !isExplicitSchoolSite &&
     (institutionQ.data?.settings.useAsHomePage === true ||
       (!!institutionCustomDomain && currentHost === institutionCustomDomain));
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-website-home', schoolSlug ?? '__default__'],
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
-    enabled: !!schoolSlug || (!institutionQ.isLoading && !showInstitutionHome),
+    enabled: isExplicitSchoolSite || (!institutionQ.isLoading && !showInstitutionHome),
   });
 
   usePageSeo({
@@ -98,7 +101,7 @@ export function Component() {
     return <InstitutionLandingView data={institutionQ.data} />;
   }
 
-  if ((!schoolSlug && institutionQ.isLoading) || isLoading) {
+  if ((!isExplicitSchoolSite && institutionQ.isLoading) || isLoading) {
     return <PublicPageSkeleton variant="home" />;
   }
 

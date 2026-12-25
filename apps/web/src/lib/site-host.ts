@@ -46,13 +46,19 @@ export const DEMO_ADMIN_PASSWORD =
   'Demo12345!';
 
 let customDomainSlug: string | null = null;
+let dedicatedSchoolDomain = false;
 
-export function setCustomDomainSlug(slug: string | null): void {
+export function setCustomDomainSlug(slug: string | null, dedicated = false): void {
   customDomainSlug = slug;
+  dedicatedSchoolDomain = Boolean(slug && dedicated);
 }
 
 export function getCustomDomainSlug(): string | null {
   return customDomainSlug;
+}
+
+export function isDedicatedSchoolDomain(): boolean {
+  return dedicatedSchoolDomain;
 }
 
 export function isPrimaryHost(hostname: string = window.location.hostname): boolean {
@@ -68,7 +74,8 @@ export function isPrimaryHost(hostname: string = window.location.hostname): bool
   );
 }
 
-const onCustomDomainOf = (slug: string) => customDomainSlug !== null && customDomainSlug === slug;
+const onCustomDomainOf = (slug: string) =>
+  dedicatedSchoolDomain && customDomainSlug !== null && customDomainSlug === slug;
 
 export function siteBase(slug: string): string {
   return onCustomDomainOf(slug) ? '' : `/site/${slug}`;

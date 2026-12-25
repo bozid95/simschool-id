@@ -79,7 +79,7 @@ export class BlogPublicService {
     };
   }
 
-  async resolveSiteByHost(rawHost: string): Promise<{ slug: string }> {
+  async resolveSiteByHost(rawHost: string): Promise<{ slug: string; matchedByDomain: boolean }> {
     const host = rawHost.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
     const now = new Date();
     let school = host
@@ -102,6 +102,7 @@ export class BlogPublicService {
           select: { slug: true },
         })
       : null;
+    const matchedByDomain = Boolean(school?.slug);
     if (!school?.slug && env.SELF_HOSTED) {
       school = await this.prisma.school.findFirst({
         where: {
@@ -122,7 +123,7 @@ export class BlogPublicService {
       });
     }
     if (!school?.slug) throw new NotFoundException('Website sekolah tidak ditemukan');
-    return { slug: school.slug };
+    return { slug: school.slug, matchedByDomain };
   }
 
   async getDefaultPublicHome(visitorHash: string | null = null): Promise<PublicWebsiteHome> {

@@ -10,12 +10,12 @@ import { createAppRouter } from './router';
 
 type HostMode = 'primary' | 'custom' | 'self-hosted' | 'unregistered';
 
-async function siteSlugForHost(): Promise<string | null> {
+async function siteForHost(): Promise<{ slug: string; matchedByDomain: boolean } | null> {
   try {
-    const { slug } = await api<{ slug: string }>(
+    const res = await api<{ slug: string; matchedByDomain?: boolean }>(
       `/public/blog/site-by-host?host=${encodeURIComponent(window.location.hostname)}`,
     );
-    return slug;
+    return { slug: res.slug, matchedByDomain: res.matchedByDomain !== false };
   } catch {
     return null;
   }
@@ -23,13 +23,14 @@ async function siteSlugForHost(): Promise<string | null> {
 
 async function resolveHostMode(): Promise<HostMode> {
   if (SELF_HOSTED) {
-    setCustomDomainSlug(await siteSlugForHost());
+    const match = await siteForHost();
+    setCustomDomainSlug(match?.slug ?? null, match?.matchedByDomain ?? false);
     return 'self-hosted';
   }
   if (isPrimaryHost()) return 'primary';
-  const slug = await siteSlugForHost();
-  if (slug === null) return 'unregistered';
-  setCustomDomainSlug(slug);
+  const match = await siteForHost();
+  if (match === null) return 'unregistered';
+  setCustomDomainSlug(match.slug, true);
   return 'custom';
 }
 
