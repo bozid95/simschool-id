@@ -1,7 +1,24 @@
 export type InstitutionType =
-  'tk' | 'sd' | 'smp' | 'sma' | 'smk' | 'ra' | 'mi' | 'mts' | 'ma' | 'mak' | 'pkbm';
+  | 'tk'
+  | 'sd'
+  | 'smp'
+  | 'sma'
+  | 'smk'
+  | 'ra'
+  | 'mi'
+  | 'mts'
+  | 'ma'
+  | 'mak'
+  | 'pkbm'
+  | 'pesantren';
 
-export type EducationLevel = 'paud' | 'dasar' | 'menengah-pertama' | 'menengah-atas' | 'kesetaraan';
+export type EducationLevel =
+  | 'paud'
+  | 'dasar'
+  | 'menengah-pertama'
+  | 'menengah-atas'
+  | 'kesetaraan'
+  | 'pesantren';
 
 export type InstitutionOption = {
   id: InstitutionType;
@@ -83,6 +100,13 @@ export const INSTITUTION_TYPE_OPTIONS: InstitutionOption[] = [
     ministry: 'Kemendikdasmen',
     level: 'kesetaraan',
   },
+  {
+    id: 'pesantren',
+    label: 'Pesantren',
+    description: 'Pondok Pesantren (Ula / Wustha / Ulya)',
+    ministry: 'Kemenag',
+    level: 'pesantren',
+  },
 ];
 
 export const DEFAULT_INSTITUTION_TYPE: InstitutionType = 'smk';
@@ -108,7 +132,7 @@ export type InstitutionTerms = {
 };
 
 export const PROGRAM_DESCRIPTIONS: Record<
-  'vocational' | 'academic' | 'basic' | 'paud' | 'kesetaraan',
+  'vocational' | 'academic' | 'basic' | 'paud' | 'kesetaraan' | 'pesantren',
   string
 > = {
   vocational:
@@ -118,6 +142,8 @@ export const PROGRAM_DESCRIPTIONS: Record<
   paud: 'Kegiatan bermain sambil belajar untuk menumbuhkan kemandirian, karakter, dan kreativitas anak.',
   kesetaraan:
     'Program pendidikan kesetaraan (Paket A, Paket B, Paket C) dan keterampilan untuk semua kalangan.',
+  pesantren:
+    "Program pendidikan kepesantrenan (Tahfidzul Qur'an, kajian kitab kuning, dan pembinaan bahasa & akhlak santri).",
 };
 
 export const DEFAULT_LEADER_TITLES = [
@@ -126,6 +152,8 @@ export const DEFAULT_LEADER_TITLES = [
   'Kepala TK',
   'Kepala RA',
   'Kepala PKBM',
+  'Pengasuh Pondok',
+  'Pengasuh Pesantren',
 ];
 
 const PREVIOUS_SCHOOL_HINT: Record<EducationLevel, string> = {
@@ -134,6 +162,7 @@ const PREVIOUS_SCHOOL_HINT: Record<EducationLevel, string> = {
   'menengah-pertama': 'SD / MI asal',
   'menengah-atas': 'SMP / MTs asal',
   kesetaraan: 'Sekolah / PKBM asal atau ijazah terakhir (jika ada)',
+  pesantren: 'Sekolah / Madrasah / Pondok asal (jika ada)',
 };
 
 const GRADE_EXAMPLES: Record<EducationLevel, string> = {
@@ -142,6 +171,7 @@ const GRADE_EXAMPLES: Record<EducationLevel, string> = {
   'menengah-pertama': 'VII, VIII, IX',
   'menengah-atas': 'X, XI, XII',
   kesetaraan: 'Fase A–F / Tingkatan 1–6',
+  pesantren: 'Ula, Wustha, Ulya',
 };
 
 const CLASS_EXAMPLES: Record<EducationLevel, string> = {
@@ -150,6 +180,7 @@ const CLASS_EXAMPLES: Record<EducationLevel, string> = {
   'menengah-pertama': 'VII A',
   'menengah-atas': 'X-1',
   kesetaraan: 'Paket C - XII A',
+  pesantren: 'Ula 1 / Wustha A',
 };
 
 export function getInstitutionOption(type: string | null | undefined): InstitutionOption {
@@ -162,47 +193,82 @@ export function getInstitutionOption(type: string | null | undefined): Instituti
 export function getInstitutionTerms(type: string | null | undefined): InstitutionTerms {
   const opt = getInstitutionOption(type);
   const isMadrasah = opt.ministry === 'Kemenag';
+  const isPesantren = opt.level === 'pesantren';
   const isVocational = opt.id === 'smk' || opt.id === 'mak';
   const isPaud = opt.level === 'paud';
   const isKesetaraan = opt.level === 'kesetaraan';
-  const usesMajors = opt.level === 'menengah-atas' || isKesetaraan;
-  const programKind = isKesetaraan
-    ? 'kesetaraan'
-    : isVocational
-      ? 'vocational'
-      : usesMajors
-        ? 'academic'
-        : isPaud
-          ? 'paud'
-          : 'basic';
+  const usesMajors = opt.level === 'menengah-atas' || isKesetaraan || isPesantren;
+  const programKind = isPesantren
+    ? 'pesantren'
+    : isKesetaraan
+      ? 'kesetaraan'
+      : isVocational
+        ? 'vocational'
+        : usesMajors
+          ? 'academic'
+          : isPaud
+            ? 'paud'
+            : 'basic';
   return {
     type: opt.id,
     label: opt.label,
     level: opt.level,
-    unit: isKesetaraan ? 'PKBM' : isMadrasah ? 'Madrasah' : 'Sekolah',
-    leader: isKesetaraan
-      ? 'Kepala PKBM'
-      : isPaud
-        ? `Kepala ${opt.label}`
+    unit: isPesantren
+      ? 'Pondok Pesantren'
+      : isKesetaraan
+        ? 'PKBM'
         : isMadrasah
-          ? 'Kepala Madrasah'
-          : 'Kepala Sekolah',
-    student: isKesetaraan ? 'Warga Belajar' : isPaud ? 'Anak Didik' : 'Peserta Didik',
-    classGroup: isKesetaraan || isPaud ? 'Kelompok Belajar' : 'Rombongan Belajar',
-    gradeLevel: isKesetaraan ? 'Tingkatan / Fase' : isPaud ? 'Kelompok' : 'Tingkat',
+          ? 'Madrasah'
+          : 'Sekolah',
+    leader: isPesantren
+      ? 'Pengasuh Pondok'
+      : isKesetaraan
+        ? 'Kepala PKBM'
+        : isPaud
+          ? `Kepala ${opt.label}`
+          : isMadrasah
+            ? 'Kepala Madrasah'
+            : 'Kepala Sekolah',
+    student: isPesantren
+      ? 'Santri'
+      : isKesetaraan
+        ? 'Warga Belajar'
+        : isPaud
+          ? 'Anak Didik'
+          : 'Peserta Didik',
+    classGroup: isPesantren
+      ? 'Kelas / Halaqah'
+      : isKesetaraan || isPaud
+        ? 'Kelompok Belajar'
+        : 'Rombongan Belajar',
+    gradeLevel: isPesantren
+      ? 'Marhalah'
+      : isKesetaraan
+        ? 'Tingkatan / Fase'
+        : isPaud
+          ? 'Kelompok'
+          : 'Tingkat',
     gradeExamples: GRADE_EXAMPLES[opt.level],
     classExample: isVocational ? 'X AKL 1' : CLASS_EXAMPLES[opt.level],
     usesMajors,
-    major: isKesetaraan ? 'Program Kesetaraan' : isVocational ? 'Program Keahlian' : 'Jurusan',
-    program: isKesetaraan
-      ? 'Program Kesetaraan'
-      : isVocational
-        ? 'Program Keahlian'
-        : usesMajors
-          ? 'Jurusan'
-          : isPaud
-            ? 'Program Kegiatan'
-            : 'Program Unggulan',
+    major: isPesantren
+      ? 'Program Kepesantrenan'
+      : isKesetaraan
+        ? 'Program Kesetaraan'
+        : isVocational
+          ? 'Program Keahlian'
+          : 'Jurusan',
+    program: isPesantren
+      ? 'Program Kepesantrenan'
+      : isKesetaraan
+        ? 'Program Kesetaraan'
+        : isVocational
+          ? 'Program Keahlian'
+          : usesMajors
+            ? 'Jurusan'
+            : isPaud
+              ? 'Program Kegiatan'
+              : 'Program Unggulan',
     programDescription: PROGRAM_DESCRIPTIONS[programKind],
     previousSchoolHint: PREVIOUS_SCHOOL_HINT[opt.level],
     isVocational,
@@ -212,7 +278,15 @@ export function getInstitutionTerms(type: string | null | undefined): Institutio
 
 export function adaptTerms(text: string, terms: InstitutionTerms): string {
   let out = text;
-  if (terms.isMadrasah) {
+  if (terms.level === 'pesantren') {
+    out = out
+      .replace(/\bSekolah\b/g, 'Pondok Pesantren')
+      .replace(/\bsekolah\b/g, 'pondok pesantren')
+      .replace(/\bSiswa\b/g, 'Santri')
+      .replace(/\bsiswa\b/g, 'santri')
+      .replace(/\bGuru\b/g, 'Ustadz/Ustadzah')
+      .replace(/\bguru\b/g, 'ustadz/ustadzah');
+  } else if (terms.isMadrasah) {
     out = out.replace(/\bSekolah\b/g, 'Madrasah').replace(/\bsekolah\b/g, 'madrasah');
   }
   if (terms.level === 'kesetaraan') {

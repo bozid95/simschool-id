@@ -240,7 +240,11 @@ function SchoolBrandingForm({ data }: { data: SchoolBranding }) {
             </div>
             {showNsm && (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="brand-nsm">NSM (Nomor Statistik Madrasah / EMIS)</Label>
+                <Label htmlFor="brand-nsm">
+                  {institutionType === 'pesantren'
+                    ? 'NSPP (Nomor Statistik Pondok Pesantren / EMIS)'
+                    : 'NSM (Nomor Statistik Madrasah / EMIS)'}
+                </Label>
                 <Input
                   id="brand-nsm"
                   maxLength={30}

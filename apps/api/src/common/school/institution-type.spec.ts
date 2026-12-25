@@ -8,6 +8,8 @@ describe('toInstitutionType', () => {
   it('returns Kepala PKBM for pkbm', () => {
     expect(toInstitutionType('pkbm')).toBe('pkbm');
     expect(leaderTitle('pkbm')).toBe('Kepala PKBM');
+    expect(toInstitutionType('pesantren')).toBe('pesantren');
+    expect(leaderTitle('pesantren')).toBe('Pengasuh Pondok');
   });
 
   it('falls back to smk for unknown or empty values', () => {

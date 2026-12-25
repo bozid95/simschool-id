@@ -62,6 +62,13 @@ function gradeLevelsFor(institutionType: string): { name: string; order: number 
       { name: 'Paket C', order: 3 },
     ];
   }
+  if (institutionType === 'pesantren') {
+    return [
+      { name: 'Ula', order: 1 },
+      { name: 'Wustha', order: 2 },
+      { name: 'Ulya', order: 3 },
+    ];
+  }
   return ['X', 'XI', 'XII'].map((name, i) => ({ name, order: i + 1 }));
 }
 
@@ -85,6 +92,13 @@ function majorsFor(institutionType: string): { code: string; name: string }[] {
       { code: 'PAKET-A', name: 'Kesetaraan Paket A (Setara SD)' },
       { code: 'PAKET-B', name: 'Kesetaraan Paket B (Setara SMP)' },
       { code: 'PAKET-C', name: 'Kesetaraan Paket C (Setara SMA)' },
+    ];
+  }
+  if (institutionType === 'pesantren') {
+    return [
+      { code: 'TAHFIDZ', name: "Tahfidzul Qur'an" },
+      { code: 'KITAB', name: 'Kajian Kitab Kuning (Salafiyah)' },
+      { code: 'BAHASA', name: 'Bahasa Arab & Inggris' },
     ];
   }
   return [];
@@ -159,6 +173,24 @@ function teachersFor(institutionType: string) {
         gender: 'FEMALE' as const,
         subjectSpecialty: 'Tutor Literasi & Keterampilan',
         roleTitle: 'Tutor Program Paket A',
+        photoUrl: PORTRAIT_FEMALE,
+      },
+    ];
+  }
+  if (institutionType === 'pesantren') {
+    return [
+      {
+        name: 'Ust. H. Muhammad Ridwan, Lc.',
+        gender: 'MALE' as const,
+        subjectSpecialty: "Tahfidzul Qur'an & Fiqih",
+        roleTitle: 'Kepala Kepengasuhan Putra',
+        photoUrl: PORTRAIT_MALE,
+      },
+      {
+        name: 'Ustadzah Hj. Siti Rahmah, S.Ag.',
+        gender: 'FEMALE' as const,
+        subjectSpecialty: 'Bahasa Arab & Kitab Kuning',
+        roleTitle: 'Kepala Kepengasuhan Putri',
         photoUrl: PORTRAIT_FEMALE,
       },
     ];
@@ -241,7 +273,12 @@ export async function seedSchoolStarterData(
   const { schoolId, schoolName, modules, adminUserId } = input;
   const institutionType = toInstitutionType(input.institutionType);
   const safeName = escapeHtml(schoolName);
-  const studentTerm = institutionType === 'pkbm' ? 'Warga Belajar' : 'Peserta Didik';
+  const studentTerm =
+    institutionType === 'pesantren'
+      ? 'Santri'
+      : institutionType === 'pkbm'
+        ? 'Warga Belajar'
+        : 'Peserta Didik';
 
   const now = new Date();
   const startYear = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;

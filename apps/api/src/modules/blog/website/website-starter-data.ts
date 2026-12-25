@@ -83,6 +83,25 @@ export function buildStarterMajorMedia(rawType: string): WebsiteConfig['majorMed
       },
     };
   }
+  if (normalized === 'pesantren') {
+    return {
+      TAHFIDZ: {
+        imageUrl: UNSPLASH.quran,
+        summary:
+          "Program hafalan Al-Qur'an 30 Juz bersanad dengan bimbingan musyrif dan setoran harian terstruktur.",
+      },
+      KITAB: {
+        imageUrl: UNSPLASH.library,
+        summary:
+          'Pendalaman kajian kitab kuning (turats), fiqih, aqidah, akhlak, nahwu, dan sharaf secara berjenjang.',
+      },
+      BAHASA: {
+        imageUrl: UNSPLASH.classroom,
+        summary:
+          'Pembiasaan komunikasi aktif Bahasa Arab dan Bahasa Inggris dalam keseharian lingkungan asrama santri.',
+      },
+    };
+  }
   return {};
 }
 
