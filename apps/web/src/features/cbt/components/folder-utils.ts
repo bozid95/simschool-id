@@ -1,12 +1,7 @@
 import type { CbtFolder, CbtFolderScope } from '../types';
 
 export type FolderSelection =
-  | 'HOME'
-  | 'ALL'
-  | 'UNFILED'
-  | 'ROOT_PRIVATE'
-  | 'ROOT_SHARED'
-  | { folderId: string };
+  'HOME' | 'ALL' | 'UNFILED' | 'ROOT_PRIVATE' | 'ROOT_SHARED' | { folderId: string };
 
 export function isSameSelection(a: FolderSelection, b: FolderSelection): boolean {
   if (typeof a === 'string' && typeof b === 'string') return a === b;

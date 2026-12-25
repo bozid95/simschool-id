@@ -1,5 +1,12 @@
 import {
-  AlertTriangle, Clock, Loader2, Lock, LockOpen, RefreshCw, RotateCcw, SendHorizontal,
+  AlertTriangle,
+  Clock,
+  Loader2,
+  Lock,
+  LockOpen,
+  RefreshCw,
+  RotateCcw,
+  SendHorizontal,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -11,20 +18,27 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useConfirm } from '@/hooks/use-confirm';
 
 import {
-  useExamResults, useExtendAttempt, useForceSubmitAttempt, useRegenerateExamToken,
-  useResetAttempt, useUnlockAttempt,
+  useExamResults,
+  useExtendAttempt,
+  useForceSubmitAttempt,
+  useRegenerateExamToken,
+  useResetAttempt,
+  useUnlockAttempt,
 } from '../hooks';
 import type { ExamDetail, ExamResultRow } from '../types';
-import {
-  type ProctorFilter, ProctorKpiStrip, ProctorTokenBanner,
-} from './proctor-token-banner';
+import { type ProctorFilter, ProctorKpiStrip, ProctorTokenBanner } from './proctor-token-banner';
 
 const PAGE_SIZE = 25;
 const ONLINE_MS = 2 * 60_000;
@@ -73,7 +87,9 @@ function ExtendTimeDialog({
       { examId, studentId: target.student.id, minutes: mins },
       {
         onSuccess: (res) => {
-          toast.success(`Waktu ${target.student.name} +${mins} mnt (total +${res.extraMinutes} mnt)`);
+          toast.success(
+            `Waktu ${target.student.name} +${mins} mnt (total +${res.extraMinutes} mnt)`,
+          );
           onClose();
         },
         onError: (e) => toast.error(e.message),
@@ -132,7 +148,12 @@ function ExtendTimeDialog({
 
 export function ExamProctorCard({ exam, canManage }: { exam: ExamDetail; canManage: boolean }) {
   const isLive = exam.phase === 'OPEN';
-  const { data, isLoading, isFetching, error, refetch } = useExamResults(exam.id, true, isLive, 15_000);
+  const { data, isLoading, isFetching, error, refetch } = useExamResults(
+    exam.id,
+    true,
+    isLive,
+    15_000,
+  );
   const confirm = useConfirm();
   const regenerateToken = useRegenerateExamToken();
   const unlock = useUnlockAttempt();
@@ -206,7 +227,8 @@ export function ExamProctorCard({ exam, canManage }: { exam: ExamDetail; canMana
   const handleRegenerateToken = async () => {
     const ok = await confirm({
       title: 'Buat token ujian baru?',
-      description: 'Token lama tidak berlaku untuk siswa yang baru masuk. Siswa yang sudah mulai tetap lanjut.',
+      description:
+        'Token lama tidak berlaku untuk siswa yang baru masuk. Siswa yang sudah mulai tetap lanjut.',
       confirmLabel: 'Buat Token Baru',
     });
     if (!ok) return;
@@ -436,26 +458,41 @@ export function ExamProctorCard({ exam, canManage }: { exam: ExamDetail; canMana
             onRetry={() => void refetch()}
             emptyMessage="Belum ada peserta terdaftar di kelas ujian ini."
             hasActiveFilters={search !== '' || filter !== 'ALL'}
-            onResetFilters={() => { setSearch(''); setFilter('ALL'); setPage(1); }}
+            onResetFilters={() => {
+              setSearch('');
+              setFilter('ALL');
+              setPage(1);
+            }}
             toolbar={
               <FilterBar>
                 <SearchFilter
                   id="proctor-search"
                   label="Cari peserta"
                   value={search}
-                  onChange={(v) => { setSearch(v); setPage(1); }}
+                  onChange={(v) => {
+                    setSearch(v);
+                    setPage(1);
+                  }}
                   placeholder="Nama, NIS, atau kelas"
                 />
                 <SelectFilter
                   id="proctor-filter"
                   label="Filter status"
                   value={filter}
-                  onChange={(v) => { setFilter(v as ProctorFilter); setPage(1); }}
+                  onChange={(v) => {
+                    setFilter(v as ProctorFilter);
+                    setPage(1);
+                  }}
                   options={FILTER_OPTIONS}
                 />
               </FilterBar>
             }
-            pagination={{ page, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }}
+            pagination={{
+              page,
+              pageSize: PAGE_SIZE,
+              total: filtered.length,
+              onPageChange: setPage,
+            }}
           />
         </CardContent>
       </Card>

@@ -7,6 +7,7 @@ import {
   Copy,
   FileQuestion,
   KeyRound,
+  Monitor,
   Play,
   Plus,
   Radio,
@@ -135,6 +136,16 @@ export function Component() {
 
   const [creating, setCreating] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const cbtUrl = typeof window !== 'undefined' ? `${window.location.origin}/ujian` : '/ujian';
+
+  const copyCbtUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(cbtUrl);
+      toast.success('URL Exambrowser disalin');
+    } catch {
+      toast.error('Gagal menyalin URL');
+    }
+  };
 
   const classroomNames = useMemo(
     () => new Map((classroomsQuery.data ?? []).map((c) => [c.id, c.name])),
@@ -272,6 +283,35 @@ export function Component() {
           />
         </div>
       )}
+
+      <Card className="border-primary/20 bg-primary/[0.03]">
+        <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Monitor className="size-4" aria-hidden="true" />
+            </div>
+            <div className="space-y-1 text-xs sm:text-sm">
+              <div className="font-semibold text-foreground">
+                Akses Ujian Exambrowser & Lab Komputer
+              </div>
+              <p className="text-muted-foreground">
+                Gunakan URL ini sebagai alamat tetap pada <strong>Exambrowser</strong> atau komputer
+                lab untuk ujian resmi. Untuk <strong>tugas harian</strong>, siswa cukup mengerjakan
+                lewat <strong>Portal Siswa</strong>.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <code className="rounded-md border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+              {cbtUrl}
+            </code>
+            <Button type="button" variant="outline" size="sm" onClick={() => void copyCbtUrl()}>
+              <Copy className="size-3.5" aria-hidden="true" />
+              Salin URL
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {!isLoading && openExams.length > 0 && (
         <section className="flex flex-col gap-3">

@@ -59,7 +59,11 @@ const DOC_OPTIONS: { value: DocKind; title: string; desc: string; icon: typeof I
 ];
 
 const SCOPE_OPTIONS: { value: ScopeMode; title: string; desc: string }[] = [
-  { value: 'all', title: 'Semua peserta (gabungan)', desc: 'Cetak seluruh peserta dalam satu dokumen' },
+  {
+    value: 'all',
+    title: 'Semua peserta (gabungan)',
+    desc: 'Cetak seluruh peserta dalam satu dokumen',
+  },
   {
     value: 'per_class',
     title: 'Pisah per kelas',
@@ -90,7 +94,10 @@ export function ExamPrintMenu({ exam, school }: { exam: ExamDetail; school: Scho
   const buildScope = (): PrintScope => {
     if (scopeMode === 'per_class') return { mode: 'per_class' };
     if (scopeMode === 'single_class') {
-      return { mode: 'single_class', classroomName: classroomName || exam.classrooms[0]?.name || '' };
+      return {
+        mode: 'single_class',
+        classroomName: classroomName || exam.classrooms[0]?.name || '',
+      };
     }
     if (scopeMode === 'per_session') {
       const parsed = Number.parseInt(perSessionInput, 10);
@@ -245,7 +252,9 @@ export function ExamPrintMenu({ exam, school }: { exam: ExamDetail; school: Scho
                     </div>
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor="cbt-print-per-session">Jumlah peserta per sesi (opsional)</Label>
+                    <Label htmlFor="cbt-print-per-session">
+                      Jumlah peserta per sesi (opsional)
+                    </Label>
                     <Input
                       id="cbt-print-per-session"
                       type="number"
@@ -275,7 +284,8 @@ export function ExamPrintMenu({ exam, school }: { exam: ExamDetail; school: Scho
                     Tampilkan status/waktu login saat ini
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Jika tidak dicentang, kolom kehadiran dikosongkan untuk diisi manual sebelum ujian.
+                    Jika tidak dicentang, kolom kehadiran dikosongkan untuk diisi manual sebelum
+                    ujian.
                   </p>
                 </div>
               </div>

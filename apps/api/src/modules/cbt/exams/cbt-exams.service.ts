@@ -242,6 +242,24 @@ export class CbtExamsService {
     return toView(row, true);
   }
 
+  async remove(access: Access, id: string) {
+    const exam = await this.find(access.schoolId, id);
+    if (exam._count.attempts > 0) {
+      throw new BadRequestException('Ujian sudah dikerjakan siswa dan tidak bisa dihapus.');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.cbtExamQuestion.deleteMany({ where: { examId: id } });
+      await tx.cbtExam.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'cbt.exam.delete',
+        entity: 'cbt_exam',
+        entityId: id,
+        before: { title: exam.title, subject: exam.subject, status: exam.status },
+      });
+    });
+    return { deleted: true, id };
+  }
+
   async setQuestions(access: Access, id: string, questionIds: string[]) {
     const exam = await this.find(access.schoolId, id);
     if (exam.status !== 'DRAFT') {
@@ -333,8 +351,7 @@ export class CbtExamsService {
       const answeredCount = a
         ? Object.values(ans).filter((v) => v !== null && v !== undefined).length
         : 0;
-      const totalQuestions =
-        a && Array.isArray(a.layout) ? a.layout.length : exam._count.questions;
+      const totalQuestions = a && Array.isArray(a.layout) ? a.layout.length : exam._count.questions;
       return {
         student: { id: s.id, name: s.name, nis: s.nis, photoUrl: s.photoUrl },
         classroomId: enrollment?.classroomId ?? null,

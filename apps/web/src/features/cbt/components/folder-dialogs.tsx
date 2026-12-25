@@ -17,11 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from 'cn';
 
-import {
-  useCreateCbtFolder,
-  useMoveQuestionsToFolder,
-  useUpdateCbtFolder,
-} from '../hooks';
+import { useCreateCbtFolder, useMoveQuestionsToFolder, useUpdateCbtFolder } from '../hooks';
 import type { CbtFolder, CbtFolderScope } from '../types';
 import { buildIndentedFolders, getDescendantIds } from './folder-utils';
 
@@ -143,7 +139,7 @@ function FolderFormBody({
             value={name}
             maxLength={100}
             autoFocus
-            placeholder="Contoh: Matematika Kelas X / Bab 1 Eksponen"
+            placeholder="Contoh: Matematika — X TKJ (UAS Ganjil)"
             onChange={(e) => setName(e.target.value)}
           />
         </div>

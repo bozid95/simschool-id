@@ -49,6 +49,15 @@ export const moveQuestionsToFolder = (questionIds: string[], folderId: string | 
     folderId,
   });
 
+export type DeleteQuestionsResult = {
+  deletedCount: number;
+  skippedCount: number;
+  skipped: { id: string; reason: 'USED_IN_EXAM' | 'NOT_FOUND' }[];
+};
+
+export const deleteQuestions = (questionIds: string[]) =>
+  api.post<DeleteQuestionsResult>('/cbt/questions/delete', { questionIds });
+
 export const listQuestions = (p: QuestionsParams) =>
   api.get<Paginated<Question> & { subjects: string[] }>(`/cbt/questions${toQuery(p)}`);
 
@@ -73,6 +82,9 @@ export const listClassrooms = () => api.get<{ id: string; name: string }[]>('/cb
 
 export const saveExam = (id: string | undefined, body: Record<string, unknown>) =>
   id ? api.patch<Exam>(`/cbt/exams/${id}`, body) : api.post<Exam>('/cbt/exams', body);
+
+export const deleteExam = (id: string) =>
+  api.delete<{ deleted: true; id: string }>(`/cbt/exams/${id}`);
 
 export const setExamQuestions = (id: string, questionIds: string[]) =>
   api.put<ExamDetail>(`/cbt/exams/${id}/questions`, { questionIds });

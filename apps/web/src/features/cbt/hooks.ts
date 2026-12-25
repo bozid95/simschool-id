@@ -52,6 +52,14 @@ export function useMoveQuestionsToFolder() {
   });
 }
 
+export function useDeleteQuestions() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (questionIds: string[]) => c.deleteQuestions(questionIds),
+    onSuccess: invalidate,
+  });
+}
+
 export const useQuestions = (p: c.QuestionsParams, enabled = true) =>
   useQuery({
     queryKey: ['cbt', 'questions', p],
@@ -114,6 +122,14 @@ export function useSaveExam() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (v: { id?: string; body: Record<string, unknown> }) => c.saveExam(v.id, v.body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteExam() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) => c.deleteExam(id),
     onSuccess: invalidate,
   });
 }

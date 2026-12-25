@@ -129,7 +129,11 @@ const SHEETS: SheetDef[] = [
         required: i < 2,
         description: 'Isi berurutan dari A tanpa melompati kolom.',
       })),
-      { header: 'kunci', required: true, description: 'Huruf jawaban benar dipisah koma, mis. A,C.' },
+      {
+        header: 'kunci',
+        required: true,
+        description: 'Huruf jawaban benar dipisah koma, mis. A,C.',
+      },
     ],
     sample: {
       pertanyaan: 'Manakah yang termasuk bilangan prima?',
@@ -151,7 +155,12 @@ const SHEETS: SheetDef[] = [
     pointsLabel: 'poin',
     columns: [
       ...range('pernyataan', 5, 28, 1, 'Isi pernyataan berurutan dari 1.'),
-      { header: 'kunci', width: 14, required: true, description: 'Isi B atau S dipisah koma, mis. B,S,B.' },
+      {
+        header: 'kunci',
+        width: 14,
+        required: true,
+        description: 'Isi B atau S dipisah koma, mis. B,S,B.',
+      },
     ],
     sample: {
       pertanyaan: 'Tentukan benar atau salah pernyataan berikut.',
@@ -301,7 +310,11 @@ export class CbtQuestionsImportService {
           { sheet: 'Panduan', req: 'INFO', desc: IMPORT_TEMPLATE_LEGEND },
           ...SHEETS.map((s) => ({
             sheet: s.name,
-            req: ['no', 'pertanyaan', ...s.columns.filter((c) => c.required).map((c) => c.header)].join(', '),
+            req: [
+              'no',
+              'pertanyaan',
+              ...s.columns.filter((c) => c.required).map((c) => c.header),
+            ].join(', '),
             desc: `Kolom lain bersifat opsional. ${s.pointsLabel} default ${s.type === 'ESSAY' ? 10 : 1}.`,
           })),
         ],

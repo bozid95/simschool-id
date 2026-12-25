@@ -52,7 +52,9 @@ function PickerBody({ exam, onClose }: { exam: ExamDetail; onClose: () => void }
 
   const activeFolder = useMemo(
     () =>
-      typeof selection === 'object' ? (folders.find((f) => f.id === selection.folderId) ?? null) : null,
+      typeof selection === 'object'
+        ? (folders.find((f) => f.id === selection.folderId) ?? null)
+        : null,
     [selection, folders],
   );
 
@@ -76,12 +78,7 @@ function PickerBody({ exam, onClose }: { exam: ExamDetail; onClose: () => void }
       status: 'ACTIVE',
       search: debounced || undefined,
       type: typeFilter === 'ALL' ? undefined : (typeFilter as QuestionType),
-      folderId:
-        selection === 'UNFILED'
-          ? 'UNFILED'
-          : activeFolder
-            ? activeFolder.id
-            : undefined,
+      folderId: selection === 'UNFILED' ? 'UNFILED' : activeFolder ? activeFolder.id : undefined,
       includeSubfolders: activeFolder ? includeSubfolders : undefined,
     },
     !isRootOverview,
@@ -305,9 +302,7 @@ function PickerBody({ exam, onClose }: { exam: ExamDetail; onClose: () => void }
                             <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
                               {q.subject}
                             </Badge>
-                            <span className="text-xs text-muted-foreground">
-                              Bobot {q.points}
-                            </span>
+                            <span className="text-xs text-muted-foreground">Bobot {q.points}</span>
                           </span>
                         </span>
                         {index >= 0 && (

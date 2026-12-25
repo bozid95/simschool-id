@@ -84,7 +84,12 @@ export class CbtAttemptsService {
     });
     for (const a of expired) {
       const layout = a.layout as unknown as LayoutItem[];
-      const result = scoreAttempt(layout, (a.answers ?? {}) as Answers, questions, exam.partialCredit);
+      const result = scoreAttempt(
+        layout,
+        (a.answers ?? {}) as Answers,
+        questions,
+        exam.partialCredit,
+      );
       await this.prisma.cbtAttempt.updateMany({
         where: { id: a.id, submittedAt: null },
         data: {

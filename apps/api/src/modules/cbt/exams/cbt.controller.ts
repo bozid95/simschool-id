@@ -1,8 +1,10 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -21,10 +23,12 @@ import type { Access } from '../../access/permissions/access.js';
 import { CbtExamsService } from './cbt-exams.service.js';
 import { CbtProctoringService } from './cbt-proctoring.service.js';
 import { CbtFoldersService } from '../questions/cbt-folders.service.js';
+import { CbtQuestionsDeleteService } from '../questions/cbt-questions-delete.service.js';
 import { CbtQuestionsService } from '../questions/cbt-questions.service.js';
 import { CbtSubjectsService } from './cbt-subjects.service.js';
 import {
   CreateFolderDto,
+  DeleteQuestionsDto,
   ExamDto,
   ExamQuestionsDto,
   ExtendAttemptDto,
@@ -42,6 +46,7 @@ export class CbtController {
   constructor(
     private readonly folders: CbtFoldersService,
     private readonly questions: CbtQuestionsService,
+    private readonly questionsDelete: CbtQuestionsDeleteService,
     private readonly exams: CbtExamsService,
     private readonly subjects: CbtSubjectsService,
     private readonly proctoring: CbtProctoringService,
@@ -106,6 +111,26 @@ export class CbtController {
   }
 
   @RequirePermission('cbt.question.manage')
+  @Post('questions/delete')
+  deleteQuestions(@CurrentAccess() access: Access, @Body() dto: DeleteQuestionsDto) {
+    return this.questionsDelete.removeMany(access, dto);
+  }
+
+  @RequirePermission('cbt.question.manage')
+  @Delete('questions/:id')
+  async deleteQuestion(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    const res = await this.questionsDelete.removeMany(access, { questionIds: [id] });
+    const skip = res.skipped[0];
+    if (skip?.reason === 'NOT_FOUND') throw new NotFoundException('Soal tidak ditemukan');
+    if (skip?.reason === 'USED_IN_EXAM') {
+      throw new BadRequestException(
+        'Soal sudah dipakai di ujian dan tidak bisa dihapus. Nonaktifkan saja.',
+      );
+    }
+    return { deleted: true, id };
+  }
+
+  @RequirePermission('cbt.question.manage')
   @Patch('questions/:id')
   updateQuestion(
     @CurrentAccess() access: Access,
@@ -143,6 +168,12 @@ export class CbtController {
   @Patch('exams/:id')
   updateExam(@CurrentAccess() access: Access, @UuidParam() id: string, @Body() dto: ExamDto) {
     return this.exams.update(access, id, dto);
+  }
+
+  @RequirePermission('cbt.exam.manage')
+  @Delete('exams/:id')
+  removeExam(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.exams.remove(access, id);
   }
 
   @RequirePermission('cbt.exam.manage')

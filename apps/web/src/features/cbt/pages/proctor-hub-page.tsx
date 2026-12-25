@@ -1,4 +1,13 @@
-import { CalendarClock, Copy, KeyRound, Radio, RefreshCw, ShieldCheck, Users } from 'lucide-react';
+import {
+  CalendarClock,
+  Copy,
+  KeyRound,
+  Link2,
+  Radio,
+  RefreshCw,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -191,13 +200,29 @@ export function Component() {
         title="Ruang pengawas"
         description="Pantau ujian yang sedang berlangsung atau terjadwal, kelola token, buka kunci login, dan tambah waktu siswa."
         actions={
-          <Button variant="outline" size="sm" onClick={refreshAll} disabled={isFetching}>
-            <RefreshCw
-              className={`size-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            Muat ulang
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const url = `${window.location.origin}/ujian`;
+                void navigator.clipboard
+                  .writeText(url)
+                  .then(() => toast.success('URL CBT (/ujian) untuk Exambrowser disalin'))
+                  .catch(() => toast.error('Gagal menyalin URL'));
+              }}
+            >
+              <Link2 className="size-4" aria-hidden="true" />
+              Salin URL Exambrowser
+            </Button>
+            <Button variant="outline" size="sm" onClick={refreshAll} disabled={isFetching}>
+              <RefreshCw
+                className={`size-4 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              Muat ulang
+            </Button>
+          </div>
         }
       />
 

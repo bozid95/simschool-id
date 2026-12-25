@@ -39,9 +39,7 @@ type Props = {
 function validateDraft(type: QuestionType, d: Draft): string | null {
   const trim = (s: string) => s.trim();
   if (type === 'SINGLE' || type === 'MULTIPLE') {
-    const nonEmptyIdx = d.options
-      .map((o, i) => (trim(o) ? i : -1))
-      .filter((i) => i >= 0);
+    const nonEmptyIdx = d.options.map((o, i) => (trim(o) ? i : -1)).filter((i) => i >= 0);
     if (nonEmptyIdx.length < 2) {
       return 'Isi minimal 2 pilihan jawaban yang tidak kosong.';
     }
@@ -169,8 +167,8 @@ function QuestionForm({ question, defaultSubject, defaultFolderId, onClose }: Pr
         <DialogTitle>{current ? 'Ubah soal' : 'Tambah soal'}</DialogTitle>
         {locked && (
           <DialogDescription>
-            Soal yang sudah dipakai di ujian hanya bisa diubah status aktifnya agar hasil ujian tetap
-            konsisten. Buat soal baru jika ingin merevisi isi soal.
+            Soal yang sudah dipakai di ujian hanya bisa diubah status aktifnya agar hasil ujian
+            tetap konsisten. Buat soal baru jika ingin merevisi isi soal.
           </DialogDescription>
         )}
       </DialogHeader>

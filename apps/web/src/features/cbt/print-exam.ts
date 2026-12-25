@@ -1,3 +1,4 @@
+import { getAppTimeZone } from '@/lib/format';
 import {
   currentLetterhead,
   docHeaderHtml,
@@ -29,12 +30,29 @@ export type PrintGroup = {
   startNumber: number;
 };
 
+const TZ_LABEL: Record<string, string> = {
+  'Asia/Jakarta': 'WIB',
+  'Asia/Makassar': 'WITA',
+  'Asia/Jayapura': 'WIT',
+};
+
 const fullDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('id-ID', { dateStyle: 'full' } as Intl.DateTimeFormatOptions);
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleDateString('id-ID', {
+    dateStyle: 'full',
+    timeZone: getAppTimeZone(),
+  } as Intl.DateTimeFormatOptions);
+const time = (iso: string) => {
+  const tz = getAppTimeZone();
+  const formatted = new Date(iso).toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: tz,
+  });
+  const zone = TZ_LABEL[tz];
+  return zone ? `${formatted} ${zone}` : formatted;
+};
 const schedule = (e: ExamDetail) =>
-  `${fullDate(e.startsAt)}, ${time(e.startsAt)}–${time(e.endsAt)}`;
+  `${fullDate(e.startsAt)}, ${time(e.startsAt)} – ${time(e.endsAt)}`;
 
 function sessionLabelFor(base: string, index: number, total: number): string {
   if (!base) return `Sesi ${index + 1}`;
@@ -55,7 +73,9 @@ export function buildPrintGroups(
   if (scope.mode === 'single_class') {
     const target = scope.classroomName.trim();
     const filtered = rows.filter((r) => (r.classroom ?? '').trim() === target);
-    return [{ label: target ? `Kelas ${target}` : 'Kelas Terpilih', rows: filtered, startNumber: 1 }];
+    return [
+      { label: target ? `Kelas ${target}` : 'Kelas Terpilih', rows: filtered, startNumber: 1 },
+    ];
   }
 
   if (scope.mode === 'per_class') {
@@ -149,8 +169,7 @@ export function printParticipantCards(
   const logo = lh.leftLogoUrl ? `<img src="${escapeHtml(lh.leftLogoUrl)}" alt="" />` : '';
   const scope = options?.scope ?? { mode: 'all' };
   const groups = buildPrintGroups(results.rows, scope);
-  const portalUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/portal` : '/portal';
+  const portalUrl = typeof window !== 'undefined' ? `${window.location.origin}/ujian` : '/ujian';
   const showSessionRow = scope.mode === 'per_session';
 
   const pages = groups
@@ -330,9 +349,7 @@ export function printExamMinutes(
         )
         .join('');
       const groupLabel =
-        scope.mode === 'all'
-          ? exam.classrooms.map((c) => c.name).join(', ') || '-'
-          : group.label;
+        scope.mode === 'all' ? exam.classrooms.map((c) => c.name).join(', ') || '-' : group.label;
       const roomRow = group.subtitle
         ? `<tr><td>Ruang</td><td>${escapeHtml(group.subtitle)}</td></tr>`
         : '';

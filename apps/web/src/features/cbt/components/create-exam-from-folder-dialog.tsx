@@ -46,13 +46,7 @@ function defaultWindow() {
   return { start: toLocalInput(start.toISOString()), end: toLocalInput(end.toISOString()) };
 }
 
-function CreateExamFromFolderBody({
-  folder,
-  onClose,
-}: {
-  folder: CbtFolder;
-  onClose: () => void;
-}) {
+function CreateExamFromFolderBody({ folder, onClose }: { folder: CbtFolder; onClose: () => void }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const classrooms = useCbtClassrooms(true);

@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   FileSpreadsheet,
+  Link2,
   ListChecks,
   MoreHorizontal,
   Pencil,
@@ -8,10 +9,11 @@ import {
   Play,
   Send,
   ShieldCheck,
+  Trash2,
   Undo2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/layout/page-header';
@@ -23,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,17 +38,19 @@ import { ExamPhaseBadge } from '../components/exam-phase-badge';
 import { ExamPrintMenu } from '../components/exam-print-menu';
 import { QuestionKeyView } from '../components/question-key-view';
 import { QuestionPickerDialog } from '../components/question-picker-dialog';
-import { useExam, useSetExamPublished } from '../hooks';
+import { useDeleteExam, useExam, useSetExamPublished } from '../hooks';
 import { TYPE_LABELS } from '../question-types';
 
 export function Component() {
   const { examId } = useParams();
+  const navigate = useNavigate();
   const { data: me } = useMe();
   const perms = new Set(me?.permissions ?? []);
   const canManage = perms.has('cbt.exam.manage');
   const canReadResults = perms.has('cbt.result.read');
   const { data, error, refetch } = useExam(examId);
   const setPublished = useSetExamPublished();
+  const deleteExam = useDeleteExam();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -79,6 +84,24 @@ export function Component() {
     );
   };
 
+  const handleDelete = async () => {
+    if (!data) return;
+    const ok = await confirm({
+      title: 'Hapus ujian?',
+      description: 'Ujian ini belum dikerjakan siswa dan akan dihapus permanen.',
+      confirmLabel: 'Hapus ujian',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await deleteExam.mutateAsync(data.id);
+      toast.success('Ujian dihapus');
+      void navigate('/cbt/exams');
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
   const securityBadges = data
     ? [
         data.requireToken && `Token ujian${data.examToken ? `: ${data.examToken}` : ' aktif'}`,
@@ -94,7 +117,8 @@ export function Component() {
   const canUnpublish = Boolean(
     data && canManage && data.phase !== 'CLOSED' && !draft && data.attemptCount === 0,
   );
-  const hasMoreMenu = canEdit || canGrade || canUnpublish;
+  const canDelete = Boolean(data && canManage && data.attemptCount === 0);
+  const hasMoreMenu = canEdit || canGrade || canUnpublish || canDelete;
 
   return (
     <div className="flex flex-col gap-6">
@@ -159,6 +183,19 @@ export function Component() {
                         Jadikan draf
                       </DropdownMenuItem>
                     )}
+                    {canDelete && (
+                      <>
+                        {(canEdit || canGrade || canUnpublish) && <DropdownMenuSeparator />}
+                        <DropdownMenuItem
+                          variant="destructive"
+                          disabled={deleteExam.isPending}
+                          onSelect={() => void handleDelete()}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Hapus ujian
+                        </DropdownMenuItem>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -190,6 +227,20 @@ export function Component() {
                   </Link>
                 </Button>
               )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const url = `${window.location.origin}/ujian`;
+                  void navigator.clipboard
+                    .writeText(url)
+                    .then(() => toast.success('URL CBT (/ujian) untuk Exambrowser disalin'))
+                    .catch(() => toast.error('Gagal menyalin URL'));
+                }}
+              >
+                <Link2 className="size-4" aria-hidden="true" />
+                Salin URL CBT
+              </Button>
             </div>
           )}
 

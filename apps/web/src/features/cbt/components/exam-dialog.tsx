@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { SearchableSelect } from '@/components/searchable-select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,8 +18,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toLocalInput } from '@/lib/format';
 
-import { useCbtClassrooms, useQuestionSubjects, useSaveExam } from '../hooks';
+import { listQuestions, setExamQuestions } from '../api';
+import { useCbtClassrooms, useCbtFolders, useQuestionSubjects, useSaveExam } from '../hooks';
 import type { Exam } from '../types';
+import { buildIndentedFolders, getFolderBreadcrumb } from './folder-utils';
+import { SubjectCombobox } from './subject-combobox';
+
+const NO_FOLDER = '__NONE__';
 
 export function ExamDialog({
   exam,
@@ -47,12 +54,16 @@ function ExamDialogForm({
   onSaved?: (e: Exam) => void;
 }) {
   const current = exam !== 'new' ? exam : null;
+  const queryClient = useQueryClient();
   const classrooms = useCbtClassrooms(true);
   const subjects = useQuestionSubjects();
+  const folders = useCbtFolders(!current);
   const save = useSaveExam();
 
   const [title, setTitle] = useState(current?.title ?? '');
   const [subject, setSubject] = useState(current?.subject ?? '');
+  const [sourceFolderId, setSourceFolderId] = useState<string>(NO_FOLDER);
+  const [attaching, setAttaching] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState(String(current?.durationMinutes ?? 60));
   const [startsAt, setStartsAt] = useState(current ? toLocalInput(current.startsAt) : '');
   const [endsAt, setEndsAt] = useState(current ? toLocalInput(current.endsAt) : '');
@@ -73,15 +84,34 @@ function ExamDialogForm({
     return [...names].sort((a, b) => a.localeCompare(b));
   }, [subjects.data]);
 
+  const folderOptions = useMemo(() => {
+    const all = folders.data?.folders ?? [];
+    const toOpt = (x: ReturnType<typeof buildIndentedFolders>[number], scopeLabel: string) => {
+      const path = getFolderBreadcrumb(x.folder.id, all)
+        .map((f) => f.name)
+        .join(' › ');
+      return {
+        value: x.folder.id,
+        label: path,
+        description: `${scopeLabel} · ${x.folder.totalQuestionCount} soal`,
+      };
+    };
+    const priv = buildIndentedFolders(all, 'PRIVATE').map((x) => toOpt(x, 'Ruang Kerja Saya'));
+    const shared = buildIndentedFolders(all, 'SHARED').map((x) => toOpt(x, 'Bank Soal Sekolah'));
+    return [{ value: NO_FOLDER, label: 'Tidak usah (pilih soal nanti)' }, ...priv, ...shared];
+  }, [folders.data?.folders]);
+
   const toggleClassroom = (id: string, checked: boolean) => {
     setClassroomIds((prev) =>
       checked ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id),
     );
   };
 
+  const pending = save.isPending || attaching;
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (save.isPending) return;
+    if (pending) return;
     setError(null);
 
     const dur = Number(durationMinutes);
@@ -124,7 +154,33 @@ function ExamDialogForm({
           maxViolations: maxViol,
         },
       });
-      toast.success('Ujian disimpan');
+      if (!current && sourceFolderId !== NO_FOLDER) {
+        setAttaching(true);
+        try {
+          const res = await listQuestions({
+            folderId: sourceFolderId,
+            includeSubfolders: true,
+            status: 'ACTIVE',
+            pageSize: 200,
+          });
+          const ids = res.data.map((q) => q.id);
+          if (ids.length > 0) {
+            await setExamQuestions(saved.id, ids);
+            await queryClient.invalidateQueries({ queryKey: ['cbt'] });
+            toast.success(`Ujian disimpan & ${ids.length} soal langsung terpasang`);
+          } else {
+            toast.success('Ujian disimpan (tidak ada soal aktif di folder terpilih)');
+          }
+        } catch (attachErr) {
+          toast.error(
+            `Ujian tersimpan, tetapi gagal memasang soal: ${(attachErr as Error).message}`,
+          );
+        } finally {
+          setAttaching(false);
+        }
+      } else {
+        toast.success('Ujian disimpan');
+      }
       onSaved?.(saved);
       onClose();
     } catch (err) {
@@ -170,19 +226,12 @@ function ExamDialogForm({
             <Label htmlFor="exam-subject">
               Mapel<span className="text-destructive"> *</span>
             </Label>
-            <Input
+            <SubjectCombobox
               id="exam-subject"
-              list="cbt-exam-subject-suggestions"
               value={subject}
-              maxLength={100}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Pilih atau ketik mapel"
+              onChange={setSubject}
+              suggestions={subjectSuggestions}
             />
-            <datalist id="cbt-exam-subject-suggestions">
-              {subjectSuggestions.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -223,6 +272,22 @@ function ExamDialogForm({
               onChange={(e) => setEndsAt(e.target.value)}
             />
           </div>
+
+          {!current && (
+            <div className="flex flex-col gap-2 sm:col-span-2">
+              <Label htmlFor="exam-source-folder">
+                Ambil soal dari Folder Bank Soal (opsional)
+              </Label>
+              <SearchableSelect
+                id="exam-source-folder"
+                value={sourceFolderId}
+                onValueChange={setSourceFolderId}
+                placeholder="Pilih folder soal (opsional)"
+                searchPlaceholder="Cari folder..."
+                options={folderOptions}
+              />
+            </div>
+          )}
 
           <div className="flex flex-col gap-2 sm:col-span-2">
             <Label>
@@ -325,11 +390,11 @@ function ExamDialogForm({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Batal
           </Button>
-          <Button type="submit" disabled={!canSubmit || save.isPending}>
-            {save.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          <Button type="submit" disabled={!canSubmit || pending}>
+            {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
             Simpan
           </Button>
         </DialogFooter>
