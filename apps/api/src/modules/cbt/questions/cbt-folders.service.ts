@@ -246,7 +246,9 @@ export class CbtFoldersService {
       }
       const newParent = await this.assertAccessible(access, nextParentId);
       if (descendants.includes(nextParentId)) {
-        throw new BadRequestException('Folder tidak dapat dipindahkan ke dalam subfoldernya sendiri');
+        throw new BadRequestException(
+          'Folder tidak dapat dipindahkan ke dalam subfoldernya sendiri',
+        );
       }
       nextScope = newParent.scope;
     } else if (scopeExplicitlyChanged && nextParentId !== null) {
@@ -313,17 +315,23 @@ export class CbtFoldersService {
 
   async remove(access: Access, id: string) {
     const folder = await this.assertAccessible(access, id);
-    const counts = await this.prisma.cbtFolder.findUniqueOrThrow({
-      where: { id },
-      select: { _count: { select: { children: true, questions: true } } },
-    });
-    if (counts._count.children > 0 || counts._count.questions > 0) {
+    const [children, activeQuestions] = await Promise.all([
+      this.prisma.cbtFolder.count({ where: { parentId: id, schoolId: access.schoolId } }),
+      this.prisma.cbtQuestion.count({
+        where: { folderId: id, schoolId: access.schoolId, isActive: true },
+      }),
+    ]);
+    if (children > 0 || activeQuestions > 0) {
       throw new BadRequestException(
-        'Folder masih berisi subfolder atau soal. Pindahkan atau hapus isinya terlebih dahulu.',
+        'Folder masih berisi subfolder atau soal aktif. Pindahkan, nonaktifkan, atau hapus isinya terlebih dahulu.',
       );
     }
 
     await this.prisma.$transaction(async (tx) => {
+      await tx.cbtQuestion.updateMany({
+        where: { folderId: id, schoolId: access.schoolId, isActive: false },
+        data: { folderId: null },
+      });
       await tx.cbtFolder.delete({ where: { id } });
       await this.audit.logAccess(tx, access, {
         action: 'cbt.folder.delete',

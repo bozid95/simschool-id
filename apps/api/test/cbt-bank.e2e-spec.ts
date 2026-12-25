@@ -167,4 +167,119 @@ describe('bank soal per mapel (T26.1)', () => {
     expect(saved[3].answerKey).toEqual({ pairs: [0, 1] });
     expect(saved[5].points).toBe(5);
   });
+
+  it('hapus massal: soal terpakai ujian dilewati, soal sekolah lain NOT_FOUND', async () => {
+    const school = await createSchool({ modules: ['core', 'cbt'] });
+    const { cookie, user } = await signedIn(['cbt.question.manage'], school);
+    const add = async (prompt: string) =>
+      (
+        await api()
+          .post('/api/cbt/questions')
+          .set('Cookie', cookie)
+          .send({
+            subject: 'IPA',
+            prompt,
+            type: 'SINGLE',
+            content: { options: ['a', 'b'] },
+            answerKey: { correct: 0 },
+          })
+          .expect(201)
+      ).body as { id: string };
+    const [q1, q2, q3] = [await add('S1'), await add('S2'), await add('S3')];
+    const prisma = getTestPrisma();
+    const exam = await prisma.cbtExam.create({
+      data: {
+        schoolId: school.id,
+        title: 'UH',
+        subject: 'IPA',
+        startsAt: new Date(),
+        endsAt: new Date(Date.now() + 3_600_000),
+        durationMinutes: 30,
+        createdById: user.id,
+      },
+    });
+    await prisma.cbtExamQuestion.create({
+      data: { schoolId: school.id, examId: exam.id, questionId: q3.id, sortOrder: 0 },
+    });
+
+    const otherSchool = await createSchool({ modules: ['core', 'cbt'] });
+    const other = await signedIn(['cbt.question.manage'], otherSchool);
+    const foreign = (
+      await api()
+        .post('/api/cbt/questions')
+        .set('Cookie', other.cookie)
+        .send({
+          subject: 'IPA',
+          prompt: 'Asing',
+          type: 'SINGLE',
+          content: { options: ['a', 'b'] },
+          answerKey: { correct: 0 },
+        })
+        .expect(201)
+    ).body as { id: string };
+
+    const res = await api()
+      .post('/api/cbt/questions/delete')
+      .set('Cookie', cookie)
+      .send({ questionIds: [q1.id, q2.id, q3.id, foreign.id] })
+      .expect(201);
+    expect(res.body).toEqual({
+      deletedCount: 2,
+      skippedCount: 2,
+      skipped: [
+        { id: q3.id, reason: 'USED_IN_EXAM' },
+        { id: foreign.id, reason: 'NOT_FOUND' },
+      ],
+    });
+    expect(await prisma.cbtQuestion.count({ where: { schoolId: school.id } })).toBe(1);
+    expect(await prisma.cbtQuestion.count({ where: { schoolId: otherSchool.id } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'cbt.question.delete' } })).toBe(1);
+
+    await api().delete(`/api/cbt/questions/${q3.id}`).set('Cookie', cookie).expect(400);
+    await api().delete(`/api/cbt/questions/${q1.id}`).set('Cookie', cookie).expect(404);
+    await api()
+      .post('/api/cbt/questions/delete')
+      .set('Cookie', cookie)
+      .send({ questionIds: [] })
+      .expect(400);
+  });
+
+  it('hapus folder: soal nonaktif dipindah ke tanpa folder, soal aktif menolak', async () => {
+    const school = await createSchool({ modules: ['core', 'cbt'] });
+    const { cookie } = await signedIn(['cbt.question.manage'], school);
+    const folder = (
+      await api()
+        .post('/api/cbt/folders')
+        .set('Cookie', cookie)
+        .send({ name: 'Bab 1', scope: 'SHARED' })
+        .expect(201)
+    ).body as { id: string };
+    const add = async (isActive: boolean) =>
+      (
+        await api()
+          .post('/api/cbt/questions')
+          .set('Cookie', cookie)
+          .send({
+            subject: 'IPA',
+            prompt: 'Q',
+            type: 'SINGLE',
+            content: { options: ['a', 'b'] },
+            answerKey: { correct: 0 },
+            folderId: folder.id,
+            isActive,
+          })
+          .expect(201)
+      ).body as { id: string };
+    const inactive = await add(false);
+    const active = await add(true);
+    await api().delete(`/api/cbt/folders/${folder.id}`).set('Cookie', cookie).expect(400);
+    await api()
+      .post('/api/cbt/questions/delete')
+      .set('Cookie', cookie)
+      .send({ questionIds: [active.id] })
+      .expect(201);
+    await api().delete(`/api/cbt/folders/${folder.id}`).set('Cookie', cookie).expect(200);
+    const row = await getTestPrisma().cbtQuestion.findUniqueOrThrow({ where: { id: inactive.id } });
+    expect(row.folderId).toBeNull();
+  });
 });

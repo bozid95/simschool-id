@@ -132,6 +132,14 @@ export class UpdateFolderDto {
   scope?: CbtFolderScope;
 }
 
+export class DeleteQuestionsDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Pilih minimal satu soal' })
+  @ArrayMaxSize(500, { message: 'Maksimal 500 soal per permintaan' })
+  @IsUUID('all', { each: true, message: 'Soal tidak valid' })
+  questionIds!: string[];
+}
+
 export class MoveQuestionsDto {
   @IsArray()
   @ArrayMinSize(1, { message: 'Pilih minimal satu soal' })

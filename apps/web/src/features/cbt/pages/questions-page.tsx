@@ -1,14 +1,12 @@
-import { Eye, FolderInput, FolderOpen, FolderPlus, Pencil, Plus } from 'lucide-react';
+import { FolderOpen, FolderPlus, Plus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
-import { DataTable, type DataTableColumn } from '@/components/data-table';
+import { DataTable } from '@/components/data-table';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
 import { QueryError } from '@/components/query-error';
-import { RowActionButton, RowActions } from '@/components/row-actions';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -30,10 +28,13 @@ import {
   paramToSelection,
   selectionToParam,
 } from '../components/folder-utils';
+import { QuestionBulkBar } from '../components/question-bulk-bar';
+import { buildColumns } from '../components/question-columns';
 import { QuestionDialog } from '../components/question-dialog';
 import { QuestionPreviewDialog } from '../components/question-preview-dialog';
+import { useDeleteQuestionsFlow } from '../components/use-delete-questions-flow';
 import { useCbtFolders, useDeleteCbtFolder, useQuestions, useUpdateCbtFolder } from '../hooks';
-import { keySummary, TYPE_LABELS, TYPE_OPTIONS } from '../question-types';
+import { TYPE_OPTIONS } from '../question-types';
 import type { CbtFolder, CbtFolderScope, Question, QuestionType } from '../types';
 
 const STATUS_OPTIONS = [
@@ -44,73 +45,10 @@ const STATUS_OPTIONS = [
 const TYPE_FILTER_OPTIONS = [{ value: 'ALL', label: 'Semua jenis' }, ...TYPE_OPTIONS];
 const TYPES = ['ALL', 'SINGLE', 'MULTIPLE', 'TRUE_FALSE', 'MATCHING', 'SHORT', 'ESSAY'] as const;
 
-const buildColumns = (
-  onPreview: (q: Question) => void,
-  onEdit: (q: Question) => void,
-  onMove: (id: string) => void,
-): DataTableColumn<Question>[] => [
-  {
-    id: 'prompt',
-    header: 'Soal',
-    mobile: 'title',
-    hideable: false,
-    cell: (q) => (
-      <div className="max-w-xl">
-        <div className="line-clamp-2 font-medium whitespace-pre-line">{q.prompt}</div>
-        <div className="line-clamp-1 text-xs text-muted-foreground">
-          {q.subject} · {keySummary(q)}
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'type',
-    header: 'Jenis',
-    sortValue: (q) => TYPE_LABELS[q.type],
-    cell: (q) => <Badge variant="outline">{TYPE_LABELS[q.type]}</Badge>,
-  },
-  {
-    id: 'points',
-    header: 'Bobot',
-    align: 'right',
-    className: 'tabular-nums',
-    cell: (q) => q.points,
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (q) => (
-      <Badge variant={q.isActive ? 'outline' : 'secondary'}>
-        {q.isActive ? 'Aktif' : 'Nonaktif'}
-      </Badge>
-    ),
-  },
-  {
-    id: 'actions',
-    header: 'Aksi',
-    align: 'right',
-    hideable: false,
-    mobile: 'actions',
-    cell: (q) => (
-      <RowActions
-        label="soal"
-        items={[
-          { label: 'Preview soal', icon: Eye, onSelect: () => onPreview(q) },
-          { label: 'Ubah', icon: Pencil, onSelect: () => onEdit(q) },
-          { label: 'Pindah Folder', icon: FolderInput, onSelect: () => onMove(q.id) },
-        ]}
-      >
-        <RowActionButton icon={Eye} onClick={() => onPreview(q)}>
-          Preview
-        </RowActionButton>
-      </RowActions>
-    ),
-  },
-];
-
 export function Component() {
   const [searchParams, setSearchParams] = useSearchParams();
   const confirm = useConfirm();
+  const deleteQuestionsFlow = useDeleteQuestionsFlow();
   const [search, setSearch] = useUrlSearch();
   const [status, setStatus] = useUrlState('status', 'ACTIVE', ['ACTIVE', 'INACTIVE', 'ALL']);
   const [typeFilter, setTypeFilter] = useUrlState('type', 'ALL', TYPES);
@@ -259,14 +197,24 @@ export function Component() {
     }
   };
 
+  const handleDeleteQuestions = useCallback(
+    async (ids: string[]) => {
+      if (await deleteQuestionsFlow(ids)) {
+        setSelectedIds((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
+      }
+    },
+    [deleteQuestionsFlow],
+  );
+
   const columns = useMemo(
     () =>
       buildColumns(
         (q) => setPreviewing(q),
         (q) => setEditingQuestion(q),
         (id) => setMoveIds([id]),
+        (id) => void handleDeleteQuestions([id]),
       ),
-    [],
+    [handleDeleteQuestions],
   );
 
   const activeTitle = activeFolder
@@ -381,17 +329,15 @@ export function Component() {
                         selectedIds={selectedIds}
                         onSelectionChange={setSelectedIds}
                         bulkActions={(rows) => (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setMoveIds(rows.map((r) => r.id))}
-                          >
-                            <FolderInput className="size-4" aria-hidden="true" />
-                            {rows.length} soal dipilih · Pindah ke Folder...
-                          </Button>
+                          <QuestionBulkBar
+                            count={rows.length}
+                            onMove={() => setMoveIds(rows.map((r) => r.id))}
+                            onDelete={() => void handleDeleteQuestions(rows.map((r) => r.id))}
+                          />
                         )}
-                        hasActiveFilters={!!debounced || status !== 'ACTIVE' || typeFilter !== 'ALL'}
+                        hasActiveFilters={
+                          !!debounced || status !== 'ACTIVE' || typeFilter !== 'ALL'
+                        }
                         onResetFilters={resetFilters}
                         emptyMessage={
                           activeFolder
@@ -400,7 +346,11 @@ export function Component() {
                         }
                         emptyAction={
                           activeFolder && (
-                            <Button type="button" size="sm" onClick={() => setEditingQuestion('new')}>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setEditingQuestion('new')}
+                            >
                               <Plus className="size-4" aria-hidden="true" />
                               Tambah Soal
                             </Button>

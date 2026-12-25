@@ -3,6 +3,7 @@ import { CbtAttemptsService } from './exams/cbt-attempts.service.js';
 import { CbtExamsService } from './exams/cbt-exams.service.js';
 import { CbtProctoringService } from './exams/cbt-proctoring.service.js';
 import { CbtFoldersService } from './questions/cbt-folders.service.js';
+import { CbtQuestionsDeleteService } from './questions/cbt-questions-delete.service.js';
 import { CbtQuestionsService } from './questions/cbt-questions.service.js';
 import { CbtSubjectsService } from './exams/cbt-subjects.service.js';
 import { CbtController } from './exams/cbt.controller.js';
@@ -18,6 +19,7 @@ import { CbtQuestionsImportService } from './questions/cbt-questions-import.serv
   providers: [
     CbtFoldersService,
     CbtQuestionsService,
+    CbtQuestionsDeleteService,
     CbtExamsService,
     CbtProctoringService,
     CbtAttemptsService,
