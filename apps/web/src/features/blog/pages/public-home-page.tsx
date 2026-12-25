@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 
 import { ErrorView } from '@/components/error-view';
 import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
 import { getPublicInstitutionPortal } from '@/features/platform/institution-api';
 import { InstitutionLandingView } from '@/features/platform/pages/institution-landing-page';
-import { ApiError } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { usePageSeo } from '@/lib/seo';
-import { isDedicatedSchoolDomain, isPrimaryHost, siteBase } from '@/lib/site-host';
+import { isDedicatedSchoolDomain, isPrimaryHost, SELF_HOSTED, siteBase } from '@/lib/site-host';
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
@@ -50,6 +50,13 @@ export function Component() {
     queryKey: ['public-website-home', schoolSlug ?? '__default__'],
     queryFn: () => (schoolSlug ? getPublicWebsiteHome(schoolSlug) : getDefaultPublicWebsiteHome()),
     enabled: isExplicitSchoolSite || (!institutionQ.isLoading && !showInstitutionHome),
+  });
+
+  const setupStatusQ = useQuery({
+    queryKey: ['public', 'setup', 'status'],
+    queryFn: () => api.get<{ needsSetup: boolean }>('/public/setup/status'),
+    enabled: SELF_HOSTED && !routeSchoolSlug && Boolean(error),
+    retry: false,
   });
 
   usePageSeo({
@@ -102,7 +109,11 @@ export function Component() {
     return <InstitutionLandingView data={institutionQ.data} />;
   }
 
-  if ((!isExplicitSchoolSite && institutionQ.isLoading) || isLoading) {
+  if (setupStatusQ.data?.needsSetup) {
+    return <Navigate to="/setup" replace />;
+  }
+
+  if ((!isExplicitSchoolSite && institutionQ.isLoading) || isLoading || setupStatusQ.isLoading) {
     return <PublicPageSkeleton variant="home" />;
   }
 

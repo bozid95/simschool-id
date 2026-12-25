@@ -7,6 +7,14 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.16] - 2026-12-26
+
+### Fitur Baru — Web Setup Wizard & Dokploy 1-Click Template
+
+- **Web Setup Wizard (`/setup`) untuk Self-Hosted:** instalasi awal SIMSchool kini dapat dilakukan langsung lewat browser (3 langkah: Identitas & Jenjang Sekolah termasuk Pondok Pesantren/PKBM, Akun Admin Pertama, dan Ringkasan) tanpa perlu membuka terminal SSH. Endpoint `POST /api/public/setup` dilindungi rate-limit dan otomatis terkunci permanen (`403 Forbidden`) begitu sekolah/pengguna pertama selesai dibuat.
+- **Auto-Redirect Otomatis saat Database Kosong:** pada mode `SELF_HOSTED=true`, kunjungan pertama ke halaman utama (`/`) saat database masih kosong otomatis diarahkan ke `/setup`. Tidak memengaruhi instalasi lama yang sudah memiliki sekolah maupun alur `install.sh` / `simschool update` / `simschool uninstall`.
+- **Template Dokploy Siap Pakai (`deploy/dokploy-template/`):** menyertakan `docker-compose.yml` & `template.toml` berbasis image resmi GHCR (`simschool-api`, `simschool-web`, `postgres:17-alpine`) sehingga SIMSchool dapat dipasang dan dikelola penuh di Dokploy (Domain, SSL otomatis, Logs, Monitoring, Backup, Env, & Redeploy 1-klik) tanpa perlu menghubungkan akun GitHub.
+
 ## [0.1.0-beta.15] - 2026-12-26
 
 ### Optimasi Skala & Performa (3.000–10.000+ Siswa · Multi-Sekolah)

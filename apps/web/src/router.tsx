@@ -170,6 +170,7 @@ const appRoutes: RouteObject[] = [
       { path: '/panduan/:topic', lazy: () => import('@/features/landing/pages/public-guide-page') },
       { path: '/tema', lazy: () => import('@/features/landing/pages/themes-gallery-page') },
       { path: '/login', lazy: () => import('@/features/auth/pages/login-page') },
+      { path: '/setup', lazy: () => import('@/features/system/pages/setup-wizard-page') },
       { path: '/platform/login', lazy: () => import('@/features/auth/pages/platform-login-page') },
       { path: '/portal/login', lazy: () => import('@/features/portal/pages/login-page') },
       { path: '/ujian', lazy: () => import('@/features/portal/pages/login-page') },
