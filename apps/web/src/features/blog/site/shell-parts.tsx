@@ -24,36 +24,10 @@ import { cn } from '@/lib/utils';
 import { loginHref, portalHref } from '../site-shell-utils';
 import { type ShellContext, telHref } from './shell-types';
 
-export function LogoMark({
-  ctx,
-  className,
-  iconClassName = 'size-5',
-}: {
-  ctx: ShellContext;
-  className?: string;
-  iconClassName?: string;
-}) {
-  if (ctx.logoUrl) {
-    return (
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-center',
-          className,
-          'rounded-none border-0 bg-transparent p-0 shadow-none ring-0',
-        )}
-      >
-        <img src={ctx.logoUrl} alt="" className="size-full object-contain" />
-      </div>
-    );
-  }
+export function LogoMark({ ctx, className, iconClassName = 'size-5' }: { ctx: ShellContext; className?: string; iconClassName?: string }) {
   return (
-    <div
-      className={cn(
-        'flex shrink-0 items-center justify-center overflow-hidden bg-sidebar text-sidebar-primary',
-        className,
-      )}
-    >
-      <GraduationCap className={iconClassName} aria-hidden="true" />
+    <div className={cn('flex shrink-0 items-center justify-center', !ctx.logoUrl && 'overflow-hidden bg-sidebar text-sidebar-primary', className, ctx.logoUrl && 'rounded-none border-0 bg-transparent p-0 shadow-none ring-0')}>
+      {ctx.logoUrl ? <img src={ctx.logoUrl} alt="" className="size-full object-contain" /> : <GraduationCap className={iconClassName} aria-hidden="true" />}
     </div>
   );
 }
