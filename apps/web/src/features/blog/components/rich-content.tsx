@@ -1,66 +1,51 @@
+import DOMPurify from 'dompurify';
 import { useMemo, type ReactNode } from 'react';
 
 import { normalizeImageUrl } from '../types';
 
 const YOUTUBE_EMBED_RE =
   /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[a-zA-Z0-9_-]+/i;
-const FORBIDDEN_ARTICLE_TAGS = new Set([
-  'SCRIPT',
-  'OBJECT',
-  'EMBED',
-  'LINK',
-  'META',
-  'BASE',
-  'STYLE',
-  'FORM',
-  'INPUT',
-  'TEXTAREA',
-  'SELECT',
-  'BUTTON',
-]);
+const FORBIDDEN_ARTICLE_TAGS = [
+  'script',
+  'object',
+  'embed',
+  'link',
+  'meta',
+  'base',
+  'style',
+  'form',
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'svg',
+  'math',
+];
 
 function sanitizeArticleHtml(rawHtml: string): string {
   if (typeof window === 'undefined' || !rawHtml) return '';
-  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-  const clean = (el: Element) => {
-    for (const child of Array.from(el.children)) {
-      const tag = child.tagName.toUpperCase();
-      if (FORBIDDEN_ARTICLE_TAGS.has(tag)) {
-        child.remove();
-        continue;
-      }
-      if (tag === 'IFRAME') {
-        const src = (child.getAttribute('src') ?? '').trim();
-        if (!YOUTUBE_EMBED_RE.test(src)) {
-          child.remove();
-          continue;
-        }
-        child.setAttribute('allowfullscreen', 'true');
-        child.setAttribute('loading', 'lazy');
-      }
-      for (const attr of Array.from(child.attributes)) {
-        const name = attr.name.toLowerCase();
-        const val = attr.value.trim();
-        if (name.startsWith('on') || name === 'srcdoc') {
-          child.removeAttribute(attr.name);
-          continue;
-        }
-        if (
-          (name === 'href' || name === 'src' || name === 'poster') &&
-          (/^\s*javascript:/i.test(val) || /^\s*data:text\/html/i.test(val))
-        ) {
-          child.removeAttribute(attr.name);
-        }
-      }
-      clean(child);
+  const purified = DOMPurify.sanitize(rawHtml, {
+    USE_PROFILES: { html: true },
+    ADD_TAGS: ['iframe'],
+    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'loading', 'referrerpolicy'],
+    FORBID_TAGS: FORBIDDEN_ARTICLE_TAGS,
+    FORBID_ATTR: ['srcdoc', 'formaction'],
+  });
+  const doc = new DOMParser().parseFromString(purified, 'text/html');
+  for (const iframe of Array.from(doc.body.querySelectorAll('iframe'))) {
+    const src = (iframe.getAttribute('src') ?? '').trim();
+    if (!YOUTUBE_EMBED_RE.test(src)) {
+      iframe.remove();
+      continue;
     }
-  };
-  clean(doc.body);
+    iframe.setAttribute('allowfullscreen', 'true');
+    iframe.setAttribute('loading', 'lazy');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  }
   return doc.body.innerHTML;
 }
 
 function isHtmlArticle(raw: string): boolean {
-  return /<\/?(p|h[1-6]|ul|ol|li|blockquote|img|figure|strong|em|u|a|br|pre|div)\b/i.test(raw);
   return /<\/?(p|h[1-6]|ul|ol|li|blockquote|img|figure|strong|em|u|a|br|pre|div|table|iframe)\b/i.test(
     raw,
   );

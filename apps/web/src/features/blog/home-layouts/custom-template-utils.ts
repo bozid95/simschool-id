@@ -1,18 +1,22 @@
-const FORBIDDEN_TAGS = new Set([
-  'SCRIPT',
-  'IFRAME',
-  'OBJECT',
-  'EMBED',
-  'LINK',
-  'META',
-  'BASE',
-  'STYLE',
-  'FORM',
-  'INPUT',
-  'TEXTAREA',
-  'SELECT',
-  'BUTTON',
-]);
+import DOMPurify from 'dompurify';
+
+const FORBIDDEN_TAGS = [
+  'script',
+  'iframe',
+  'object',
+  'embed',
+  'link',
+  'meta',
+  'base',
+  'style',
+  'form',
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'svg',
+  'math',
+];
 
 function escapeHtml(raw: unknown): string {
   const s = raw == null ? '' : String(raw);
@@ -75,34 +79,11 @@ export function renderTemplate(template: string, ctx: Record<string, unknown>): 
 
 export function sanitizeHtml(rawHtml: string): string {
   if (typeof window === 'undefined' || !rawHtml) return '';
-  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-
-  const cleanNode = (el: Element) => {
-    for (const child of Array.from(el.children)) {
-      if (FORBIDDEN_TAGS.has(child.tagName.toUpperCase())) {
-        child.remove();
-        continue;
-      }
-      for (const attr of Array.from(child.attributes)) {
-        const name = attr.name.toLowerCase();
-        const val = attr.value.trim();
-        if (name.startsWith('on') || name === 'srcdoc') {
-          child.removeAttribute(attr.name);
-          continue;
-        }
-        if (
-          (name === 'href' || name === 'src' || name === 'poster') &&
-          (/^\s*javascript:/i.test(val) || /^\s*data:text\/html/i.test(val))
-        ) {
-          child.removeAttribute(attr.name);
-        }
-      }
-      cleanNode(child);
-    }
-  };
-
-  cleanNode(doc.body);
-  return doc.body.innerHTML;
+  return DOMPurify.sanitize(rawHtml, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: FORBIDDEN_TAGS,
+    FORBID_ATTR: ['srcdoc', 'formaction'],
+  });
 }
 
 export function sanitizeAndScopeSiteCss(

@@ -26,6 +26,11 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - **Dukungan Resmi Jenjang Pondok Pesantren (`pesantren`):** terminologi otomatis (*Pondok Pesantren*, *Pengasuh Pondok*, *Santri*, *Ustadz/Ustadzah*, *Marhalah Ula/Wustha/Ulya*, *NSPP*, program *Tahfidzul Qur'an / Kitab Kuning / Bahasa*), data starter otomatis, serta pilihan #12 di `install.sh`.
 - **Perapian Tampilan 12 Tema Website & Halaman Lembaga:** logo sekolah/lembaga tampil polos tanpa kotak/border, foto sambutan kepala sekolah/madrasah rata atas (`items-start`) & responsif proporsional dengan tombol **Baca selengkapnya** untuk sambutan panjang, serta perbaikan z-index card hero tema Ceria Warna-Warni agar tidak menutupi sticky navbar.
 
+### Keamanan
+
+- **Pembatasan Endpoint Internal `tls-ask` di Nginx:** menutup akses publik langsung ke `/api/domains/tls-ask` (`403`) di `docker/nginx.conf` agar hanya dapat dipanggil oleh Caddy di jaringan internal Docker (mencegah *DB flood* dan enumerasi domain tanpa mengganggu penerbitan SSL otomatis).
+- **Sanitasi HTML Berbasis Allowlist (`DOMPurify`):** mengganti sanitasi HTML manual pada tema kustom & artikel berita (`custom-template-utils.ts` dan `rich-content.tsx`) dengan `DOMPurify` untuk perlindungan XSS yang lebih ketat terhadap tema komunitas maupun konten HTML.
+
 ## [0.1.0-beta.14] - 2026-12-25
 
 ### Fitur Baru
