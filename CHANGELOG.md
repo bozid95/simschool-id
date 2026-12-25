@@ -7,6 +7,25 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.15] - 2026-12-26
+
+### Optimasi Skala & Performa (3.000–10.000+ Siswa · Multi-Sekolah)
+
+- **Migrasi Index Performa Aditif (`20261226000000_scale_performance_indexes`):** menambahkan **14 index B-Tree, Partial, & GIN** (CBT attempts/exams, enrollments, students, attendance, dashboard keuangan unpaid/valid/issue_date, dan audit logs) serta **5 index `pg_trgm` GIN** (`students.name/nis/nisn`, `teachers.name`, `invoices.number`) untuk pencarian `ILIKE` instan (100% aman untuk `simschool update`).
+- **Penyimpanan File Disk WebP + Cache `immutable` (Tanpa Base64 di DB):**
+  - Logo Sekolah (`POST /system/school/logo` → `GET /public/schools/logo/:filename`) dan media Halaman Lembaga (`POST /platform/institution/media` → `GET /public/institution/media/:filename`) kini disimpan sebagai file biner di disk dengan cache 1 tahun, mengurangi payload `/me`, `/portal/me`, dan `/public/institution` hingga >99% (tetap kompatibel dengan data base64 lama).
+  - Menambahkan endpoint ringan `GET /public/institution/summary` (~150 byte) untuk pengecekan tautan website tanpa mengunduh payload penuh.
+- **Optimasi Query Realtime, Bulk Write, & Connection Pool:**
+  - Menaikkan pool koneksi PostgreSQL (`max: 30`, `idleTimeoutMillis: 30s`, `connectionTimeoutMillis: 10s`).
+  - Mengubah pembuatan tagihan massal Keuangan dari loop N+1 menjadi bulk `createMany` per 500 baris.
+  - Mengubah Dashboard Absensi ke agregasi `SQL GROUP BY` langsung di PostgreSQL, proktor CBT `results()` ke SQL lean tanpa transfer JSONB `layout`/`answers`, serta perpanjang waktu CBT massal ke 1 query `UPDATE`.
+  - Menambahkan cache memori untuk DNS `resolveAppDomainIps` (10 menit) & daftar entitas log aktivitas (5 menit), menghapus query `school` duplikat di dashboard portal, `staleTime: 30s`, request timeout 25 detik agar tidak pernah stuck memuat, dan perpindahan sekolah mulus tanpa mengosongkan `ME_KEY`.
+
+### Fitur Baru & Penyempurnaan Website
+
+- **Dukungan Resmi Jenjang Pondok Pesantren (`pesantren`):** terminologi otomatis (*Pondok Pesantren*, *Pengasuh Pondok*, *Santri*, *Ustadz/Ustadzah*, *Marhalah Ula/Wustha/Ulya*, *NSPP*, program *Tahfidzul Qur'an / Kitab Kuning / Bahasa*), data starter otomatis, serta pilihan #12 di `install.sh`.
+- **Perapian Tampilan 12 Tema Website & Halaman Lembaga:** logo sekolah/lembaga tampil polos tanpa kotak/border, foto sambutan kepala sekolah/madrasah rata atas (`items-start`) & responsif proporsional dengan tombol **Baca selengkapnya** untuk sambutan panjang, serta perbaikan z-index card hero tema Ceria Warna-Warni agar tidak menutupi sticky navbar.
+
 ## [0.1.0-beta.14] - 2026-12-25
 
 ### Fitur Baru
