@@ -15,20 +15,24 @@ declare global {
 const runtimeCfg: RuntimeConfig =
   typeof window !== 'undefined' && window.__SIMSCHOOL_CONFIG__ ? window.__SIMSCHOOL_CONFIG__ : {};
 
+const fallbackHost =
+  typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : '';
+
+export const SELF_HOSTED =
+  typeof runtimeCfg.selfHosted === 'boolean'
+    ? runtimeCfg.selfHosted
+    : import.meta.env.VITE_SELF_HOSTED === 'true';
+
 export const APP_DOMAIN = (
   runtimeCfg.appDomain ||
   (import.meta.env.VITE_APP_DOMAIN as string | undefined) ||
+  (SELF_HOSTED ? fallbackHost : '') ||
   'simschool.web.id'
 )
   .trim()
   .toLowerCase();
 
 export const PRIMARY_ORIGIN = `https://${APP_DOMAIN}`;
-
-export const SELF_HOSTED =
-  typeof runtimeCfg.selfHosted === 'boolean'
-    ? runtimeCfg.selfHosted
-    : import.meta.env.VITE_SELF_HOSTED === 'true';
 
 export const DEMO_MODE =
   typeof runtimeCfg.demoMode === 'boolean'

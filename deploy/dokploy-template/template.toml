@@ -9,7 +9,7 @@ port = 80
 host = "${app_domain}"
 
 [config.env]
-APP_DOMAIN = "${app_domain}"
+APP_DOMAIN = ""
 POSTGRES_USER = "simschool"
 POSTGRES_DB = "simschool"
 POSTGRES_PASSWORD = "${postgres_password}"

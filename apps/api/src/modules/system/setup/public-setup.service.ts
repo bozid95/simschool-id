@@ -27,15 +27,24 @@ export interface SetupResultView {
   adminEmail: string;
 }
 
+function normalizeHost(raw?: string): string {
+  return (raw ?? '').trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+}
+
 @Injectable()
 export class PublicSetupService {
   private setupDone = false;
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async getStatus(): Promise<SetupStatusView> {
+  private resolveDomain(requestHost?: string): string {
+    return normalizeHost(env.PUBLIC_APP_DOMAIN) || normalizeHost(requestHost);
+  }
+
+  async getStatus(requestHost?: string): Promise<SetupStatusView> {
+    const appDomain = this.resolveDomain(requestHost);
     if (!env.SELF_HOSTED || this.setupDone) {
-      return { needsSetup: false, appDomain: env.PUBLIC_APP_DOMAIN };
+      return { needsSetup: false, appDomain };
     }
     const [schools, users] = await Promise.all([
       this.prisma.school.count(),
@@ -43,16 +52,16 @@ export class PublicSetupService {
     ]);
     if (schools > 0 || users > 0) {
       this.setupDone = true;
-      return { needsSetup: false, appDomain: env.PUBLIC_APP_DOMAIN };
+      return { needsSetup: false, appDomain };
     }
-    return { needsSetup: true, appDomain: env.PUBLIC_APP_DOMAIN };
+    return { needsSetup: true, appDomain };
   }
 
-  async runSetup(dto: RunInitialSetupDto): Promise<SetupResultView> {
+  async runSetup(dto: RunInitialSetupDto, requestHost?: string): Promise<SetupResultView> {
     if (!env.SELF_HOSTED) {
       throw new ForbiddenException('Setup wizard hanya tersedia pada mode self-hosted.');
     }
-    const status = await this.getStatus();
+    const status = await this.getStatus(requestHost);
     if (!status.needsSetup) {
       throw new ForbiddenException(
         'Aplikasi sudah terpasang. Silakan masuk melalui halaman login.',
@@ -60,7 +69,7 @@ export class PublicSetupService {
     }
 
     const slug = dto.slug?.trim() ? slugifyName(dto.slug) : slugifyName(dto.name);
-    const domain = env.PUBLIC_APP_DOMAIN?.trim().toLowerCase().replace(/\.$/, '') || '';
+    const domain = this.resolveDomain(requestHost);
     const isValidDomain =
       domain &&
       domain !== 'localhost' &&

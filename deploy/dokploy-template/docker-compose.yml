@@ -19,6 +19,7 @@ services:
 
   api:
     image: ghcr.io/bozid95/simschool-api:${SIMSCHOOL_IMAGE_TAG:-latest}
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       db:
@@ -49,6 +50,7 @@ services:
 
   web:
     image: ghcr.io/bozid95/simschool-web:${SIMSCHOOL_IMAGE_TAG:-latest}
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       api:
