@@ -7,7 +7,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
-## Belum Dirilis
+## [0.1.0-beta.13] - 2026-12-25
 
 ### Fitur Baru
 
