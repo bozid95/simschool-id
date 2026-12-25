@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDateTime } from '@/lib/format';
+import { DEMO_MODE } from '@/lib/site-host';
 
 import { type PortalAttempt, type PortalExam, startExam } from '../portal-modules-api';
 
@@ -115,6 +116,17 @@ export function PreExamView({
                   autoComplete="off"
                   className="h-12 text-center font-mono text-lg font-bold tracking-[0.3em] uppercase"
                 />
+                {DEMO_MODE && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setToken('ENG26K')}
+                    className="h-8 w-full border-amber-400/80 bg-amber-50 text-xs text-amber-950 hover:bg-amber-100"
+                  >
+                    Isi Otomatis Token Demo (ENG26K)
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>
