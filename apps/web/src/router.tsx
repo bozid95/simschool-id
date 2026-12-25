@@ -172,6 +172,9 @@ const appRoutes: RouteObject[] = [
       { path: '/login', lazy: () => import('@/features/auth/pages/login-page') },
       { path: '/platform/login', lazy: () => import('@/features/auth/pages/platform-login-page') },
       { path: '/portal/login', lazy: () => import('@/features/portal/pages/login-page') },
+      { path: '/ujian', lazy: () => import('@/features/portal/pages/login-page') },
+      { path: '/ujian/daftar', lazy: () => import('@/features/portal/pages/cbt-exam-hub-page') },
+      { path: '/ujian/:examId', lazy: () => import('@/features/portal/pages/exam-take-page') },
       {
         path: '/portal/change-password',
         lazy: () => import('@/features/portal/pages/change-password-page'),

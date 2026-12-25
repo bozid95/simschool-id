@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Loader2,
+  MonitorCheck,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -13,18 +21,39 @@ import { ApiError } from '@/lib/api';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 import { DEMO_MODE } from '@/lib/site-host';
 
-import { portalKeys, portalLogin } from '../api';
+import { getPortalMe, portalKeys, portalLogin } from '../api';
 
 export function Component() {
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const { examId } = useParams();
+  const isCbtDirect = pathname === '/ujian' || pathname.startsWith('/ujian/');
+  const nextParam = searchParams.get('next');
+  const safeNext =
+    nextParam && (nextParam.startsWith('/portal/') || nextParam.startsWith('/ujian/'))
+      ? nextParam
+      : null;
+  const targetPath = examId
+    ? `/ujian/${examId}`
+    : isCbtDirect
+      ? (safeNext ?? '/ujian/daftar')
+      : (safeNext ?? '/portal');
+
   const schoolParam = searchParams.get('school') ?? '';
   const qc = useQueryClient();
   const navigate = useNavigate();
 
+  const existingMe = useQuery({
+    queryKey: portalKeys.me,
+    queryFn: getPortalMe,
+    enabled: isCbtDirect,
+    retry: false,
+  });
+
   const { data: siteHome } = useQuery({
     queryKey: ['public-website-home', schoolParam],
     queryFn: () => getPublicWebsiteHome(schoolParam),
-    enabled: schoolParam !== '',
+    enabled: isCbtDirect || schoolParam !== '',
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
@@ -37,7 +66,13 @@ export function Component() {
   }, [schoolLogo]);
 
   usePageSeo({
-    title: siteHome ? `Portal Siswa — ${siteHome.school.name}` : 'Portal Siswa',
+    title: isCbtDirect
+      ? siteHome
+        ? `Ujian Online (CBT) — ${siteHome.school.name}`
+        : 'Ujian Online (CBT)'
+      : siteHome
+        ? `Portal Siswa — ${siteHome.school.name}`
+        : 'Portal Siswa',
     noIndex: true,
     themeColor: siteHome?.school.primaryColor,
   });
@@ -59,7 +94,7 @@ export function Component() {
       }),
     onSuccess: (profile) => {
       qc.setQueryData(portalKeys.me, profile);
-      void navigate(profile.mustChangePassword ? '/portal/change-password' : '/portal', {
+      void navigate(profile.mustChangePassword ? '/portal/change-password' : targetPath, {
         replace: true,
       });
     },
@@ -70,136 +105,249 @@ export function Component() {
     },
   });
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <div className="flex w-full max-w-sm flex-col gap-4">
-        <div className="flex flex-col items-center gap-2 text-center">
-          {schoolLogo ? (
-            <img
-              src={schoolLogo}
-              alt={schoolName}
-              className="size-14 rounded-xl bg-background p-1.5 object-contain shadow-xs ring-1 ring-border"
-            />
-          ) : (
-            <div className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+  if (isCbtDirect && existingMe.data) {
+    return (
+      <Navigate
+        to={existingMe.data.mustChangePassword ? '/portal/change-password' : targetPath}
+        replace
+      />
+    );
+  }
+
+  const loginCard = (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex flex-col items-center gap-2 text-center">
+        {schoolLogo ? (
+          <img
+            src={schoolLogo}
+            alt={schoolName}
+            className="size-16 rounded-2xl bg-background p-2 object-contain shadow-sm ring-1 ring-border"
+          />
+        ) : (
+          <div className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+            {isCbtDirect ? (
+              <MonitorCheck className="size-6" aria-hidden="true" />
+            ) : (
               <GraduationCap className="size-6" aria-hidden="true" />
+            )}
+          </div>
+        )}
+        {siteHome && (
+          <div className="text-base font-semibold tracking-tight">{siteHome.school.name}</div>
+        )}
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">
+            {isCbtDirect ? 'Masuk Ruang Ujian' : 'Portal Siswa'}
+          </CardTitle>
+          <CardDescription>
+            {isCbtDirect
+              ? 'Gunakan NIS atau NISN dari kartu peserta.'
+              : 'Masuk dengan NISN atau NIS untuk memantau tagihan SPP dan kehadiran sekolah.'}
+          </CardDescription>
+          {DEMO_MODE && (
+            <div className="mt-2 rounded-lg border border-amber-300/80 bg-amber-50 p-2.5 text-xs text-amber-950">
+              <div className="font-semibold">Akun Portal Siswa Demo</div>
+              <div className="mt-0.5 font-mono text-[11px] text-amber-900">
+                NIS: 260001 · Sandi: Demo12345!{isCbtDirect ? ' · Token: ENG26K' : ''}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setIdentifier('260001');
+                  setPassword('Demo12345!');
+                }}
+                className="mt-2 h-8 w-full border-amber-400/80 bg-white text-amber-950 hover:bg-amber-100"
+              >
+                Isi Otomatis Akun Siswa Demo
+              </Button>
             </div>
           )}
-          {siteHome && <div className="text-base font-semibold">{siteHome.school.name}</div>}
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">Portal Siswa</CardTitle>
-            <CardDescription>
-              Masuk dengan NISN atau NIS untuk memantau tagihan SPP dan kehadiran sekolah.
-            </CardDescription>
-            {DEMO_MODE && (
-              <div className="mt-2 rounded-lg border border-amber-300/80 bg-amber-50 p-2.5 text-xs text-amber-950">
-                <div className="font-semibold">Akun Portal Siswa Demo</div>
-                <div className="mt-0.5 font-mono text-[11px] text-amber-900">
-                  NIS: 260001 · Sandi: Demo12345!
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setIdentifier('260001');
-                    setPassword('Demo12345!');
-                  }}
-                  className="mt-2 h-8 w-full border-amber-400/80 bg-white text-amber-950 hover:bg-amber-100"
-                >
-                  Isi Otomatis Akun Siswa Demo
-                </Button>
-              </div>
+        </CardHeader>
+        <CardContent>
+          <form
+            className="flex flex-col gap-3.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              loginMut.mutate();
+            }}
+          >
+            {loginMut.error && (
+              <Alert variant="destructive">
+                <AlertCircle aria-hidden="true" />
+                <AlertDescription>{loginMut.error.message}</AlertDescription>
+              </Alert>
             )}
-          </CardHeader>
-          <CardContent>
-            <form
-              className="flex flex-col gap-3.5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                loginMut.mutate();
-              }}
-            >
-              {loginMut.error && (
-                <Alert variant="destructive">
-                  <AlertCircle aria-hidden="true" />
-                  <AlertDescription>{loginMut.error.message}</AlertDescription>
-                </Alert>
-              )}
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="portal-idf">NISN atau NIS</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="portal-idf">NISN atau NIS</Label>
+              <Input
+                id="portal-idf"
+                autoFocus
+                required
+                autoComplete="username"
+                inputMode="numeric"
+                placeholder="Contoh: 0091234567"
+                className="h-11"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="portal-pass">Kata sandi</Label>
+              <div className="relative">
                 <Input
-                  id="portal-idf"
-                  autoFocus
+                  id="portal-pass"
+                  type={showPassword ? 'text' : 'password'}
                   required
-                  autoComplete="username"
-                  inputMode="numeric"
-                  placeholder="Contoh: 0091234567"
+                  autoComplete="current-password"
+                  className="h-11 pr-12"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+            </div>
+
+            {needsSchoolSlug && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="portal-slug">Kode Sekolah</Label>
+                <Input
+                  id="portal-slug"
+                  required
+                  placeholder="contoh: sman-1-nusantara"
                   className="h-11"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
+                  value={schoolSlug}
+                  onChange={(e) => setSchoolSlug(e.target.value)}
                 />
               </div>
+            )}
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="portal-pass">Kata sandi</Label>
-                <div className="relative">
-                  <Input
-                    id="portal-pass"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    className="h-11 pr-12"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
+            <Button type="submit" className="mt-1 h-11 w-full" disabled={loginMut.isPending}>
+              {loginMut.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {loginMut.isPending ? 'Memproses...' : 'Masuk'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <p className="text-center text-xs text-muted-foreground">
+        {isCbtDirect ? (
+          <>
+            Buka Portal Siswa?{' '}
+            <Link to="/portal/login" className="font-medium text-primary hover:underline">
+              Masuk Portal
+            </Link>
+          </>
+        ) : (
+          <>
+            Guru atau staf sekolah?{' '}
+            <Link
+              to={schoolParam ? `/login?school=${encodeURIComponent(schoolParam)}` : '/login'}
+              className="font-medium text-primary hover:underline"
+            >
+              Masuk ke Portal Admin
+            </Link>
+          </>
+        )}
+      </p>
+    </div>
+  );
+
+  if (isCbtDirect) {
+    return (
+      <main className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
+        <section className="cbt-flow-bg relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+          <div
+            aria-hidden="true"
+            className="cbt-flow-orb pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-sky-400/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="cbt-flow-orb pointer-events-none absolute -right-24 -bottom-24 size-[28rem] rounded-full bg-indigo-400/25 blur-3xl [animation-delay:-6s]"
+          />
+
+          <div className="relative z-10 flex items-center gap-3.5">
+            {schoolLogo ? (
+              <img
+                src={schoolLogo}
+                alt={schoolName}
+                className="size-11 rounded-2xl bg-white p-1.5 object-contain shadow-lg ring-1 ring-white/20"
+              />
+            ) : (
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-white/10 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
+                <MonitorCheck className="size-6 text-sky-300" aria-hidden="true" />
               </div>
+            )}
+            <div>
+              <div className="text-[11px] font-semibold tracking-[0.2em] text-sky-300 uppercase">
+                Computer-Based Test
+              </div>
+              <div className="text-base font-semibold text-white">
+                {siteHome ? siteHome.school.name : 'Ujian Online Sekolah'}
+              </div>
+            </div>
+          </div>
 
-              {needsSchoolSlug && (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="portal-slug">Kode Sekolah</Label>
-                  <Input
-                    id="portal-slug"
-                    required
-                    placeholder="contoh: sman-1-nusantara"
-                    className="h-11"
-                    value={schoolSlug}
-                    onChange={(e) => setSchoolSlug(e.target.value)}
-                  />
-                </div>
-              )}
+          <div className="relative z-10 max-w-lg space-y-6">
+            <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">
+              Ruang Ujian{' '}
+              <span className="bg-gradient-to-r from-sky-200 via-white to-indigo-200 bg-clip-text text-transparent">
+                Berbasis Komputer
+              </span>
+            </h1>
 
-              <Button type="submit" className="mt-1 h-11 w-full" disabled={loginMut.isPending}>
-                {loginMut.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-                {loginMut.isPending ? 'Memproses...' : 'Masuk'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <ul className="grid grid-cols-2 gap-2">
+              {[
+                { label: '6 Tipe Soal AKM & ANBK', delay: '0ms', badgeDelay: '80ms' },
+                { label: 'Gambar & Audio Listening', delay: '320ms', badgeDelay: '400ms' },
+                { label: 'Simpan Otomatis & Offline', delay: '640ms', badgeDelay: '720ms' },
+                { label: 'Token & Kunci 1 Perangkat', delay: '960ms', badgeDelay: '1040ms' },
+                { label: 'Auto Layar Penuh Exambro', delay: '1280ms', badgeDelay: '1360ms' },
+                { label: 'Acak Soal & Tanda Ragu', delay: '1600ms', badgeDelay: '1680ms' },
+              ].map((item) => (
+                <li
+                  key={item.label}
+                  style={{ animationDelay: item.delay }}
+                  className="cbt-check-item inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pr-3 pl-2 text-xs font-medium text-white/95 ring-1 ring-white/15 backdrop-blur-sm"
+                >
+                  <span
+                    style={{ animationDelay: item.badgeDelay }}
+                    className="cbt-check-badge flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-slate-950"
+                  >
+                    <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          Guru atau staf sekolah?{' '}
-          <Link
-            to={schoolParam ? `/login?school=${encodeURIComponent(schoolParam)}` : '/login'}
-            className="font-medium text-primary hover:underline"
-          >
-            Masuk ke Portal Admin
-          </Link>
-        </p>
-      </div>
-    </main>
+          <div className="relative z-10 text-xs text-white/55">
+            Siapkan kartu peserta & token dari pengawas ruangan.
+          </div>
+        </section>
+
+        <section className="relative flex items-center justify-center bg-gradient-to-b from-background via-muted/20 to-muted/40 p-6 sm:p-10">
+          {loginCard}
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">{loginCard}</main>
   );
 }

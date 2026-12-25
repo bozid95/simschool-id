@@ -1,19 +1,12 @@
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  CloudOff,
   Flag,
-  Grid2x2,
   Loader2,
-  Lock,
   Maximize2,
   Minimize2,
-  RefreshCw,
   RotateCcw,
-  Send,
   X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -25,12 +18,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { TYPE_LABELS } from '@/features/cbt/question-types';
 import { cn } from 'cn';
 
-import { answerStatus, countAnswerStatuses } from '../exam-answers';
+import { countAnswerStatuses, formatRemaining } from '../exam-answers';
 import type { ExamAnswer, PortalExamQuestion } from '../portal-modules-api';
 import { type FontScale, QuestionInput } from './exam-question-input';
 import { QuestionMedia } from './exam-question-media';
+import {
+  ExamLockedOverlay,
+  ExamMobileBar,
+  QuestionMap,
+  SyncBadge,
+  type SyncStatus,
+} from './exam-runner-parts';
 
-export type SyncStatus = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
+export type { SyncStatus };
 
 export type ExamRunnerShellProps = {
   mode: 'live' | 'preview';
@@ -68,159 +68,6 @@ const PROMPT_FONT: Record<FontScale, string> = {
   md: 'text-base leading-relaxed',
   lg: 'text-lg leading-relaxed',
 };
-
-function formatRemaining(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-}
-
-function SyncBadge({ status, onRetry }: { status: SyncStatus; onRetry?: () => void }) {
-  if (status === 'error') {
-    return (
-      <button
-        type="button"
-        onClick={onRetry}
-        className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
-      >
-        <AlertTriangle className="size-3.5" aria-hidden="true" />
-        <span>Gagal · Coba lagi</span>
-      </button>
-    );
-  }
-  const map = {
-    saving: [
-      'bg-amber-50 text-amber-700',
-      'Menyimpan...',
-      <Loader2 key="i" className="size-3 animate-spin" aria-hidden="true" />,
-    ],
-    offline: [
-      'bg-orange-50 text-orange-700',
-      'Offline · tersimpan di perangkat',
-      <CloudOff key="i" className="size-3.5" aria-hidden="true" />,
-    ],
-    saved: [
-      'bg-emerald-50 text-emerald-700',
-      'Tersimpan',
-      <CheckCircle2 key="i" className="size-3.5" aria-hidden="true" />,
-    ],
-    idle: [
-      'bg-emerald-50 text-emerald-700',
-      'Tersimpan',
-      <CheckCircle2 key="i" className="size-3.5" aria-hidden="true" />,
-    ],
-  } as const;
-  const [tone, label, icon] = map[status];
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
-        tone,
-      )}
-    >
-      {icon}
-      <span className="hidden sm:inline">{label}</span>
-    </span>
-  );
-}
-
-function QuestionMap({
-  questions,
-  answers,
-  flaggedSet,
-  currentIndex,
-  onSelect,
-  onSubmitClick,
-  submitting,
-  submitLabel,
-}: {
-  questions: PortalExamQuestion[];
-  answers: Record<string, ExamAnswer>;
-  flaggedSet: Set<string>;
-  currentIndex: number;
-  onSelect: (idx: number) => void;
-  onSubmitClick: () => void;
-  submitting?: boolean;
-  submitLabel: string;
-}) {
-  const { complete, partial, empty } = countAnswerStatuses(questions, answers);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Peta Nomor Soal</h2>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {complete + partial}/{questions.length}
-        </span>
-      </div>
-      <div className="grid grid-cols-5 gap-2">
-        {questions.map((q, i) => {
-          const st = answerStatus(q, answers[q.id]);
-          const isFlagged = flaggedSet.has(q.id);
-          return (
-            <button
-              key={q.id}
-              type="button"
-              onClick={() => onSelect(i)}
-              aria-label={`Soal ${q.number}${isFlagged ? ', ragu-ragu' : ''}${st === 'complete' ? ', terjawab' : st === 'partial' ? ', terjawab sebagian' : ', belum dijawab'}`}
-              aria-current={i === currentIndex ? 'step' : undefined}
-              className={cn(
-                'relative flex h-10 items-center justify-center rounded-lg border text-sm font-medium tabular-nums transition-colors',
-                isFlagged
-                  ? 'border-amber-400 bg-amber-100 text-amber-900'
-                  : st === 'complete'
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                    : st === 'partial'
-                      ? 'border-sky-300 bg-sky-50 text-sky-800'
-                      : 'border-border bg-background text-muted-foreground hover:bg-muted/50',
-                i === currentIndex && 'ring-2 ring-primary ring-offset-1',
-              )}
-            >
-              {q.number}
-              {isFlagged && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-background"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-muted/40 p-3 text-xs">
-        <span className="flex items-center gap-1.5">
-          <i className="size-2.5 rounded-xs border border-emerald-400 bg-emerald-100" />
-          Terjawab: <b className="tabular-nums">{complete}</b>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2.5 rounded-xs border border-amber-400 bg-amber-200" />
-          Ragu: <b className="tabular-nums">{flaggedSet.size}</b>
-        </span>
-        {partial > 0 && (
-          <span className="flex items-center gap-1.5">
-            <i className="size-2.5 rounded-xs border border-sky-400 bg-sky-100" />
-            Sebagian: <b className="tabular-nums">{partial}</b>
-          </span>
-        )}
-        <span className="flex items-center gap-1.5">
-          <i className="size-2.5 rounded-xs border border-border bg-background" />
-          Kosong: <b className="tabular-nums">{empty}</b>
-        </span>
-      </div>
-      <Button className="w-full" disabled={submitting} onClick={onSubmitClick}>
-        {submitting ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <Send className="size-4" aria-hidden="true" />
-        )}
-        {submitLabel}
-      </Button>
-    </div>
-  );
-}
 
 export function ExamRunnerShell({
   mode,
@@ -333,6 +180,10 @@ export function ExamRunnerShell({
           ? 'bg-amber-100 text-amber-800'
           : 'bg-primary/10 text-primary';
 
+  const { complete, partial } = countAnswerStatuses(questions, answers);
+  const progressPct =
+    questions.length > 0 ? Math.round(((complete + partial) / questions.length) * 100) : 0;
+
   return (
     <div
       className={cn(
@@ -340,6 +191,12 @@ export function ExamRunnerShell({
         forceMobile ? 'min-h-full' : 'min-h-dvh',
       )}
     >
+      <div className="h-1 w-full bg-muted">
+        <div
+          className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 transition-all duration-300"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
       {mode === 'preview' && (
         <div
           className={cn(
@@ -347,7 +204,7 @@ export function ExamRunnerShell({
             forceMobile ? 'px-3 py-1.5' : 'px-4 py-2',
           )}
         >
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <span className="font-medium">
               {forceMobile
                 ? 'Simulasi HP · Tidak tersimpan'
@@ -377,10 +234,10 @@ export function ExamRunnerShell({
         </div>
       )}
 
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 shadow-2xs backdrop-blur-xl">
         <div
           className={cn(
-            'mx-auto flex max-w-6xl items-center justify-between gap-2',
+            'flex w-full items-center justify-between gap-2',
             forceMobile ? 'px-3 py-2' : 'gap-3 px-4 py-2.5 lg:px-6',
           )}
         >
@@ -476,10 +333,10 @@ export function ExamRunnerShell({
 
       <main
         className={cn(
-          'mx-auto w-full max-w-6xl flex-1',
+          'w-full flex-1',
           forceMobile
             ? 'p-3 pb-4'
-            : 'p-4 pb-24 lg:grid lg:grid-cols-[1fr_300px] lg:items-start lg:gap-6 lg:p-6',
+            : 'p-4 pb-24 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-6 lg:p-6',
         )}
       >
         {question ? (
@@ -605,62 +462,19 @@ export function ExamRunnerShell({
       </main>
 
       {question && (
-        <nav
-          aria-label="Navigasi soal mobile"
-          className={cn(
-            'z-30 border-t bg-background/95 px-2.5 py-2 backdrop-blur',
-            forceMobile
-              ? 'sticky bottom-0'
-              : 'fixed inset-x-0 bottom-0 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden',
-          )}
-        >
-          <div className="mx-auto grid max-w-xl grid-cols-4 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={safeIndex === 0}
-              onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            >
-              <ChevronLeft className="size-4" aria-hidden="true" />
-              Prev
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={isFlagged ? 'default' : 'outline'}
-              onClick={() => onToggleFlag(question.id)}
-              className={cn(isFlagged && 'bg-amber-500 text-white hover:bg-amber-600')}
-            >
-              <Flag className="size-3.5" aria-hidden="true" />
-              Ragu
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setMapOpen(true)}
-              className="tabular-nums"
-            >
-              <Grid2x2 className="size-3.5" aria-hidden="true" />
-              {question.number}/{questions.length}
-            </Button>
-            {safeIndex < questions.length - 1 ? (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
-              >
-                Next
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            ) : (
-              <Button type="button" size="sm" disabled={submitting} onClick={onSubmitClick}>
-                Selesai
-              </Button>
-            )}
-          </div>
-        </nav>
+        <ExamMobileBar
+          forceMobile={forceMobile}
+          safeIndex={safeIndex}
+          total={questions.length}
+          questionNumber={question.number}
+          isFlagged={isFlagged}
+          submitting={submitting}
+          onPrev={() => setIndex((i) => Math.max(0, i - 1))}
+          onNext={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
+          onToggleFlag={() => onToggleFlag(question.id)}
+          onOpenMap={() => setMapOpen(true)}
+          onSubmit={onSubmitClick}
+        />
       )}
 
       <Dialog open={mapOpen} onOpenChange={setMapOpen}>
@@ -687,31 +501,7 @@ export function ExamRunnerShell({
         </DialogContent>
       </Dialog>
 
-      {locked && (
-        <div
-          role="alertdialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur-sm"
-        >
-          <Card className="flex max-w-md flex-col items-center gap-4 rounded-2xl p-6 text-center shadow-lg">
-            <div className="flex size-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-              <Lock className="size-6" aria-hidden="true" />
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="text-base font-semibold">Ujian Terkunci</h2>
-              <p className="text-sm text-muted-foreground">
-                Ujian terkunci. Hubungi pengawas untuk membuka kunci.
-              </p>
-            </div>
-            {onReloadStatus && (
-              <Button type="button" onClick={onReloadStatus}>
-                <RefreshCw className="size-4" aria-hidden="true" />
-                Muat Ulang Status
-              </Button>
-            )}
-          </Card>
-        </div>
-      )}
+      {locked && <ExamLockedOverlay onReloadStatus={onReloadStatus} />}
     </div>
   );
 }

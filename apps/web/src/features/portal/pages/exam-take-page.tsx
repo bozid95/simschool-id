@@ -1,20 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Clock, KeyRound, Loader2, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDateTime, setAppTimeZone } from '@/lib/format';
+import { setAppTimeZone } from '@/lib/format';
 import { applySchoolTheme } from '@/lib/theme';
 
 import { getPortalMe, portalKeys } from '../api';
 import { ExamRunnerShell, type SyncStatus } from '../components/exam-runner-shell';
+import { PreExamView, ResultView } from '../components/exam-take-views';
 import { PortalError, PortalLoading } from '../components/portal-query-state';
 import {
   clearExamDraft,
@@ -30,92 +35,10 @@ import {
   getAttempt,
   getPortalExams,
   type PortalAttempt,
-  type PortalExam,
   recordExamViolation,
   saveExamAnswers,
-  startExam,
   submitExam,
 } from '../portal-modules-api';
-import { pageTitle, softCard } from '../styles';
-
-function PreExamView({ exam, onStarted }: { exam: PortalExam; onStarted: (a: PortalAttempt) => void }) {
-  const [token, setToken] = useState('');
-  const [useFullscreen, setUseFullscreen] = useState(true);
-  const start = useMutation({
-    mutationFn: () => startExam(exam.id, exam.requireToken ? token.trim() : undefined),
-    onSuccess: (attempt) => {
-      if (useFullscreen) document.documentElement.requestFullscreen?.().catch(() => undefined);
-      onStarted(attempt);
-    },
-    onError: (e) => toast.error(e.message),
-  });
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-muted/30 p-4">
-      <div className="flex w-full max-w-lg flex-col gap-4">
-        <Link to="/portal/exams" className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" />Kembali ke daftar ujian
-        </Link>
-        <Card className={`${softCard} flex flex-col gap-5 p-6`}>
-          <div>
-            <div className="text-xs font-medium text-primary">{exam.subject}</div>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight">{exam.title}</h1>
-            <div className="mt-2 flex flex-wrap gap-2 text-sm text-muted-foreground">
-              <span>{exam.questionCount} soal · {exam.durationMinutes} menit ·</span>
-              <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden="true" />Ditutup {formatDateTime(exam.endsAt)}</span>
-            </div>
-          </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-950">
-            <div className="flex items-center gap-2 font-semibold"><ShieldAlert className="size-4 text-amber-700" aria-hidden="true" />Peraturan Ujian</div>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
-              <li>Waktu ujian terus berjalan sejak kamu menekan tombol mulai.</li>
-              <li>Jangan berpindah tab, menutup, atau meninggalkan halaman ujian selama berlangsung.</li>
-              <li>Jawaban tersimpan otomatis termasuk saat koneksi sempat terputus.</li>
-              <li>Pastikan koneksi aktif saat mengumpulkan jawaban di akhir ujian.</li>
-            </ul>
-          </div>
-          {exam.requireToken && (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="exam-token" className="inline-flex items-center gap-1.5"><KeyRound className="size-3.5" aria-hidden="true" />Token Ujian</Label>
-              <Input id="exam-token" value={token} onChange={(e) => setToken(e.target.value.toUpperCase())} placeholder="Masukkan token dari pengawas" autoComplete="off" className="font-mono tracking-widest uppercase" />
-            </div>
-          )}
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" checked={useFullscreen} onChange={(e) => setUseFullscreen(e.target.checked)} className="size-4 rounded border" />
-            Masuk mode layar penuh (fullscreen) saat mulai ujian
-          </label>
-          <Button size="lg" disabled={(Boolean(exam.requireToken) && !token.trim()) || start.isPending} onClick={() => start.mutate()} className="w-full">
-            {start.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {exam.attempt?.status === 'IN_PROGRESS' ? 'Lanjutkan Ujian' : 'Mulai Ujian'}
-          </Button>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-function ResultView({ attempt }: { attempt: PortalAttempt }) {
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-muted/30 p-4">
-      <Card className={`${softCard} flex w-full max-w-md flex-col items-center gap-4 px-6 py-10 text-center`}>
-        <CheckCircle2 className="size-14 text-emerald-600" aria-hidden="true" />
-        <div className="space-y-1">
-          <h1 className={pageTitle}>{attempt.title}</h1>
-          <p className="text-sm text-muted-foreground">Jawabanmu sudah dikumpulkan.</p>
-        </div>
-        {attempt.gradingPending && <p className="text-sm text-muted-foreground">Nilai keluar setelah soal uraian dikoreksi guru.</p>}
-        {attempt.score !== null && (
-          <div className="rounded-2xl bg-muted/50 px-6 py-4">
-            <div className="text-4xl font-semibold tabular-nums">{attempt.score}</div>
-            <div className="mt-1 text-sm text-muted-foreground">{attempt.correctCount} dari {attempt.questionCount} soal benar</div>
-          </div>
-        )}
-        <Button asChild variant="outline" className="mt-2 w-full">
-          <Link to="/portal/exams"><ArrowLeft className="size-4" aria-hidden="true" />Kembali ke Daftar Ujian</Link>
-        </Button>
-      </Card>
-    </div>
-  );
-}
 
 function LiveRunner({
   attempt,
@@ -139,7 +62,9 @@ function LiveRunner({
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
     typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'saved',
   );
-  const [liveViolation, setLiveViolation] = useState<{ count: number; locked: boolean } | null>(null);
+  const [liveViolation, setLiveViolation] = useState<{ count: number; locked: boolean } | null>(
+    null,
+  );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [autoSubmitFailed, setAutoSubmitFailed] = useState(false);
 
@@ -152,7 +77,9 @@ function LiveRunner({
   const answersRef = useRef(answers);
   const flaggedRef = useRef(flagged);
   const lockedRef = useRef(locked);
-  const pendingAnswers = useRef<Record<string, ExamAnswer | null>>({ ...(initialDraft?.dirtyAnswers ?? {}) });
+  const pendingAnswers = useRef<Record<string, ExamAnswer | null>>({
+    ...(initialDraft?.dirtyAnswers ?? {}),
+  });
   const pendingFlagged = useRef(Boolean(initialDraft?.dirtyFlagged));
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishedRef = useRef(false);
@@ -238,7 +165,10 @@ function LiveRunner({
   }, [submit.mutate]);
 
   useEffect(() => {
-    if ((Object.keys(pendingAnswers.current).length > 0 || pendingFlagged.current) && navigator.onLine) {
+    if (
+      (Object.keys(pendingAnswers.current).length > 0 || pendingFlagged.current) &&
+      navigator.onLine
+    ) {
       flush().catch(() => undefined);
     }
     const onOffline = () => setSyncStatus('offline');
@@ -288,7 +218,9 @@ function LiveRunner({
             if (res.locked) toast.error('Ujian terkunci karena melebihi batas pelanggaran.');
             else {
               const lim = res.maxViolations > 0 ? `/${res.maxViolations}` : '';
-              toast.warning(`Peringatan: Terdeteksi meninggalkan halaman ujian (${res.violationCount}${lim}).`);
+              toast.warning(
+                `Peringatan: Terdeteksi meninggalkan halaman ujian (${res.violationCount}${lim}).`,
+              );
             }
           })
           .catch(() => undefined);
@@ -300,7 +232,8 @@ function LiveRunner({
         graceTimer = null;
       }
     };
-    const onVisibility = () => (document.hidden ? startGrace('Berpindah tab browser') : cancelGrace());
+    const onVisibility = () =>
+      document.hidden ? startGrace('Berpindah tab browser') : cancelGrace();
     const onBlur = () => startGrace('Jendela ujian kehilangan fokus');
 
     window.addEventListener('beforeunload', onBeforeUnload);
@@ -335,7 +268,10 @@ function LiveRunner({
       else next[questionId] = value;
       answersRef.current = next;
       setAnswers(next);
-      pendingAnswers.current = { ...pendingAnswers.current, [questionId]: isAnswered(value ?? undefined) ? value : null };
+      pendingAnswers.current = {
+        ...pendingAnswers.current,
+        [questionId]: isAnswered(value ?? undefined) ? value : null,
+      };
       persistDraft();
       scheduleFlush();
     },
@@ -345,7 +281,9 @@ function LiveRunner({
   const handleToggleFlag = useCallback(
     (questionId: string) => {
       const cur = flaggedRef.current;
-      const next = cur.includes(questionId) ? cur.filter((id) => id !== questionId) : [...cur, questionId];
+      const next = cur.includes(questionId)
+        ? cur.filter((id) => id !== questionId)
+        : [...cur, questionId];
       flaggedRef.current = next;
       setFlagged(next);
       pendingFlagged.current = true;
@@ -356,13 +294,31 @@ function LiveRunner({
   );
 
   const participantLabel = attempt.student
-    ? [attempt.student.name, attempt.student.nis, attempt.student.classroom].filter(Boolean).join(' · ')
+    ? [attempt.student.name, attempt.student.nis, attempt.student.classroom]
+        .filter(Boolean)
+        .join(' · ')
     : attempt.subject;
   const counts = countAnswerStatuses(attempt.questions, answers);
   const summaryStats = [
-    { label: 'Terjawab penuh', value: counts.complete, cls: 'border-emerald-200 bg-emerald-50/70 text-emerald-900' },
-    { label: 'Ditandai ragu', value: flagged.length, cls: 'border-amber-200 bg-amber-50/70 text-amber-950' },
-    ...(counts.partial > 0 ? [{ label: 'Terjawab sebagian', value: counts.partial, cls: 'border-sky-200 bg-sky-50/70 text-sky-950' }] : []),
+    {
+      label: 'Terjawab penuh',
+      value: counts.complete,
+      cls: 'border-emerald-200 bg-emerald-50/70 text-emerald-900',
+    },
+    {
+      label: 'Ditandai ragu',
+      value: flagged.length,
+      cls: 'border-amber-200 bg-amber-50/70 text-amber-950',
+    },
+    ...(counts.partial > 0
+      ? [
+          {
+            label: 'Terjawab sebagian',
+            value: counts.partial,
+            cls: 'border-sky-200 bg-sky-50/70 text-sky-950',
+          },
+        ]
+      : []),
     { label: 'Belum dijawab', value: counts.empty, cls: 'bg-muted/40 text-foreground' },
   ];
 
@@ -399,8 +355,15 @@ function LiveRunner({
                   <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                   Waktu ujian habis, namun pengiriman gagal karena koneksi. Coba lagi saat online.
                 </span>
-                <Button size="sm" variant="destructive" disabled={submit.isPending} onClick={() => submit.mutate()}>
-                  {submit.isPending && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={submit.isPending}
+                  onClick={() => submit.mutate()}
+                >
+                  {submit.isPending && (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  )}
                   Coba Kumpulkan Lagi
                 </Button>
               </div>
@@ -413,7 +376,10 @@ function LiveRunner({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Kumpulkan Ujian?</DialogTitle>
-            <DialogDescription>Periksa ringkasan jawabanmu sebelum mengumpulkan. Jawaban tidak dapat diubah setelah dikumpulkan.</DialogDescription>
+            <DialogDescription>
+              Periksa ringkasan jawabanmu sebelum mengumpulkan. Jawaban tidak dapat diubah setelah
+              dikumpulkan.
+            </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2.5 text-sm">
             {summaryStats.map((s) => (
@@ -425,13 +391,22 @@ function LiveRunner({
           </div>
           {syncStatus === 'offline' && (
             <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-800">
-              Kamu sedang offline. Sambungkan ke internet terlebih dahulu agar semua jawaban tersimpan sebelum dikumpulkan.
+              Kamu sedang offline. Sambungkan ke internet terlebih dahulu agar semua jawaban
+              tersimpan sebelum dikumpulkan.
             </p>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={submit.isPending} onClick={() => setConfirmOpen(false)}>Kembali Mengerjakan</Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submit.isPending}
+              onClick={() => setConfirmOpen(false)}
+            >
+              Kembali Mengerjakan
+            </Button>
             <Button type="button" disabled={submit.isPending} onClick={() => submit.mutate()}>
-              {submit.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}Ya, Kumpulkan
+              {submit.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              Ya, Kumpulkan
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -440,7 +415,7 @@ function LiveRunner({
   );
 }
 
-function ExamTakeContent({ examId }: { examId: string }) {
+function ExamTakeContent({ examId, listPath }: { examId: string; listPath: string }) {
   const qc = useQueryClient();
   const attemptQ = useQuery({
     queryKey: ['portal', 'attempt', examId],
@@ -455,9 +430,15 @@ function ExamTakeContent({ examId }: { examId: string }) {
     staleTime: 30_000,
   });
 
-  if (attemptQ.isLoading) return <div className="mx-auto max-w-2xl p-6"><PortalLoading /></div>;
+  if (attemptQ.isLoading)
+    return (
+      <div className="mx-auto max-w-2xl p-6">
+        <PortalLoading />
+      </div>
+    );
   if (attemptQ.data) {
-    if (attemptQ.data.submittedAt) return <ResultView attempt={attemptQ.data} />;
+    if (attemptQ.data.submittedAt)
+      return <ResultView attempt={attemptQ.data} listPath={listPath} />;
     return (
       <LiveRunner
         key={attemptQ.data.startedAt}
@@ -468,13 +449,19 @@ function ExamTakeContent({ examId }: { examId: string }) {
       />
     );
   }
-  if (examsQ.isLoading) return <div className="mx-auto max-w-2xl p-6"><PortalLoading /></div>;
+  if (examsQ.isLoading)
+    return (
+      <div className="mx-auto max-w-2xl p-6">
+        <PortalLoading />
+      </div>
+    );
 
   const summary = examsQ.data?.find((e) => e.id === examId);
   if (summary && summary.phase === 'OPEN' && summary.attempt?.status !== 'SUBMITTED') {
     return (
       <PreExamView
         exam={summary}
+        listPath={listPath}
         onStarted={(attempt) => {
           qc.setQueryData(['portal', 'attempt', examId], attempt);
           void qc.invalidateQueries({ queryKey: ['portal', 'exams'] });
@@ -487,7 +474,10 @@ function ExamTakeContent({ examId }: { examId: string }) {
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 p-6">
       <PortalError error={attemptQ.error} fallback="Ujian tidak ditemukan atau belum dibuka." />
       <Button asChild variant="outline">
-        <Link to="/portal/exams"><ArrowLeft className="size-4" aria-hidden="true" />Kembali ke Daftar Ujian</Link>
+        <Link to={listPath}>
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Kembali ke Daftar Ujian
+        </Link>
       </Button>
     </div>
   );
@@ -496,6 +486,8 @@ function ExamTakeContent({ examId }: { examId: string }) {
 export function Component() {
   const { examId = '' } = useParams();
   const { pathname } = useLocation();
+  const isCbtMode = pathname.startsWith('/ujian/');
+  const listPath = isCbtMode ? '/ujian/daftar' : '/portal/exams';
   const meQ = useQuery({ queryKey: portalKeys.me, queryFn: getPortalMe, retry: false });
 
   useEffect(() => {
@@ -513,9 +505,18 @@ export function Component() {
       </div>
     );
   }
-  if (meQ.isError || !meQ.data) return <Navigate to="/portal/login" replace state={{ from: pathname }} />;
+  if (meQ.isError || !meQ.data) {
+    return (
+      <Navigate
+        to={isCbtMode ? `/ujian?next=${encodeURIComponent(pathname)}` : '/portal/login'}
+        replace
+        state={{ from: pathname }}
+      />
+    );
+  }
   if (meQ.data.mustChangePassword) return <Navigate to="/portal/change-password" replace />;
   if (meQ.data.alumni) return <Navigate to="/portal/alumni" replace />;
-  if (!meQ.data.modules.includes('cbt')) return <Navigate to="/portal" replace />;
-  return <ExamTakeContent examId={examId} />;
+  if (!meQ.data.modules.includes('cbt'))
+    return <Navigate to={isCbtMode ? '/ujian/daftar' : '/portal'} replace />;
+  return <ExamTakeContent examId={examId} listPath={listPath} />;
 }
