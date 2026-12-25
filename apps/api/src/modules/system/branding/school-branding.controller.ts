@@ -1,16 +1,22 @@
+import { createReadStream } from 'node:fs';
 import {
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
+  Param,
   Post,
   Put,
+  Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
+import { Public } from '../../../common/decorators/public.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
@@ -59,5 +65,23 @@ export class SchoolBrandingController {
   @Delete('school/logo')
   deleteLogo(@CurrentAccess() access: Access): Promise<void> {
     return this.branding.deleteLogo(access);
+  }
+}
+
+@Public()
+@Controller('public/schools')
+export class PublicSchoolLogoController {
+  constructor(private readonly branding: SchoolBrandingService) {}
+
+  @Get('logo/:filename')
+  async getLogo(
+    @Param('filename') filename: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const info = await this.branding.getLogoFile(filename);
+    res.setHeader('Content-Type', info.mimeType);
+    res.setHeader('Content-Length', String(info.size));
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return new StreamableFile(createReadStream(info.filePath));
   }
 }

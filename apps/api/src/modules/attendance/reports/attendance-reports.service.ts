@@ -357,13 +357,14 @@ export class AttendanceReportsService {
     const classIds = classrooms.map((c) => c.id);
 
     const [todayRows, attention] = await Promise.all([
-      this.prisma.attendanceRecord.findMany({
-        where: {
-          schoolId: access.schoolId,
-          attendanceDay: { date: today, classroomId: { in: classIds } },
-        },
-        select: { status: true, attendanceDay: { select: { classroomId: true } } },
-      }),
+      this.prisma.$queryRaw<{ classroom_id: string; status: AttendanceStatus; n: number }[]>`
+        SELECT d.classroom_id::text AS classroom_id, r.status, COUNT(*)::int AS n
+        FROM attendance_records r
+        JOIN attendance_days d ON d.id = r.attendance_day_id
+        WHERE d.school_id = ${access.schoolId}::uuid
+          AND d.date = ${today}
+          AND d.classroom_id = ANY(${classIds}::uuid[])
+        GROUP BY d.classroom_id, r.status`,
       this.prisma.$queryRaw<
         { student_id: string; name: string; nis: string; classroom: string; n: number }[]
       >`
@@ -387,9 +388,9 @@ export class AttendanceReportsService {
 
     const todayCounts = new Map<string, StatusCounts>();
     for (const r of todayRows) {
-      const c = todayCounts.get(r.attendanceDay.classroomId) ?? emptyCounts();
-      c[r.status] += 1;
-      todayCounts.set(r.attendanceDay.classroomId, c);
+      const c = todayCounts.get(r.classroom_id) ?? emptyCounts();
+      c[r.status] += r.n;
+      todayCounts.set(r.classroom_id, c);
     }
     const classView = classrooms.map((c) => {
       const counts = todayCounts.get(c.id) ?? emptyCounts();

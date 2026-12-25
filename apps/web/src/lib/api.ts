@@ -22,9 +22,23 @@ type RequestOptions = {
 
 type ErrorBody = { error?: { code?: unknown; message?: unknown; details?: unknown } };
 
+const REQUEST_TIMEOUT_MS = 25_000;
+
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options;
   const hasBody = body !== undefined;
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
 
   let response: Response;
   try {
@@ -35,11 +49,21 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
         ? { 'Content-Type': 'application/json', Accept: 'application/json' }
         : { Accept: 'application/json' },
       body: hasBody ? JSON.stringify(body) : undefined,
-      signal,
+      signal: controller.signal,
     });
   } catch (error) {
+    if (timedOut) {
+      throw new ApiError(
+        408,
+        'REQUEST_TIMEOUT',
+        'Server terlalu lama merespons. Silakan coba lagi.',
+      );
+    }
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(0, 'NETWORK_ERROR', 'Tidak dapat terhubung ke server');
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onExternalAbort);
   }
 
   if (!response.ok) {

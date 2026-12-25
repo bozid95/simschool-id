@@ -284,12 +284,8 @@ export class PortalService {
   }
 
   async dashboard(ctx: StudentSessionContext) {
-    const [profile, school, financeSummary, savingsSummary, announcements] = await Promise.all([
+    const [profile, financeSummary, savingsSummary, announcements] = await Promise.all([
       this.me(ctx),
-      this.prisma.school.findUniqueOrThrow({
-        where: { id: ctx.schoolId },
-        select: { timezone: true },
-      }),
       ctx.modules.has('finance') ? this.portalFinance.unpaidSummary(ctx) : null,
       ctx.modules.has('savings') ? this.portalSavings.summary(ctx) : null,
       !ctx.modules.has('blog')
@@ -309,6 +305,7 @@ export class PortalService {
             },
           }),
     ]);
+    const school = { timezone: profile.school.timezone };
 
     const todayStr = todayInZone(school.timezone);
     const currentMonth = todayStr.slice(0, 7);

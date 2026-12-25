@@ -1,4 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { mkdir, stat, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
@@ -10,6 +13,19 @@ import { UpdateSchoolBrandingDto } from './dto/school-branding.dto.js';
 
 export const MAX_LOGO_BYTES = 512 * 1024;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const LOGO_STORAGE_DIR = path.resolve(process.cwd(), 'storage', 'branding');
+const LOGO_URL_PREFIX = '/api/public/schools/logo/';
+const SAFE_LOGO_FILENAME = /^[0-9a-f-]{36}\.(png|jpg|webp)$/i;
+const MIME_TO_EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
+const EXT_TO_MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+};
 
 export type OwnershipStatus = 'NEGERI' | 'SWASTA';
 
@@ -198,27 +214,51 @@ export class SchoolBrandingService {
       throw new BadRequestException('Format logo harus PNG, JPG, atau WebP yang valid');
     }
 
-    const logoUrl = `data:${mime};base64,${file.buffer.toString('base64')}`;
+    const ext = MIME_TO_EXT[mime];
+    const filename = `${randomUUID()}.${ext}`;
+    await mkdir(LOGO_STORAGE_DIR, { recursive: true });
+    await writeFile(path.join(LOGO_STORAGE_DIR, filename), file.buffer);
+    const logoUrl = `${LOGO_URL_PREFIX}${filename}`;
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.school.update({
-        where: { id: access.schoolId },
-        data: { logoUrl },
+    let previousLogoUrl: string | null = null;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const before = await tx.school.findUnique({
+          where: { id: access.schoolId },
+          select: { logoUrl: true },
+        });
+        previousLogoUrl = before?.logoUrl ?? null;
+
+        await tx.school.update({
+          where: { id: access.schoolId },
+          data: { logoUrl },
+        });
+
+        await this.audit.logAccess(tx, access, {
+          action: 'system.school.logo_upload',
+          entity: 'school',
+          entityId: access.schoolId,
+          after: { mime, size: file.buffer.length },
+        });
       });
+    } catch (err) {
+      await unlink(path.join(LOGO_STORAGE_DIR, filename)).catch(() => undefined);
+      throw err;
+    }
 
-      await this.audit.logAccess(tx, access, {
-        action: 'system.school.logo_upload',
-        entity: 'school',
-        entityId: access.schoolId,
-        after: { mime, size: file.buffer.length },
-      });
-    });
-
+    await this.removeDiskLogo(previousLogoUrl);
     return { logoUrl };
   }
 
   async deleteLogo(access: Access): Promise<void> {
+    let previousLogoUrl: string | null = null;
     await this.prisma.$transaction(async (tx) => {
+      const before = await tx.school.findUnique({
+        where: { id: access.schoolId },
+        select: { logoUrl: true },
+      });
+      previousLogoUrl = before?.logoUrl ?? null;
+
       await tx.school.update({
         where: { id: access.schoolId },
         data: { logoUrl: null },
@@ -230,5 +270,31 @@ export class SchoolBrandingService {
         entityId: access.schoolId,
       });
     });
+    await this.removeDiskLogo(previousLogoUrl);
+  }
+
+  async getLogoFile(
+    filename: string,
+  ): Promise<{ filePath: string; mimeType: string; size: number }> {
+    const match = SAFE_LOGO_FILENAME.exec(filename);
+    if (!match) throw new NotFoundException('Logo tidak ditemukan');
+    const filePath = path.join(LOGO_STORAGE_DIR, filename);
+    try {
+      const info = await stat(filePath);
+      return {
+        filePath,
+        mimeType: EXT_TO_MIME[match[1].toLowerCase()] ?? 'application/octet-stream',
+        size: info.size,
+      };
+    } catch {
+      throw new NotFoundException('Logo tidak ditemukan');
+    }
+  }
+
+  private async removeDiskLogo(logoUrl: string | null): Promise<void> {
+    if (!logoUrl || !logoUrl.startsWith(LOGO_URL_PREFIX)) return;
+    const filename = logoUrl.slice(LOGO_URL_PREFIX.length);
+    if (!SAFE_LOGO_FILENAME.test(filename)) return;
+    await unlink(path.join(LOGO_STORAGE_DIR, filename)).catch(() => undefined);
   }
 }

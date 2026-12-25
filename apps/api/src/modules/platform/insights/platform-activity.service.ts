@@ -10,8 +10,12 @@ import type { ListPlatformActivityDto } from './dto/platform-insights.dto.js';
 const PLATFORM_PREFIX = 'platform.';
 const contains = (value: string) => ({ contains: value, mode: 'insensitive' as const });
 
+const ENTITY_CACHE_TTL_MS = 5 * 60 * 1000;
+
 @Injectable()
 export class PlatformActivityService {
+  private readonly entityCache = new Map<string, { entities: string[]; expiresAt: number }>();
+
   constructor(private readonly prisma: PrismaService) {}
 
   buildWhere(q: ListPlatformActivityDto, scope: PlatformScope): Prisma.AuditLogWhereInput {
@@ -109,19 +113,34 @@ export class PlatformActivityService {
 
   async options(scope: PlatformScope): Promise<PlatformActivityOptions> {
     const ids = scopedSchoolIds(scope);
+    const cacheKey = ids ? ids.slice().sort().join(',') : '__all__';
+    const now = Date.now();
+    const cached = this.entityCache.get(cacheKey);
+
     const [schools, entities] = await Promise.all([
       this.prisma.school.findMany({
         where: schoolWhere(scope),
         select: { id: true, name: true },
         orderBy: { name: 'asc' },
       }),
-      this.prisma.auditLog.findMany({
-        where: ids ? { schoolId: { in: ids } } : {},
-        distinct: ['entity'],
-        select: { entity: true },
-        orderBy: { entity: 'asc' },
-      }),
+      cached && cached.expiresAt > now
+        ? Promise.resolve(cached.entities)
+        : this.prisma.auditLog
+            .findMany({
+              where: ids ? { schoolId: { in: ids } } : {},
+              distinct: ['entity'],
+              select: { entity: true },
+              orderBy: { entity: 'asc' },
+            })
+            .then((rows) => {
+              const list = rows.map((e) => e.entity);
+              this.entityCache.set(cacheKey, {
+                entities: list,
+                expiresAt: now + ENTITY_CACHE_TTL_MS,
+              });
+              return list;
+            }),
     ]);
-    return { schools, entities: entities.map((e) => e.entity) };
+    return { schools, entities };
   }
 }

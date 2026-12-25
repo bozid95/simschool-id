@@ -43,7 +43,17 @@ export async function checkDomainPointsTo(
   return { ok: cnameOk || aOk, cname: cname.map(normalize), a, expectedA };
 }
 
+const APP_IP_CACHE_TTL_MS = 10 * 60 * 1000;
+const appIpCache = new Map<string, { ips: string[]; expiresAt: number }>();
+
 export async function resolveAppDomainIps(appDomain: string): Promise<string[]> {
+  const key = normalize(appDomain);
+  const now = Date.now();
+  const cached = appIpCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.ips;
+
   const resolver = new dns.Resolver({ timeout: 2000, tries: 1 });
-  return safe(() => resolver.resolve4(appDomain));
+  const ips = await safe(() => resolver.resolve4(appDomain));
+  appIpCache.set(key, { ips, expiresAt: now + APP_IP_CACHE_TTL_MS });
+  return ips;
 }

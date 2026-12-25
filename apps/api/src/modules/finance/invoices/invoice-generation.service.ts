@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
@@ -182,47 +184,55 @@ export class InvoiceGenerationService {
         const issueDateObj = parseYmd(issueYmd);
         const dueDateObj = parseYmd(dueYmd);
 
-        let created = 0;
         let grandTotal = ZERO;
         const numbers: string[] = [];
+        const invoiceRows: Prisma.InvoiceCreateManyInput[] = [];
+        const itemRows: Prisma.InvoiceItemCreateManyInput[] = [];
+
         for (let i = 0; i < toCreate.length; i += 1) {
           const item = toCreate[i];
+          const id = randomUUID();
           const number = formatSequenceNumber(config.invoiceNumberFormat, {
             year: issueY,
             month: issueM,
             seq: startSeq + i,
           });
-
-          const inv = await tx.invoice.create({
-            data: {
-              schoolId: access.schoolId,
-              studentId: item.studentId,
-              number,
-              issueDate: issueDateObj,
-              dueDate: dueDateObj,
-              total: item.netAmount,
-              paidAmount: ZERO,
-              status: item.netAmount.equals(ZERO) ? 'PAID' : 'UNPAID',
-              items: {
-                create: {
-                  schoolId: access.schoolId,
-                  studentId: item.studentId,
-                  feeTypeId: ft.id,
-                  description,
-                  period,
-                  amount: item.amount,
-                  discount: item.discount,
-                  isActive: true,
-                },
-              },
-            },
-            select: { id: true, number: true, total: true },
+          invoiceRows.push({
+            id,
+            schoolId: access.schoolId,
+            studentId: item.studentId,
+            number,
+            issueDate: issueDateObj,
+            dueDate: dueDateObj,
+            total: item.netAmount,
+            paidAmount: ZERO,
+            status: item.netAmount.equals(ZERO) ? 'PAID' : 'UNPAID',
           });
-
-          numbers.push(inv.number);
-          grandTotal = grandTotal.add(inv.total);
-          created += 1;
+          itemRows.push({
+            schoolId: access.schoolId,
+            invoiceId: id,
+            studentId: item.studentId,
+            feeTypeId: ft.id,
+            description,
+            period,
+            amount: item.amount,
+            discount: item.discount,
+            isActive: true,
+          });
+          numbers.push(number);
+          grandTotal = grandTotal.add(item.netAmount);
         }
+
+        const CHUNK_SIZE = 500;
+        for (let offset = 0; offset < invoiceRows.length; offset += CHUNK_SIZE) {
+          await tx.invoice.createMany({
+            data: invoiceRows.slice(offset, offset + CHUNK_SIZE),
+          });
+          await tx.invoiceItem.createMany({
+            data: itemRows.slice(offset, offset + CHUNK_SIZE),
+          });
+        }
+        const created = invoiceRows.length;
 
         await this.audit.logAccess(tx, access, {
           action: 'finance.invoice.bulk_create',

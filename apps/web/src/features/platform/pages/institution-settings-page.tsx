@@ -1,7 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ExternalLink, Film, Globe, ImagePlus, Loader2, Palette, Save, Trash2,
-} from 'lucide-react';
+import { ExternalLink, Film, Globe, ImagePlus, Loader2, Palette, Save, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -22,7 +20,7 @@ import { COLOR_PRESETS } from '@/lib/theme';
 import { InstitutionDomainGuide } from '../components/institution-domain-guide';
 import { InstitutionPartnersCard } from '../components/institution-partners-card';
 import {
-  convertFileToWebpDataUrl,
+  uploadInstitutionWebp,
   type InstitutionPortalAdminView,
   type InstitutionPortalSettings,
 } from '../institution-api';
@@ -70,25 +68,17 @@ function InstitutionForm({ initial }: { initial: InstitutionPortalAdminView }) {
     }
     setConverting(kind);
     try {
-      const dataUrl =
+      const url =
         kind === 'logo'
-          ? await convertFileToWebpDataUrl(file, 256, 0.88)
-          : await convertFileToWebpDataUrl(file, 1600, 0.8);
-      if (kind === 'logo' && dataUrl.length > 190_000) {
-        toast.error('Ukuran logo terlalu besar. Gunakan gambar yang lebih sederhana.');
-        return;
-      }
-      if (kind === 'hero' && dataUrl.length > 680_000) {
-        toast.error('Ukuran foto sampul terlalu besar setelah kompresi WebP.');
-        return;
-      }
+          ? await uploadInstitutionWebp(file, 256, 0.88)
+          : await uploadInstitutionWebp(file, 1600, 0.8);
       setForm((prev) =>
-        kind === 'logo' ? { ...prev, logoUrl: dataUrl } : { ...prev, heroImageUrl: dataUrl },
+        kind === 'logo' ? { ...prev, logoUrl: url } : { ...prev, heroImageUrl: url },
       );
       toast.success(
         kind === 'logo'
-          ? 'Logo dikonversi ke WebP. Klik Simpan Pengaturan untuk menerapkan.'
-          : 'Foto sampul dikonversi ke WebP. Klik Simpan Pengaturan untuk menerapkan.',
+          ? 'Logo diunggah sebagai WebP. Klik Simpan Pengaturan untuk menerapkan.'
+          : 'Foto sampul diunggah sebagai WebP. Klik Simpan Pengaturan untuk menerapkan.',
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal memproses gambar');
@@ -194,9 +184,7 @@ function InstitutionForm({ initial }: { initial: InstitutionPortalAdminView }) {
                     type="color"
                     aria-label="Pilih warna kustom"
                     value={form.primaryColor || '#1e3a8a'}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, primaryColor: e.target.value }))
-                    }
+                    onChange={(e) => setForm((prev) => ({ ...prev, primaryColor: e.target.value }))}
                     className="h-8 w-12 cursor-pointer p-1"
                   />
                 </div>
@@ -381,7 +369,11 @@ function InstitutionForm({ initial }: { initial: InstitutionPortalAdminView }) {
 
           <div className="flex justify-end">
             <Button type="submit" disabled={saveMut.isPending}>
-              {saveMut.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
+              {saveMut.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Save className="size-4" aria-hidden="true" />
+              )}
               Simpan Pengaturan
             </Button>
           </div>

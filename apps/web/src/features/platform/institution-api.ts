@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api, apiUpload } from '@/lib/api';
 
 export interface InstitutionPartnerItem {
   id: string;
@@ -87,8 +87,48 @@ export function schoolPpdbHref(school: PublicInstitutionSchoolItem): {
   return null;
 }
 
+export interface PublicInstitutionSummary {
+  useAsHomePage: boolean;
+  customDomain: string;
+  schoolCount: number;
+}
+
+export function getPublicInstitutionSummary(): Promise<PublicInstitutionSummary> {
+  return api.get<PublicInstitutionSummary>('/public/institution/summary');
+}
+
 export function getPublicInstitutionPortal(): Promise<PublicInstitutionPortal> {
   return api.get<PublicInstitutionPortal>('/public/institution');
+}
+
+export async function uploadInstitutionWebp(
+  file: File,
+  maxDimension: number,
+  quality: number,
+): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    bitmap.close();
+    throw new Error('Browser tidak mendukung konversi gambar.');
+  }
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/webp', quality),
+  );
+  const uploadFile = blob ? new File([blob], 'image.webp', { type: 'image/webp' }) : file;
+  const form = new FormData();
+  form.append('file', uploadFile);
+  const { url } = await apiUpload<{ url: string }>('/platform/institution/media', form);
+  return url;
 }
 
 export async function convertFileToWebpDataUrl(

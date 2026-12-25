@@ -217,22 +217,18 @@ export class CbtExamsService {
         include: counts,
       });
       if (before.status === 'PUBLISHED' && data.endsAt > before.endsAt) {
-        const active = await tx.cbtAttempt.findMany({
-          where: { examId: id, submittedAt: null },
-          select: { id: true, startedAt: true, deadlineAt: true, extraMinutes: true },
-        });
-        for (const a of active) {
-          const byDuration = new Date(
-            a.startedAt.getTime() + (before.durationMinutes + a.extraMinutes) * 60_000,
-          );
-          const nextDeadline = byDuration < data.endsAt ? byDuration : data.endsAt;
-          if (nextDeadline > a.deadlineAt) {
-            await tx.cbtAttempt.update({
-              where: { id: a.id },
-              data: { deadlineAt: nextDeadline },
-            });
-          }
-        }
+        await tx.$executeRaw`
+          UPDATE "cbt_attempts"
+          SET "deadline_at" = LEAST(
+            "started_at" + ((${before.durationMinutes} + "extra_minutes") * INTERVAL '1 minute'),
+            ${data.endsAt}::timestamptz
+          )
+          WHERE "exam_id" = ${id}::uuid
+            AND "submitted_at" IS NULL
+            AND LEAST(
+              "started_at" + ((${before.durationMinutes} + "extra_minutes") * INTERVAL '1 minute'),
+              ${data.endsAt}::timestamptz
+            ) > "deadline_at"`;
       }
       await this.audit.logAccess(tx, access, {
         action: 'cbt.exam.update',
@@ -321,8 +317,47 @@ export class CbtExamsService {
   async results(access: Access, id: string) {
     const exam = await this.find(access.schoolId, id);
     await this.attempts.finalizeExpired(id);
-    const attempts = await this.prisma.cbtAttempt.findMany({ where: { examId: id } });
-    const attemptStudentIds = attempts.map((a) => a.studentId);
+    const attempts = await this.prisma.$queryRaw<
+      {
+        student_id: string;
+        started_at: Date;
+        submitted_at: Date | null;
+        deadline_at: Date;
+        last_seen_at: Date | null;
+        extra_minutes: number;
+        violation_count: number;
+        locked_at: Date | null;
+        score: unknown;
+        correct_count: number | null;
+        grading_pending: boolean;
+        answered_count: number;
+        total_questions: number | null;
+      }[]
+    >`
+      SELECT
+        a.student_id::text AS student_id,
+        a.started_at,
+        a.submitted_at,
+        a.deadline_at,
+        a.last_seen_at,
+        a.extra_minutes,
+        a.violation_count,
+        a.locked_at,
+        a.score,
+        a.correct_count,
+        a.grading_pending,
+        (
+          SELECT COUNT(*)::int
+          FROM jsonb_each(COALESCE(a.answers, '{}'::jsonb)) kv
+          WHERE kv.value IS NOT NULL AND kv.value <> 'null'::jsonb
+        ) AS answered_count,
+        CASE
+          WHEN jsonb_typeof(a.layout) = 'array' THEN jsonb_array_length(a.layout)::int
+          ELSE NULL
+        END AS total_questions
+      FROM "cbt_attempts" a
+      WHERE a.exam_id = ${id}::uuid`;
+    const attemptStudentIds = attempts.map((a) => a.student_id);
     const students = await this.prisma.student.findMany({
       where: {
         schoolId: access.schoolId,
@@ -345,38 +380,35 @@ export class CbtExamsService {
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
-    const byStudent = new Map(attempts.map((a) => [a.studentId, a]));
+    const byStudent = new Map(attempts.map((a) => [a.student_id, a]));
     const examClassSet = new Set(exam.classroomIds);
     const rows = students.map((s) => {
       const a = byStudent.get(s.id);
       const enrollment =
         s.enrollments.find((en) => examClassSet.has(en.classroomId)) ?? s.enrollments[0];
-      const ans = (a?.answers ?? {}) as Record<string, unknown>;
-      const answeredCount = a
-        ? Object.values(ans).filter((v) => v !== null && v !== undefined).length
-        : 0;
-      const totalQuestions = a && Array.isArray(a.layout) ? a.layout.length : exam._count.questions;
+      const answeredCount = a ? a.answered_count : 0;
+      const totalQuestions = a?.total_questions ?? exam._count.questions;
       return {
         student: { id: s.id, name: s.name, nis: s.nis, photoUrl: s.photoUrl },
         classroomId: enrollment?.classroomId ?? null,
         classroom: enrollment?.classroom.name ?? null,
         status: !a
           ? ('NOT_STARTED' as const)
-          : a.submittedAt
+          : a.submitted_at
             ? ('SUBMITTED' as const)
             : ('IN_PROGRESS' as const),
-        startedAt: a?.startedAt.toISOString() ?? null,
-        submittedAt: a?.submittedAt?.toISOString() ?? null,
-        deadlineAt: a?.deadlineAt.toISOString() ?? null,
-        lastSeenAt: a?.lastSeenAt?.toISOString() ?? null,
-        extraMinutes: a?.extraMinutes ?? 0,
+        startedAt: a?.started_at.toISOString() ?? null,
+        submittedAt: a?.submitted_at?.toISOString() ?? null,
+        deadlineAt: a?.deadline_at.toISOString() ?? null,
+        lastSeenAt: a?.last_seen_at?.toISOString() ?? null,
+        extraMinutes: a?.extra_minutes ?? 0,
         answeredCount,
         totalQuestions,
-        violationCount: a?.violationCount ?? 0,
-        locked: Boolean(a?.lockedAt),
+        violationCount: a?.violation_count ?? 0,
+        locked: Boolean(a?.locked_at),
         score: a?.score !== null && a?.score !== undefined ? Number(a.score) : null,
-        correctCount: a?.correctCount ?? null,
-        gradingPending: a?.gradingPending ?? false,
+        correctCount: a?.correct_count ?? null,
+        gradingPending: a?.grading_pending ?? false,
       };
     });
     const scores = rows.map((r) => r.score).filter((v): v is number => v !== null);

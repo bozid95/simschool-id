@@ -1,8 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { env } from '../../../config/env.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { resolveAppDomainIps } from '../../domains/shared/domain-dns.js';
+import { detectImageMime } from '../../system/branding/school-branding.service.js';
 import { effectiveLocation } from '../shared/school-location.js';
 import type {
   InstitutionPartnerItem,
@@ -14,6 +18,19 @@ import type {
 
 const SETTING_KEY = 'institution_portal';
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const INSTITUTION_MEDIA_DIR = path.resolve(process.cwd(), 'storage', 'institution');
+const SAFE_MEDIA_FILENAME = /^[0-9a-f-]{36}\.(webp|png|jpg)$/i;
+export const MAX_INSTITUTION_MEDIA_BYTES = 2 * 1024 * 1024;
+const MEDIA_EXT: Record<string, string> = {
+  'image/webp': 'webp',
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+};
+const EXT_MIME: Record<string, string> = {
+  webp: 'image/webp',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+};
 
 const DEFAULT_SETTINGS: InstitutionPortalSettings = {
   name: '',
@@ -167,6 +184,54 @@ export class InstitutionPortalService {
       update: { value: jsonValue },
     });
     return clean;
+  }
+
+  async uploadMedia(file?: { buffer: Buffer; size: number }): Promise<{ url: string }> {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException('File gambar wajib diunggah');
+    }
+    if (file.size > MAX_INSTITUTION_MEDIA_BYTES) {
+      throw new BadRequestException('Ukuran gambar maksimal 2 MB');
+    }
+    const mime = detectImageMime(file.buffer);
+    if (!mime || !MEDIA_EXT[mime]) {
+      throw new BadRequestException('Format gambar harus WebP, PNG, atau JPG');
+    }
+    const filename = `${randomUUID()}.${MEDIA_EXT[mime]}`;
+    await mkdir(INSTITUTION_MEDIA_DIR, { recursive: true });
+    await writeFile(path.join(INSTITUTION_MEDIA_DIR, filename), file.buffer);
+    return { url: `/api/public/institution/media/${filename}` };
+  }
+
+  async getMediaFile(
+    filename: string,
+  ): Promise<{ filePath: string; mimeType: string; size: number }> {
+    const match = SAFE_MEDIA_FILENAME.exec(filename);
+    if (!match) throw new NotFoundException('Media tidak ditemukan');
+    const filePath = path.join(INSTITUTION_MEDIA_DIR, filename);
+    try {
+      const info = await stat(filePath);
+      const ext = match[1].toLowerCase();
+      return { filePath, mimeType: EXT_MIME[ext] ?? 'application/octet-stream', size: info.size };
+    } catch {
+      throw new NotFoundException('Media tidak ditemukan');
+    }
+  }
+
+  async getPublicSummary(): Promise<{
+    useAsHomePage: boolean;
+    customDomain: string;
+    schoolCount: number;
+  }> {
+    const [settings, schoolCount] = await Promise.all([
+      this.getSettings(),
+      this.prisma.school.count({ where: { status: 'ACTIVE' } }),
+    ]);
+    return {
+      useAsHomePage: settings.useAsHomePage,
+      customDomain: settings.customDomain,
+      schoolCount,
+    };
   }
 
   async getPublicPortal(): Promise<PublicInstitutionPortal> {

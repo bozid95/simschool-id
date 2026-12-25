@@ -41,7 +41,11 @@ describe('school branding (logo upload & color scheme)', () => {
       .attach('file', TINY_PNG, 'logo.png')
       .expect(201);
     const upBody = upRes.body as { logoUrl: string };
-    expect(upBody.logoUrl).toMatch(/^data:image\/png;base64,/);
+    expect(upBody.logoUrl).toMatch(/^\/api\/public\/schools\/logo\/[0-9a-f-]{36}\.png$/);
+    await api()
+      .get(upBody.logoUrl)
+      .expect(200)
+      .expect('content-type', /image\/png/);
 
     const putRes = await api()
       .put('/api/system/school/branding')
@@ -77,7 +81,7 @@ describe('school branding (logo upload & color scheme)', () => {
     };
     expect(meBody.school.institutionType).toBe('mts');
     expect(meBody.school.name).toBe('SMK Nusantara');
-    expect(meBody.school.logoUrl).toMatch(/^data:image\/png;base64,/);
+    expect(meBody.school.logoUrl).toMatch(/^\/api\/public\/schools\/logo\/[0-9a-f-]{36}\.png$/);
     expect(meBody.school.primaryColor).toBe('#065f46');
     expect(meBody.school.accentColor).toBe('#f59e0b');
 

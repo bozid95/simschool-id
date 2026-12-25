@@ -1,24 +1,8 @@
 export type InstitutionType =
-  | 'tk'
-  | 'sd'
-  | 'smp'
-  | 'sma'
-  | 'smk'
-  | 'ra'
-  | 'mi'
-  | 'mts'
-  | 'ma'
-  | 'mak'
-  | 'pkbm'
-  | 'pesantren';
+  'tk' | 'sd' | 'smp' | 'sma' | 'smk' | 'ra' | 'mi' | 'mts' | 'ma' | 'mak' | 'pkbm' | 'pesantren';
 
 export type EducationLevel =
-  | 'paud'
-  | 'dasar'
-  | 'menengah-pertama'
-  | 'menengah-atas'
-  | 'kesetaraan'
-  | 'pesantren';
+  'paud' | 'dasar' | 'menengah-pertama' | 'menengah-atas' | 'kesetaraan' | 'pesantren';
 
 export type InstitutionOption = {
   id: InstitutionType;

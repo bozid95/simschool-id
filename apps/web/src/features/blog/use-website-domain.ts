@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getPublicInstitutionPortal } from '@/features/platform/institution-api';
+import { getPublicInstitutionSummary } from '@/features/platform/institution-api';
 import { api } from '@/lib/api';
 import { siteHome } from '@/lib/site-host';
 
@@ -35,9 +35,9 @@ export function useSchoolWebsiteHref(
 ): { href: string; external: boolean } | null {
   const { data: domain } = useWebsiteDomain(canManageDomain);
   const { data: institution } = useQuery({
-    queryKey: ['public', 'institution'],
-    queryFn: getPublicInstitutionPortal,
-    staleTime: 60_000,
+    queryKey: ['public', 'institution', 'summary'],
+    queryFn: getPublicInstitutionSummary,
+    staleTime: 5 * 60_000,
     retry: false,
   });
 
@@ -54,11 +54,11 @@ export function useSchoolWebsiteHref(
   }
   if (!schoolSlug) return null;
 
-  const isMultiSchool = (institution?.schools.length ?? 0) > 1;
+  const isMultiSchool = (institution?.schoolCount ?? 0) > 1;
   const hasInstitutionHome =
-    institution?.settings.useAsHomePage === true ||
-    (!!institution?.settings.customDomain &&
-      institution.settings.customDomain.toLowerCase().replace(/\.$/, '') === currentHost);
+    institution?.useAsHomePage === true ||
+    (!!institution?.customDomain &&
+      institution.customDomain.toLowerCase().replace(/\.$/, '') === currentHost);
 
   if (isMultiSchool || hasInstitutionHome) {
     return { href: `/site/${schoolSlug}`, external: false };

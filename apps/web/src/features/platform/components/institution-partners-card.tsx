@@ -1,14 +1,32 @@
-import { ArrowDown, ArrowUp, ExternalLink, Handshake, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ExternalLink,
+  Handshake,
+  ImagePlus,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { convertFileToWebpDataUrl, type InstitutionPartnerItem } from '../institution-api';
+import { uploadInstitutionWebp, type InstitutionPartnerItem } from '../institution-api';
 
 const MAX_PARTNERS = 24;
 
@@ -73,7 +91,8 @@ export function InstitutionPartnersCard({
   };
 
   const removePartner = (id: string) => onChangePartners(partners.filter((item) => item.id !== id));
-  const reorderPartner = (index: number, delta: number) => onChangePartners(moveItem(partners, index, index + delta));
+  const reorderPartner = (index: number, delta: number) =>
+    onChangePartners(moveItem(partners, index, index + delta));
 
   const handleLogoUpload = async (file: File | undefined) => {
     if (!file) return;
@@ -83,13 +102,9 @@ export function InstitutionPartnersCard({
     }
     setConverting(true);
     try {
-      const dataUrl = await convertFileToWebpDataUrl(file, 256, 0.86);
-      if (dataUrl.length > 190_000) {
-        toast.error('Ukuran logo terlalu besar. Gunakan gambar yang lebih sederhana.');
-        return;
-      }
-      setDraft((prev) => ({ ...prev, logoUrl: dataUrl }));
-      toast.success('Logo mitra dikonversi ke WebP.');
+      const url = await uploadInstitutionWebp(file, 256, 0.86);
+      setDraft((prev) => ({ ...prev, logoUrl: url }));
+      toast.success('Logo mitra diunggah sebagai WebP.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal memproses logo.');
     } finally {
@@ -111,7 +126,7 @@ export function InstitutionPartnersCard({
       toast.error('URL website mitra harus diawali http:// atau https://');
       return;
     }
-    if (logoUrl && !/^(https?:\/\/|data:image\/)/i.test(logoUrl)) {
+    if (logoUrl && !/^(https?:\/\/|\/|data:image\/)/i.test(logoUrl)) {
       toast.error('URL logo tidak valid. Gunakan http://, https://, atau unggah gambar.');
       return;
     }
@@ -124,7 +139,9 @@ export function InstitutionPartnersCard({
       logoUrl,
     };
 
-    onChangePartners(draft.id ? partners.map((p) => (p.id === draft.id ? item : p)) : [...partners, item]);
+    onChangePartners(
+      draft.id ? partners.map((p) => (p.id === draft.id ? item : p)) : [...partners, item],
+    );
     setDialogOpen(false);
     setDraft(EMPTY_DRAFT);
   };
@@ -138,10 +155,16 @@ export function InstitutionPartnersCard({
             Mitra &amp; Kerja Sama ({partners.length}/{MAX_PARTNERS})
           </CardTitle>
           <CardDescription>
-            Tampilkan logo mitra yayasan, perguruan tinggi, atau industri dalam marquee berjalan di Halaman Lembaga.
+            Tampilkan logo mitra yayasan, perguruan tinggi, atau industri dalam marquee berjalan di
+            Halaman Lembaga.
           </CardDescription>
         </div>
-        <Button type="button" size="sm" disabled={partners.length >= MAX_PARTNERS} onClick={openAddDialog}>
+        <Button
+          type="button"
+          size="sm"
+          disabled={partners.length >= MAX_PARTNERS}
+          onClick={openAddDialog}
+        >
           <Plus className="size-3.5" aria-hidden="true" />
           Tambah Mitra
         </Button>
@@ -150,22 +173,38 @@ export function InstitutionPartnersCard({
       <CardContent className="flex flex-col gap-4">
         <div className="flex max-w-md flex-col gap-1.5">
           <Label htmlFor="inst-partners-title">Judul Section (Opsional)</Label>
-          <Input id="inst-partners-title" value={partnersTitle} maxLength={120} placeholder="Mitra & Kerja Sama" onChange={(e) => onChangeTitle(e.target.value)} />
+          <Input
+            id="inst-partners-title"
+            value={partnersTitle}
+            maxLength={120}
+            placeholder="Mitra & Kerja Sama"
+            onChange={(e) => onChangeTitle(e.target.value)}
+          />
         </div>
 
         {partners.length === 0 ? (
           <div className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-            Belum ada mitra. Klik &ldquo;Tambah Mitra&rdquo; untuk menampilkan logo berjalan di Halaman Lembaga.
+            Belum ada mitra. Klik &ldquo;Tambah Mitra&rdquo; untuk menampilkan logo berjalan di
+            Halaman Lembaga.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {partners.map((partner, idx) => (
-              <div key={partner.id} className="flex items-center gap-3 rounded-xl border bg-muted/15 p-3 transition-colors hover:bg-muted/30">
+              <div
+                key={partner.id}
+                className="flex items-center gap-3 rounded-xl border bg-muted/15 p-3 transition-colors hover:bg-muted/30"
+              >
                 <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-1.5">
                   {partner.logoUrl ? (
-                    <img src={partner.logoUrl} alt={partner.name || 'Logo mitra'} className="max-h-11 max-w-full object-contain" />
+                    <img
+                      src={partner.logoUrl}
+                      alt={partner.name || 'Logo mitra'}
+                      className="max-h-11 max-w-full object-contain"
+                    />
                   ) : (
-                    <span className="text-sm font-semibold text-primary">{getMonogram(partner.name)}</span>
+                    <span className="text-sm font-semibold text-primary">
+                      {getMonogram(partner.name)}
+                    </span>
                   )}
                 </div>
 
@@ -173,7 +212,13 @@ export function InstitutionPartnersCard({
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-medium">{partner.name || 'Tanpa Nama'}</span>
                     {partner.websiteUrl && (
-                      <a href={partner.websiteUrl} target="_blank" rel="noreferrer" aria-label={`Kunjungi website ${partner.name}`} className="shrink-0 text-muted-foreground hover:text-primary">
+                      <a
+                        href={partner.websiteUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Kunjungi website ${partner.name}`}
+                        className="shrink-0 text-muted-foreground hover:text-primary"
+                      >
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                       </a>
                     )}
@@ -186,16 +231,46 @@ export function InstitutionPartnersCard({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-0.5">
-                  <Button type="button" size="icon" variant="ghost" className="size-8" disabled={idx === 0} aria-label={`Naikkan urutan ${partner.name}`} onClick={() => reorderPartner(idx, -1)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    disabled={idx === 0}
+                    aria-label={`Naikkan urutan ${partner.name}`}
+                    onClick={() => reorderPartner(idx, -1)}
+                  >
                     <ArrowUp className="size-3.5" aria-hidden="true" />
                   </Button>
-                  <Button type="button" size="icon" variant="ghost" className="size-8" disabled={idx === partners.length - 1} aria-label={`Turunkan urutan ${partner.name}`} onClick={() => reorderPartner(idx, 1)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    disabled={idx === partners.length - 1}
+                    aria-label={`Turunkan urutan ${partner.name}`}
+                    onClick={() => reorderPartner(idx, 1)}
+                  >
                     <ArrowDown className="size-3.5" aria-hidden="true" />
                   </Button>
-                  <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={`Edit mitra ${partner.name}`} onClick={() => openEditDialog(partner)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    aria-label={`Edit mitra ${partner.name}`}
+                    onClick={() => openEditDialog(partner)}
+                  >
                     <Pencil className="size-3.5" aria-hidden="true" />
                   </Button>
-                  <Button type="button" size="icon" variant="ghost" className="size-8 text-muted-foreground hover:text-destructive" aria-label={`Hapus mitra ${partner.name}`} onClick={() => removePartner(partner.id)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8 text-muted-foreground hover:text-destructive"
+                    aria-label={`Hapus mitra ${partner.name}`}
+                    onClick={() => removePartner(partner.id)}
+                  >
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </Button>
                 </div>
@@ -209,23 +284,43 @@ export function InstitutionPartnersCard({
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{draft.id ? 'Edit Mitra' : 'Tambah Mitra'}</DialogTitle>
-            <DialogDescription>Klik Simpan Pengaturan pada halaman untuk menerapkan perubahan ke Halaman Lembaga.</DialogDescription>
+            <DialogDescription>
+              Klik Simpan Pengaturan pada halaman untuk menerapkan perubahan ke Halaman Lembaga.
+            </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4">
             <div className="grid gap-1.5">
               <Label htmlFor="inst-dialog-partner-name">Nama Mitra *</Label>
-              <Input id="inst-dialog-partner-name" value={draft.name} maxLength={120} placeholder="Mis. Universitas Negeri" onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))} />
+              <Input
+                id="inst-dialog-partner-name"
+                value={draft.name}
+                maxLength={120}
+                placeholder="Mis. Universitas Negeri"
+                onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
+              />
             </div>
 
             <div className="grid gap-1.5">
               <Label htmlFor="inst-dialog-partner-cat">Kategori / Bidang (Opsional)</Label>
-              <Input id="inst-dialog-partner-cat" value={draft.category} maxLength={80} placeholder="DUDI / Industri, Kampus, Instansi" onChange={(e) => setDraft((prev) => ({ ...prev, category: e.target.value }))} />
+              <Input
+                id="inst-dialog-partner-cat"
+                value={draft.category}
+                maxLength={80}
+                placeholder="DUDI / Industri, Kampus, Instansi"
+                onChange={(e) => setDraft((prev) => ({ ...prev, category: e.target.value }))}
+              />
             </div>
 
             <div className="grid gap-1.5">
               <Label htmlFor="inst-dialog-partner-web">Website Mitra (Opsional)</Label>
-              <Input id="inst-dialog-partner-web" value={draft.websiteUrl} maxLength={300} placeholder="https://mitra.co.id" onChange={(e) => setDraft((prev) => ({ ...prev, websiteUrl: e.target.value }))} />
+              <Input
+                id="inst-dialog-partner-web"
+                value={draft.websiteUrl}
+                maxLength={300}
+                placeholder="https://mitra.co.id"
+                onChange={(e) => setDraft((prev) => ({ ...prev, websiteUrl: e.target.value }))}
+              />
             </div>
 
             <div className="grid gap-2">
@@ -233,14 +328,24 @@ export function InstitutionPartnersCard({
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-2">
                   {draft.logoUrl ? (
-                    <img src={draft.logoUrl} alt={draft.name || 'Preview logo mitra'} className="max-h-12 max-w-full object-contain" />
+                    <img
+                      src={draft.logoUrl}
+                      alt={draft.name || 'Preview logo mitra'}
+                      className="max-h-12 max-w-full object-contain"
+                    />
                   ) : (
-                    <span className="text-sm font-semibold text-muted-foreground">{getMonogram(draft.name)}</span>
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      {getMonogram(draft.name)}
+                    </span>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border bg-background px-2.5 text-xs font-medium hover:bg-muted">
-                    {converting ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <ImagePlus className="size-3.5" aria-hidden="true" />}
+                    {converting ? (
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <ImagePlus className="size-3.5" aria-hidden="true" />
+                    )}
                     Upload WebP
                     <input
                       type="file"
@@ -255,20 +360,36 @@ export function InstitutionPartnersCard({
                     />
                   </label>
                   {draft.logoUrl && (
-                    <Button type="button" size="sm" variant="ghost" className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive" onClick={() => setDraft((prev) => ({ ...prev, logoUrl: '' }))}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+                      onClick={() => setDraft((prev) => ({ ...prev, logoUrl: '' }))}
+                    >
                       <X className="size-3.5" aria-hidden="true" />
                       Hapus Logo
                     </Button>
                   )}
                 </div>
               </div>
-              <Input id="inst-dialog-partner-logo" value={draft.logoUrl} maxLength={500} placeholder="https://... atau upload WebP" onChange={(e) => setDraft((prev) => ({ ...prev, logoUrl: e.target.value }))} />
+              <Input
+                id="inst-dialog-partner-logo"
+                value={draft.logoUrl}
+                maxLength={500}
+                placeholder="https://... atau upload WebP"
+                onChange={(e) => setDraft((prev) => ({ ...prev, logoUrl: e.target.value }))}
+              />
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
-            <Button type="button" disabled={converting} onClick={handleSubmitDialog}>Simpan</Button>
+            <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button type="button" disabled={converting} onClick={handleSubmitDialog}>
+              Simpan
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
