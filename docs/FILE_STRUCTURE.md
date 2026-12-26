@@ -18,6 +18,7 @@ apps/api/src/
 │   ├── school.ts
 │   ├── seed-guard.spec.ts                          # Unit test
 │   ├── seed-guard.ts
+│   ├── starter-data.ts
 │   └── subscription.ts
 ├── cli/                                            # Perintah CLI operasional (create-school, sync-catalog, dll.)
 │   ├── create-school.ts
@@ -46,6 +47,7 @@ apps/api/src/
 │   ├── dto/                                        # Validasi input DTO (class-validator)
 │   │   └── period-query.dto.ts                     # Validasi input DTO (class-validator)
 │   ├── excel/
+│   │   ├── excel-import.spec.ts                    # Unit test
 │   │   ├── excel-import.ts
 │   │   └── excel.util.ts
 │   ├── filters/
@@ -208,6 +210,11 @@ apps/api/src/
 │   │   │   ├── blog-categories.controller.ts       # Endpoint HTTP & guard akses
 │   │   │   ├── blog-categories.module.ts           # Sub-modul NestJS
 │   │   │   └── blog-categories.service.ts          # Logika bisnis & query Prisma
+│   │   ├── media/                                  # Resource media
+│   │   │   ├── blog-media.controller.ts            # Endpoint HTTP & guard akses
+│   │   │   ├── blog-media.module.ts                # Sub-modul NestJS
+│   │   │   ├── blog-media.service.spec.ts          # Unit test
+│   │   │   └── blog-media.service.ts               # Logika bisnis & query Prisma
 │   │   ├── posts/                                  # Resource posts
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── blog-post.dto.ts                # Validasi input DTO (class-validator)
@@ -218,6 +225,9 @@ apps/api/src/
 │   │   ├── public/                                 # Resource public
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── blog-public.dto.ts              # Validasi input DTO (class-validator)
+│   │   │   ├── blog-public-og.controller.spec.ts   # Unit test
+│   │   │   ├── blog-public-og.controller.ts        # Endpoint HTTP & guard akses
+│   │   │   ├── blog-public-seo.service.spec.ts     # Unit test
 │   │   │   ├── blog-public-seo.service.ts          # Logika bisnis & query Prisma
 │   │   │   ├── blog-public.controller.ts           # Endpoint HTTP & guard akses
 │   │   │   ├── blog-public.module.ts               # Sub-modul NestJS
@@ -229,17 +239,23 @@ apps/api/src/
 │   │   │   └── blog.types.ts                       # Tipe TypeScript & konstanta
 │   │   ├── website/                                # Resource website
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
+│   │   │   │   ├── website-content-items.dto.ts    # Validasi input DTO (class-validator)
 │   │   │   │   └── website-settings.dto.ts         # Validasi input DTO (class-validator)
 │   │   │   ├── website-config.spec.ts              # Unit test
 │   │   │   ├── website-config.ts
 │   │   │   ├── website-settings.controller.ts      # Endpoint HTTP & guard akses
 │   │   │   ├── website-settings.module.ts          # Sub-modul NestJS
-│   │   │   └── website-settings.service.ts         # Logika bisnis & query Prisma
+│   │   │   ├── website-settings.service.ts         # Logika bisnis & query Prisma
+│   │   │   ├── website-starter-config.spec.ts      # Unit test
+│   │   │   ├── website-starter-config.ts
+│   │   │   ├── website-starter-data.ts
+│   │   │   └── website-starter-partner-logos.ts
 │   │   └── blog.module.ts                          # Induk modul NestJS
 │   ├── cbt/                                        # Modul backend cbt
 │   │   ├── exams/                                  # Resource exams
 │   │   │   ├── cbt-attempts.service.ts             # Logika bisnis & query Prisma
 │   │   │   ├── cbt-exams.service.ts                # Logika bisnis & query Prisma
+│   │   │   ├── cbt-proctoring.service.ts           # Logika bisnis & query Prisma
 │   │   │   ├── cbt-subjects.service.ts             # Logika bisnis & query Prisma
 │   │   │   └── cbt.controller.ts                   # Endpoint HTTP & guard akses
 │   │   ├── grading/                                # Resource grading
@@ -250,8 +266,10 @@ apps/api/src/
 │   │   │   ├── cbt-media.controller.ts             # Endpoint HTTP & guard akses
 │   │   │   └── cbt-media.service.ts                # Logika bisnis & query Prisma
 │   │   ├── questions/                              # Resource questions
+│   │   │   ├── cbt-folders.service.ts              # Logika bisnis & query Prisma
 │   │   │   ├── cbt-import.controller.ts            # Endpoint HTTP & guard akses
 │   │   │   ├── cbt-question-types.ts
+│   │   │   ├── cbt-questions-delete.service.ts     # Logika bisnis & query Prisma
 │   │   │   ├── cbt-questions-import.service.ts     # Logika bisnis & query Prisma
 │   │   │   └── cbt-questions.service.ts            # Logika bisnis & query Prisma
 │   │   ├── shared/                                 # Helper, tipe, atau util bersama modul
@@ -285,19 +303,24 @@ apps/api/src/
 │   │   │   ├── guardians.controller.ts             # Endpoint HTTP & guard akses
 │   │   │   ├── guardians.service.ts                # Logika bisnis & query Prisma
 │   │   │   ├── promotion.service.ts                # Logika bisnis & query Prisma
+│   │   │   ├── student-photo.service.ts            # Logika bisnis & query Prisma
 │   │   │   ├── student-profile.schema.ts
 │   │   │   ├── student-profile.service.ts          # Logika bisnis & query Prisma
 │   │   │   ├── students-excel.service.ts           # Logika bisnis & query Prisma
+│   │   │   ├── students-excel.template.ts
 │   │   │   ├── students.controller.ts              # Endpoint HTTP & guard akses
 │   │   │   ├── students.module.ts                  # Sub-modul NestJS
 │   │   │   └── students.service.ts                 # Logika bisnis & query Prisma
 │   │   ├── teachers/                               # Resource teachers
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── teacher.dto.ts                  # Validasi input DTO (class-validator)
+│   │   │   ├── teacher-helpers.ts
+│   │   │   ├── teacher-photo.service.ts            # Logika bisnis & query Prisma
 │   │   │   ├── teachers-import.controller.ts       # Endpoint HTTP & guard akses
 │   │   │   ├── teachers-import.service.ts          # Logika bisnis & query Prisma
 │   │   │   ├── teachers.controller.ts              # Endpoint HTTP & guard akses
 │   │   │   ├── teachers.module.ts                  # Sub-modul NestJS
+│   │   │   ├── teachers.service.spec.ts            # Unit test
 │   │   │   └── teachers.service.ts                 # Logika bisnis & query Prisma
 │   │   └── core.module.ts                          # Induk modul NestJS
 │   ├── discipline/                                 # Modul backend discipline
@@ -319,7 +342,9 @@ apps/api/src/
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── domain.dto.ts                   # Validasi input DTO (class-validator)
 │   │   │   ├── domains.service.ts                  # Logika bisnis & query Prisma
-│   │   │   └── school-domain.controller.ts         # Endpoint HTTP & guard akses
+│   │   │   ├── school-domain.controller.ts         # Endpoint HTTP & guard akses
+│   │   │   ├── tls-ask.controller.spec.ts          # Unit test
+│   │   │   └── tls-ask.controller.ts               # Endpoint HTTP & guard akses
 │   │   ├── shared/                                 # Helper, tipe, atau util bersama modul
 │   │   │   ├── domain-dns.spec.ts                  # Unit test
 │   │   │   └── domain-dns.ts
@@ -516,12 +541,6 @@ apps/api/src/
 │   │   │   └── placements.service.ts               # Logika bisnis & query Prisma
 │   │   └── pkl.module.ts                           # Induk modul NestJS
 │   ├── platform/                                   # Modul backend platform
-│   │   ├── billing/                                # Resource billing
-│   │   │   ├── dto/                                # Validasi input DTO (class-validator)
-│   │   │   │   └── platform-billing.dto.ts         # Validasi input DTO (class-validator)
-│   │   │   ├── platform-billing.controller.ts      # Endpoint HTTP & guard akses
-│   │   │   ├── platform-billing.module.ts          # Sub-modul NestJS
-│   │   │   └── platform-subscriptions.service.ts   # Logika bisnis & query Prisma
 │   │   ├── insights/                               # Resource insights
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── platform-insights.dto.ts        # Validasi input DTO (class-validator)
@@ -532,6 +551,12 @@ apps/api/src/
 │   │   │   ├── platform-insights.module.ts         # Sub-modul NestJS
 │   │   │   ├── platform-insights.service.ts        # Logika bisnis & query Prisma
 │   │   │   └── school-map.service.ts               # Logika bisnis & query Prisma
+│   │   ├── institution/                            # Resource institution
+│   │   │   ├── institution-portal.controller.ts    # Endpoint HTTP & guard akses
+│   │   │   ├── institution-portal.module.ts        # Sub-modul NestJS
+│   │   │   ├── institution-portal.service.ts       # Logika bisnis & query Prisma
+│   │   │   ├── institution-portal.types.ts         # Tipe TypeScript & konstanta
+│   │   │   └── public-institution.controller.ts    # Endpoint HTTP & guard akses
 │   │   ├── schools/                                # Resource schools
 │   │   │   ├── dto/                                # Validasi input DTO (class-validator)
 │   │   │   │   └── platform-school.dto.ts          # Validasi input DTO (class-validator)
@@ -657,8 +682,19 @@ apps/api/src/
 │       │   ├── school-modules.controller.ts        # Endpoint HTTP & guard akses
 │       │   ├── school-modules.module.ts            # Sub-modul NestJS
 │       │   └── school-modules.service.ts           # Logika bisnis & query Prisma
+│       ├── setup/                                  # Resource setup
+│       │   ├── public-setup.controller.ts          # Endpoint HTTP & guard akses
+│       │   ├── public-setup.dto.ts                 # Validasi input DTO (class-validator)
+│       │   ├── public-setup.module.ts              # Sub-modul NestJS
+│       │   └── public-setup.service.ts             # Logika bisnis & query Prisma
 │       ├── shared/                                 # Helper, tipe, atau util bersama modul
 │       │   └── system.types.ts                     # Tipe TypeScript & konstanta
+│       ├── updates/                                # Resource updates
+│       │   ├── system-updates.controller.ts        # Endpoint HTTP & guard akses
+│       │   ├── system-updates.module.ts            # Sub-modul NestJS
+│       │   ├── system-updates.service.ts           # Logika bisnis & query Prisma
+│       │   ├── update-check.util.spec.ts           # Unit test
+│       │   └── update-check.util.ts
 │       ├── users/                                  # Resource users
 │       │   ├── dto/                                # Validasi input DTO (class-validator)
 │       │   │   └── system-user.dto.ts              # Validasi input DTO (class-validator)
@@ -699,6 +735,7 @@ apps/web/src/
 │   │   ├── platform-layout.tsx                     # Komponen UI internal
 │   │   ├── school-switcher-menu.tsx                # Komponen UI internal
 │   │   ├── top-bar.tsx                             # Komponen UI internal
+│   │   ├── update-available-button.tsx             # Komponen UI internal
 │   │   └── user-menu.tsx                           # Komponen UI internal
 │   ├── ui/                                         # Komponen dasar shadcn/ui
 │   │   ├── alert.tsx                               # Komponen dasar UI
@@ -745,6 +782,7 @@ apps/web/src/
 │   ├── location-map.tsx                            # Komponen UI internal
 │   ├── notification-bell.tsx                       # Komponen UI internal
 │   ├── pagination-bar.tsx                          # Komponen UI internal
+│   ├── partner-logo-marquee.tsx                    # Komponen UI internal
 │   ├── period-fields.tsx                           # Komponen UI internal
 │   ├── query-error.tsx                             # Komponen UI internal
 │   ├── require-permission.tsx                      # Komponen UI internal
@@ -818,26 +856,61 @@ apps/web/src/
 │   │   └── use-switch-school.ts                    # React / TanStack Query hooks
 │   ├── blog/                                       # Fitur frontend blog
 │   │   ├── components/                             # Komponen UI internal modul
+│   │   │   ├── blog-media-library-dialog.tsx       # Komponen UI internal
+│   │   │   ├── blog-media-manager.tsx              # Komponen UI internal
+│   │   │   ├── blog-rich-editor-toolbar.tsx        # Komponen UI internal
+│   │   │   ├── blog-rich-editor.tsx                # Komponen UI internal
 │   │   │   ├── community-themes-card.tsx           # Komponen UI internal
+│   │   │   ├── gallery-lightbox.tsx                # Komponen UI internal
+│   │   │   ├── hero-image-slideshow-utils.ts
+│   │   │   ├── hero-image-slideshow.tsx            # Komponen UI internal
+│   │   │   ├── home-community-showcase-helpers.tsx  # Komponen UI internal
+│   │   │   ├── home-community-showcase-utils.ts
+│   │   │   ├── home-community-showcase.tsx         # Komponen UI internal
+│   │   │   ├── home-popup-modal.tsx                # Komponen UI internal
 │   │   │   ├── layout-wireframe.tsx                # Komponen UI internal
 │   │   │   ├── post-cover-card.tsx                 # Komponen UI internal
 │   │   │   ├── post-details-card.tsx               # Komponen UI internal
+│   │   │   ├── public-agenda-calendar.tsx          # Komponen UI internal
+│   │   │   ├── public-page-skeleton.tsx            # Komponen UI internal
+│   │   │   ├── public-site-search-dialog.tsx       # Komponen UI internal
 │   │   │   ├── public-site-shell.tsx               # Komponen UI internal
+│   │   │   ├── resizable-image-extension.ts
+│   │   │   ├── resizable-image-node.tsx            # Komponen UI internal
 │   │   │   ├── rich-content.tsx                    # Komponen UI internal
 │   │   │   ├── school-location-section.tsx         # Komponen UI internal
+│   │   │   ├── share-bar.tsx                       # Komponen UI internal
 │   │   │   ├── site-copyright.tsx                  # Komponen UI internal
 │   │   │   ├── site-shell-themes.tsx               # Komponen UI internal
+│   │   │   ├── telegram-gallery-mosaic.tsx         # Komponen UI internal
 │   │   │   ├── theme-image-carousel.tsx            # Komponen UI internal
 │   │   │   ├── theme-mini-preview.tsx              # Komponen UI internal
 │   │   │   ├── use-website-settings-form.tsx       # React / TanStack Query hooks
+│   │   │   ├── website-achievements-tab.tsx        # Komponen UI internal
+│   │   │   ├── website-agenda-tab.tsx              # Komponen UI internal
+│   │   │   ├── website-backup-card.tsx             # Komponen UI internal
 │   │   │   ├── website-contact-tab.tsx             # Komponen UI internal
 │   │   │   ├── website-domain-card.tsx             # Komponen UI internal
 │   │   │   ├── website-domain-help.tsx             # Komponen UI internal
+│   │   │   ├── website-downloads-tab.tsx           # Komponen UI internal
+│   │   │   ├── website-extracurriculars-tab.tsx    # Komponen UI internal
+│   │   │   ├── website-gallery-dialog.tsx          # Komponen UI internal
+│   │   │   ├── website-gallery-tab.tsx             # Komponen UI internal
+│   │   │   ├── website-hero-slideshow-editor.tsx   # Komponen UI internal
 │   │   │   ├── website-hero-tab.tsx                # Komponen UI internal
 │   │   │   ├── website-majors-tab.tsx              # Komponen UI internal
+│   │   │   ├── website-menu-helpers.ts
+│   │   │   ├── website-menu-tab.tsx                # Komponen UI internal
+│   │   │   ├── website-pages-tab.tsx               # Komponen UI internal
+│   │   │   ├── website-partners-tab.tsx            # Komponen UI internal
+│   │   │   ├── website-preview-dialog.tsx          # Komponen UI internal
 │   │   │   ├── website-profile-tab.tsx             # Komponen UI internal
+│   │   │   ├── website-readiness-card.tsx          # Komponen UI internal
+│   │   │   ├── website-section-shell.tsx           # Komponen UI internal
+│   │   │   ├── website-teachers-tab.tsx            # Komponen UI internal
 │   │   │   └── website-theme-tab.tsx               # Komponen UI internal
 │   │   ├── home-layouts/                           # Preset tema beranda website sekolah
+│   │   │   ├── bento.tsx
 │   │   │   ├── classic.tsx
 │   │   │   ├── custom-template-utils.ts
 │   │   │   ├── custom-template.tsx
@@ -847,7 +920,10 @@ apps/web/src/
 │   │   │   ├── madrasah.tsx
 │   │   │   ├── minimal.tsx
 │   │   │   ├── modern-split.tsx
+│   │   │   ├── motion-utils.ts
+│   │   │   ├── motion.tsx
 │   │   │   ├── nature.tsx
+│   │   │   ├── pkbm.tsx
 │   │   │   ├── playful.tsx
 │   │   │   ├── portal.tsx
 │   │   │   ├── prestige.tsx
@@ -859,19 +935,37 @@ apps/web/src/
 │   │   │   ├── dashboard-page.tsx                  # Halaman rute UI
 │   │   │   ├── post-editor-page.tsx                # Halaman rute UI
 │   │   │   ├── posts-page.tsx                      # Halaman rute UI
+│   │   │   ├── public-achievements-page.tsx        # Halaman rute UI
+│   │   │   ├── public-agenda-page.tsx              # Halaman rute UI
 │   │   │   ├── public-blog-page.tsx                # Halaman rute UI
+│   │   │   ├── public-downloads-page.tsx           # Halaman rute UI
+│   │   │   ├── public-extracurriculars-page.tsx    # Halaman rute UI
+│   │   │   ├── public-gallery-page.tsx             # Halaman rute UI
 │   │   │   ├── public-home-page.tsx                # Halaman rute UI
 │   │   │   ├── public-post-page.tsx                # Halaman rute UI
-│   │   │   └── website-settings-page.tsx           # Halaman rute UI
+│   │   │   ├── public-static-page.tsx              # Halaman rute UI
+│   │   │   ├── public-teachers-page.tsx            # Halaman rute UI
+│   │   │   ├── website-activities-page.tsx         # Halaman rute UI
+│   │   │   ├── website-agenda-page.tsx             # Halaman rute UI
+│   │   │   ├── website-appearance-page.tsx         # Halaman rute UI
+│   │   │   ├── website-downloads-page.tsx          # Halaman rute UI
+│   │   │   ├── website-gallery-page.tsx            # Halaman rute UI
+│   │   │   ├── website-pages-page.tsx              # Halaman rute UI
+│   │   │   ├── website-settings-page.tsx           # Halaman rute UI
+│   │   │   └── website-teachers-page.tsx           # Halaman rute UI
 │   │   ├── site/                                   # Komponen & halaman publik website sekolah
+│   │   │   ├── bento-shell.tsx
 │   │   │   ├── classic-shell.tsx
 │   │   │   ├── madrasah-shell.tsx
 │   │   │   ├── modern-shell.tsx
 │   │   │   ├── portal-shell.tsx
 │   │   │   ├── shell-parts.tsx
+│   │   │   ├── shell-social-icons.tsx
 │   │   │   ├── shell-types.ts
 │   │   │   └── vocational-shell.tsx
+│   │   ├── agenda-date-utils.ts
 │   │   ├── api.ts                                  # Pemanggilan HTTP ke backend API
+│   │   ├── blog-media.ts
 │   │   ├── community-themes.api.ts                 # Pemanggilan HTTP ke backend API
 │   │   ├── hooks.ts                                # React / TanStack Query hooks
 │   │   ├── site-shell-utils.ts
@@ -883,21 +977,39 @@ apps/web/src/
 │   │   └── website-settings-schema.ts
 │   ├── cbt/                                        # Fitur frontend cbt
 │   │   ├── components/                             # Komponen UI internal modul
+│   │   │   ├── create-exam-from-folder-dialog.tsx  # Komponen UI internal
 │   │   │   ├── exam-dialog.tsx                     # Komponen UI internal
 │   │   │   ├── exam-phase-badge.tsx                # Komponen UI internal
 │   │   │   ├── exam-print-menu.tsx                 # Komponen UI internal
+│   │   │   ├── exam-proctor-card.tsx               # Komponen UI internal
 │   │   │   ├── exam-results-card.tsx               # Komponen UI internal
+│   │   │   ├── folder-dialogs.tsx                  # Komponen UI internal
+│   │   │   ├── folder-explorer-header.tsx          # Komponen UI internal
+│   │   │   ├── folder-tree.tsx                     # Komponen UI internal
+│   │   │   ├── folder-utils.ts
 │   │   │   ├── item-analysis-card.tsx              # Komponen UI internal
+│   │   │   ├── proctor-token-banner.tsx            # Komponen UI internal
+│   │   │   ├── question-bulk-bar.tsx               # Komponen UI internal
+│   │   │   ├── question-columns.tsx                # Komponen UI internal
 │   │   │   ├── question-dialog.tsx                 # Komponen UI internal
 │   │   │   ├── question-draft.ts
 │   │   │   ├── question-key-view.tsx               # Komponen UI internal
 │   │   │   ├── question-media-fields.tsx           # Komponen UI internal
 │   │   │   ├── question-picker-dialog.tsx          # Komponen UI internal
-│   │   │   └── question-type-fields.tsx            # Komponen UI internal
+│   │   │   ├── question-preview-dialog.tsx         # Komponen UI internal
+│   │   │   ├── question-type-fields.tsx            # Komponen UI internal
+│   │   │   ├── subject-combobox.tsx                # Komponen UI internal
+│   │   │   └── use-delete-questions-flow.ts        # React / TanStack Query hooks
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
+│   │   │   ├── dashboard-page.tsx                  # Halaman rute UI
 │   │   │   ├── exam-detail-page.tsx                # Halaman rute UI
 │   │   │   ├── exam-grading-page.tsx               # Halaman rute UI
+│   │   │   ├── exam-preview-page.tsx               # Halaman rute UI
 │   │   │   ├── exams-page.tsx                      # Halaman rute UI
+│   │   │   ├── grading-detail-page.tsx             # Halaman rute UI
+│   │   │   ├── grading-hub-page.tsx                # Halaman rute UI
+│   │   │   ├── proctor-detail-page.tsx             # Halaman rute UI
+│   │   │   ├── proctor-hub-page.tsx                # Halaman rute UI
 │   │   │   ├── questions-page.tsx                  # Halaman rute UI
 │   │   │   └── subject-questions-page.tsx          # Halaman rute UI
 │   │   ├── api.ts                                  # Pemanggilan HTTP ke backend API
@@ -908,10 +1020,13 @@ apps/web/src/
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── core/                                       # Fitur frontend core
 │   │   ├── components/                             # Komponen UI internal modul
+│   │   │   ├── academic-year-dialogs.tsx           # Komponen UI internal
+│   │   │   ├── classroom-columns.tsx               # Komponen UI internal
 │   │   │   ├── classroom-form-sheet.tsx            # Komponen UI internal
 │   │   │   ├── copy-classrooms-dialog.tsx          # Komponen UI internal
 │   │   │   ├── delete-major-dialog.tsx             # Komponen UI internal
 │   │   │   ├── grade-level-form-sheet.tsx          # Komponen UI internal
+│   │   │   ├── guardian-form-dialog.tsx            # Komponen UI internal
 │   │   │   ├── major-form-sheet.tsx                # Komponen UI internal
 │   │   │   ├── promotion-candidates-card.tsx       # Komponen UI internal
 │   │   │   ├── promotion-confirm-dialog.tsx        # Komponen UI internal
@@ -1142,6 +1257,10 @@ apps/web/src/
 │   │   ├── components/                             # Komponen UI internal modul
 │   │   │   ├── create-school-dialog.tsx            # Komponen UI internal
 │   │   │   ├── edit-identity-dialog.tsx            # Komponen UI internal
+│   │   │   ├── institution-domain-guide.tsx        # Komponen UI internal
+│   │   │   ├── institution-landing-sections.tsx    # Komponen UI internal
+│   │   │   ├── institution-map.tsx                 # Komponen UI internal
+│   │   │   ├── institution-partners-card.tsx       # Komponen UI internal
 │   │   │   ├── platform-activity-filters.tsx       # Komponen UI internal
 │   │   │   ├── platform-activity-table.tsx         # Komponen UI internal
 │   │   │   ├── school-detail-tabs.tsx              # Komponen UI internal
@@ -1149,6 +1268,7 @@ apps/web/src/
 │   │   │   ├── school-map-card.tsx                 # Komponen UI internal
 │   │   │   ├── school-map.tsx                      # Komponen UI internal
 │   │   │   ├── school-status.tsx                   # Komponen UI internal
+│   │   │   ├── school-summary-card.tsx             # Komponen UI internal
 │   │   │   ├── school-users-table.tsx              # Komponen UI internal
 │   │   │   ├── suspend-dialog.tsx                  # Komponen UI internal
 │   │   │   ├── trace-button.tsx                    # Komponen UI internal
@@ -1157,15 +1277,21 @@ apps/web/src/
 │   │   │   └── use-school-detail-state.tsx         # React / TanStack Query hooks
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
 │   │   │   ├── activity-page.tsx                   # Halaman rute UI
+│   │   │   ├── institution-landing-page.tsx        # Halaman rute UI
+│   │   │   ├── institution-settings-page.tsx       # Halaman rute UI
 │   │   │   ├── overview-page.tsx                   # Halaman rute UI
 │   │   │   ├── school-detail-page.tsx              # Halaman rute UI
 │   │   │   └── schools-page.tsx                    # Halaman rute UI
 │   │   ├── activity-filters.ts
+│   │   ├── institution-api.ts                      # Pemanggilan HTTP ke backend API
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── portal/                                     # Fitur frontend portal
 │   │   ├── components/                             # Komponen UI internal modul
 │   │   │   ├── exam-question-input.tsx             # Komponen UI internal
 │   │   │   ├── exam-question-media.tsx             # Komponen UI internal
+│   │   │   ├── exam-runner-parts.tsx               # Komponen UI internal
+│   │   │   ├── exam-runner-shell.tsx               # Komponen UI internal
+│   │   │   ├── exam-take-views.tsx                 # Komponen UI internal
 │   │   │   ├── habit-form.tsx                      # Komponen UI internal
 │   │   │   ├── portal-layout.tsx                   # Komponen UI internal
 │   │   │   ├── portal-more.tsx                     # Komponen UI internal
@@ -1173,10 +1299,12 @@ apps/web/src/
 │   │   │   ├── portal-query-state.tsx              # Komponen UI internal
 │   │   │   ├── portal-services.tsx                 # Komponen UI internal
 │   │   │   ├── portal-ui.tsx                       # Komponen UI internal
-│   │   │   └── statement-tab.tsx                   # Komponen UI internal
+│   │   │   ├── statement-tab.tsx                   # Komponen UI internal
+│   │   │   └── use-portal-badges.ts                # React / TanStack Query hooks
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
 │   │   │   ├── alumni-page.tsx                     # Halaman rute UI
 │   │   │   ├── attendance-page.tsx                 # Halaman rute UI
+│   │   │   ├── cbt-exam-hub-page.tsx               # Halaman rute UI
 │   │   │   ├── change-password-page.tsx            # Halaman rute UI
 │   │   │   ├── dashboard-page.tsx                  # Halaman rute UI
 │   │   │   ├── discipline-page.tsx                 # Halaman rute UI
@@ -1204,11 +1332,13 @@ apps/web/src/
 │   │   │   ├── create-applicant-dialog.tsx         # Komponen UI internal
 │   │   │   ├── enroll-applicant-dialog.tsx         # Komponen UI internal
 │   │   │   ├── major-stats-card.tsx                # Komponen UI internal
+│   │   │   ├── period-card.tsx                     # Komponen UI internal
 │   │   │   ├── period-form-dialog.tsx              # Komponen UI internal
 │   │   │   ├── periods-section.tsx                 # Komponen UI internal
 │   │   │   ├── ppdb-apply-result-card.tsx          # Komponen UI internal
 │   │   │   ├── ppdb-documents-field.tsx            # Komponen UI internal
 │   │   │   ├── ppdb-registration-card.tsx          # Komponen UI internal
+│   │   │   ├── ppdb-status-banner.tsx              # Komponen UI internal
 │   │   │   ├── ppdb-status-card.tsx                # Komponen UI internal
 │   │   │   ├── review-applicant-dialog.tsx         # Komponen UI internal
 │   │   │   ├── spmb-preset-dialog.tsx              # Komponen UI internal
@@ -1220,6 +1350,7 @@ apps/web/src/
 │   │   ├── pages/                                  # Halaman rute UI (*-page.tsx)
 │   │   │   ├── applicants-page.tsx                 # Halaman rute UI
 │   │   │   ├── dashboard-page.tsx                  # Halaman rute UI
+│   │   │   ├── periods-page.tsx                    # Halaman rute UI
 │   │   │   └── public-ppdb-page.tsx                # Halaman rute UI
 │   │   ├── ppdb-constants.ts
 │   │   ├── print-ppdb-card.ts                      # Helper cetak dokumen
@@ -1256,6 +1387,7 @@ apps/web/src/
 │   └── system/                                     # Fitur frontend system
 │       ├── components/                             # Komponen UI internal modul
 │       │   ├── audit-detail-dialog.tsx             # Komponen UI internal
+│       │   ├── changelog-card.tsx                  # Komponen UI internal
 │       │   ├── letterhead-preview.tsx              # Komponen UI internal
 │       │   ├── letterhead-tab.tsx                  # Komponen UI internal
 │       │   ├── modules-tab.tsx                     # Komponen UI internal
@@ -1290,7 +1422,10 @@ apps/web/src/
 │       │   ├── audit-page.tsx                      # Halaman rute UI
 │       │   ├── guide-page.tsx                      # Halaman rute UI
 │       │   ├── modules-page.tsx                    # Halaman rute UI
-│       │   └── settings-page.tsx                   # Halaman rute UI
+│       │   ├── settings-page.tsx                   # Halaman rute UI
+│       │   ├── setup-wizard-page.tsx               # Halaman rute UI
+│       │   ├── setup-wizard-parts.tsx
+│       │   └── setup-wizard-utils.ts
 │       ├── audit-labels.ts
 │       ├── settings-constants.ts
 │       └── types.ts                                # Tipe TypeScript & konstanta
@@ -1343,6 +1478,12 @@ docker/
 
 ```text
 deploy/
+├── dokploy-template/
+│   ├── docker-compose.yml
+│   ├── meta.json
+│   ├── README.md
+│   ├── simschool.svg
+│   └── template.toml
 ├── Caddyfile                                       # Konfigurasi reverse proxy & HTTPS otomatis Caddy
 ├── reset-demo.sh                                   # Skrip reset berkala lingkungan demo
 └── simschool                                       # CLI manajemen VPS (status, backup, restore, update, domain)
