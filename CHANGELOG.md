@@ -13,6 +13,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 - **Web Setup Wizard (`/setup`) untuk Self-Hosted:** instalasi awal SIMSchool kini dapat dilakukan langsung lewat browser (3 langkah: Identitas & Jenjang Sekolah termasuk Pondok Pesantren/PKBM, Akun Admin Pertama, dan Ringkasan) tanpa perlu membuka terminal SSH. Endpoint `POST /api/public/setup` dilindungi rate-limit dan otomatis terkunci permanen (`403 Forbidden`) begitu sekolah/pengguna pertama selesai dibuat.
 - **Auto-Redirect Otomatis saat Database Kosong:** pada mode `SELF_HOSTED=true`, kunjungan pertama ke halaman utama (`/`) saat database masih kosong otomatis diarahkan ke `/setup`. Tidak memengaruhi instalasi lama yang sudah memiliki sekolah maupun alur `install.sh` / `simschool update` / `simschool uninstall`.
+- **Izin Telemetri Peta Pengguna Transparan di Setup Wizard:** langkah konfirmasi pemasangan kini menampilkan pilihan persetujuan untuk menampilkan sekolah di Peta Pengguna (`simschool.web.id/peta`, hanya data publik non-sensitif tanpa PII) yang disimpan di database (`PlatformSetting`) dan menjadi prioritas utama atas variabel lingkungan.
 - **Template Dokploy Siap Pakai (`deploy/dokploy-template/`):** menyertakan `docker-compose.yml` & `template.toml` berbasis image resmi GHCR (`simschool-api`, `simschool-web`, `postgres:17-alpine`) sehingga SIMSchool dapat dipasang dan dikelola penuh di Dokploy (Domain, SSL otomatis, Logs, Monitoring, Backup, Env, & Redeploy 1-klik) tanpa perlu menghubungkan akun GitHub.
 
 ## [0.1.0-beta.15] - 2026-12-26
