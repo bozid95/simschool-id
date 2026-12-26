@@ -75,17 +75,24 @@ export function Component() {
     retry: false,
   });
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [name, setName] = useState('');
+  const previewStepParam = isDevPreview ? Number(searchParams.get('step')) : 1;
+  const initialStep: 1 | 2 | 3 =
+    previewStepParam === 2 || previewStepParam === 3 ? previewStepParam : 1;
+
+  const [step, setStep] = useState<1 | 2 | 3>(initialStep);
+  const [name, setName] = useState(isDevPreview && initialStep === 3 ? 'SMK Negeri 1 Nusantara' : '');
   const [institutionType, setInstitutionType] = useState<InstitutionType>('smk');
-  const [npsn, setNpsn] = useState('');
+  const [npsn, setNpsn] = useState(isDevPreview && initialStep === 3 ? '20101234' : '');
   const [timezone, setTimezone] = useState('Asia/Jakarta');
   const [adminName, setAdminName] = useState('Administrator Sekolah');
-  const [adminEmail, setAdminEmail] = useState('');
+  const [adminEmail, setAdminEmail] = useState(
+    isDevPreview && initialStep === 3 ? 'admin@smkn1nusantara.sch.id' : '',
+  );
   const [adminPassword, setAdminPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [touchedEmail, setTouchedEmail] = useState(false);
+  const [telemetryOptIn, setTelemetryOptIn] = useState(true);
   const [done, setDone] = useState<SetupResult | null>(null);
 
   const setupMut = useMutation({
@@ -98,6 +105,7 @@ export function Component() {
         adminName: adminName.trim(),
         adminEmail: adminEmail.trim(),
         adminPassword,
+        telemetryOptIn,
       }),
     onSuccess: (res) => {
       setDone(res);
@@ -457,6 +465,8 @@ export function Component() {
                       displayDomain={displayDomain}
                       adminName={adminName.trim()}
                       adminEmail={adminEmail.trim()}
+                      telemetryOptIn={telemetryOptIn}
+                      onTelemetryChange={setTelemetryOptIn}
                       isPending={setupMut.isPending}
                       onEditStep={(s) => setStep(s)}
                       onInstall={() => setupMut.mutate()}

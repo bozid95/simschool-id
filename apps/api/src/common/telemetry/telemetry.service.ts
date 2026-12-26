@@ -89,6 +89,8 @@ export async function getOrCreateInstanceId(filePath = DEFAULT_INSTANCE_ID_FILE)
   return id;
 }
 
+export const TELEMETRY_SETTING_KEY = 'telemetry_opt_in';
+
 @Injectable()
 export class TelemetryService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TelemetryService.name);
@@ -98,14 +100,33 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  async resolveEnabled(): Promise<boolean> {
+    if (env.NODE_ENV === 'test') return false;
+    try {
+      const setting = await this.prisma.platformSetting.findUnique({
+        where: { key: TELEMETRY_SETTING_KEY },
+        select: { value: true },
+      });
+      const val = setting?.value as { enabled?: unknown } | null | undefined;
+      if (typeof val?.enabled === 'boolean') {
+        return val.enabled;
+      }
+    } catch {
+      // tabel platform_settings mungkin belum dimigrasi saat boot awal
+    }
+    return isTelemetryEnabled(env);
+  }
+
   onModuleInit(): void {
-    if (!isTelemetryEnabled(env)) return;
+    if (env.NODE_ENV === 'test') return;
 
     const hours = env.SIMSCHOOL_TELEMETRY_INTERVAL_HOURS;
     const intervalMs = hours * 60 * 60 * 1000;
-    this.logger.log(
-      `Heartbeat direktori publik (opt-in, tanpa PII) aktif ke ${env.SIMSCHOOL_TELEMETRY_URL} setiap ${hours} jam.`,
-    );
+    if (isTelemetryEnabled(env)) {
+      this.logger.log(
+        `Heartbeat direktori publik (opt-in, tanpa PII) aktif ke ${env.SIMSCHOOL_TELEMETRY_URL} setiap ${hours} jam.`,
+      );
+    }
 
     this.initialTimer = setTimeout(() => {
       void this.sendHeartbeat();
@@ -130,7 +151,7 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
   }
 
   async sendHeartbeat(): Promise<boolean> {
-    if (this.sending || !isTelemetryEnabled(env)) return false;
+    if (this.sending || !(await this.resolveEnabled())) return false;
     this.sending = true;
     try {
       const schools = await this.prisma.school.findMany({

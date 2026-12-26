@@ -97,6 +97,14 @@ export class PublicSetupService {
         data: { mustChangePassword: false },
       });
 
+      if (typeof dto.telemetryOptIn === 'boolean') {
+        await this.prisma.platformSetting.upsert({
+          where: { key: 'telemetry_opt_in' },
+          create: { key: 'telemetry_opt_in', value: { enabled: dto.telemetryOptIn } },
+          update: { value: { enabled: dto.telemetryOptIn } },
+        });
+      }
+
       this.setupDone = true;
       return {
         schoolId: result.schoolId,

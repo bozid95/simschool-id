@@ -171,6 +171,8 @@ export function SetupSummaryStep({
   displayDomain,
   adminName,
   adminEmail,
+  telemetryOptIn,
+  onTelemetryChange,
   isPending,
   onEditStep,
   onInstall,
@@ -184,6 +186,8 @@ export function SetupSummaryStep({
   displayDomain: string;
   adminName: string;
   adminEmail: string;
+  telemetryOptIn: boolean;
+  onTelemetryChange: (checked: boolean) => void;
   isPending: boolean;
   onEditStep: (step: 1 | 2) => void;
   onInstall: () => void;
@@ -261,6 +265,30 @@ export function SetupSummaryStep({
           </div>
         </dl>
       </section>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/80 bg-muted/25 p-3.5 transition-colors hover:bg-muted/40">
+        <input
+          type="checkbox"
+          checked={telemetryOptIn}
+          disabled={isPending}
+          onChange={(e) => onTelemetryChange(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 rounded border-border accent-primary"
+        />
+        <span className="flex flex-col gap-1 text-xs leading-relaxed">
+          <span className="font-semibold text-foreground">
+            Tampilkan sekolah di Peta Pengguna SIMSchool{' '}
+            <span className="font-mono font-normal text-muted-foreground">
+              (simschool.web.id/peta)
+            </span>
+          </span>
+          <span className="text-muted-foreground">
+            Hanya mengirim informasi publik non-sensitif (nama sekolah, jenjang, versi aplikasi,
+            kota/provinsi, dan alamat website). <strong className="text-foreground">Tidak ada</strong>{' '}
+            data siswa, guru, keuangan, atau data pribadi (PII) yang dikirim. Pilihan ini dapat
+            diubah kapan saja.
+          </span>
+        </span>
+      </label>
 
       <div className="mt-auto flex items-center justify-between border-t pt-4">
         <Button type="button" variant="ghost" disabled={isPending} onClick={() => onEditStep(2)}>

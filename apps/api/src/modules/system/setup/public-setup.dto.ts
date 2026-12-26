@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -55,4 +56,8 @@ export class RunInitialSetupDto {
   @MinLength(8, { message: 'Kata sandi minimal 8 karakter' })
   @MaxLength(128)
   adminPassword!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  telemetryOptIn?: boolean;
 }
