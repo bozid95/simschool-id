@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PauseCircle } from 'lucide-react';
-import { Outlet } from 'react-router';
+import { Outlet, useNavigation } from 'react-router';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { BrandFooter } from '@/components/layout/brand-footer';
@@ -17,6 +17,8 @@ import { TopBar } from './top-bar';
 
 export function AppLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const navigation = useNavigation();
+  const isRouteLoading = navigation.state === 'loading';
   const { data: me } = useMe();
   useLetterhead('/letterhead', !!me && !me.mustChangePassword && me.school.status === 'ACTIVE');
 
@@ -37,7 +39,11 @@ export function AppLayout() {
       <SidebarInset className="min-w-0">
         <DemoBanner />
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
-        <main className="flex-1 p-4 md:p-6">
+        <main
+          className={`flex-1 p-4 transition-opacity duration-150 md:p-6 ${
+            isRouteLoading ? 'opacity-60' : 'opacity-100'
+          }`}
+        >
           {me?.school.status === 'SUSPENDED' && (
             <Alert variant="destructive" className="mb-4">
               <PauseCircle className="size-4" />

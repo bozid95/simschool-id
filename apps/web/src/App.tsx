@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { toast } from 'sonner';
 
 import { ConfirmProvider } from '@/components/confirm-dialog';
+import { GlobalLoadingBar } from '@/components/global-loading-bar';
 import { Toaster } from '@/components/ui/sonner';
 import { queryClient } from '@/lib/query-client';
 import { subscribeSchoolContextMismatch } from '@/lib/school-context';
@@ -32,6 +33,7 @@ export default function App({ router }: { router: ReturnType<typeof createBrowse
 
   return (
     <QueryClientProvider client={queryClient}>
+      <GlobalLoadingBar router={router} />
       <ConfirmProvider>
         <RouterProvider router={router} />
       </ConfirmProvider>

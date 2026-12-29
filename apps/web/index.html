@@ -48,7 +48,43 @@
     <meta name="twitter:image" content="https://simschool.web.id/og-image.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div
+        style="
+          min-height: 100svh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          font-family:
+            system-ui,
+            -apple-system,
+            sans-serif;
+          color: #475569;
+          background: #ffffff;
+        "
+      >
+        <div
+          style="
+            width: 34px;
+            height: 34px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #172554;
+            border-radius: 9999px;
+            animation: simschool-spin 0.75s linear infinite;
+          "
+        ></div>
+        <span style="font-size: 13px; font-weight: 500">Memuat aplikasi...</span>
+      </div>
+      <style>
+        @keyframes simschool-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      </style>
+    </div>
     <noscript>
       <h1>SIMSchool — Aplikasi Manajemen Sekolah Gratis &amp; Open Source</h1>
       <p>
