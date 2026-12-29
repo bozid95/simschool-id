@@ -5,12 +5,9 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
-import {
-  conciseErrorMessage,
-  isDatabaseUnavailableError,
-} from '../database/database-error.js';
+import { conciseErrorMessage, isDatabaseUnavailableError } from '../database/database-error.js';
 import { errorBody, type ErrorBody } from './error-body.js';
 
 const STATUS_CODES: Record<number, string> = {
@@ -105,8 +102,29 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('ExceptionFilter');
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const res = host.switchToHttp().getResponse<Response>();
+    const http = host.switchToHttp();
+    const req = typeof http.getRequest === 'function' ? http.getRequest<Request>() : undefined;
+    const res = http.getResponse<Response>();
     const mapped = this.map(exception);
+
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      process.env.LOG_HTTP !== 'false' &&
+      mapped.status >= 400 &&
+      mapped.status < 500 &&
+      mapped.status !== 401 &&
+      mapped.status !== 404 &&
+      mapped.status !== 429
+    ) {
+      const path = (req?.originalUrl || req?.url || '-').split('?')[0];
+      const details = mapped.body.error.details
+        ? ` | ${JSON.stringify(mapped.body.error.details)}`
+        : '';
+      this.logger.warn(
+        `${req?.method ?? 'REQ'} ${path} -> ${mapped.status} ${mapped.body.error.code}: ${mapped.body.error.message}${details}`,
+      );
+    }
+
     res.status(mapped.status).json(mapped.body);
   }
 

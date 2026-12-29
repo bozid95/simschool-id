@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { Application, NextFunction, Request, Response } from 'express';
 import { errorBody, UNSUPPORTED_MEDIA_TYPE_MESSAGE } from './common/filters/error-body.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
+import { httpLoggerMiddleware } from './common/http/http-logger.middleware.js';
 import { requestContext } from './common/request-context/request-context.js';
 import { createValidationPipe } from './common/pipes/validation.pipe.js';
 
@@ -55,6 +56,7 @@ export function configureApp(app: INestApplication): void {
     'loopback, linklocal, uniquelocal',
   );
   app.use(requestContext);
+  app.use(httpLoggerMiddleware);
   app.setGlobalPrefix('api');
   app.use(sameOriginGuard);
   app.use(jsonOnlyGuard);
