@@ -46,6 +46,7 @@ export function openPrintDocument(
     window.print();
     return;
   }
+  win.document.open();
   win.document.write(printDocumentHtml(title, bodyHtml, variant, true));
   win.document.close();
 }

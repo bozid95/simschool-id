@@ -40,10 +40,13 @@ export class PortalController {
   ) {}
 
   @RateLimit({
-    limit: 15,
+    limit: 10,
     ttlSeconds: 15 * 60,
-    keyBy: 'ip',
-    secondary: { limit: 10, ttlSeconds: 15 * 60, keyBy: 'account' },
+    keyBy: 'ip_email',
+    secondary: [
+      { limit: 500, ttlSeconds: 15 * 60, keyBy: 'ip' },
+      { limit: 10, ttlSeconds: 15 * 60, keyBy: 'account' },
+    ],
   })
   @Post('auth/login')
   @HttpCode(200)

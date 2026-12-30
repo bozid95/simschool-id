@@ -56,11 +56,17 @@ export type ExamLocalDraft = {
   updatedAt: number;
 };
 
-const draftKey = (examId: string) => `cbt_draft_${examId}`;
+const DRAFT_PREFIX = 'cbt_draft_';
+const draftKey = (examId: string, studentId?: string) =>
+  studentId ? `${DRAFT_PREFIX}${studentId}_${examId}` : `${DRAFT_PREFIX}${examId}`;
 
-export function readExamDraft(examId: string, startedAt: string): ExamLocalDraft | null {
+export function readExamDraft(
+  examId: string,
+  startedAt: string,
+  studentId?: string,
+): ExamLocalDraft | null {
   try {
-    const raw = localStorage.getItem(draftKey(examId));
+    const raw = localStorage.getItem(draftKey(examId, studentId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ExamLocalDraft;
     return parsed.startedAt === startedAt ? parsed : null;
@@ -69,17 +75,37 @@ export function readExamDraft(examId: string, startedAt: string): ExamLocalDraft
   }
 }
 
-export function writeExamDraft(examId: string, draft: ExamLocalDraft) {
+export function writeExamDraft(examId: string, draft: ExamLocalDraft, studentId?: string) {
   try {
-    localStorage.setItem(draftKey(examId), JSON.stringify(draft));
+    localStorage.setItem(draftKey(examId, studentId), JSON.stringify(draft));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function clearExamDraft(examId: string) {
+export function clearExamDraft(examId: string, studentId?: string) {
   try {
-    localStorage.removeItem(draftKey(examId));
+    localStorage.removeItem(draftKey(examId, studentId));
+    if (studentId) {
+      localStorage.removeItem(draftKey(examId));
+    }
+  } catch {
+    // Ignore
+  }
+}
+
+export function clearAllExamDrafts(): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(DRAFT_PREFIX)) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
   } catch {
     // Ignore
   }

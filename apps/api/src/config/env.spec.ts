@@ -8,9 +8,33 @@ describe('parseEnv', () => {
     expect(env.NODE_ENV).toBe('development');
     expect(env.API_PORT).toBe(3000);
     expect(env.DATABASE_URL).toBe(dbUrl);
+    expect(env.DATABASE_POOL_MAX).toBe(30);
+    expect(env.TRUST_PROXY).toBe('loopback, linklocal, uniquelocal');
     expect(env.SESSION_TTL_DAYS).toBe(7);
     expect(Object.isFrozen(env)).toBe(true);
     expect(env.SELF_HOSTED).toBe(false);
+  });
+
+  it('parses TRUST_PROXY booleans, hop counts, and CIDR lists', () => {
+    expect(parseEnv({ DATABASE_URL: dbUrl, TRUST_PROXY: '' }).TRUST_PROXY).toBe(
+      'loopback, linklocal, uniquelocal',
+    );
+    expect(parseEnv({ DATABASE_URL: dbUrl, TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
+    expect(parseEnv({ DATABASE_URL: dbUrl, TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false);
+    expect(parseEnv({ DATABASE_URL: dbUrl, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+    expect(parseEnv({ DATABASE_URL: dbUrl, TRUST_PROXY: 'loopback, 10.0.0.0/8' }).TRUST_PROXY).toBe(
+      'loopback, 10.0.0.0/8',
+    );
+  });
+
+  it('parses and clamps DATABASE_POOL_MAX safely to 5..200', () => {
+    expect(parseEnv({ DATABASE_URL: dbUrl, DATABASE_POOL_MAX: '' }).DATABASE_POOL_MAX).toBe(30);
+    expect(parseEnv({ DATABASE_URL: dbUrl, DATABASE_POOL_MAX: '60' }).DATABASE_POOL_MAX).toBe(60);
+    expect(parseEnv({ DATABASE_URL: dbUrl, DATABASE_POOL_MAX: '1' }).DATABASE_POOL_MAX).toBe(5);
+    expect(parseEnv({ DATABASE_URL: dbUrl, DATABASE_POOL_MAX: '999' }).DATABASE_POOL_MAX).toBe(200);
+    expect(() => parseEnv({ DATABASE_URL: dbUrl, DATABASE_POOL_MAX: 'abc' })).toThrow(
+      /DATABASE_POOL_MAX/,
+    );
   });
 
   it('parses SELF_HOSTED as a boolean', () => {

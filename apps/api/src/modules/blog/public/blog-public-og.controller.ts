@@ -468,7 +468,9 @@ export class BlogPublicOgController {
       '</head><body>',
       `<main><h1>${escHtml(heading)}</h1><p>${escHtml(descShort)}</p>${excerptHtml}`,
       `<nav aria-label="Navigasi Sekolah"><ul>${navHtml}</ul></nav>`,
-      '</main></body></html>',
+      '</main>',
+      '<footer><p>Ditenagai oleh <a href="https://simschool.web.id/">simschool.web.id</a></p></footer>',
+      '</body></html>',
     ].join('');
   }
 }

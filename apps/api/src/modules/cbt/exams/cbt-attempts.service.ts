@@ -207,8 +207,13 @@ export class CbtAttemptsService {
       where: { examId_studentId: { examId, studentId } },
     });
     if (existing) {
-      const updated = await this.touchSession(exam, existing, sessionId);
-      return this.view(updated);
+      let attempt = existing;
+      if (!attempt.submittedAt && attempt.deadlineAt <= new Date()) {
+        attempt = await this.finalize(attempt);
+      } else if (!attempt.submittedAt) {
+        attempt = await this.touchSession(exam, attempt, sessionId);
+      }
+      return this.view(attempt);
     }
     if (examPhase(exam) !== 'OPEN') throw new BadRequestException('Ujian tidak sedang dibuka');
     if (exam.requireToken) {
@@ -258,8 +263,13 @@ export class CbtAttemptsService {
         const again = await this.prisma.cbtAttempt.findUniqueOrThrow({
           where: { examId_studentId: { examId, studentId } },
         });
-        const updated = await this.touchSession(exam, again, sessionId);
-        return this.view(updated);
+        let attempt = again;
+        if (!attempt.submittedAt && attempt.deadlineAt <= new Date()) {
+          attempt = await this.finalize(attempt);
+        } else if (!attempt.submittedAt) {
+          attempt = await this.touchSession(exam, attempt, sessionId);
+        }
+        return this.view(attempt);
       }
       throw e;
     }
@@ -398,8 +408,11 @@ export class CbtAttemptsService {
     };
   }
 
-  async submit(schoolId: string, studentId: string, examId: string) {
-    const { attempt } = await this.findAttemptWithExam(schoolId, studentId, examId);
+  async submit(schoolId: string, studentId: string, examId: string, sessionId?: string) {
+    const { exam, attempt } = await this.findAttemptWithExam(schoolId, studentId, examId);
+    if (attempt.submittedAt) return this.view(attempt);
+    if (attempt.lockedAt) throw new ForbiddenException(LOCKED_MSG);
+    this.assertSingleDevice(exam, attempt, sessionId);
     return this.view(await this.finalize(attempt));
   }
 

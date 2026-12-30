@@ -96,7 +96,12 @@ export function Component() {
           ? { schoolSlug: schoolSlug.trim() || schoolParam }
           : {}),
       }),
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: ['portal'] });
+      qc.removeQueries({ queryKey: ['portal'] });
+    },
     onSuccess: (profile) => {
+      qc.removeQueries({ queryKey: ['portal'] });
       qc.setQueryData(portalKeys.me, profile);
       void navigate(profile.mustChangePassword ? '/portal/change-password' : targetPath, {
         replace: true,

@@ -423,7 +423,7 @@ export const websiteConfigSchema = z.object({
   testimonials: z.array(websiteTestimonialItemSchema).max(12).default([]),
   showFaqOnHome: z.boolean().default(true),
   faqs: z.array(websiteFaqItemSchema).max(15).default([]),
-  showAlumniPublic: z.boolean().default(true),
+  showAlumniPublic: z.boolean().default(false),
   featuredAlumni: z.array(websiteAlumniItemSchema).max(24).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),

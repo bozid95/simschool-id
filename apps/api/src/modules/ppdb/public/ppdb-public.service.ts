@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { todayIn, ymd } from '../../../common/utils/dates.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { LetterheadService } from '../../system/letterhead/letterhead.service.js';
 import { parseWebsiteConfig } from '../../blog/website/website-config.js';
@@ -135,10 +136,24 @@ export class PpdbPublicService {
         status: 'OPEN',
         isPublicOpen: true,
       },
-      select: { id: true },
+      select: {
+        id: true,
+        registrationStart: true,
+        registrationEnd: true,
+        capacity: true,
+        _count: { select: { applicants: true } },
+      },
     });
     if (!period) {
       throw new BadRequestException('Gelombang SPMB yang dipilih sedang tidak dibuka');
+    }
+
+    const today = todayIn(school.timezone || 'Asia/Jakarta');
+    if (today < ymd(period.registrationStart) || today > ymd(period.registrationEnd)) {
+      throw new BadRequestException('Pendaftaran untuk gelombang SPMB ini di luar jadwal');
+    }
+    if (period.capacity !== null && period._count.applicants >= period.capacity) {
+      throw new BadRequestException('Kuota pendaftaran gelombang SPMB ini sudah penuh');
     }
 
     const created = await this.applicants.createApplicantRecord(school.id, dto);
@@ -170,7 +185,7 @@ export class PpdbPublicService {
       },
     });
 
-    if (!applicant || applicant.accessCode !== dto.accessCode.toUpperCase()) {
+    if (!applicant || !accessCodeMatches(applicant.accessCode, dto.accessCode)) {
       throw new NotFoundException('Nomor pendaftaran atau kode akses tidak cocok');
     }
 

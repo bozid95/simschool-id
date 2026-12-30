@@ -31,6 +31,9 @@ export function useLogin() {
     mutationFn: login,
     onSuccess: async () => {
       const target = resolvePostLoginTarget(location.state, location.search);
+      await queryClient.cancelQueries();
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_KEY[0] });
+      queryClient.setQueryData(ME_KEY, null);
       await queryClient.invalidateQueries({ queryKey: ME_KEY });
       void navigate(target, { replace: true });
     },

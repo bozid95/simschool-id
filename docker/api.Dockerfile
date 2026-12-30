@@ -1,7 +1,9 @@
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm"
+ENV COREPACK_HOME="/pnpm/corepack"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.12.1 --activate \
+  && chmod -R a+rX "$PNPM_HOME"
 WORKDIR /app
 
 FROM base AS build
@@ -16,17 +18,24 @@ RUN pnpm --filter api build \
 
 FROM base AS runner
 ENV NODE_ENV=production
+ENV UV_THREADPOOL_SIZE=16
 WORKDIR /app
 
-COPY --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/api/package.json ./apps/api/
-COPY --from=build /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=build /app/apps/api/prisma ./apps/api/prisma
-COPY --from=build /app/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
-COPY --from=build /app/apps/api/src ./apps/api/src
-COPY --from=build /app/apps/api/dist ./apps/api/dist
+# Note: keep devDependencies (prisma, tsx) required by CMD migrations and optional DEMO_SEED
+COPY --chown=node:node --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
+COPY --chown=node:node --from=build /app/node_modules ./node_modules
+COPY --chown=node:node --from=build /app/apps/api/package.json ./apps/api/
+COPY --chown=node:node --from=build /app/apps/api/node_modules ./apps/api/node_modules
+COPY --chown=node:node --from=build /app/apps/api/prisma ./apps/api/prisma
+COPY --chown=node:node --from=build /app/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
+COPY --chown=node:node --from=build /app/apps/api/src ./apps/api/src
+COPY --chown=node:node --from=build /app/apps/api/dist ./apps/api/dist
 
+RUN mkdir -p /app/apps/api/storage /home/node/.cache /home/node/.local/share/pnpm \
+  && chown node:node /app /app/apps /app/apps/api \
+  && chown -R node:node /app/apps/api/storage /home/node
+
+USER node
 WORKDIR /app/apps/api
 EXPOSE 4000
 

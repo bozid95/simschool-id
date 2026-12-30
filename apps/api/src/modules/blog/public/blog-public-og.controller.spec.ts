@@ -56,6 +56,9 @@ describe('BlogPublicOgController', () => {
     expect(html).toContain('<main><h1>SMA Dua Nusantara</h1>');
     expect(html).toContain('<nav aria-label="Navigasi Sekolah">');
     expect(html).toContain('href="/ppdb"');
+    expect(html).toContain(
+      '<footer><p>Ditenagai oleh <a href="https://simschool.web.id/">simschool.web.id</a></p></footer>',
+    );
 
     const ldMatch = /<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html);
     expect(ldMatch).not.toBeNull();

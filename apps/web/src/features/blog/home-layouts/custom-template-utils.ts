@@ -33,6 +33,8 @@ function getByPath(ctx: Record<string, unknown>, path: string): unknown {
   let cur: unknown = ctx;
   for (const part of parts) {
     if (cur == null || typeof cur !== 'object') return undefined;
+    if (part === '__proto__' || part === 'constructor' || part === 'prototype') return undefined;
+    if (!Object.hasOwn(cur, part)) return undefined;
     cur = (cur as Record<string, unknown>)[part];
   }
   return cur;
@@ -97,7 +99,8 @@ export function sanitizeAndScopeSiteCss(
     .replace(/\{\{\s*school\.primaryColor\s*\}\}/g, primary)
     .replace(/\{\{\s*school\.accentColor\s*\}\}/g, accent);
   const cleaned = withColors
-    .replace(/@import[^;]*;/gi, '')
+    .replace(/<\/style/gi, '')
+    .replace(/@import\b[^;]*(;|$)/gi, '')
     .replace(/expression\s*\(/gi, '')
     .replace(/url\(\s*(['"]?)\s*javascript:[^)]*\)/gi, 'none')
     .replace(/(^|[\s,}])(:root|html|body)(?=[\s,{:])/gi, '$1.simschool-custom-site');

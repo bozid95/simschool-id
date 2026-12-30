@@ -196,6 +196,7 @@ describe('website config', () => {
     const cfg = parseWebsiteConfig({});
     expect(cfg.events).toEqual([]);
     expect(cfg.showTeachersPublic).toBe(false);
+    expect(cfg.showAlumniPublic).toBe(false);
     expect(cfg.teacherProfiles).toEqual({});
     expect(cfg.showExtracurricularsPublic).toBe(true);
     expect(cfg.extracurricularExtras).toEqual({});

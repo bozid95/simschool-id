@@ -25,11 +25,15 @@ type RequestOptions = {
 type ErrorBody = { error?: { code?: unknown; message?: unknown; details?: unknown } };
 
 const REQUEST_TIMEOUT_MS = 25_000;
-const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-function schoolContextHeader(path: string, method: string): Record<string, string> {
-  if (!MUTATING_METHODS.has(method)) return {};
-  if (path.startsWith('/auth/') || path.startsWith('/platform/') || path.startsWith('/public/')) {
+function schoolContextHeader(path: string): Record<string, string> {
+  if (
+    path === '/me' ||
+    path.startsWith('/auth/') ||
+    path.startsWith('/platform/') ||
+    path.startsWith('/public/') ||
+    path.startsWith('/portal/')
+  ) {
     return {};
   }
   const schoolId = getTabSchoolId();
@@ -61,7 +65,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
         ...(hasBody
           ? { 'Content-Type': 'application/json', Accept: 'application/json' }
           : { Accept: 'application/json' }),
-        ...schoolContextHeader(path, method),
+        ...schoolContextHeader(path),
       },
       body: hasBody ? JSON.stringify(body) : undefined,
       signal: controller.signal,
@@ -138,7 +142,7 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
       headers: {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
-        ...schoolContextHeader(path, 'POST'),
+        ...schoolContextHeader(path),
       },
       body: formData,
     });
@@ -175,6 +179,9 @@ export async function apiDownload(path: string, fallbackFilename: string): Promi
     response = await fetch(`/api${path}`, {
       method: 'GET',
       credentials: 'same-origin',
+      headers: {
+        ...schoolContextHeader(path),
+      },
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Tidak dapat terhubung ke server');
@@ -188,6 +195,9 @@ export async function apiDownload(path: string, fallbackFilename: string): Promi
       parsed = null;
     }
     const err = parsed?.error;
+    if (response.status === 409 && err?.code === 'SCHOOL_CONTEXT_MISMATCH') {
+      notifySchoolContextMismatch();
+    }
     throw new ApiError(
       response.status,
       typeof err?.code === 'string' ? err.code : `HTTP_${response.status}`,

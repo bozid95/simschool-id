@@ -25,12 +25,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ApiError } from '@/lib/api';
 import { formatDateTime, setAppTimeZone } from '@/lib/format';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 import { applySchoolTheme } from '@/lib/theme';
 
 import { getPortalMe, portalKeys, portalLogout } from '../api';
 import { PortalError } from '../components/portal-query-state';
+import { clearAllExamDrafts } from '../exam-answers';
 import { getPortalExams, type PortalExam } from '../portal-modules-api';
 
 function CbtExamCard({ exam }: { exam: PortalExam }) {
@@ -172,9 +174,18 @@ export function Component() {
     mutationFn: portalLogout,
     onSuccess: () => {
       qc.removeQueries({ queryKey: ['portal'] });
+      clearAllExamDrafts();
       void navigate('/ujian', { replace: true });
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 401) {
+        qc.removeQueries({ queryKey: ['portal'] });
+        clearAllExamDrafts();
+        void navigate('/ujian', { replace: true });
+        return;
+      }
+      toast.error((e as Error).message);
+    },
   });
 
   useEffect(() => {

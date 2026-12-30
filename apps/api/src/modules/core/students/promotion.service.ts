@@ -174,8 +174,9 @@ export class PromotionService {
           studentId: { in: studentIds },
           student: { status: 'ACTIVE' },
         },
-        select: { studentId: true },
+        select: { id: true, studentId: true, startDate: true },
       });
+      const sourceByStudent = new Map(activeEnrollments.map((e) => [e.studentId, e]));
       const validIds = activeEnrollments.map((e) => e.studentId);
       if (validIds.length === 0) {
         throw new BadRequestException(
@@ -325,6 +326,20 @@ export class PromotionService {
           await tx.enrollment.update({
             where: { id: prev.id },
             data: { status: 'MOVED', endDate },
+          });
+        }
+        if (dto.mode === 'PROMOTE') {
+          const sourceEnr = sourceByStudent.get(sid);
+          const sourceEndDate =
+            sourceEnr && dayBefore < sourceEnr.startDate ? sourceEnr.startDate : dayBefore;
+          await tx.enrollment.updateMany({
+            where: {
+              schoolId,
+              studentId: sid,
+              academicYearId: source.academicYearId,
+              status: 'ACTIVE',
+            },
+            data: { status: 'ENDED', endDate: sourceEndDate },
           });
         }
         await tx.enrollment.create({

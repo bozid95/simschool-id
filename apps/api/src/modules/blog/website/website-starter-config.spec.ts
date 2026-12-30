@@ -76,6 +76,7 @@ describe('buildStarterWebsiteConfig', () => {
       expect(cfg.missions).toHaveLength(3);
       expect(cfg.showTeachersPublic).toBe(true);
       expect(cfg.showExtracurricularsPublic).toBe(true);
+      expect(cfg.showAlumniPublic).toBe(false);
 
       if (institutionType === 'smk') {
         expect(Object.keys(cfg.majorMedia).sort()).toEqual(['AKL', 'DKV', 'RPL', 'TKJ']);

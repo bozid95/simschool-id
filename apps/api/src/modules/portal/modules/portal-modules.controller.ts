@@ -125,6 +125,6 @@ export class PortalModulesController {
   @RequirePortalModule('cbt')
   @Post('exams/:id/submit')
   submitExam(@CurrentStudent() student: StudentSessionContext, @UuidParam() id: string) {
-    return this.cbt.submit(student.schoolId, student.studentId, id);
+    return this.cbt.submit(student.schoolId, student.studentId, id, student.sessionId);
   }
 }

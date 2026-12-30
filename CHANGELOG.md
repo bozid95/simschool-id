@@ -7,6 +7,16 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.26] - 2026-12-30
+
+### Hardening Keamanan, Perbaikan Kritis CBT/SPMB, & Observabilitas Operasional
+
+- **Perbaikan Kritis SPMB/PPDB:** memperbaiki error saat mengonversi pendaftar diterima menjadi siswa (`enroll`), mengganti penomoran pendaftaran ke `NumberSequenceService` atomik agar tidak bentrok saat pendaftar bersamaan, menerapkan perbandingan kode akses _constant-time_, serta menegakkan jadwal gelombang dan batas kapasitas pendaftar publik.
+- **Keamanan & Keandalan Ujian Online (CBT) di NAT Sekolah:** menyesuaikan rate-limit login portal (`ip_email` + plafon IP khusus NAT sekolah + batas per akun) agar ratusan siswa serentak di satu jaringan sekolah tidak terkena 429 palsu sambil tetap melindungi brute-force per akun; menambahkan variabel lingkungan `TRUST_PROXY` dan `DATABASE_POOL_MAX`; memfinalisasi otomatis attempt kadaluwarsa saat `start()`; menegakkan status kunci ujian (`lockedAt`) dan `singleDevice` saat `submit()`; serta menyelaraskan batas perpanjangan waktu proktor hingga 180 menit dengan sinkronisasi `deadlineAt` otomatis di klien.
+- **Proteksi Sesi Klien, PC Lab Bersama, & Multi-Sekolah:** membersihkan cache query saat login/logout portal maupun staf, memisahkan draft jawaban CBT di `localStorage` per `studentId` dan menghapusnya saat submit/logout, mengirim header `X-School-Id` pada permintaan `GET` dan unduhan file, serta memperketat sanitasi HTML/CSS kustom.
+- **Kenaikan Kelas & Privasi Direktori Alumni:** menutup enrollment aktif tahun ajaran lama (`ENDED`) secara otomatis pada `bulkPromote` agar siswa yang naik kelas tidak lagi muncul di kelas sebelumnya, serta menjadikan pengaturan bawaan `showAlumniPublic` bersifat _opt-in_ (`false`) demi perlindungan privasi data lulusan.
+- **Hardening Container, Nginx, Backup, & 0 CVE:** menjalankan container API sebagai non-root (`USER node`) dengan `UV_THREADPOOL_SIZE=16`, meningkatkan image web ke `nginx:1.28-alpine` lengkap dengan header `Content-Security-Policy` dan `Permissions-Policy`, menambahkan validasi arsip anti _path traversal_ dan symlink pada `simschool restore`, menambahkan HTTP request logging, detail error 4xx, peredam spam log 404/429, Docker log rotate, serta memperbarui override dependensi hingga **0 CVE** (`pnpm audit`).
+
 ## [0.1.0-beta.25] - 2026-12-29
 
 ### Audit 12 Tema, 4 Tema Kekinian Baru, Sistem Tema Menyeluruh, & Seksi Beranda Baru

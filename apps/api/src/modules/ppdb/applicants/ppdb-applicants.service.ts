@@ -9,6 +9,7 @@ import { paginated, toPrismaPage, type Paginated } from '../../../common/paginat
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
+import { NumberSequenceService } from '../../finance/sequences/number-sequence.service.js';
 import { toDocumentViews } from '../shared/ppdb-documents.util.js';
 import {
   ListPpdbApplicantsDto,
@@ -28,7 +29,10 @@ function generateAccessCode(): string {
 
 @Injectable()
 export class PpdbApplicantsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly sequences: NumberSequenceService,
+  ) {}
 
   async listApplicants(access: Access, q: ListPpdbApplicantsDto): Promise<Paginated<unknown>> {
     const where: Prisma.PpdbApplicantWhereInput = { schoolId: access.schoolId };
@@ -129,10 +133,8 @@ export class PpdbApplicantsService {
     const prefix = `PPDB-${year}-`;
 
     const created = await this.prisma.$transaction(async (tx) => {
-      const count = await tx.ppdbApplicant.count({
-        where: { schoolId, registrationNo: { startsWith: prefix } },
-      });
-      const registrationNo = `${prefix}${String(count + 1).padStart(4, '0')}`;
+      const seq = await this.sequences.next(tx, schoolId, 'ppdb_applicant', String(year));
+      const registrationNo = `${prefix}${String(seq).padStart(4, '0')}`;
       const accessCode = generateAccessCode();
 
       return tx.ppdbApplicant.create({

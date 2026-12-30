@@ -273,7 +273,7 @@ export class ExtendAttemptDto {
   @Type(() => Number)
   @IsInt({ message: 'Tambahan waktu harus bilangan bulat' })
   @Min(1, { message: 'Tambahan waktu minimal 1 menit' })
-  @Max(120, { message: 'Tambahan waktu maksimal 120 menit' })
+  @Max(180, { message: 'Tambahan waktu maksimal 180 menit' })
   minutes!: number;
 }
 

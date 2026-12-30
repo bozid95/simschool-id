@@ -9,7 +9,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     super({
       adapter: new PrismaPg({
         connectionString: env.DATABASE_URL,
-        max: 30,
+        max: env.DATABASE_POOL_MAX,
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 10_000,
       }),

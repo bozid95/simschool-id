@@ -5,6 +5,7 @@ import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { httpLoggerMiddleware } from './common/http/http-logger.middleware.js';
 import { requestContext } from './common/request-context/request-context.js';
 import { createValidationPipe } from './common/pipes/validation.pipe.js';
+import { env } from './config/env.js';
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -50,11 +51,11 @@ export function jsonOnlyGuard(req: Request, res: Response, next: NextFunction): 
   next();
 }
 
-export function configureApp(app: INestApplication): void {
-  (app.getHttpAdapter().getInstance() as Application).set(
-    'trust proxy',
-    'loopback, linklocal, uniquelocal',
-  );
+export function configureApp(
+  app: INestApplication,
+  trustProxy: boolean | number | string = env.TRUST_PROXY,
+): void {
+  (app.getHttpAdapter().getInstance() as Application).set('trust proxy', trustProxy);
   app.use(requestContext);
   app.use(httpLoggerMiddleware);
   app.setGlobalPrefix('api');

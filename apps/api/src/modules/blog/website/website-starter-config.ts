@@ -338,7 +338,7 @@ export function buildStarterWebsiteConfig(input: StarterWebsiteConfigInput): Web
         answer: `Informasi lengkap mengenai program pembelajaran, kegiatan ekstrakurikuler, serta prestasi ${unitLower} tersedia pada halaman beranda dan menu direktori website ini.`,
       },
     ],
-    showAlumniPublic: true,
+    showAlumniPublic: false,
     featuredAlumni: [
       {
         id: 'starter-al-1',

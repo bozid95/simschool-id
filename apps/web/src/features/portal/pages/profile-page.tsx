@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { formatDateShort, getPortalMe, portalKeys, portalLogout } from '../api';
+import { clearAllExamDrafts } from '../exam-answers';
 import { softCard } from '../styles';
 
 function initials(name: string): string {
@@ -57,8 +58,9 @@ export function Component() {
 
   const logoutMut = useMutation({
     mutationFn: portalLogout,
-    onSuccess: () => {
+    onSettled: () => {
       qc.removeQueries({ queryKey: ['portal'] });
+      clearAllExamDrafts();
       void navigate('/portal/login', { replace: true });
     },
   });

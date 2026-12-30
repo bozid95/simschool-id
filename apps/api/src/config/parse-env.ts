@@ -1,9 +1,32 @@
 import { z } from 'zod';
 
+export const DEFAULT_TRUST_PROXY = 'loopback, linklocal, uniquelocal';
+
+export function parseTrustProxy(raw: string): boolean | number | string {
+  const trimmed = raw.trim();
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (/^\d+$/.test(trimmed)) return Number(trimmed);
+  return trimmed;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.url(),
+  DATABASE_POOL_MAX: z.preprocess(
+    (v) =>
+      v === undefined || v === null || (typeof v === 'string' && v.trim() === '') ? 30 : v,
+    z.coerce
+      .number()
+      .int()
+      .transform((v) => Math.min(200, Math.max(5, v))),
+  ),
+  TRUST_PROXY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => parseTrustProxy(v && v.length > 0 ? v : DEFAULT_TRUST_PROXY)),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   PLATFORM_ADMIN_EMAILS: z.string().optional().default(''),
   GEOCODER_URL: z.url().default('https://nominatim.openstreetmap.org/search'),

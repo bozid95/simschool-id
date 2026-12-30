@@ -118,6 +118,32 @@ cmd_backup() {
   LAST_BACKUP="$file"
 }
 
+validate_backup_archive() {
+  local file="$1"
+  local entries verbose_entries entry line
+
+  entries="$(tar -tzf "$file")" || fail "Gagal membaca isi arsip backup: $file"
+  [ -n "$entries" ] || fail "Arsip backup kosong: $file"
+  while IFS= read -r entry; do
+    case "$entry" in
+      /*|..|../*|*/..|*/../*)
+        fail "Arsip backup tidak valid (path tidak aman: $entry): $file"
+        ;;
+    esac
+  done <<<"$entries"
+
+  verbose_entries="$(tar -tvzf "$file")" || fail "Gagal memeriksa metadata arsip backup: $file"
+  [ -n "$verbose_entries" ] || fail "Arsip backup kosong: $file"
+  while IFS= read -r line; do
+    case "$line" in
+      [-d]*) ;;
+      *)
+        fail "Arsip backup tidak valid (mengandung symlink/hardlink atau tipe berkas terlarang): $file"
+        ;;
+    esac
+  done <<<"$verbose_entries"
+}
+
 restore_file() {
   local raw_file="$1"
   local file tmp_dir="" db_dump="" has_storage=0
@@ -126,6 +152,7 @@ restore_file() {
   [ -s "$file" ] || fail "File backup kosong (0 byte): $file"
 
   if tar -tzf "$file" database.dump >/dev/null 2>&1; then
+    validate_backup_archive "$file"
     tmp_dir="$(mktemp -d)"
     CLEANUP_DIRS+=("$tmp_dir")
     tar -xzf "$file" -C "$tmp_dir"

@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react';
 import { normalizeImageUrl } from '../types';
 
 const YOUTUBE_EMBED_RE =
-  /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[a-zA-Z0-9_-]+/i;
+  /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[a-zA-Z0-9_-]+(?:[?#]\S*)?$/i;
 const FORBIDDEN_ARTICLE_TAGS = [
   'script',
   'object',

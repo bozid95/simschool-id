@@ -98,7 +98,6 @@ export class PpdbEnrollmentService {
           studentId: student.id,
           guardianId: guardian.id,
           relation,
-          isPrimary: true,
         },
       });
 

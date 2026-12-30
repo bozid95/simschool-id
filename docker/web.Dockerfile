@@ -16,7 +16,7 @@ ARG VITE_SELF_HOSTED=""
 ENV VITE_SELF_HOSTED=$VITE_SELF_HOSTED
 RUN pnpm --filter web build
 
-FROM nginx:1.27-alpine AS runner
+FROM nginx:1.28-alpine AS runner
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/web-entrypoint.sh /docker-entrypoint.d/40-runtime-config.sh
 RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
