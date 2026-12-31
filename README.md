@@ -72,10 +72,10 @@ Prepare an Ubuntu 22.04/24.04 or Debian 12 VPS (minimum 2 vCPU, 2 GB RAM, 20 GB 
 curl -fsSL https://get.simschool.web.id | sudo bash
 ```
 
-To install a specific version (e.g., `0.1.0-beta.25`):
+To install a specific version (e.g., `0.1.0`):
 
 ```bash
-curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0-beta.25
+curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0
 ```
 
 The installer automatically checks your server, installs Docker, pulls pre-built GHCR images, configures automatic HTTPS (Caddy or existing Dokploy Traefik), creates your initial school & admin account, and installs the `simschool` management CLI. No domain yet? Press Enter to use a free HTTPS `sslip.io` address and switch to your own domain anytime with `simschool domain`.

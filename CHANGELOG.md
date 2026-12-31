@@ -17,6 +17,14 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - **Kenaikan Kelas & Privasi Direktori Alumni:** menutup enrollment aktif tahun ajaran lama (`ENDED`) secara otomatis pada `bulkPromote` agar siswa yang naik kelas tidak lagi muncul di kelas sebelumnya, serta menjadikan pengaturan bawaan `showAlumniPublic` bersifat _opt-in_ (`false`) demi perlindungan privasi data lulusan.
 - **Hardening Container, Nginx, Backup, & 0 CVE:** menjalankan container API sebagai non-root (`USER node`) dengan `UV_THREADPOOL_SIZE=16`, meningkatkan image web ke `nginx:1.28-alpine` lengkap dengan header `Content-Security-Policy` dan `Permissions-Policy`, menambahkan validasi arsip anti _path traversal_ dan symlink pada `simschool restore`, menambahkan HTTP request logging, detail error 4xx, peredam spam log 404/429, Docker log rotate, serta memperbarui override dependensi hingga **0 CVE** (`pnpm audit`).
 
+## [0.1.0] - 2027-01-01
+
+### Rilis Minor Pertama (Lulus Fase Beta) — Logging Operasional, Global Loading UI, & Dokumentasi Bilingual
+
+- **HTTP & Error Logging + Proteksi Anti-Spam + Docker Log Rotation:** menambahkan `HttpLoggerMiddleware` (membaca `CF-Connecting-IP` Cloudflare & pembatasan spam log `404`/`429` per IP), pencatatan error 4xx/5xx ringkas di `AllExceptionsFilter`, serta rotasi log otomatis Docker (`json-file`, `10m × 5`) pada `docker-compose.prod.yml` dan template Dokploy.
+- **Global Loading UI & Pemulihan Chunk:** menambahkan splash loader ringan di `index.html`, global top progress bar untuk navigasi rute dan query lambat (`> 180ms`), transisi halus saat memuat chunk halaman, serta perbaikan fallback tombol **Muat Ulang Halaman** di `RouteErrorBoundary`.
+- **Dokumentasi Bilingual & Kesiapan Ekosistem:** menjadikan `README.md` berbahasa Inggris sebagai default dengan language switcher ke `README.id.md` (Bahasa Indonesia), memperbarui ringkasan 20 modul & 16 tema terbaru, serta menyertakan badge rilis dinamis dan grafik Star History.
+
 ## [0.1.0-beta.25] - 2026-12-29
 
 ### Audit 12 Tema, 4 Tema Kekinian Baru, Sistem Tema Menyeluruh, & Seksi Beranda Baru

@@ -71,10 +71,10 @@ Siapkan VPS Ubuntu 22.04/24.04 atau Debian 12 (minimal 2 vCPU, RAM 2 GB, disk 20
 curl -fsSL https://get.simschool.web.id | sudo bash
 ```
 
-Untuk memasang versi tertentu (misalnya `0.1.0-beta.25`), sebutkan versinya di belakang perintah:
+Untuk memasang versi tertentu (misalnya `0.1.0`), sebutkan versinya di belakang perintah:
 
 ```bash
-curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0-beta.25
+curl -fsSL https://get.simschool.web.id | sudo bash -s 0.1.0
 ```
 
 Installer menanyakan nama sekolah, data admin, dan domain, lalu memasang semuanya secara otomatis: Docker, database, HTTPS (Caddy atau Traefik milik Dokploy), akun admin, dan backup harian. Belum punya domain? Tekan Enter saat ditanya, installer memakai alamat gratis `sslip.io` yang tetap ber-HTTPS dan bisa diganti ke domain sendiri kapan saja dengan `simschool domain`.
