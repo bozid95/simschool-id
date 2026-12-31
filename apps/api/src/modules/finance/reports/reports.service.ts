@@ -353,6 +353,7 @@ export class ReportsService {
     const tz = await this.getSchoolTimezone(access.schoolId);
     const today = todayIn(tz);
     const monthStart = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    const monthStartDate = `${today.slice(0, 7)}-01`;
 
     const [
       incomeMonthRow,
@@ -369,6 +370,7 @@ export class ReportsService {
         WHERE school_id = ${access.schoolId}::uuid
           AND status = 'VALID'
           AND paid_at >= ${monthStart}
+          AND paid_at >= (${monthStartDate}::timestamp AT TIME ZONE ${tz})
       `,
       this.prisma.$queryRaw<{ receivables: string; overdue_total: string; overdue_cnt: number }[]>`
         SELECT
