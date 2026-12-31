@@ -7,7 +7,7 @@
 **Sistem informasi manajemen sekolah all-in-one untuk 1 sekolah atau yayasan multi-sekolah.**  
 Gratis, open source, berbasis web, dan bisa dipasang di server sendiri.
 
-[![Rilis Terbaru](https://img.shields.io/github/v/release/bozid95/simschool-id?include_prereleases&label=rilis&color=6366f1)](https://github.com/bozid95/simschool-id/releases) [![Demo Langsung](https://img.shields.io/badge/demo-simschool.web.id-10b981.svg)](https://simschool.web.id/#demo) [![Lisensi: AGPL-3.0](https://img.shields.io/badge/lisensi-AGPL--3.0-blue.svg)](LICENSE) [![GitHub Stars](https://img.shields.io/github/stars/bozid95/simschool-id?style=flat&color=eab308)](https://github.com/bozid95/simschool-id/stargazers) ![20 Modul](https://img.shields.io/badge/modul-20%20terintegrasi-0ea5e9.svg) ![16 Tema](https://img.shields.io/badge/tema-16%20SEO--friendly-f59e0b.svg)
+[![Rilis Terbaru](https://img.shields.io/github/v/release/bozid95/simschool-id?include_prereleases&label=rilis&color=6366f1)](https://github.com/bozid95/simschool-id/releases) [![Demo Langsung](https://img.shields.io/badge/demo-simschool.web.id-10b981.svg)](https://simschool.web.id/#demo) [![Lisensi: AGPL-3.0](https://img.shields.io/badge/lisensi-AGPL--3.0-blue.svg)](LICENSE) [![GitHub Stars](https://img.shields.io/github/stars/bozid95/simschool-id?style=flat&color=eab308)](https://github.com/bozid95/simschool-id/stargazers) [![GitHub Forks](https://img.shields.io/github/forks/bozid95/simschool-id?style=flat&color=14b8a6)](https://github.com/bozid95/simschool-id/network/members) ![20 Modul](https://img.shields.io/badge/modul-20%20terintegrasi-0ea5e9.svg) ![16 Tema](https://img.shields.io/badge/tema-16%20SEO--friendly-f59e0b.svg)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
@@ -146,6 +146,16 @@ Arsitektur: modular monolith dengan isolasi data per sekolah (`schoolId`), prote
 | [CONTRIBUTING.md](CONTRIBUTING.md)                     | Alur kontribusi, Conventional Commits, dan verifikasi sebelum PR                       |
 | [CHANGELOG.md](CHANGELOG.md)                           | Riwayat perubahan tiap versi rilis                                                     |
 | [SECURITY.md](SECURITY.md)                             | Prosedur pelaporan celah keamanan                                                      |
+
+## Pertumbuhan Stars
+
+<a href="https://www.star-history.com/#bozid95/simschool-id&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date" />
+ </picture>
+</a>
 
 ## Lisensi
 

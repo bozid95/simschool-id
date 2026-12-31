@@ -7,7 +7,7 @@
 **Free, open-source, all-in-one School Management System (ERP) & School Website CMS.**  
 Self-hosted, modular, and built to run either a single school or a multi-school foundation from one deployment.
 
-[![Latest Release](https://img.shields.io/github/v/release/bozid95/simschool-id?include_prereleases&label=release&color=6366f1)](https://github.com/bozid95/simschool-id/releases) [![Live Demo](https://img.shields.io/badge/demo-simschool.web.id-10b981.svg)](https://simschool.web.id/#demo) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![GitHub Stars](https://img.shields.io/github/stars/bozid95/simschool-id?style=flat&color=eab308)](https://github.com/bozid95/simschool-id/stargazers) ![20 Modules](https://img.shields.io/badge/modules-20%20integrated-0ea5e9.svg) ![16 Themes](https://img.shields.io/badge/themes-16%20SEO--ready-f59e0b.svg)
+[![Latest Release](https://img.shields.io/github/v/release/bozid95/simschool-id?include_prereleases&label=release&color=6366f1)](https://github.com/bozid95/simschool-id/releases) [![Live Demo](https://img.shields.io/badge/demo-simschool.web.id-10b981.svg)](https://simschool.web.id/#demo) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![GitHub Stars](https://img.shields.io/github/stars/bozid95/simschool-id?style=flat&color=eab308)](https://github.com/bozid95/simschool-id/stargazers) [![GitHub Forks](https://img.shields.io/github/forks/bozid95/simschool-id?style=flat&color=14b8a6)](https://github.com/bozid95/simschool-id/network/members) ![20 Modules](https://img.shields.io/badge/modules-20%20integrated-0ea5e9.svg) ![16 Themes](https://img.shields.io/badge/themes-16%20SEO--ready-f59e0b.svg)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
@@ -147,6 +147,16 @@ Architecture: modular monolith with strict tenant isolation (`schoolId`), defaul
 | [CONTRIBUTING.md](CONTRIBUTING.md)                     | Contribution guidelines & Conventional Commits                     |
 | [CHANGELOG.md](CHANGELOG.md)                           | Detailed release history                                           |
 | [SECURITY.md](SECURITY.md)                             | Security vulnerability reporting policy                            |
+
+## Star History
+
+<a href="https://www.star-history.com/#bozid95/simschool-id&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=bozid95/simschool-id&type=Date" />
+ </picture>
+</a>
 
 ## License
 
