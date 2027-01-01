@@ -2,7 +2,7 @@
 
 **🇬🇧 English** · [🇮🇩 Bahasa Indonesia](README.id.md)
 
-# SIMSchool
+# SIMSchool ID
 
 **Free, open-source, all-in-one School Management System (ERP) & School Website CMS.**  
 Self-hosted, modular, and built to run either a single school or a multi-school foundation from one deployment.

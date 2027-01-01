@@ -2,7 +2,7 @@
 
 [🇬🇧 English](README.md) · **🇮🇩 Bahasa Indonesia**
 
-# SIMSchool
+# SIMSchool ID
 
 **Sistem informasi manajemen sekolah all-in-one untuk 1 sekolah atau yayasan multi-sekolah.**  
 Gratis, open source, berbasis web, dan bisa dipasang di server sendiri.
