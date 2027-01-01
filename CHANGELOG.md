@@ -17,6 +17,12 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - **Kenaikan Kelas & Privasi Direktori Alumni:** menutup enrollment aktif tahun ajaran lama (`ENDED`) secara otomatis pada `bulkPromote` agar siswa yang naik kelas tidak lagi muncul di kelas sebelumnya, serta menjadikan pengaturan bawaan `showAlumniPublic` bersifat _opt-in_ (`false`) demi perlindungan privasi data lulusan.
 - **Hardening Container, Nginx, Backup, & 0 CVE:** menjalankan container API sebagai non-root (`USER node`) dengan `UV_THREADPOOL_SIZE=16`, meningkatkan image web ke `nginx:1.28-alpine` lengkap dengan header `Content-Security-Policy` dan `Permissions-Policy`, menambahkan validasi arsip anti _path traversal_ dan symlink pada `simschool restore`, menambahkan HTTP request logging, detail error 4xx, peredam spam log 404/429, Docker log rotate, serta memperbarui override dependensi hingga **0 CVE** (`pnpm audit`).
 
+## [0.1.1] - 2027-01-01
+
+### Perbaikan Izin Volume Storage Docker (`EACCES`) Saat Upgrade dari Versi Beta
+
+- **Auto-Fix Kepemilikan Volume `api_storage` (`gosu` Entrypoint):** menambahkan `docker/api-entrypoint.sh` di `docker/api.Dockerfile` yang otomatis menyelaraskan kepemilikan `/app/apps/api/storage` ke `node:node` saat container menyala sebelum menurunkan hak akses ke user non-root `node` via `gosu`. Memastikan sekolah eksisting yang upgrade dari `≤ v0.1.0-beta.25` (volume lama milik `root`) via `simschool update` maupun Dokploy tetap aman tanpa error `EACCES` saat upload media, CBT, atau seeding demo.
+
 ## [0.1.0] - 2027-01-01
 
 ### Rilis Minor Pertama (Lulus Fase Beta) — Logging Operasional, Global Loading UI, & Dokumentasi Bilingual
